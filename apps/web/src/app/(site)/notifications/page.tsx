@@ -18,7 +18,7 @@ export default async function NotificationsPage() {
   const page = unwrap(await api.GET("/v1/notifications", { params: { query: { limit: 30 } } }));
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-extrabold">{t("title")}</h1>
+      <h1 className="text-2xl font-extrabold sm:text-3xl">{t("title")}</h1>
       <NotificationList initial={page} />
     </div>
   );

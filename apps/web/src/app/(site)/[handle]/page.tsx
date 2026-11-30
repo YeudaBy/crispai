@@ -80,7 +80,7 @@ export default async function ProfilePage({ params }: Props) {
             )}
           </div>
           <div className="flex flex-col gap-1">
-            <h1 className="text-3xl font-extrabold">
+            <h1 className="text-2xl font-extrabold sm:text-3xl">
               {profile.display_name}
               {profile.is_verified_creator && <span aria-label="✓"> ✓</span>}
             </h1>

@@ -48,7 +48,7 @@ export default async function CollectionPage({ params }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-extrabold" dir="auto">
+        <h1 className="text-2xl font-extrabold sm:text-3xl" dir="auto">
           {collection.is_default ? t("default") : collection.name}
         </h1>
         <p className="text-ink-muted">

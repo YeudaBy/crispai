@@ -27,21 +27,24 @@ export default async function HomePage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-12">
-      <section className="flex flex-col items-center gap-5 py-6 text-center sm:py-10">
-        <h1 className="text-balance text-4xl font-extrabold tracking-tight sm:text-5xl">
+    <div className="flex flex-col gap-8 sm:gap-12">
+      <section className="flex flex-col items-center gap-4 py-2 text-center sm:gap-5 sm:py-10">
+        <h1 className="text-balance text-3xl font-extrabold tracking-tight sm:text-5xl">
           {t("title")}
         </h1>
-        <p className="mx-auto max-w-xl text-pretty text-lg text-ink-muted">{t("subtitle")}</p>
+        <p className="mx-auto max-w-xl text-pretty text-ink-muted sm:text-lg">{t("subtitle")}</p>
         <SearchBox placeholder={t("searchPlaceholder")} />
         {taxonomy && (
-          <nav aria-label={t("browseCategories")}>
-            <ul className="flex flex-wrap justify-center gap-2">
+          <nav
+            aria-label={t("browseCategories")}
+            className="-mx-3 w-[calc(100%+1.5rem)] sm:mx-0 sm:w-full"
+          >
+            <ul className="flex snap-x gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
               {taxonomy.categories.map((c) => (
                 <li key={c.id}>
                   <Link
                     href={`/search?category=${encodeURIComponent(c.slug)}`}
-                    className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 hover:border-accent"
+                    className="inline-flex min-h-11 snap-start items-center whitespace-nowrap rounded-full border border-line bg-surface px-4 hover:border-accent"
                   >
                     {c.name}
                   </Link>
@@ -93,7 +96,7 @@ function Section({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="text-2xl font-bold">{title}</h2>
+        <h2 className="text-xl font-bold sm:text-2xl">{title}</h2>
         {more && (
           <Link href={more} className="font-semibold text-accent hover:underline">
             {moreLabel}

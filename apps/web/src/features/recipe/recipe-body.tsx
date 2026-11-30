@@ -37,7 +37,7 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
   if (servings !== Number(initial.servings.amount)) cookQuery.servings = String(servings);
 
   return (
-    <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="mt-6 grid gap-8 sm:mt-8 sm:gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="flex flex-wrap items-center gap-3 lg:col-span-2 print:hidden">
         <Link
           href={{ pathname: `${recipePath(initial)}/cook`, query: cookQuery }}

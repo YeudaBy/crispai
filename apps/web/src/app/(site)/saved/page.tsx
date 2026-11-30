@@ -21,7 +21,7 @@ export default async function SavedPage() {
   const empty = collections.every((c) => c.item_count === 0);
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-extrabold">{t("title")}</h1>
+      <h1 className="text-2xl font-extrabold sm:text-3xl">{t("title")}</h1>
       {empty && <p className="text-ink-muted">{t("empty")}</p>}
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {collections.map((c) => (

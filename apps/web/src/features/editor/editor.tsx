@@ -223,7 +223,7 @@ export function RecipeEditor({
     <div className="flex flex-col gap-8 pb-28">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-3xl font-extrabold">{t("editTitle")}</h1>
+          <h1 className="text-2xl font-extrabold sm:text-3xl">{t("editTitle")}</h1>
           <p className="text-sm text-ink-muted">
             {t("status")}: <strong>{statusLabel}</strong>
           </p>
@@ -521,7 +521,7 @@ export function RecipeEditor({
 
       {/* Sticky action bar */}
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4 sm:py-3">
           <span role="status" aria-live="polite" className="me-auto text-sm text-ink-muted">
             {notice ?? saveLabel}
             {!emailVerified && !notice ? ` · ${t("verifyToPublish")}` : ""}

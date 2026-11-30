@@ -65,7 +65,7 @@ export default async function RecipePage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(recipeJsonLd(recipe, url)) }}
       />
       <header className="flex flex-col gap-4">
-        <h1 className="text-balance text-4xl font-extrabold tracking-tight sm:text-5xl">
+        <h1 className="text-balance text-3xl font-extrabold tracking-tight sm:text-5xl">
           {recipe.title}
         </h1>
         <p className="text-ink-muted">

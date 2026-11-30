@@ -29,29 +29,29 @@ export function RecipeCard({
             ? t("unlisted")
             : null;
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface focus-within:ring-2 focus-within:ring-focus hover:border-accent">
-      <div className="relative aspect-[4/3] bg-surface-2">
+    <article className="group relative flex h-full flex-row overflow-hidden rounded-card border border-line bg-surface focus-within:ring-2 focus-within:ring-focus hover:border-accent sm:flex-col">
+      <div className="relative aspect-square w-28 shrink-0 bg-surface-2 sm:aspect-[4/3] sm:w-auto">
         {recipe.cover?.url ? (
           <Image
             src={recipe.cover.url}
             alt=""
             fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 112px"
             className="object-cover"
           />
         ) : (
-          <div aria-hidden className="flex h-full items-center justify-center text-5xl">
+          <div aria-hidden className="flex h-full items-center justify-center text-3xl sm:text-5xl">
             🍲
           </div>
         )}
         {showStatus && status && (
-          <span className="absolute start-2 top-2 rounded-full bg-surface px-3 py-1 text-sm font-semibold">
+          <span className="absolute start-1 top-1 rounded-full bg-surface px-2 py-0.5 text-xs font-semibold sm:start-2 sm:top-2 sm:px-3 sm:py-1 sm:text-sm">
             {status}
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-4">
-        <h3 className="text-lg font-bold leading-snug" dir="auto">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 p-3 sm:p-4">
+        <h3 className="line-clamp-2 text-base font-bold leading-snug sm:text-lg" dir="auto">
           <Link
             href={href ?? recipePath(recipe)}
             className="outline-none after:absolute after:inset-0"
@@ -59,8 +59,10 @@ export function RecipeCard({
             {recipe.title}
           </Link>
         </h3>
-        <p className="text-sm text-ink-muted">{t("by", { name: recipe.author.display_name })}</p>
-        <p className="mt-auto flex flex-wrap gap-x-3 pt-2 text-sm text-ink-muted">
+        <p className="truncate text-sm text-ink-muted">
+          {t("by", { name: recipe.author.display_name })}
+        </p>
+        <p className="mt-auto flex flex-wrap gap-x-3 pt-1 text-sm text-ink-muted sm:pt-2">
           {recipe.total_minutes ? (
             <span>⏱ {t("minutes", { count: recipe.total_minutes })}</span>
           ) : null}
@@ -75,5 +77,5 @@ export function RecipeCard({
 }
 
 export function RecipeGrid({ children }: { children: React.ReactNode }) {
-  return <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</ul>;
+  return <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">{children}</ul>;
 }
