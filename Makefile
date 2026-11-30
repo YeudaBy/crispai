@@ -49,19 +49,20 @@ endif
 .PHONY: api-dev api-worker api-migrate api-seed api-keys api-lint api-typecheck api-test
 ifneq ($(HAS_API),)
 api-dev: ## Run API with reload on :8000
-	cd $(API) && uv run fastapi dev app/main.py --port 8000
-api-worker: ## Run Celery worker
-	cd $(API) && uv run celery -A app.worker worker -l info
-api-migrate: ## Apply DB migrations
-	cd $(API) && uv run alembic upgrade head
-api-seed: ## Load demo data
-	cd $(API) && uv run python -m app.cli seed
+	cd $(API) && uv run fastapi dev app/asgi.py --port 8000
+api-worker: ## Run the background job worker (outbox: emails, media processing)
+	cd $(API) && uv run python -m app.worker
+api-migrate: ## Apply DB migrations + sync reference data (units, categories…)
+	cd $(API) && uv run alembic upgrade head && uv run python -m app.cli sync-reference-data
+api-seed: ## Load demo data (added in PLAN step 1.9)
+	@cd $(API) && uv run python -m app.cli --help | grep -q " seed " \
+	  && uv run python -m app.cli seed || echo "skip: seed command not implemented yet"
 api-keys: ## Generate local JWT signing key
 	mkdir -p .data/keys && openssl genpkey -algorithm ed25519 -out .data/keys/jwt_ed25519.pem
 api-lint: ## Lint + format check API
 	cd $(API) && uv run ruff check . && uv run ruff format --check .
 api-typecheck: ## mypy
-	cd $(API) && uv run mypy app
+	cd $(API) && uv run mypy app tests
 api-test: ## API tests
 	cd $(API) && uv run pytest
 else
@@ -105,7 +106,7 @@ gen-clients: ## Export OpenAPI and regenerate TS + Dart clients
 ifneq ($(HAS_API),)
 	cd $(API) && uv run python -m app.cli export-openapi --out openapi.json
 endif
-ifneq ($(HAS_PNPM),)
+ifneq ($(wildcard packages/api-client-ts/package.json),)
 	pnpm --filter @crispai/api-client generate
 endif
 ifneq ($(HAS_MOBILE),)

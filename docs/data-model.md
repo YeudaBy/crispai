@@ -126,7 +126,7 @@ Push notification targets: `id, user_id, platform ('ios','android','web'), token
 | published_at | timestamptz NULL | |
 | like_count, save_count, comment_count, cooked_count, fork_count, view_count | int DEFAULT 0 | Denormalized |
 | rating_avg | numeric(3,2) NULL, rating_count int DEFAULT 0 | |
-| search_vector | tsvector GENERATED | title (A), tags and ingredients (B), description (C). Built by a trigger because it spans child tables |
+| search_vector | tsvector | *Planned for step 2.5 (search).* Title (A), tags and ingredients (B), description (C). Built by a trigger because it spans child tables |
 | created_at, updated_at, deleted_at | | |
 
 **Indexes:** `(author_id, created_at DESC)`, a partial index `(published_at DESC) WHERE status='published' AND visibility='public' AND deleted_at IS NULL`, `GIN(search_vector)`, `GIN(title gin_trgm_ops)`, `GIN(dietary_flags)`.
@@ -142,7 +142,7 @@ Push notification targets: `id, user_id, platform ('ios','android','web'), token
 | position | int | |
 | quantity_min | numeric(10,3) NULL | NULL for amounts like "salt to taste" |
 | quantity_max | numeric(10,3) NULL | Set only for ranges ("2–3") |
-| unit_id | uuid FK → units NULL | A canonical unit, which allows conversion |
+| unit_code | text FK → units.code NULL | A canonical unit, which allows conversion. The code is stable and readable, and is what the API exposes |
 | unit_text | text NULL | Free-text unit used when there is no canonical unit ("handful") |
 | ingredient_id | uuid FK → ingredients NULL | Link to the catalog, used for search, nutrition and shopping lists |
 | name | text NOT NULL | The display name as the author wrote it |
@@ -233,6 +233,7 @@ Join tables `(recipe_id, tag_id)` and `(recipe_id, category_id)`. Limits: at mos
 | `audit_logs` | id, actor_id, actor_role, action (e.g. `user.role.update`), target_type, target_id, before jsonb, after jsonb, ip inet, user_agent, request_id, created_at | **Append-only**: the app role has no UPDATE or DELETE permission on it. Every admin endpoint writes a row |
 | `feature_flags` | key PK, description, enabled bool, rollout_percent int, rules jsonb, updated_by, updated_at | Read through a cache |
 | `announcements` | id, title jsonb, body jsonb, audience ('all','web','mobile'), starts_at, ends_at, is_active | |
+| `outbox` | id, task, payload jsonb, available_at, processed_at, attempts, last_error | Transactional job queue drained by the worker (`FOR UPDATE SKIP LOCKED`). See ADR-0007 |
 | `idempotency_keys` | key, user_id, method, path, request_hash, response_status, response_body, created_at | TTL 24 h (purged by a job). Could live in Valkey instead |
 
 ---

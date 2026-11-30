@@ -14,3 +14,4 @@ We record significant decisions here, following [Michael Nygard's format](https:
 | [0004](0004-search.md) | Postgres full-text search at launch | Accepted |
 | [0005](0005-auth.md) | Self-hosted token auth (JWT access + rotating refresh) | Accepted |
 | [0006](0006-generated-clients.md) | Generated API clients from OpenAPI | Accepted |
+| [0007](0007-postgres-outbox-worker.md) | Postgres outbox worker before Celery | Proposed |

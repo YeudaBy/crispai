@@ -1,0 +1,303 @@
+import uuid
+from decimal import Decimal
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
+
+from app.core.auth_deps import AuthUser, OptionalUser, VerifiedUser
+from app.core.errors import PreconditionRequiredError, problem_responses
+from app.core.pagination import DEFAULT_LIMIT, MAX_LIMIT, Page
+from app.core.rate_limit import Limit, rate_limit
+from app.db.session import SessionDep
+from app.modules.recipes.domain.ingredient_parser import parse_ingredient_lines
+from app.modules.recipes.domain.timer_parser import detect_timers
+from app.modules.recipes.domain.units import MeasurementSystem
+from app.modules.recipes.models import RecipeStatus
+from app.modules.recipes.schemas import (
+    DetectedTimer,
+    ParsedIngredient,
+    ParseIngredientsIn,
+    ParseTimersIn,
+    Quantity,
+    RecipeDocument,
+    RecipeIn,
+    RecipeSaveResult,
+    RecipeSummary,
+    RecipeVisibilityIn,
+    Revision,
+    RevisionDetail,
+)
+from app.modules.recipes.service import RecipeService, etag, parse_if_match
+
+router = APIRouter(prefix="/recipes", tags=["recipes"])
+user_recipes_router = APIRouter(tags=["recipes"])
+parse_router = APIRouter(prefix="/parse", tags=["parsing"])
+
+RECIPE_WRITES = Limit("recipe_writes", 30, 60)
+PARSE = Limit("parse", 120, 60)
+WriteLimit = Depends(rate_limit(RECIPE_WRITES))
+
+
+def get_service(request: Request, session: SessionDep) -> RecipeService:
+    return RecipeService(session=session, settings=request.app.state.settings)
+
+
+Service = Annotated[RecipeService, Depends(get_service)]
+IfMatch = Annotated[
+    str | None,
+    Header(description='The recipe `version` you last saw, e.g. `"7"`.', alias="If-Match"),
+]
+Limit_ = Annotated[int, Query(ge=1, le=MAX_LIMIT)]
+
+
+def _with_etag(response: Response, document: RecipeDocument) -> None:
+    response.headers["ETag"] = etag(document.version)
+
+
+@router.post(
+    "",
+    operation_id="recipes_create",
+    summary="Create a recipe (draft)",
+    description="Creates a private draft. Only `title` is required; send the rest as you go.",
+    status_code=status.HTTP_201_CREATED,
+    response_model=RecipeSaveResult,
+    responses=problem_responses(401, 422, 429),
+    dependencies=[WriteLimit],
+)
+async def create_recipe(
+    body: RecipeIn, user: AuthUser, service: Service, response: Response
+) -> RecipeSaveResult:
+    result = await service.create(user, body)
+    _with_etag(response, result)
+    response.headers["Location"] = f"/v1/recipes/{result.id}"
+    return result
+
+
+@router.get(
+    "/{recipe_id}",
+    operation_id="recipes_get",
+    summary="Get a recipe",
+    description="Drafts and private recipes are visible only to their author (404 otherwise). "
+    "Pass `servings` and/or `system` to get scaled and converted quantities.",
+    response_model=RecipeDocument,
+    responses=problem_responses(404),
+)
+async def get_recipe(
+    recipe_id: uuid.UUID,
+    viewer: OptionalUser,
+    service: Service,
+    response: Response,
+    servings: Annotated[Decimal | None, Query(gt=0, le=1000)] = None,
+    system: MeasurementSystem | None = None,
+) -> RecipeDocument:
+    document = await service.get(viewer, recipe_id, servings=servings, system=system)
+    _with_etag(response, document)
+    return document
+
+
+@router.put(
+    "/{recipe_id}",
+    operation_id="recipes_replace",
+    summary="Save the whole recipe",
+    description="Replaces the recipe with this document. Children keep their ids when you send "
+    "them back; new children may use `tmp_…` ids (mapped in `id_map`). Requires `If-Match`.",
+    response_model=RecipeSaveResult,
+    responses=problem_responses(401, 404, 412, 422, 428, 429),
+    dependencies=[WriteLimit],
+)
+async def replace_recipe(
+    recipe_id: uuid.UUID,
+    body: RecipeIn,
+    user: AuthUser,
+    service: Service,
+    response: Response,
+    if_match: IfMatch = None,
+) -> RecipeSaveResult:
+    version = parse_if_match(if_match)
+    if version is None:
+        raise PreconditionRequiredError("Send the recipe version in If-Match.")
+    result = await service.replace(user, recipe_id, body, version)
+    _with_etag(response, result)
+    return result
+
+
+@router.post(
+    "/{recipe_id}/publish",
+    operation_id="recipes_publish",
+    summary="Publish (or re-publish) a recipe",
+    description="Requires a verified email. Each publish stores a revision snapshot.",
+    response_model=RecipeDocument,
+    responses=problem_responses(401, 403, 404, 412, 422, 429),
+    dependencies=[WriteLimit],
+)
+async def publish_recipe(
+    recipe_id: uuid.UUID,
+    user: VerifiedUser,
+    service: Service,
+    response: Response,
+    if_match: IfMatch = None,
+) -> RecipeDocument:
+    document = await service.publish(user, recipe_id, parse_if_match(if_match))
+    _with_etag(response, document)
+    return document
+
+
+@router.post(
+    "/{recipe_id}/archive",
+    operation_id="recipes_archive",
+    summary="Archive a recipe",
+    description="Hides it from everyone but you. Publish again to restore it.",
+    response_model=RecipeDocument,
+    responses=problem_responses(401, 404, 412, 429),
+    dependencies=[WriteLimit],
+)
+async def archive_recipe(
+    recipe_id: uuid.UUID,
+    user: AuthUser,
+    service: Service,
+    response: Response,
+    if_match: IfMatch = None,
+) -> RecipeDocument:
+    document = await service.archive(user, recipe_id, parse_if_match(if_match))
+    _with_etag(response, document)
+    return document
+
+
+@router.put(
+    "/{recipe_id}/visibility",
+    operation_id="recipes_set_visibility",
+    summary="Change who can see a recipe",
+    response_model=RecipeDocument,
+    responses=problem_responses(401, 404, 412, 422, 429),
+    dependencies=[WriteLimit],
+)
+async def set_visibility(
+    recipe_id: uuid.UUID,
+    body: RecipeVisibilityIn,
+    user: AuthUser,
+    service: Service,
+    response: Response,
+    if_match: IfMatch = None,
+) -> RecipeDocument:
+    document = await service.set_visibility(
+        user, recipe_id, body.visibility, parse_if_match(if_match)
+    )
+    _with_etag(response, document)
+    return document
+
+
+@router.delete(
+    "/{recipe_id}",
+    operation_id="recipes_delete",
+    summary="Delete a recipe",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=problem_responses(401, 404, 429),
+    dependencies=[WriteLimit],
+)
+async def delete_recipe(recipe_id: uuid.UUID, user: AuthUser, service: Service) -> None:
+    await service.delete(user, recipe_id)
+
+
+@router.get(
+    "/{recipe_id}/revisions",
+    operation_id="recipes_list_revisions",
+    summary="List published revisions (author only)",
+    response_model=list[Revision],
+    responses=problem_responses(401, 404),
+)
+async def list_revisions(recipe_id: uuid.UUID, user: AuthUser, service: Service) -> list[Revision]:
+    return await service.revisions(user, recipe_id)
+
+
+@router.get(
+    "/{recipe_id}/revisions/{revision_number}",
+    operation_id="recipes_get_revision",
+    summary="Get a published revision (author only)",
+    response_model=RevisionDetail,
+    responses=problem_responses(401, 404),
+)
+async def get_revision(
+    recipe_id: uuid.UUID, revision_number: int, user: AuthUser, service: Service
+) -> RevisionDetail:
+    return await service.revision(user, recipe_id, revision_number)
+
+
+@user_recipes_router.get(
+    "/users/{handle}/recipes",
+    operation_id="users_list_recipes",
+    summary="A user's public recipes, newest first",
+    response_model=Page[RecipeSummary],
+    responses=problem_responses(400, 404),
+)
+async def list_user_recipes(
+    handle: str,
+    viewer: OptionalUser,
+    service: Service,
+    cursor: str | None = None,
+    limit: Limit_ = DEFAULT_LIMIT,
+) -> Page[RecipeSummary]:
+    return await service.list_by_author(viewer, handle, cursor=cursor, limit=limit)
+
+
+@user_recipes_router.get(
+    "/me/recipes",
+    operation_id="me_list_recipes",
+    summary="My recipes, including drafts, most recently edited first",
+    response_model=Page[RecipeSummary],
+    responses=problem_responses(400, 401),
+)
+async def list_my_recipes(
+    user: AuthUser,
+    service: Service,
+    status: RecipeStatus | None = None,
+    cursor: str | None = None,
+    limit: Limit_ = DEFAULT_LIMIT,
+) -> Page[RecipeSummary]:
+    return await service.list_mine(user, status=status, cursor=cursor, limit=limit)
+
+
+@parse_router.post(
+    "/ingredients",
+    operation_id="parse_ingredients",
+    summary="Parse pasted ingredient lines",
+    description="One ingredient per line. Never fails: unrecognised lines come back with the "
+    "whole text as `name` and a low `confidence`.",
+    response_model=list[ParsedIngredient],
+    responses=problem_responses(401, 422, 429),
+    dependencies=[Depends(rate_limit(PARSE))],
+)
+async def parse_ingredients(body: ParseIngredientsIn, user: AuthUser) -> list[ParsedIngredient]:
+    return [
+        ParsedIngredient(
+            raw_text=p.raw_text,
+            quantity=Quantity(min=p.quantity.min, max=p.quantity.max) if p.quantity else None,
+            unit_code=p.unit_code,
+            name=p.name,
+            note=p.note,
+            optional=p.optional,
+            confidence=p.confidence,
+        )
+        for p in parse_ingredient_lines(body.text)[:200]
+    ]
+
+
+@parse_router.post(
+    "/timers",
+    operation_id="parse_timers",
+    summary="Detect durations in a step",
+    description='Suggests timers for text like "bake 25–30 minutes" or "לבשל שעה וחצי".',
+    response_model=list[DetectedTimer],
+    responses=problem_responses(401, 422, 429),
+    dependencies=[Depends(rate_limit(PARSE))],
+)
+async def parse_timers(body: ParseTimersIn, user: AuthUser) -> list[DetectedTimer]:
+    return [
+        DetectedTimer(
+            duration_seconds=t.duration_seconds,
+            max_seconds=t.max_seconds,
+            start=t.start,
+            end=t.end,
+            text=t.text,
+        )
+        for t in detect_timers(body.text)
+    ]

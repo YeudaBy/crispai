@@ -1,0 +1,125 @@
+"""Application factory."""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+import httpx
+from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.staticfiles import StaticFiles
+from redis.asyncio import Redis
+
+from app.core.config import Settings, get_settings
+from app.core.errors import register_exception_handlers
+from app.core.logging import configure_logging, get_logger
+from app.core.middleware import (
+    REQUEST_ID_HEADER,
+    BodySizeLimitMiddleware,
+    RequestContextMiddleware,
+    SecurityHeadersMiddleware,
+)
+from app.core.security.tokens import TokenSigner
+from app.db.session import create_engine, create_sessionmaker
+from app.modules.auth.oauth import build_verifiers
+from app.modules.auth.router import me_router as auth_me_router
+from app.modules.auth.router import router as auth_router
+from app.modules.health.router import router as health_router
+from app.modules.media.router import router as media_router
+from app.modules.media.storage import LocalStorage, build_storage
+from app.modules.recipes.router import parse_router, user_recipes_router
+from app.modules.recipes.router import router as recipes_router
+from app.modules.taxonomy.router import router as taxonomy_router
+from app.modules.users.router import me_router, users_router
+
+API_PREFIX = "/v1"
+
+log = get_logger(__name__)
+
+
+def _build_v1_router() -> APIRouter:
+    """All versioned routers are mounted here as modules are added."""
+    v1 = APIRouter(prefix=API_PREFIX)
+    v1.include_router(auth_router)
+    v1.include_router(me_router)
+    v1.include_router(auth_me_router)
+    v1.include_router(users_router)
+    v1.include_router(user_recipes_router)
+    v1.include_router(recipes_router)
+    v1.include_router(parse_router)
+    v1.include_router(taxonomy_router)
+    v1.include_router(media_router)
+    return v1
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    configure_logging(settings)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        engine = create_engine(settings)
+        redis = Redis.from_url(str(settings.redis_url))
+        app.state.engine = engine
+        app.state.sessionmaker = create_sessionmaker(engine)
+        app.state.redis = redis
+        app.state.http = httpx.AsyncClient(timeout=5.0)
+        log.info("startup", env=settings.app_env.value)
+        try:
+            yield
+        finally:
+            await app.state.http.aclose()
+            await redis.aclose()
+            await engine.dispose()
+            log.info("shutdown")
+
+    app = FastAPI(
+        title="CrispAI API",
+        version="0.1.0",
+        description=(
+            "REST API for CrispAI: recipes, social features, cooking mode and administration."
+        ),
+        lifespan=lifespan,
+        docs_url="/docs" if settings.docs_enabled else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if settings.docs_enabled else None,
+    )
+    app.state.settings = settings
+    app.state.token_signer = TokenSigner(settings)
+    app.state.oauth_verifiers = build_verifiers(settings)
+    app.state.storage = build_storage(settings)
+
+    register_exception_handlers(app)
+
+    # Middleware runs outermost-last: RequestContext wraps everything so all logs carry the id.
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "If-Match",
+            "Idempotency-Key",
+            REQUEST_ID_HEADER,
+        ],
+        expose_headers=["ETag", "Location", REQUEST_ID_HEADER, "Retry-After"],
+    )
+    app.add_middleware(
+        BodySizeLimitMiddleware,
+        max_bytes=settings.max_request_body_bytes,
+        overrides=((f"{API_PREFIX}/media/local-upload/", settings.media_max_upload_bytes),),
+    )
+    app.add_middleware(SecurityHeadersMiddleware, hsts=settings.is_production)
+    app.add_middleware(RequestContextMiddleware)
+
+    app.include_router(health_router)
+    app.include_router(_build_v1_router())
+
+    if isinstance(app.state.storage, LocalStorage):
+        # Development only: in deployed environments a CDN serves the bucket.
+        app.state.storage.root.mkdir(parents=True, exist_ok=True)
+        app.mount("/media", StaticFiles(directory=app.state.storage.root), name="media")
+    return app

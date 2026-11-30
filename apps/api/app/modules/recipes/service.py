@@ -1,0 +1,693 @@
+"""Recipe use-cases: create, full-document replace (diffed by id), publish, archive,
+visibility, delete, read (with scaling), lists and revisions."""
+
+import re
+import unicodedata
+import uuid
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from datetime import datetime
+from decimal import Decimal
+from typing import Any
+
+from sqlalchemy import and_, func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.auth_deps import CurrentUser
+from app.core.clock import now
+from app.core.config import Settings
+from app.core.errors import (
+    FieldError,
+    NotFoundError,
+    PreconditionFailedError,
+    ValidationFailedError,
+)
+from app.core.ids import new_id
+from app.core.pagination import Page, decode_cursor, encode_cursor
+from app.modules.media.models import Media
+from app.modules.recipes import repository
+from app.modules.recipes.domain.quantities import format_number
+from app.modules.recipes.domain.scaling import scale_factor
+from app.modules.recipes.domain.units import UNITS_BY_CODE, MeasurementSystem
+from app.modules.recipes.models import (
+    IngredientSection,
+    ModerationState,
+    Recipe,
+    RecipeEquipment,
+    RecipeIngredient,
+    RecipeMedia,
+    RecipeRevision,
+    RecipeStatus,
+    RecipeStep,
+    StepSection,
+    StepTimer,
+    Visibility,
+)
+from app.modules.recipes.schemas import (
+    RecipeDocument,
+    RecipeIn,
+    RecipeSaveResult,
+    RecipeSummary,
+    Revision,
+    RevisionDetail,
+)
+from app.modules.recipes.serializers import RenderContext, to_document, to_summary_out
+from app.modules.taxonomy.models import Category, Cuisine, DietaryFlag, Tag
+from app.modules.users.models import User
+from app.modules.users.service import avatar_urls
+
+SNAPSHOT_SCHEMA_VERSION = 1
+MAX_SCALE_SERVINGS = Decimal(1000)
+
+Loc = list[str | int]
+
+
+def slugify(title: str) -> str:
+    ascii_text = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode()
+    slug = re.sub(r"[^a-z0-9]+", "-", ascii_text.lower()).strip("-")[:80].strip("-")
+    return slug or "recipe"
+
+
+def tag_slug(text: str) -> str:
+    return re.sub(r"\s+", "-", text.strip().casefold())[:30]
+
+
+def parse_if_match(value: str | None) -> int | None:
+    if value is None:
+        return None
+    cleaned = value.strip().removeprefix("W/").strip('"')
+    return int(cleaned) if cleaned.isdigit() else -1
+
+
+def etag(version: int) -> str:
+    return f'"{version}"'
+
+
+def can_view(recipe: Recipe, viewer: CurrentUser | None) -> bool:
+    if viewer is not None and (viewer.id == recipe.author_id or viewer.is_staff):
+        return True
+    return (
+        recipe.status is RecipeStatus.PUBLISHED
+        and recipe.visibility in (Visibility.PUBLIC, Visibility.UNLISTED)
+        and recipe.moderation_state is ModerationState.OK
+    )
+
+
+def _public_listing_filter() -> Any:
+    return and_(
+        Recipe.status == RecipeStatus.PUBLISHED,
+        Recipe.visibility == Visibility.PUBLIC,
+        Recipe.moderation_state == ModerationState.OK,
+        Recipe.deleted_at.is_(None),
+    )
+
+
+@dataclass
+class _Builder:
+    """Applies a RecipeIn onto a (new or loaded) Recipe, keeping child ids stable."""
+
+    session: AsyncSession
+    recipe: Recipe
+    author_id: uuid.UUID
+    errors: list[FieldError] = field(default_factory=list)
+    id_map: dict[str, uuid.UUID] = field(default_factory=dict)
+    _seen: set[str] = field(default_factory=set)
+
+    def error(self, loc: Loc, code: str, message: str) -> None:
+        self.errors.append(FieldError(loc=["body", *loc], code=code, message=message))
+
+    def _take[T](
+        self, client_id: uuid.UUID | str | None, existing: dict[uuid.UUID, T], loc: Loc, make: Any
+    ) -> T:
+        key = str(client_id) if client_id is not None else None
+        if key is not None:
+            if key in self._seen:
+                self.error(loc, "duplicate_id", "This id is used more than once.")
+            self._seen.add(key)
+        if isinstance(client_id, uuid.UUID):
+            if client_id in existing:
+                return existing[client_id]
+            self.error(loc, "unknown_id", "This id does not belong to this recipe.")
+        obj: T = make(id=new_id())
+        if isinstance(client_id, str):
+            self.id_map[client_id] = obj.id  # type: ignore[attr-defined]
+        return obj
+
+    async def apply(self, data: RecipeIn) -> None:
+        r = self.recipe
+        r.title = data.title
+        r.slug = slugify(data.title)
+        r.description = data.description or None
+        r.language = data.language
+        r.servings_amount = data.servings.amount
+        r.servings_unit = data.servings.unit
+        r.prep_minutes = data.times.prep_minutes
+        r.cook_minutes = data.times.cook_minutes
+        r.rest_minutes = data.times.rest_minutes
+        r.difficulty = data.difficulty
+        r.tips = data.tips or None
+        r.source_type = data.source.type
+        r.source_url = str(data.source.url) if data.source.url else None
+        r.source_name = data.source.name
+        r.visibility = data.visibility
+
+        await self._apply_taxonomy(data)
+        await self._apply_media(data)
+        items_by_key = self._apply_ingredients(data)
+        self._apply_steps(data, items_by_key)
+        r.equipment = [
+            RecipeEquipment(name=e.name, equipment_id=e.equipment_id, position=i)
+            for i, e in enumerate(data.equipment)
+        ]
+
+    async def _apply_taxonomy(self, data: RecipeIn) -> None:
+        r = self.recipe
+        r.cuisine_id = None
+        if data.cuisine_id is not None:
+            cuisine = await self.session.get(Cuisine, data.cuisine_id)
+            if cuisine is None or not cuisine.is_active:
+                self.error(["cuisine_id"], "unknown_cuisine", "Unknown cuisine.")
+            else:
+                r.cuisine_id = cuisine.id
+
+        categories = (
+            (
+                await self.session.execute(
+                    select(Category).where(
+                        Category.id.in_(data.category_ids), Category.is_active.is_(True)
+                    )
+                )
+            )
+            .scalars()
+            .all()
+            if data.category_ids
+            else []
+        )
+        found = {c.id for c in categories}
+        for i, cid in enumerate(data.category_ids):
+            if cid not in found:
+                self.error(["category_ids", i], "unknown_category", "Unknown category.")
+        r.categories = sorted(categories, key=lambda c: data.category_ids.index(c.id))
+
+        known_flags = set(
+            (
+                await self.session.execute(
+                    select(DietaryFlag.code).where(DietaryFlag.code.in_(data.dietary_flags))
+                )
+            ).scalars()
+        )
+        for i, code in enumerate(data.dietary_flags):
+            if code not in known_flags:
+                self.error(["dietary_flags", i], "unknown_dietary_flag", "Unknown dietary flag.")
+        r.dietary_flags = [c for c in data.dietary_flags if c in known_flags]
+
+        r.tags = await self._resolve_tags(data.tags)
+
+    async def _resolve_tags(self, texts: list[str]) -> list[Tag]:
+        wanted: dict[str, str] = {}
+        for text in texts:
+            slug = tag_slug(text)
+            if slug:
+                wanted.setdefault(slug, text.strip())
+        if not wanted:
+            return []
+        existing = {
+            t.slug.casefold(): t
+            for t in (
+                await self.session.execute(select(Tag).where(Tag.slug.in_(list(wanted))))
+            ).scalars()
+        }
+        tags: list[Tag] = []
+        for i, (slug, text) in enumerate(wanted.items()):
+            tag = existing.get(slug)
+            if tag is not None and tag.merged_into_id is not None:
+                tag = await self.session.get(Tag, tag.merged_into_id)
+            if tag is not None and tag.is_blocked:
+                self.error(["tags", i], "tag_blocked", "This tag is not allowed.")
+                continue
+            if tag is None:
+                tag = Tag(id=new_id(), slug=slug, name=text)
+                self.session.add(tag)
+            if tag not in tags:
+                tags.append(tag)
+        return tags
+
+    async def _apply_media(self, data: RecipeIn) -> None:
+        refs: list[tuple[Loc, uuid.UUID]] = []
+        if data.cover_media_id:
+            refs.append((["cover_media_id"], data.cover_media_id))
+        refs += [(["gallery_media_ids", i], m) for i, m in enumerate(data.gallery_media_ids)]
+        for si, section in enumerate(data.step_sections):
+            for ti, step in enumerate(section.steps):
+                if step.media_id:
+                    refs.append((["step_sections", si, "steps", ti, "media_id"], step.media_id))
+        ids = {m for _, m in refs}
+        owned = (
+            set(
+                (
+                    await self.session.execute(
+                        select(Media.id).where(Media.id.in_(ids), Media.owner_id == self.author_id)
+                    )
+                ).scalars()
+            )
+            if ids
+            else set()
+        )
+        for loc, media_id in refs:
+            if media_id not in owned:
+                self.error(loc, "unknown_media", "Upload the image before attaching it.")
+
+        r = self.recipe
+        r.cover_media_id = data.cover_media_id if data.cover_media_id in owned else None
+        current = {g.media_id: g for g in r.gallery}
+        gallery: list[RecipeMedia] = []
+        for position, media_id in enumerate(m for m in data.gallery_media_ids if m in owned):
+            row = current.get(media_id) or RecipeMedia(media_id=media_id)
+            row.position = position
+            gallery.append(row)
+        r.gallery = gallery
+
+    def _apply_ingredients(self, data: RecipeIn) -> dict[str, RecipeIngredient]:
+        r = self.recipe
+        sections = {s.id: s for s in r.ingredient_sections}
+        items = {i.id: i for s in r.ingredient_sections for i in s.items}
+        by_key: dict[str, RecipeIngredient] = {}
+        new_sections: list[IngredientSection] = []
+        for si, section_in in enumerate(data.ingredient_sections):
+            loc: Loc = ["ingredient_sections", si]
+            section = self._take(section_in.id, sections, [*loc, "id"], IngredientSection)
+            section.title = section_in.title or None
+            section.position = si
+            section_items: list[RecipeIngredient] = []
+            for ii, line in enumerate(section_in.items):
+                iloc: Loc = [*loc, "items", ii]
+                item = self._take(line.id, items, [*iloc, "id"], RecipeIngredient)
+                if line.unit_code is not None and line.unit_code not in UNITS_BY_CODE:
+                    self.error([*iloc, "unit_code"], "unknown_unit", "Unknown unit.")
+                item.position = ii
+                item.quantity_min = line.quantity.min if line.quantity else None
+                item.quantity_max = line.quantity.max if line.quantity else None
+                item.unit_code = line.unit_code if line.unit_code in UNITS_BY_CODE else None
+                item.unit_text = None if item.unit_code else line.unit_text
+                item.name = line.name
+                item.note = line.note or None
+                item.is_optional = line.optional
+                item.ingredient_id = line.ingredient_id
+                item.parse_confidence = line.parse_confidence
+                item.raw_text = line.raw_text or _compose_raw(line.model_dump())
+                section_items.append(item)
+                by_key[str(line.id) if line.id is not None else f"#{si}.{ii}"] = item
+                by_key[str(item.id)] = item
+            section.items = section_items
+            new_sections.append(section)
+        r.ingredient_sections = new_sections
+        return by_key
+
+    def _apply_steps(self, data: RecipeIn, items_by_key: dict[str, RecipeIngredient]) -> None:
+        r = self.recipe
+        sections = {s.id: s for s in r.step_sections}
+        steps = {st.id: st for s in r.step_sections for st in s.steps}
+        timers = {t.id: t for st in steps.values() for t in st.timers}
+        new_sections: list[StepSection] = []
+        for si, section_in in enumerate(data.step_sections):
+            loc: Loc = ["step_sections", si]
+            section = self._take(section_in.id, sections, [*loc, "id"], StepSection)
+            section.title = section_in.title or None
+            section.position = si
+            section_steps: list[RecipeStep] = []
+            for ti, step_in in enumerate(section_in.steps):
+                sloc: Loc = [*loc, "steps", ti]
+                step = self._take(step_in.id, steps, [*sloc, "id"], RecipeStep)
+                step.position = ti
+                step.text = step_in.text
+                step.media_id = step_in.media_id
+                step.temperature_c = step_in.temperature_c
+                step_timers: list[StepTimer] = []
+                for xi, timer_in in enumerate(step_in.timers):
+                    timer = self._take(timer_in.id, timers, [*sloc, "timers", xi, "id"], StepTimer)
+                    timer.position = xi
+                    timer.label = timer_in.label
+                    timer.duration_seconds = timer_in.duration_seconds
+                    step_timers.append(timer)
+                step.timers = step_timers
+                linked: list[RecipeIngredient] = []
+                for ri, ref in enumerate(step_in.ingredient_ids):
+                    item = items_by_key.get(str(ref))
+                    if item is None:
+                        self.error(
+                            [*sloc, "ingredient_ids", ri],
+                            "unknown_ingredient_ref",
+                            "This step links to an ingredient that is not in the recipe.",
+                        )
+                    elif item not in linked:
+                        linked.append(item)
+                step.ingredients = linked
+                section_steps.append(step)
+            section.steps = section_steps
+            new_sections.append(section)
+        r.step_sections = new_sections
+
+
+def _compose_raw(line: dict[str, Any]) -> str:
+    parts: list[str] = []
+    quantity = line.get("quantity")
+    if quantity:
+        low, high = quantity["min"], quantity.get("max")
+        text = format_number(low, fractions=False)
+        parts.append(text + (f"–{format_number(high, fractions=False)}" if high else ""))
+    if line.get("unit_code"):
+        parts.append(str(line["unit_code"]))
+    elif line.get("unit_text"):
+        parts.append(str(line["unit_text"]))
+    parts.append(str(line["name"]))
+    text = " ".join(parts)
+    return f"{text}, {line['note']}" if line.get("note") else text
+
+
+@dataclass
+class RecipeService:
+    session: AsyncSession
+    settings: Settings
+
+    # ── Writes ─────────────────────────────────────────────────────────────
+
+    async def create(self, viewer: CurrentUser, data: RecipeIn) -> RecipeSaveResult:
+        async with self.session.begin():
+            recipe = Recipe(id=new_id(), author_id=viewer.id, version=1)
+            recipe.ingredient_sections, recipe.step_sections = [], []
+            recipe.equipment, recipe.gallery, recipe.categories, recipe.tags = [], [], [], []
+            builder = _Builder(self.session, recipe, viewer.id)
+            await builder.apply(data)
+            if builder.errors:
+                raise ValidationFailedError(_count(builder.errors), errors=builder.errors)
+            self.session.add(recipe)
+            await self.session.flush()
+            return await self._save_result(recipe, viewer, builder.id_map)
+
+    async def replace(
+        self, viewer: CurrentUser, recipe_id: uuid.UUID, data: RecipeIn, if_match: int
+    ) -> RecipeSaveResult:
+        async with self.session.begin():
+            recipe = await self._editable(viewer, recipe_id, if_match)
+            builder = _Builder(self.session, recipe, recipe.author_id)
+            await builder.apply(data)
+            if builder.errors:
+                raise ValidationFailedError(_count(builder.errors), errors=builder.errors)
+            recipe.version += 1
+            await self.session.flush()
+            if recipe.status is RecipeStatus.PUBLISHED:
+                await self._refresh_author_count(recipe.author_id)
+            return await self._save_result(recipe, viewer, builder.id_map)
+
+    async def publish(
+        self, viewer: CurrentUser, recipe_id: uuid.UUID, if_match: int | None
+    ) -> RecipeDocument:
+        async with self.session.begin():
+            recipe = await self._editable(viewer, recipe_id, if_match)
+            problems: list[FieldError] = []
+            if not any(s.items for s in recipe.ingredient_sections):
+                problems.append(
+                    FieldError(
+                        loc=["ingredient_sections"],
+                        code="missing_ingredients",
+                        message="Add at least one ingredient.",
+                    )
+                )
+            if not any(s.steps for s in recipe.step_sections):
+                problems.append(
+                    FieldError(
+                        loc=["step_sections"],
+                        code="missing_steps",
+                        message="Add at least one step.",
+                    )
+                )
+            if problems:
+                raise ValidationFailedError("The recipe is not ready to publish.", errors=problems)
+
+            recipe.status = RecipeStatus.PUBLISHED
+            recipe.published_at = recipe.published_at or now()
+            recipe.version += 1
+            await self.session.flush()
+            author = await self._author(recipe)
+            snapshot = to_document(recipe, author, await self._ctx(recipe, viewer, can_edit=False))
+            self.session.add(
+                RecipeRevision(
+                    recipe_id=recipe.id,
+                    revision_number=await repository.next_revision_number(self.session, recipe.id),
+                    snapshot=snapshot.model_dump(mode="json"),
+                    schema_version=SNAPSHOT_SCHEMA_VERSION,
+                    created_by=viewer.id,
+                    created_at=now(),
+                )
+            )
+            await self._refresh_author_count(recipe.author_id)
+            return to_document(recipe, author, await self._ctx(recipe, viewer))
+
+    async def archive(
+        self, viewer: CurrentUser, recipe_id: uuid.UUID, if_match: int | None
+    ) -> RecipeDocument:
+        async with self.session.begin():
+            recipe = await self._editable(viewer, recipe_id, if_match)
+            recipe.status = RecipeStatus.ARCHIVED
+            recipe.version += 1
+            await self.session.flush()
+            await self._refresh_author_count(recipe.author_id)
+            return to_document(recipe, await self._author(recipe), await self._ctx(recipe, viewer))
+
+    async def set_visibility(
+        self,
+        viewer: CurrentUser,
+        recipe_id: uuid.UUID,
+        visibility: Visibility,
+        if_match: int | None,
+    ) -> RecipeDocument:
+        async with self.session.begin():
+            recipe = await self._editable(viewer, recipe_id, if_match)
+            recipe.visibility = visibility
+            recipe.version += 1
+            await self.session.flush()
+            await self._refresh_author_count(recipe.author_id)
+            return to_document(recipe, await self._author(recipe), await self._ctx(recipe, viewer))
+
+    async def delete(self, viewer: CurrentUser, recipe_id: uuid.UUID) -> None:
+        async with self.session.begin():
+            recipe = await self._editable(viewer, recipe_id, None)
+            recipe.deleted_at = now()
+            await self.session.flush()
+            await self._refresh_author_count(recipe.author_id)
+
+    # ── Reads ──────────────────────────────────────────────────────────────
+
+    async def get(
+        self,
+        viewer: CurrentUser | None,
+        recipe_id: uuid.UUID,
+        *,
+        servings: Decimal | None = None,
+        system: MeasurementSystem | None = None,
+    ) -> RecipeDocument:
+        recipe = await repository.load_aggregate(self.session, recipe_id)
+        if recipe is None or not can_view(recipe, viewer):
+            raise NotFoundError("Recipe not found.")
+        ctx = await self._ctx(recipe, viewer, servings=servings, system=system)
+        return to_document(recipe, await self._author(recipe), ctx)
+
+    async def list_by_author(
+        self, viewer: CurrentUser | None, handle: str, *, cursor: str | None, limit: int
+    ) -> Page[RecipeSummary]:
+        author = await self.session.scalar(
+            select(User).where(User.handle == handle.lower(), User.deleted_at.is_(None))
+        )
+        if author is None:
+            raise NotFoundError("User not found.")
+        query = select(Recipe).where(Recipe.author_id == author.id, _public_listing_filter())
+        if cursor:
+            c = decode_cursor(cursor)
+            at, rid = datetime.fromisoformat(c["at"]), uuid.UUID(c["id"])
+            query = query.where(
+                or_(Recipe.published_at < at, and_(Recipe.published_at == at, Recipe.id < rid))
+            )
+        rows = list(
+            (
+                await self.session.execute(
+                    query.order_by(Recipe.published_at.desc(), Recipe.id.desc()).limit(limit + 1)
+                )
+            ).scalars()
+        )
+        return await self._page(rows, limit, viewer, lambda r: {"at": r.published_at, "id": r.id})
+
+    async def list_mine(
+        self, viewer: CurrentUser, *, status: RecipeStatus | None, cursor: str | None, limit: int
+    ) -> Page[RecipeSummary]:
+        query = select(Recipe).where(Recipe.author_id == viewer.id, Recipe.deleted_at.is_(None))
+        if status is not None:
+            query = query.where(Recipe.status == status)
+        if cursor:
+            c = decode_cursor(cursor)
+            at, rid = datetime.fromisoformat(c["at"]), uuid.UUID(c["id"])
+            query = query.where(
+                or_(Recipe.updated_at < at, and_(Recipe.updated_at == at, Recipe.id < rid))
+            )
+        rows = list(
+            (
+                await self.session.execute(
+                    query.order_by(Recipe.updated_at.desc(), Recipe.id.desc()).limit(limit + 1)
+                )
+            ).scalars()
+        )
+        return await self._page(rows, limit, viewer, lambda r: {"at": r.updated_at, "id": r.id})
+
+    async def revisions(self, viewer: CurrentUser, recipe_id: uuid.UUID) -> list[Revision]:
+        await self._owned(viewer, recipe_id)
+        rows = (
+            await self.session.execute(
+                select(RecipeRevision)
+                .where(RecipeRevision.recipe_id == recipe_id)
+                .order_by(RecipeRevision.revision_number.desc())
+            )
+        ).scalars()
+        return [Revision(revision_number=r.revision_number, created_at=r.created_at) for r in rows]
+
+    async def revision(
+        self, viewer: CurrentUser, recipe_id: uuid.UUID, number: int
+    ) -> RevisionDetail:
+        await self._owned(viewer, recipe_id)
+        row = await self.session.scalar(
+            select(RecipeRevision).where(
+                RecipeRevision.recipe_id == recipe_id, RecipeRevision.revision_number == number
+            )
+        )
+        if row is None:
+            raise NotFoundError("Revision not found.")
+        return RevisionDetail(
+            revision_number=row.revision_number,
+            created_at=row.created_at,
+            snapshot=RecipeDocument.model_validate(row.snapshot),
+        )
+
+    # ── Internals ──────────────────────────────────────────────────────────
+
+    async def _owned(self, viewer: CurrentUser, recipe_id: uuid.UUID) -> Recipe:
+        recipe = await self.session.scalar(
+            select(Recipe).where(Recipe.id == recipe_id, Recipe.deleted_at.is_(None))
+        )
+        if recipe is None or recipe.author_id != viewer.id:
+            raise NotFoundError("Recipe not found.")
+        return recipe
+
+    async def _editable(
+        self, viewer: CurrentUser, recipe_id: uuid.UUID, if_match: int | None
+    ) -> Recipe:
+        recipe = await repository.load_aggregate(self.session, recipe_id, for_update=True)
+        # Only the author edits; others get 404 so private recipes stay invisible.
+        if recipe is None or recipe.author_id != viewer.id:
+            raise NotFoundError("Recipe not found.")
+        if if_match is not None and if_match != recipe.version:
+            raise PreconditionFailedError(
+                "The recipe was changed elsewhere. Reload it and try again.",
+                code="version_conflict",
+                extra={"current_version": recipe.version},
+            )
+        return recipe
+
+    async def _author(self, recipe: Recipe) -> User:
+        author = await self.session.get(User, recipe.author_id)
+        if author is None:  # pragma: no cover - FK guarantees it
+            raise NotFoundError("Recipe not found.")
+        return author
+
+    async def _ctx(
+        self,
+        recipe: Recipe,
+        viewer: CurrentUser | None,
+        *,
+        can_edit: bool | None = None,
+        servings: Decimal | None = None,
+        system: MeasurementSystem | None = None,
+    ) -> RenderContext:
+        media_ids = {recipe.cover_media_id, *(g.media_id for g in recipe.gallery)}
+        media_ids |= {st.media_id for s in recipe.step_sections for st in s.steps}
+        media_ids.discard(None)
+        media = await self._media(media_ids)  # type: ignore[arg-type]
+        cuisine = await self.session.get(Cuisine, recipe.cuisine_id) if recipe.cuisine_id else None
+        author = await self._author(recipe)
+        factor = None
+        if servings is not None:
+            factor = scale_factor(recipe.servings_amount, min(servings, MAX_SCALE_SERVINGS))
+        return RenderContext(
+            settings=self.settings,
+            locale=viewer.locale if viewer else recipe.language,
+            content_locale=recipe.language,
+            media=media,
+            cuisine=cuisine,
+            can_edit=can_edit
+            if can_edit is not None
+            else bool(viewer and viewer.id == recipe.author_id),
+            scale_factor=factor,
+            scale_servings=servings,
+            system=system,
+            avatars=await avatar_urls(self.session, self.settings, [author]),
+        )
+
+    async def _media(self, ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, Media]:
+        wanted = list(ids)
+        if not wanted:
+            return {}
+        rows = (await self.session.execute(select(Media).where(Media.id.in_(wanted)))).scalars()
+        return {m.id: m for m in rows}
+
+    async def _save_result(
+        self, recipe: Recipe, viewer: CurrentUser, id_map: dict[str, uuid.UUID]
+    ) -> RecipeSaveResult:
+        # Reload so collection ordering and server defaults reflect the database.
+        await self.session.refresh(recipe, ["created_at", "updated_at"])
+        document = to_document(recipe, await self._author(recipe), await self._ctx(recipe, viewer))
+        return RecipeSaveResult(**document.model_dump(), id_map=id_map)
+
+    async def _page(
+        self,
+        rows: list[Recipe],
+        limit: int,
+        viewer: CurrentUser | None,
+        key: Any,
+    ) -> Page[RecipeSummary]:
+        has_more = len(rows) > limit
+        rows = rows[:limit]
+        authors = (
+            {
+                u.id: u
+                for u in (
+                    await self.session.execute(
+                        select(User).where(User.id.in_({r.author_id for r in rows}))
+                    )
+                ).scalars()
+            }
+            if rows
+            else {}
+        )
+        media = await self._media(r.cover_media_id for r in rows if r.cover_media_id)
+        ctx = RenderContext(
+            settings=self.settings,
+            locale=viewer.locale if viewer else "he",
+            content_locale="he",  # summaries contain no ingredient lines
+            media=media,
+            avatars=await avatar_urls(self.session, self.settings, authors.values()),
+        )
+        items = [to_summary_out(r, authors[r.author_id], ctx) for r in rows]
+        next_cursor = encode_cursor(key(rows[-1])) if has_more and rows else None
+        return Page[RecipeSummary](items=items, next_cursor=next_cursor)
+
+    async def _refresh_author_count(self, author_id: uuid.UUID) -> None:
+        count = await self.session.scalar(
+            select(func.count())
+            .select_from(Recipe)
+            .where(Recipe.author_id == author_id, _public_listing_filter())
+        )
+        author = await self.session.get(User, author_id)
+        if author is not None:
+            author.recipe_count = int(count or 0)
+
+
+def _count(errors: list[FieldError]) -> str:
+    n = len(errors)
+    return f"{n} field{'s are' if n != 1 else ' is'} invalid."

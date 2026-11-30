@@ -1,0 +1,89 @@
+[project]
+name = "crispai-api"
+version = "0.1.0"
+description = "CrispAI REST API"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi[standard]>=0.165",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.6",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30",
+    "alembic>=1.14",
+    "structlog>=24.4",
+    "redis>=5.2",
+    "typer>=0.15",
+    "argon2-cffi>=23.1",
+    "pyjwt[crypto]>=2.10",
+    "pillow>=11.0",
+    "boto3>=1.35",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "pytest-cov>=6.0",
+    "httpx>=0.28",
+    "ruff>=0.8",
+    "mypy>=1.14",
+    "boto3-stubs[s3]>=1.35",
+]
+
+[tool.uv]
+package = false
+
+# ── ruff ────────────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "RUF", "ASYNC", "S", "PT", "DTZ", "T20", "ERA"]
+ignore = [
+    "B008", # FastAPI dependencies in defaults (Depends) are idiomatic
+    "RUF001", # Hebrew text is product content: its letters are not confusables
+    "RUF003",
+]
+# En dashes are real data in recipes ("2–3 cups").
+allowed-confusables = ["–", "ו"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "N817", "ERA001", "E501"]  # long literal tables
+"migrations/**" = ["ERA"]
+"app/seed/recipes.py" = ["E501"]  # recipe text data
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+# ── mypy ────────────────────────────────────────────────
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# ── pytest ──────────────────────────────────────────────
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+concurrency = ["greenlet", "thread"]  # SQLAlchemy's async layer runs code in greenlets
+
+[tool.coverage.report]
+skip_empty = true
+show_missing = true

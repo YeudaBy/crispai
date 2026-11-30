@@ -1,19 +1,18 @@
 # AGENTS.md: `apps/api`
 
-FastAPI + Pydantic v2 REST API and Celery worker. Read the [root AGENTS.md](../../AGENTS.md) first.
+FastAPI + Pydantic v2 REST API and its background worker. Read the [root AGENTS.md](../../AGENTS.md) first.
 
 ## Stack
-Python 3.13 · uv · FastAPI · Pydantic v2 + pydantic-settings · SQLAlchemy 2.0 async (asyncpg) · Alembic · Celery + Valkey · structlog · OpenTelemetry · pytest.
+Python 3.13 · uv · FastAPI · Pydantic v2 + pydantic-settings · SQLAlchemy 2.0 async (asyncpg) · Alembic · Valkey (cache, rate limits) · outbox worker · Pillow · structlog · OpenTelemetry · pytest.
 
 ## Commands (run from `apps/api`)
 ```bash
 uv sync                                   # install
-uv run fastapi dev app/main.py            # dev server :8000
-uv run celery -A app.worker worker -l info
+uv run fastapi dev app/asgi.py            # dev server :8000
 uv run alembic revision --autogenerate -m "add_x"   # then REVIEW the file
 uv run alembic upgrade head
 uv run ruff check . && uv run ruff format --check .
-uv run mypy app
+uv run mypy app tests
 uv run pytest -x                          # needs `make infra-up` (or testcontainers)
 uv run python -m app.cli export-openapi   # writes openapi.json
 ```
@@ -29,7 +28,9 @@ See [docs/architecture.md §2](../../docs/architecture.md#2-api-service-appsapi)
 - Every route sets `operation_id="<module>_<action>"`, `response_model`, `responses` (errors) and `tags`. Never rename an operation id casually, because the generated client method names come from it.
 - Every route declares exactly one auth dependency (`public`, `optional_user`, `current_user`, `verified_user`, `require_staff(...)`). A test enforces this.
 - Admin routes write to `audit_logs` through `audit.record(...)`. No exceptions.
-- Enqueue jobs through the outbox (`outbox.enqueue(...)`) inside the transaction. Never call `.delay()` directly from a request.
+- Enqueue background work with `app.modules.jobs.outbox.enqueue(session, "<task>", {...})` inside the transaction. Handlers are registered with `@job("<task>")` in the module's `jobs.py` and must be idempotent. Import new `jobs` modules in `app/worker.py` and `tests/conftest.py`.
+- Relationships on the recipe aggregate use `lazy="raise"`. Load them explicitly with `repository.aggregate_query()`.
+- Every error raised to clients needs a stable `code`, e.g. `ConflictError("...", code="handle_taken")`.
 - Use `app.core.ids.new_id()` (UUIDv7) for ids and `app.core.clock.now()` for time.
 - After changing any schema or route, run `make gen-clients` from the repo root and commit the results.
 

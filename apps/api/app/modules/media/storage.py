@@ -1,0 +1,161 @@
+"""Object storage behind one interface. Clients upload directly to the returned URL; bytes
+never pass through the API in deployed environments (local dev uses a signed API route)."""
+
+import asyncio
+import hashlib
+import hmac
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import TYPE_CHECKING, Protocol
+
+from app.core.config import Settings
+
+if TYPE_CHECKING:
+    from mypy_boto3_s3 import S3Client
+
+
+@dataclass(frozen=True, slots=True)
+class UploadTarget:
+    method: str
+    url: str
+    headers: dict[str, str] = field(default_factory=dict)
+
+
+class ObjectNotFoundError(Exception):
+    pass
+
+
+class Storage(Protocol):
+    def upload_target(
+        self, key: str, *, content_type: str, size: int, expires_in: int
+    ) -> UploadTarget: ...
+    async def read(self, key: str) -> bytes: ...
+    async def write(self, key: str, data: bytes, *, content_type: str) -> None: ...
+    async def size(self, key: str) -> int | None: ...
+    async def delete(self, key: str) -> None: ...
+
+
+# ── Local filesystem (development, tests) ──────────────────────────────────
+
+
+def sign_local_upload(secret: str, key: str, expires: int, content_type: str, size: int) -> str:
+    message = f"{key}\n{expires}\n{content_type}\n{size}".encode()
+    return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+
+
+class LocalStorage:
+    def __init__(self, settings: Settings) -> None:
+        self.root = settings.storage_local_path.resolve()
+        self._secret = settings.storage_local_signing_key.get_secret_value()
+        self._api_base = settings.api_base_url.rstrip("/")
+
+    def _path(self, key: str) -> Path:
+        path = (self.root / key).resolve()
+        if not path.is_relative_to(self.root):
+            raise ValueError("invalid storage key")
+        return path
+
+    def verify_upload(self, key: str, expires: int, content_type: str, size: int, sig: str) -> bool:
+        expected = sign_local_upload(self._secret, key, expires, content_type, size)
+        return expires >= int(time.time()) and hmac.compare_digest(expected, sig)
+
+    def upload_target(
+        self, key: str, *, content_type: str, size: int, expires_in: int
+    ) -> UploadTarget:
+        expires = int(time.time()) + expires_in
+        sig = sign_local_upload(self._secret, key, expires, content_type, size)
+        return UploadTarget(
+            method="PUT",
+            url=f"{self._api_base}/v1/media/local-upload/{key}?expires={expires}&size={size}&sig={sig}",
+            headers={"Content-Type": content_type},
+        )
+
+    async def read(self, key: str) -> bytes:
+        path = self._path(key)
+        if not path.exists():
+            raise ObjectNotFoundError(key)
+        return await asyncio.to_thread(path.read_bytes)
+
+    async def write(self, key: str, data: bytes, *, content_type: str) -> None:
+        path = self._path(key)
+
+        def _write() -> None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+
+        await asyncio.to_thread(_write)
+
+    async def size(self, key: str) -> int | None:
+        path = self._path(key)
+        return path.stat().st_size if path.exists() else None
+
+    async def delete(self, key: str) -> None:
+        self._path(key).unlink(missing_ok=True)
+
+
+# ── S3 / R2 ────────────────────────────────────────────────────────────────
+
+
+class S3Storage:
+    def __init__(self, settings: Settings, client: "S3Client | None" = None) -> None:
+        if not settings.s3_bucket:
+            raise RuntimeError("S3_BUCKET is required for the s3 storage backend")
+        import boto3
+
+        self.bucket = settings.s3_bucket
+        self._client: S3Client = client or boto3.client(
+            "s3", region_name=settings.s3_region, endpoint_url=settings.s3_endpoint_url
+        )
+
+    def upload_target(
+        self, key: str, *, content_type: str, size: int, expires_in: int
+    ) -> UploadTarget:
+        url = self._client.generate_presigned_url(
+            "put_object",
+            Params={
+                "Bucket": self.bucket,
+                "Key": key,
+                "ContentType": content_type,
+                "ContentLength": size,
+            },
+            ExpiresIn=expires_in,
+        )
+        return UploadTarget(method="PUT", url=url, headers={"Content-Type": content_type})
+
+    async def read(self, key: str) -> bytes:
+        def _read() -> bytes:
+            try:
+                return self._client.get_object(Bucket=self.bucket, Key=key)["Body"].read()
+            except self._client.exceptions.NoSuchKey as exc:
+                raise ObjectNotFoundError(key) from exc
+
+        return await asyncio.to_thread(_read)
+
+    async def write(self, key: str, data: bytes, *, content_type: str) -> None:
+        await asyncio.to_thread(
+            self._client.put_object,
+            Bucket=self.bucket,
+            Key=key,
+            Body=data,
+            ContentType=content_type,
+            CacheControl="public, max-age=31536000, immutable",
+        )
+
+    async def size(self, key: str) -> int | None:
+        def _head() -> int | None:
+            try:
+                return int(self._client.head_object(Bucket=self.bucket, Key=key)["ContentLength"])
+            except self._client.exceptions.ClientError:
+                return None
+
+        return await asyncio.to_thread(_head)
+
+    async def delete(self, key: str) -> None:
+        await asyncio.to_thread(self._client.delete_object, Bucket=self.bucket, Key=key)
+
+
+def build_storage(settings: Settings) -> Storage:
+    if settings.storage_backend == "s3":
+        return S3Storage(settings)
+    return LocalStorage(settings)

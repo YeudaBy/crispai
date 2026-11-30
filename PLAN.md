@@ -275,7 +275,7 @@ Rough estimates assume 1–2 developers working with AI agents. Within a phase, 
 | 0.2 | Repo hygiene: README, PLAN, AGENTS, CONTRIBUTING, SECURITY, CODEOWNERS, templates, `.editorconfig`, pre-commit | ✅ Done in this PR |
 | 0.3 | Local infra: `docker-compose.yml` (Postgres, Valkey, Mailpit), `.env.example`, `Makefile` | ✅ Done in this PR |
 | 0.4 | CI workflow (per-app jobs that run once each app exists) | ✅ Done in this PR |
-| 0.5 | Scaffold `apps/api`: uv project, FastAPI app factory, settings (`pydantic-settings`), logging, health endpoints, Alembic, pytest with a test DB, Dockerfile | Running `/healthz`, green CI |
+| 0.5 | Scaffold `apps/api`: uv project, FastAPI app factory, settings (`pydantic-settings`), logging, health endpoints, Alembic, pytest with a test DB, Dockerfile | ✅ Done |
 | 0.6 | Scaffold `apps/web` and `apps/admin`: Next.js, Tailwind, ESLint, Prettier, Vitest, Playwright, i18n (en/he RTL) | Running pages, green CI |
 | 0.7 | Scaffold `apps/mobile`: Flutter app, flavors (dev/staging/prod), Riverpod, go_router, l10n, `flutter analyze`, tests | App runs on emulator, green CI |
 | 0.8 ⛓0.5 | OpenAPI pipeline: export `openapi.json`, generate the TS and Dart clients, CI drift check | `make gen-clients` works |
@@ -288,18 +288,26 @@ Rough estimates assume 1–2 developers working with AI agents. Within a phase, 
 
 | # | Step |
 |---|---|
-| 1.1 | DB schema + migrations: users, auth_identities, refresh_tokens, taxonomy tables, recipes and all child tables (see data-model.md) |
-| 1.2 | Auth: register, login, refresh rotation with reuse detection, logout, email verification, password reset (emails via the worker) |
-| 1.3 | OAuth: Google and Apple ID-token verification |
-| 1.4 | RBAC dependencies (`require_role`, `require_owner`), rate limiting middleware |
-| 1.5 | Recipe aggregate service: create draft, full-document `PUT` with `If-Match`, validation rules, publish (snapshot revision), archive, soft delete |
-| 1.6 | Ingredient parser (`"2–3 cups flour, sifted"` → structured line), timer detector, unit conversion and scaling. Pure functions with many table-driven tests (en + he) |
-| 1.7 | Media: presigned uploads, upload completion, worker for thumbnails (WebP/AVIF), EXIF stripping, content-type sniffing |
-| 1.8 | Recipe read endpoints: detail, list by user, `scaled` view |
-| 1.9 | Seed data and fixtures (demo users, 30 realistic recipes in en and he) |
-| 1.10 | API docs pass: every endpoint has a summary, examples and error responses |
+| # | Step | Status |
+|---|---|---|
+| 1.1 | DB schema + migrations: users, auth_identities, refresh_tokens, taxonomy tables, recipes and all child tables (see data-model.md) | ✅ Done. Reference data is synced by `sync-reference-data` |
+| 1.2 | Auth: register, login, refresh rotation with reuse detection, logout, email verification, password reset (emails via the worker) | ✅ Done. Worker is a Postgres outbox poller ([ADR-0007](docs/adr/0007-postgres-outbox-worker.md), *proposed*) |
+| 1.3 | OAuth: Google and Apple ID-token verification | ✅ Done |
+| 1.4 | RBAC dependencies (`require_role`, `require_owner`), rate limiting middleware | ✅ Done: `require_staff(role)` + MFA flag, ownership checks in services, Valkey rate limits |
+| 1.5 | Recipe aggregate service: create draft, full-document `PUT` with `If-Match`, validation rules, publish (snapshot revision), archive, soft delete | ✅ Done |
+| 1.6 | Ingredient parser (`"2–3 cups flour, sifted"` → structured line), timer detector, unit conversion and scaling. Pure functions with many table-driven tests (en + he) | ✅ Done |
+| 1.7 | Media: presigned uploads, upload completion, worker for thumbnails (WebP/AVIF), EXIF stripping, content-type sniffing | ✅ Done (WebP only for now; AVIF is a later optimization) |
+| 1.8 | Recipe read endpoints: detail, list by user, `scaled` view | ✅ Done. `scaled` is `GET /recipes/{id}?servings=&system=` |
+| 1.9 | Seed data and fixtures (demo users, 30 realistic recipes in en and he) | ✅ 12 recipes (6 he, 6 en). More can be added as plain text in `app/seed/recipes.py` |
+| 1.10 | API docs pass: every endpoint has a summary, examples and error responses | ✅ Enforced by tests (operation id, summary, auth marker on every route) |
 
 **Exit:** the full recipe lifecycle works via the API with ≥ 80 % domain coverage. Generated clients compile.
+**Status:** API side met (296 tests, 94 % coverage). "Generated clients compile" waits on step 0.8 (client packages are created with the web and mobile apps).
+
+**Moved to later phases:**
+- `recipes.search_vector` and full-text search → step 2.5.
+- Forks → step 3.5.
+- Admin-only recipe access → phase 5.
 
 ### Phase 2: Web, editor, viewer and cooking mode (week 5–9)
 

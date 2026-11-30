@@ -72,8 +72,8 @@ jobs:
         ports: ["6379:6379"]
     env:
       APP_ENV: test
-      DATABASE_URL: postgresql+asyncpg://crispai:crispai@localhost:5432/crispai_test
-      REDIS_URL: redis://localhost:6379/0
+      TEST_DATABASE_URL: postgresql+asyncpg://crispai:crispai@localhost:5432/crispai_test
+      TEST_REDIS_URL: redis://localhost:6379/15
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -81,13 +81,16 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      - run: uv run mypy app
+      - run: uv run mypy app tests
       - run: uv run pytest --cov=app --cov-report=xml
       - name: OpenAPI drift check
         run: |
           uv run python -m app.cli export-openapi --out openapi.json
           git diff --exit-code -- openapi.json || (echo "::error::openapi.json is stale. Run 'make gen-clients' and commit." && exit 1)
-      - run: uvx pip-audit --strict
+      - name: Dependency audit
+        run: |
+          uv export --no-dev --no-hashes --no-emit-project -q > /tmp/requirements.txt
+          uvx pip-audit --strict -r /tmp/requirements.txt
 
   ts:
     needs: detect

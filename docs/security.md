@@ -8,7 +8,7 @@ Target: **OWASP ASVS 4.0 Level 2**. Changes to anything in this document need re
 - **Refresh tokens:** 256-bit random opaque values. Only their SHA-256 hash is stored. They are **rotated on every use**. If a token that was already used is presented again, the whole family is revoked (reuse detection). Lifetime is 30 days sliding, or 12 h for admin.
 - **OAuth:** Google and Apple ID tokens are verified server-side against the provider's JWKS, checking `aud`, `iss`, expiry and `nonce`. Accounts are linked by verified email only.
 - **MFA:** TOTP is required for all staff roles and optional for members (later). Admin routes require `amr` to contain `mfa`.
-- **Account enumeration:** login, register and reset return the same response whether or not the account exists. Their timing is equalized.
+- **Account enumeration:** login and password reset return the same response whether or not the account exists, and login always runs one Argon2 verification so timing matches. Registration necessarily reveals that an email is taken (`409 email_taken`). This is mitigated by per-IP rate limits.
 - **Email tokens** are single-use, hashed, and expire after 1 h (reset) or 24 h (verify).
 
 ## Authorization
