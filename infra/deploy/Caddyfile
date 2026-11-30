@@ -1,6 +1,10 @@
 {
 	# The host's port 80 belongs to nginx, which redirects plain HTTP itself.
 	auto_https disable_redirects
+	# No HTTP/3: Caddy would advertise h3 on :443, and UDP 8443 is not published.
+	servers {
+		protocols h1 h2
+	}
 }
 
 {$SITE_HOST} {
