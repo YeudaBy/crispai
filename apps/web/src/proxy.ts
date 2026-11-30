@@ -1,0 +1,37 @@
+import { type NextRequest, NextResponse } from "next/server";
+
+import { ACCESS_COOKIE, REFRESH_COOKIE, clearSession, writeSession } from "@/lib/session/cookies";
+import { refreshSession } from "@/lib/session/refresh";
+
+/**
+ * Keeps the session alive (ADR-0008): when the short-lived access cookie has expired but the
+ * refresh cookie is still there, rotate the pair before the page or API proxy runs, so every
+ * Server Component and `/api/v1` call in this request sees a valid access token.
+ */
+export async function proxy(request: NextRequest) {
+  const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
+  if (request.cookies.has(ACCESS_COOKIE) || !refreshToken) return NextResponse.next();
+
+  const outcome = await refreshSession(refreshToken);
+  if (outcome.ok) {
+    request.cookies.set(ACCESS_COOKIE, outcome.result.access_token);
+    request.cookies.set(REFRESH_COOKIE, outcome.result.refresh_token);
+    const response = NextResponse.next({ request: { headers: request.headers } });
+    writeSession(response.cookies, outcome.result);
+    return response;
+  }
+  // 401/403: the session is over (expired, revoked, reused, suspended). Anything else
+  // (API down, rate limited) keeps the cookie so a later request can try again.
+  if (outcome.status !== 401 && outcome.status !== 403) return NextResponse.next();
+  request.cookies.delete(REFRESH_COOKIE);
+  const response = NextResponse.next({ request: { headers: request.headers } });
+  clearSession(response.cookies);
+  return response;
+}
+
+export const config = {
+  // Everything except build assets and static files.
+  matcher: [
+    "/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:png|jpg|jpeg|svg|webp|ico|txt|xml)$).*)",
+  ],
+};

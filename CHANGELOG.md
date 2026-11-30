@@ -4,6 +4,7 @@ All notable changes to this project are documented here. Entries are generated f
 
 ## [Unreleased]
 ### Added
+- Web accounts (PLAN 2.1): sign up, sign in, sign out, forgot/reset password, email verification, settings (display name, units). Sessions use httpOnly cookies and a same-origin API proxy (ADR-0008, proposed). Signed-in readers see recipes in their own units.
 - Monorepo foundation: README, PLAN, AGENTS, architecture and product docs, ADRs 0001–0006, conventions, security and operations docs.
 - Local infrastructure (`docker-compose.yml`), `Makefile`, `.env.example`, pre-commit, CI workflow, GitHub templates.
 - API scaffold (`apps/api`): FastAPI app factory, typed settings, structured JSON logging, RFC 9457 Problem Details errors, request-id / security-header / body-limit middleware, async SQLAlchemy + Alembic (extensions migration), `/healthz` + `/readyz`, CLI with `export-openapi`, committed `openapi.json`, Dockerfile, test suite against real Postgres.

@@ -16,6 +16,8 @@ export type IngredientLine = Schemas["IngredientLine"];
 export type Step = Schemas["Step"];
 export type Timer = Schemas["Timer"];
 export type MeasurementSystem = Schemas["MeasurementSystem"];
+export type AuthResult = Schemas["AuthResult"];
+export type Me = Schemas["Me"];
 
 export type ApiClient = Client<paths>;
 
