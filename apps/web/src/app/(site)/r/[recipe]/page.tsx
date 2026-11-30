@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 import { getRecipe } from "@/features/recipe/data";
 import { DietBadges } from "@/features/recipe/diet-badges";
@@ -9,30 +9,28 @@ import { recipeJsonLd, serializeJsonLd } from "@/features/recipe/jsonld";
 import { MetaRow } from "@/features/recipe/meta-row";
 import { parseRecipeParam, recipePath } from "@/features/recipe/params";
 import { RecipeBody } from "@/features/recipe/recipe-body";
-import { Link } from "@/i18n/navigation";
+import Link from "next/link";
+
+import { textDirection } from "@/lib/direction";
 import { SITE_URL } from "@/lib/env";
 
-type Props = { params: Promise<{ locale: string; recipe: string }> };
+type Props = { params: Promise<{ recipe: string }> };
 
 async function load(params: Props["params"]) {
-  const { locale, recipe: param } = await params;
+  const { recipe: param } = await params;
   const parsed = parseRecipeParam(param);
   if (!parsed) notFound();
-  const recipe = await getRecipe(locale, parsed.id);
+  const recipe = await getRecipe(parsed.id);
   if (!recipe) notFound();
-  return { locale, recipe, slug: parsed.slug };
+  return { recipe, slug: parsed.slug };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, recipe } = await load(params);
-  const path = recipePath(recipe);
+  const { recipe } = await load(params);
   return {
     title: recipe.title,
     ...(recipe.description ? { description: recipe.description } : {}),
-    alternates: {
-      canonical: `/${locale}${path}`,
-      languages: { he: `/he${path}`, en: `/en${path}` },
-    },
+    alternates: { canonical: recipePath(recipe) },
     openGraph: {
       type: "article",
       title: recipe.title,
@@ -43,14 +41,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function RecipePage({ params }: Props) {
-  const { locale, recipe, slug } = await load(params);
-  setRequestLocale(locale);
-  if (slug !== recipe.slug) permanentRedirect(`/${locale}${recipePath(recipe)}`);
+  const { recipe, slug } = await load(params);
+  if (slug !== recipe.slug) permanentRedirect(recipePath(recipe));
   const t = await getTranslations("recipe");
-  const url = `${SITE_URL}/${locale}${recipePath(recipe)}`;
+  const url = `${SITE_URL}${recipePath(recipe)}`;
 
+  // The page UI is Hebrew; the recipe itself keeps its own language and direction.
   return (
-    <article lang={recipe.language} dir={recipe.language === "he" ? "rtl" : "ltr"}>
+    <article lang={recipe.language} dir={textDirection(recipe.language)}>
       <script
         type="application/ld+json"
         // Serialized safely: serializeJsonLd escapes "<" so the data cannot close the tag.

@@ -5,9 +5,7 @@
   },
   "nav": {
     "home": "בית",
-    "skipToContent": "דילוג לתוכן",
-    "language": "שפה",
-    "switchTo": "English"
+    "skipToContent": "דילוג לתוכן"
   },
   "home": {
     "title": "מתכונים שבאמת מבשלים מהם",
@@ -21,9 +19,6 @@
     "servingsCount": "{count, plural, one {מנה אחת} other {# מנות}}",
     "decreaseServings": "פחות מנות",
     "increaseServings": "יותר מנות",
-    "units": "יחידות מידה",
-    "metric": "מטרי",
-    "imperial": "אימפריאלי",
     "prep": "הכנה",
     "cook": "בישול",
     "total": "סה״כ",

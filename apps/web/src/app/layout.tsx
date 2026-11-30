@@ -1,26 +1,16 @@
-import "../globals.css";
+import "./globals.css";
 
 import type { Metadata, Viewport } from "next";
-import { notFound } from "next/navigation";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { Providers } from "@/components/providers";
-import { direction, routing } from "@/i18n/routing";
+import { UI_LOCALE } from "@/lib/direction";
 import { SITE_URL } from "@/lib/env";
 
-export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
-}
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "meta" });
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: t("siteName"), template: `%s · ${t("siteName")}` },
@@ -35,20 +25,10 @@ export const viewport: Viewport = {
   ],
 };
 
-export default async function LocaleLayout({
-  children,
-  params,
-}: {
-  children: ReactNode;
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  if (!hasLocale(routing.locales, locale)) notFound();
-  setRequestLocale(locale);
-  const t = await getTranslations({ locale, namespace: "nav" });
-
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const t = await getTranslations("nav");
   return (
-    <html lang={locale} dir={direction(locale)}>
+    <html lang={UI_LOCALE} dir="rtl">
       <body className="min-h-dvh antialiased">
         <a
           href="#content"

@@ -1,21 +1,21 @@
 import { ApiError, unwrap } from "@crispai/api-client";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import { recipePath } from "@/features/recipe/params";
-import { Link } from "@/i18n/navigation";
 import { serverApi } from "@/lib/api/server";
 
-type Props = { params: Promise<{ locale: string; handle: string }> };
+type Props = { params: Promise<{ handle: string }> };
 
 /** Public profile at `/@handle` (product-spec §1). */
 async function load(params: Props["params"]) {
-  const { locale, handle: raw } = await params;
+  const { handle: raw } = await params;
   const decoded = decodeURIComponent(raw);
   if (!decoded.startsWith("@")) notFound();
   const handle = decoded.slice(1);
-  const api = serverApi(locale);
+  const api = serverApi();
   try {
     const [profile, recipes] = await Promise.all([
       api.GET("/v1/users/{handle}", { params: { path: { handle } } }).then(unwrap),
@@ -23,7 +23,7 @@ async function load(params: Props["params"]) {
         .GET("/v1/users/{handle}/recipes", { params: { path: { handle }, query: { limit: 50 } } })
         .then(unwrap),
     ]);
-    return { locale, profile, recipes };
+    return { profile, recipes };
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
@@ -39,8 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProfilePage({ params }: Props) {
-  const { locale, profile, recipes } = await load(params);
-  setRequestLocale(locale);
+  const { profile, recipes } = await load(params);
   const t = await getTranslations("home");
   return (
     <div className="flex flex-col gap-8">
@@ -61,9 +60,13 @@ export default async function ProfilePage({ params }: Props) {
                 href={recipePath(recipe)}
                 className="flex h-full flex-col gap-2 rounded-card border border-line bg-surface p-5 hover:border-accent"
               >
-                <span className="text-xl font-bold">{recipe.title}</span>
+                <span className="text-xl font-bold" dir="auto">
+                  {recipe.title}
+                </span>
                 {recipe.description && (
-                  <span className="line-clamp-2 text-ink-muted">{recipe.description}</span>
+                  <span className="line-clamp-2 text-ink-muted" dir="auto">
+                    {recipe.description}
+                  </span>
                 )}
               </Link>
             </li>

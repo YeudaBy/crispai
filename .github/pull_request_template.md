@@ -14,6 +14,6 @@ Closes #
 - [ ] Tests added/updated (incl. error & permission paths)
 - [ ] API changed → `openapi.json` + clients regenerated (`make gen-clients`)
 - [ ] DB changed → migration included, reviewed, backward compatible
-- [ ] Strings translated (en + he), works in RTL & dark mode, accessible
+- [ ] UI strings in the Hebrew message files (no inline text), works in RTL & dark mode, accessible
 - [ ] Docs / ADR / PLAN updated if needed
 - [ ] No secrets, PII in logs, or new settings missing from `.env.example`

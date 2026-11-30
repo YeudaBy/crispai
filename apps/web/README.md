@@ -8,7 +8,7 @@ The public web app: profiles, the recipe viewer and **cooking mode**. The editor
 make infra-up api-migrate api-seed
 make api-dev                       # http://localhost:8000
 pnpm install
-pnpm --filter web dev              # http://localhost:3000  ->  /he/@noa_cooks, /en/@sam_bakes
+pnpm --filter web dev              # http://localhost:3000  ->  /@noa_cooks, /@sam_bakes
 ```
 
 | Command | What |
@@ -20,25 +20,26 @@ pnpm --filter web dev              # http://localhost:3000  ->  /he/@noa_cooks, 
 ## Routes
 | Path | Page |
 |---|---|
-| `/{he,en}` | Home |
-| `/{locale}/@{handle}` | Public profile + recipes |
-| `/{locale}/r/{id}-{slug}` | Recipe viewer (SSR, JSON-LD; old slugs 308-redirect) |
-| `/{locale}/r/{id}-{slug}/cook?servings=&system=` | Cooking mode (no site chrome, `noindex`) |
+| `/` | Home |
+| `/@{handle}` | Public profile + recipes |
+| `/r/{id}-{slug}` | Recipe viewer (SSR, JSON-LD; old slugs 308-redirect) |
+| `/r/{id}-{slug}/cook?servings=` | Cooking mode (no site chrome, `noindex`) |
+
+Units (metric/imperial) are not chosen on the page. The API converts to the signed-in reader's settings; anonymous readers see the recipe as written.
 
 ## Structure
 ```
 src/
-├── app/[locale]/(site)/   # pages with the site header
-├── app/[locale]/(cook)/   # full-screen cooking mode
+├── app/(site)/            # pages with the site header
+├── app/(cook)/            # full-screen cooking mode
 ├── features/
 │   ├── recipe/            # viewer, scaling hook, JSON-LD, URL params
 │   ├── cooking/           # cooking mode: input mapping, session, prefs, wake lock, fullscreen
 │   └── timers/            # timer model (pure), hook, tray, alarm
-├── i18n/                  # next-intl routing (he default, RTL), navigation helpers
-├── lib/                   # env, API clients, localStorage store
-├── proxy.ts               # locale routing (Next 16 "proxy", formerly middleware)
+├── i18n/                  # next-intl request config (Hebrew only, no locale routing)
+├── lib/                   # env, API clients, localStorage store, text direction
 └── test/                  # fixtures, render helpers
-messages/{en,he}.json      # all UI strings
+messages/he.json           # all UI strings (Hebrew only for now)
 ```
 
 Agent rules: [AGENTS.md](AGENTS.md)

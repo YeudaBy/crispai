@@ -1,12 +1,8 @@
-import { useLocale, useTranslations } from "next-intl";
-
-import { Link } from "@/i18n/navigation";
-
-import { LocaleSwitch } from "./locale-switch";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 export function SiteHeader() {
   const t = useTranslations();
-  const locale = useLocale();
   return (
     <header className="border-b border-line bg-surface print:hidden">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
@@ -17,7 +13,6 @@ export function SiteHeader() {
         >
           {t("meta.siteName")}
         </Link>
-        <LocaleSwitch current={locale} label={t("nav.switchTo")} />
       </div>
     </header>
   );

@@ -35,6 +35,6 @@ lib/
 - **Offline first** for saved recipes and drafts. Repositories read from local storage first, then refresh from the network. Writes go through the sync queue.
 - **Cooking mode:** enable wakelock on enter and disable it on exit. Use immersive mode. Each timer schedules a **local notification for its end time** and is stored as `started_at + duration`. Minimum hit target is 64 dp. There are golden tests for LTR, RTL, light, dark and high-contrast.
 - Use `Directionality`-aware widgets (`EdgeInsetsDirectional`, `AlignmentDirectional`). Never hard-code left or right.
-- Every string lives in the ARB files (`app_en.arb`, `app_he.arb`).
+- Every UI string lives in `app_he.arb`. The UI is Hebrew-only (RTL) for now. Recipe content uses the recipe's own `language` and direction.
 - Tokens live in `flutter_secure_storage` only, never in shared preferences or logs.
 - Do not edit `*.g.dart`, `*.freezed.dart` or `lib/api/generated/**` by hand. Regenerate them.

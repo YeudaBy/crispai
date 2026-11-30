@@ -1,7 +1,8 @@
 "use client";
 
 import type { IngredientLine, RecipeDocument } from "@crispai/api-client";
-import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { checksKey, timersKey } from "@/features/recipe/recipe-body";
@@ -9,8 +10,7 @@ import { cleanNumber, humanDuration } from "@/features/recipe/format";
 import { TimerTray } from "@/features/timers/timer-tray";
 import { useTimers } from "@/features/timers/use-timers";
 import { primeAudio } from "@/features/timers/alarm";
-import { useRouter } from "@/i18n/navigation";
-import { direction } from "@/i18n/routing";
+import { textDirection, UI_LOCALE } from "@/lib/direction";
 import { useStoredJson, writeStored } from "@/lib/local-store";
 import { useStoredSet } from "@/lib/use-stored-set";
 
@@ -27,9 +27,10 @@ const INTERACTIVE = "button, a, input, label, select, textarea, [role='dialog']"
 export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; backHref: string }) {
   const t = useTranslations("cook");
   const tr = useTranslations("recipe");
-  const locale = useLocale();
   const router = useRouter();
-  const dir = direction(recipe.language);
+  // The chrome follows the (Hebrew) UI; the step content, and therefore "forward" for taps,
+  // swipes, arrow keys and the Next button, follows the recipe's own language.
+  const dir = textDirection(recipe.language);
   const steps = useMemo(() => cookingSteps(recipe), [recipe]);
   const total = steps.length;
 
@@ -163,19 +164,16 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
   );
 
   return (
-    <div
-      data-cook-theme={themeAttr}
-      dir={dir}
-      lang={recipe.language}
-      className="flex min-h-dvh flex-col bg-bg text-ink select-none"
-    >
+    <div data-cook-theme={themeAttr} className="flex min-h-dvh flex-col bg-bg text-ink select-none">
       {/* ── Top bar ── */}
       <header className="flex items-center gap-2 border-b border-line px-3 py-2">
         <button type="button" onClick={exit} className={icon} aria-label={t("exit")}>
           ✕
         </button>
         <div className="min-w-0 flex-1 px-2">
-          <h1 className="truncate text-lg font-bold">{recipe.title}</h1>
+          <h1 className="truncate text-lg font-bold" dir="auto" lang={recipe.language}>
+            {recipe.title}
+          </h1>
           {current && (
             <p className="text-sm text-ink-muted" aria-live="polite">
               {t("progress", { current: current.number, total })}
@@ -281,6 +279,8 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
       {/* ── Main reading area: outer thirds are tap zones ── */}
       <main
         id="content"
+        dir={dir}
+        lang={recipe.language}
         className="relative flex flex-1 flex-col overflow-y-auto px-5 py-6 sm:px-10"
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
@@ -374,7 +374,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
               {current.timers.length > 0 && (
                 <div className="flex flex-wrap gap-3">
                   {current.timers.map((timer) => {
-                    const duration = humanDuration(timer.duration_seconds, locale);
+                    const duration = humanDuration(timer.duration_seconds, UI_LOCALE);
                     const running = timers.timers.some(
                       (x) => x.sourceId === timer.id && !x.dismissed,
                     );
@@ -429,6 +429,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
         <TimerTray timers={timers} large />
         {step >= 0 && !offerResume && (
           <nav
+            dir={dir}
             className="flex gap-3"
             aria-label={t("progress", { current: Math.min(step + 1, total), total })}
           >

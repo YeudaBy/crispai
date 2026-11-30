@@ -1,12 +1,13 @@
 "use client";
 
-import type { MeasurementSystem, RecipeDocument } from "@crispai/api-client";
-import { useLocale, useTranslations } from "next-intl";
+import type { RecipeDocument } from "@crispai/api-client";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { TimerTray } from "@/features/timers/timer-tray";
 import { useTimers } from "@/features/timers/use-timers";
-import { Link } from "@/i18n/navigation";
+import { UI_LOCALE } from "@/lib/direction";
 import { useStoredSet } from "@/lib/use-stored-set";
 
 import { cleanNumber, humanDuration } from "./format";
@@ -20,12 +21,10 @@ export const checksKey = (recipeId: string) => `crispai.checks.${recipeId}`;
 export function RecipeBody({ initial }: { initial: RecipeDocument }) {
   const t = useTranslations("recipe");
   const tc = useTranslations("cook");
-  const locale = useLocale();
   const [servings, setServings] = useState(() =>
     Math.max(1, Math.round(Number(initial.servings.amount))),
   );
-  const [system, setSystem] = useState<MeasurementSystem | null>(null);
-  const { recipe, loading, error } = useScaledRecipe(initial, servings, system);
+  const { recipe, loading, error } = useScaledRecipe(initial, servings);
   const checks = useStoredSet(checksKey(initial.id));
   const timers = useTimers(timersKey(initial.id), (label) => tc("timerDone", { label }));
 
@@ -36,12 +35,6 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
 
   const cookQuery: Record<string, string> = {};
   if (servings !== Number(initial.servings.amount)) cookQuery.servings = String(servings);
-  if (system) cookQuery.system = system;
-
-  const segment = (active: boolean) =>
-    `min-h-11 rounded-full px-4 text-sm font-semibold ${
-      active ? "bg-accent text-accent-ink" : "border border-line hover:bg-surface-2"
-    }`;
 
   return (
     <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -78,19 +71,6 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
             unit={recipe.servings.unit === "servings" ? t("servings") : recipe.servings.unit}
             onChange={setServings}
           />
-          <div role="group" aria-label={t("units")} className="flex gap-2">
-            {(["metric", "imperial"] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={system === value}
-                onClick={() => setSystem((current) => (current === value ? null : value))}
-                className={segment(system === value)}
-              >
-                {t(value)}
-              </button>
-            ))}
-          </div>
         </div>
         <p aria-live="polite" className="min-h-5 text-sm text-ink-muted">
           {loading ? t("loadingScaled") : error ? t("scaleError") : null}
@@ -179,7 +159,7 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
                       {step.timers.length > 0 && (
                         <div className="flex flex-wrap gap-2 print:hidden">
                           {step.timers.map((timer) => {
-                            const duration = humanDuration(timer.duration_seconds, locale);
+                            const duration = humanDuration(timer.duration_seconds, UI_LOCALE);
                             return (
                               <button
                                 key={timer.id}

@@ -54,7 +54,7 @@
 - **React:** function components only. Default to Server Components and add `"use client"` only where needed. Component names use PascalCase and file names use kebab-case (`recipe-card.tsx`).
 - **State:** use TanStack Query for server state, URL search params for filter state, and React state or context for local UI state. Do not add a global store unless there is a clear need.
 - **Styling:** Tailwind with design tokens in `tailwind.config`. Use logical properties (`ps-4`, `me-2`, `text-start`) so RTL works automatically. Do not use magic hex values in components.
-- **i18n:** `next-intl` with messages in `messages/{en,he}.json`. Keys are namespaced: `recipe.editor.addIngredient`.
+- **UI text:** `next-intl` with messages in `messages/he.json` (Hebrew-only UI, no locale routing). Keys are namespaced: `recipe.editor.addIngredient`.
 - **Forms:** react-hook-form + zod. Zod schemas may be derived from the generated OpenAPI types; do not duplicate validation rules by hand.
 - **Tests:** Vitest + Testing Library for units and components, Playwright for E2E (runs in CI against the API with docker-compose), axe checks inside the Playwright tests.
 
@@ -65,7 +65,7 @@
 - **State:** Riverpod with code generation (`@riverpod`). No business logic in widgets.
 - **Models:** `freezed` + `json_serializable`. Generated files (`*.g.dart`, `*.freezed.dart`) are committed and never edited by hand.
 - **Navigation:** go_router with typed routes. Deep links follow the web URLs (`/r/:id`, `/@:handle`).
-- **l10n:** `flutter gen-l10n` with ARB files `app_en.arb` and `app_he.arb`.
+- **UI text:** `flutter gen-l10n` with `app_he.arb` (Hebrew-only UI).
 - **Tests:** unit tests for domain and repositories, widget tests for screens, golden tests for cooking-mode layouts (LTR and RTL, light and dark), and `integration_test` for critical flows.
 
 ## SQL and migrations
