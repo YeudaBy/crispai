@@ -277,7 +277,7 @@ Rough estimates assume 1–2 developers working with AI agents. Within a phase, 
 | 0.4 | CI workflow (per-app jobs that run once each app exists) | ✅ Done in this PR |
 | 0.5 | Scaffold `apps/api`: uv project, FastAPI app factory, settings (`pydantic-settings`), logging, health endpoints, Alembic, pytest with a test DB, Dockerfile | ✅ Done |
 | 0.6 | Scaffold `apps/web` and `apps/admin`: Next.js, Tailwind, ESLint, Prettier, Vitest, Playwright, i18n (en/he RTL) | ✅ `apps/web` done. `apps/admin` will be scaffolded with phase 5 |
-| 0.7 | Scaffold `apps/mobile`: Flutter app, flavors (dev/staging/prod), Riverpod, go_router, l10n, `flutter analyze`, tests | App runs on emulator, green CI |
+| 0.7 | Scaffold `apps/mobile`: Flutter app, flavors (dev/staging/prod), Riverpod, go_router, l10n, `flutter analyze`, tests | ✅ Riverpod, go_router, Hebrew l10n, analyze + tests in `make check`, Dart client generated (`dart-dio`, built_value) via Docker. Flavors pending (one `API_BASE_URL` define for now). Not yet run on a simulator (no Xcode/Android SDK on the build machine) |
 | 0.8 ⛓0.5 | OpenAPI pipeline: export `openapi.json`, generate the TS and Dart clients, CI drift check | ✅ OpenAPI + TS client (`@crispai/api-client`) with CI drift check. The Dart client comes with 0.7 |
 | 0.9 | Design system v1: color tokens (based on the prototype's brown/mint palette), typography scale, spacing, dark mode. Shared between web (Tailwind tokens) and Flutter (`ThemeData`) | ✅ Web tokens in `apps/web/src/app/globals.css` (light/dark + 3 cooking themes). The Flutter `ThemeData` mirror comes with 0.7 |
 | 0.10 | Staging environment provisioned (Terraform), deploy pipeline for API and web | Auto-deploy of `main` to staging |
@@ -344,17 +344,17 @@ Also done: cross-device `cooking-sessions` API (`GET/PUT/DELETE /cooking-session
 
 ### Phase 4: Mobile app (week 10–16, overlaps with phase 3)
 
-| # | Step |
-|---|---|
-| 4.1 | Auth (email, Google, Apple), secure token storage, refresh interceptor |
-| 4.2 | Feed, search, recipe viewer (scaler, units, checklist) |
-| 4.3 | **Cooking mode (mobile):** `wakelock_plus`, immersive full-screen, landscape layout, large type, swipe pager, background-safe timers with local notifications, haptics, resume |
-| 4.4 | Editor (mobile-optimized) with offline drafts in Drift and a sync queue |
-| 4.5 | Offline library: save recipes for offline use, including images |
-| 4.6 | Social: follow, like, save, comment, cooked posts with camera |
-| 4.7 | Push notifications (FCM/APNs), deep links and universal links |
-| 4.8 | Crash reporting, analytics consent, accessibility pass (TalkBack/VoiceOver, dynamic type) |
-| 4.9 | Release pipeline: fastlane, TestFlight and Play internal testing |
+| # | Step | Status |
+|---|---|---|
+| 4.1 | Auth (email, Google, Apple), secure token storage, refresh interceptor | ✅ Email + password. Google/Apple pending |
+| 4.2 | Feed, search, recipe viewer (scaler, units, checklist) | ✅ Adaptive: phones (bottom bar) and tablets (rail, multi-column, two-pane recipe) |
+| 4.3 | **Cooking mode (mobile):** `wakelock_plus`, immersive full-screen, landscape layout, large type, swipe pager, background-safe timers with local notifications, haptics, resume | ✅ v1 without local notifications and resume (timers alert in-app with sound and haptics) |
+| 4.4 | Editor (mobile-optimized) with offline drafts in Drift and a sync queue | Pending |
+| 4.5 | Offline library: save recipes for offline use, including images | Pending |
+| 4.6 | Social: follow, like, save, comment, cooked posts with camera | Pending |
+| 4.7 | Push notifications (FCM/APNs), deep links and universal links | Pending |
+| 4.8 | Crash reporting, analytics consent, accessibility pass (TalkBack/VoiceOver, dynamic type) | Pending |
+| 4.9 | Release pipeline: fastlane, TestFlight and Play internal testing | Pending |
 
 **Exit:** the app is in TestFlight and Play internal testing with feature parity for the MVP.
 

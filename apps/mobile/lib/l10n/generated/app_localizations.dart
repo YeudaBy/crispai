@@ -1,0 +1,514 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_he.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('he')];
+
+  /// No description provided for @appName.
+  ///
+  /// In he, this message translates to:
+  /// **'CrispAI'**
+  String get appName;
+
+  /// No description provided for @tabHome.
+  ///
+  /// In he, this message translates to:
+  /// **'בית'**
+  String get tabHome;
+
+  /// No description provided for @tabSearch.
+  ///
+  /// In he, this message translates to:
+  /// **'חיפוש'**
+  String get tabSearch;
+
+  /// No description provided for @tabSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'שמורים'**
+  String get tabSaved;
+
+  /// No description provided for @tabProfile.
+  ///
+  /// In he, this message translates to:
+  /// **'פרופיל'**
+  String get tabProfile;
+
+  /// No description provided for @homeTrending.
+  ///
+  /// In he, this message translates to:
+  /// **'חם עכשיו'**
+  String get homeTrending;
+
+  /// No description provided for @homeNewest.
+  ///
+  /// In he, this message translates to:
+  /// **'חדשים'**
+  String get homeNewest;
+
+  /// No description provided for @homeFollowing.
+  ///
+  /// In he, this message translates to:
+  /// **'ממי שאני עוקב/ת'**
+  String get homeFollowing;
+
+  /// No description provided for @homeFollowingEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד לא עקבת אחרי אף אחד.'**
+  String get homeFollowingEmpty;
+
+  /// No description provided for @emptyRecipes.
+  ///
+  /// In he, this message translates to:
+  /// **'אין כאן מתכונים עדיין.'**
+  String get emptyRecipes;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In he, this message translates to:
+  /// **'טעינת עוד'**
+  String get loadMore;
+
+  /// No description provided for @retry.
+  ///
+  /// In he, this message translates to:
+  /// **'נסו שוב'**
+  String get retry;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In he, this message translates to:
+  /// **'משהו השתבש. בדקו את החיבור ונסו שוב.'**
+  String get errorGeneric;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In he, this message translates to:
+  /// **'מתכון, מצרך או תגית'**
+  String get searchHint;
+
+  /// No description provided for @searchEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'לא מצאנו מתכונים שמתאימים.'**
+  String get searchEmpty;
+
+  /// No description provided for @minutes.
+  ///
+  /// In he, this message translates to:
+  /// **'{count} דק׳'**
+  String minutes(int count);
+
+  /// No description provided for @byAuthor.
+  ///
+  /// In he, this message translates to:
+  /// **'מאת {name}'**
+  String byAuthor(String name);
+
+  /// No description provided for @ingredients.
+  ///
+  /// In he, this message translates to:
+  /// **'מצרכים'**
+  String get ingredients;
+
+  /// No description provided for @steps.
+  ///
+  /// In he, this message translates to:
+  /// **'אופן ההכנה'**
+  String get steps;
+
+  /// No description provided for @tips.
+  ///
+  /// In he, this message translates to:
+  /// **'טיפים'**
+  String get tips;
+
+  /// No description provided for @servings.
+  ///
+  /// In he, this message translates to:
+  /// **'מנות'**
+  String get servings;
+
+  /// No description provided for @servingsCount.
+  ///
+  /// In he, this message translates to:
+  /// **'{count} מנות'**
+  String servingsCount(String count);
+
+  /// No description provided for @decreaseServings.
+  ///
+  /// In he, this message translates to:
+  /// **'פחות מנות'**
+  String get decreaseServings;
+
+  /// No description provided for @increaseServings.
+  ///
+  /// In he, this message translates to:
+  /// **'יותר מנות'**
+  String get increaseServings;
+
+  /// No description provided for @optional.
+  ///
+  /// In he, this message translates to:
+  /// **'לא חובה'**
+  String get optional;
+
+  /// No description provided for @stepNumber.
+  ///
+  /// In he, this message translates to:
+  /// **'שלב {number}'**
+  String stepNumber(int number);
+
+  /// No description provided for @stepOf.
+  ///
+  /// In he, this message translates to:
+  /// **'שלב {current} מתוך {total}'**
+  String stepOf(int current, int total);
+
+  /// No description provided for @startCooking.
+  ///
+  /// In he, this message translates to:
+  /// **'מתחילים לבשל'**
+  String get startCooking;
+
+  /// No description provided for @like.
+  ///
+  /// In he, this message translates to:
+  /// **'לייק'**
+  String get like;
+
+  /// No description provided for @liked.
+  ///
+  /// In he, this message translates to:
+  /// **'אהבתי'**
+  String get liked;
+
+  /// No description provided for @save.
+  ///
+  /// In he, this message translates to:
+  /// **'שמירה'**
+  String get save;
+
+  /// No description provided for @saved.
+  ///
+  /// In he, this message translates to:
+  /// **'נשמר'**
+  String get saved;
+
+  /// No description provided for @signInToAct.
+  ///
+  /// In he, this message translates to:
+  /// **'צריך להתחבר כדי לעשות את זה'**
+  String get signInToAct;
+
+  /// No description provided for @signIn.
+  ///
+  /// In he, this message translates to:
+  /// **'התחברות'**
+  String get signIn;
+
+  /// No description provided for @signUp.
+  ///
+  /// In he, this message translates to:
+  /// **'הרשמה'**
+  String get signUp;
+
+  /// No description provided for @signOut.
+  ///
+  /// In he, this message translates to:
+  /// **'התנתקות'**
+  String get signOut;
+
+  /// No description provided for @email.
+  ///
+  /// In he, this message translates to:
+  /// **'אימייל'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In he, this message translates to:
+  /// **'סיסמה'**
+  String get password;
+
+  /// No description provided for @displayName.
+  ///
+  /// In he, this message translates to:
+  /// **'שם לתצוגה'**
+  String get displayName;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In he, this message translates to:
+  /// **'לפחות 10 תווים'**
+  String get passwordHint;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In he, this message translates to:
+  /// **'אין לך חשבון? להרשמה'**
+  String get noAccount;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In he, this message translates to:
+  /// **'כבר יש לך חשבון? להתחברות'**
+  String get haveAccount;
+
+  /// No description provided for @invalidCredentials.
+  ///
+  /// In he, this message translates to:
+  /// **'האימייל או הסיסמה לא נכונים.'**
+  String get invalidCredentials;
+
+  /// No description provided for @emailTaken.
+  ///
+  /// In he, this message translates to:
+  /// **'כבר יש חשבון עם האימייל הזה.'**
+  String get emailTaken;
+
+  /// No description provided for @signInTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'ברוכים השבים'**
+  String get signInTitle;
+
+  /// No description provided for @signUpTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מצטרפים ל-CrispAI'**
+  String get signUpTitle;
+
+  /// No description provided for @profileSignedOut.
+  ///
+  /// In he, this message translates to:
+  /// **'התחברו כדי לשמור מתכונים ולעקוב אחרי בשלנים.'**
+  String get profileSignedOut;
+
+  /// No description provided for @savedEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד לא שמרתם מתכונים.'**
+  String get savedEmpty;
+
+  /// No description provided for @savedSignedOut.
+  ///
+  /// In he, this message translates to:
+  /// **'התחברו כדי לראות את המתכונים ששמרתם.'**
+  String get savedSignedOut;
+
+  /// No description provided for @recipesCount.
+  ///
+  /// In he, this message translates to:
+  /// **'{count} מתכונים'**
+  String recipesCount(int count);
+
+  /// No description provided for @followersCount.
+  ///
+  /// In he, this message translates to:
+  /// **'{count} עוקבים'**
+  String followersCount(int count);
+
+  /// No description provided for @cookExit.
+  ///
+  /// In he, this message translates to:
+  /// **'יציאה ממצב בישול'**
+  String get cookExit;
+
+  /// No description provided for @cookNext.
+  ///
+  /// In he, this message translates to:
+  /// **'הבא'**
+  String get cookNext;
+
+  /// No description provided for @cookPrevious.
+  ///
+  /// In he, this message translates to:
+  /// **'הקודם'**
+  String get cookPrevious;
+
+  /// No description provided for @cookDone.
+  ///
+  /// In he, this message translates to:
+  /// **'בתיאבון!'**
+  String get cookDone;
+
+  /// No description provided for @cookDoneBody.
+  ///
+  /// In he, this message translates to:
+  /// **'סיימתם את כל השלבים.'**
+  String get cookDoneBody;
+
+  /// No description provided for @cookYouNeed.
+  ///
+  /// In he, this message translates to:
+  /// **'צריך לשלב הזה'**
+  String get cookYouNeed;
+
+  /// No description provided for @cookIngredients.
+  ///
+  /// In he, this message translates to:
+  /// **'מצרכים'**
+  String get cookIngredients;
+
+  /// No description provided for @timerStart.
+  ///
+  /// In he, this message translates to:
+  /// **'הפעלת טיימר {duration}'**
+  String timerStart(String duration);
+
+  /// No description provided for @timerDone.
+  ///
+  /// In he, this message translates to:
+  /// **'הטיימר הסתיים!'**
+  String get timerDone;
+
+  /// No description provided for @timerPause.
+  ///
+  /// In he, this message translates to:
+  /// **'השהיה'**
+  String get timerPause;
+
+  /// No description provided for @timerResume.
+  ///
+  /// In he, this message translates to:
+  /// **'המשך'**
+  String get timerResume;
+
+  /// No description provided for @timerRemove.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרה'**
+  String get timerRemove;
+
+  /// No description provided for @timers.
+  ///
+  /// In he, this message translates to:
+  /// **'טיימרים'**
+  String get timers;
+
+  /// No description provided for @backToRecipe.
+  ///
+  /// In he, this message translates to:
+  /// **'חזרה למתכון'**
+  String get backToRecipe;
+}
+
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) => <String>['he'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'he':
+      return AppLocalizationsHe();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

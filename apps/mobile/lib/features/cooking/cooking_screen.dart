@@ -1,0 +1,414 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+import '../../app/layout.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../recipes/domain.dart';
+import '../recipes/recipe_repository.dart';
+import 'timers.dart';
+
+final _cookRecipeProvider = FutureProvider.autoDispose.family<RecipeDetail, (String, double?)>(
+  (ref, key) => ref.watch(recipeRepositoryProvider).recipe(key.$1, servings: key.$2),
+);
+
+/// Full-screen, wake-locked, one step per page. On tablets and in landscape the step's
+/// ingredients and the running timers sit in a side panel.
+class CookingScreen extends ConsumerStatefulWidget {
+  const CookingScreen({super.key, required this.recipeId, this.servings});
+  final String recipeId;
+  final double? servings;
+
+  @override
+  ConsumerState<CookingScreen> createState() => _CookingScreenState();
+}
+
+class _CookingScreenState extends ConsumerState<CookingScreen> {
+  final _pages = PageController();
+  final _timers = <CookingTimer>[];
+  final _alerted = <String>{};
+  Timer? _ticker;
+  int _page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WakelockPlus.enable();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    _pages.dispose();
+    WakelockPlus.disable();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    super.dispose();
+  }
+
+  void _tick() {
+    if (_timers.isEmpty || !mounted) return;
+    final now = DateTime.now();
+    for (final timer in _timers) {
+      if (timer.isRunning && timer.isDone(now) && _alerted.add(timer.id)) {
+        HapticFeedback.heavyImpact();
+        SystemSound.play(SystemSoundType.alert);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${AppLocalizations.of(context).timerDone} ${timer.label}')),
+        );
+      }
+    }
+    setState(() {});
+  }
+
+  void _startTimer(RecipeStep step, TimerSpec spec) {
+    final id = '${step.id}:${spec.id}';
+    setState(() {
+      _timers.removeWhere((t) => t.id == id);
+      _alerted.remove(id);
+      _timers.add(
+        CookingTimer.start(
+          id,
+          spec.label ?? AppLocalizations.of(context).stepNumber(step.number),
+          Duration(seconds: spec.seconds),
+          DateTime.now(),
+        ),
+      );
+    });
+  }
+
+  void _go(int delta, int total) {
+    final next = (_page + delta).clamp(0, total);
+    _pages.animateToPage(next, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final async = ref.watch(_cookRecipeProvider((widget.recipeId, widget.servings)));
+    final recipe = async.value;
+    if (recipe == null) {
+      return Scaffold(
+        body: Center(
+          child: async.hasError ? Text(t.errorGeneric) : const CircularProgressIndicator(),
+        ),
+      );
+    }
+    final steps = recipe.steps;
+    final total = steps.length; // the last page is "done"
+    final byId = recipe.ingredientsById;
+    final size = MediaQuery.sizeOf(context);
+    final sidePanel = context.windowSize != WindowSize.compact || size.width > size.height;
+    final direction = recipe.isRtl ? TextDirection.rtl : TextDirection.ltr;
+    final step = _page < total ? steps[_page] : null;
+    final stepIngredients = [
+      for (final id in step?.ingredientIds ?? const <String>[])
+        if (byId[id] != null) byId[id]!,
+    ];
+
+    final pager = PageView.builder(
+      controller: _pages,
+      itemCount: total + 1,
+      onPageChanged: (i) => setState(() => _page = i),
+      itemBuilder: (context, index) => index == total
+          ? _DonePage(onBack: () => context.pop())
+          : _StepPage(
+              step: steps[index],
+              total: total,
+              ingredients: sidePanel
+                  ? const []
+                  : [
+                      for (final id in steps[index].ingredientIds)
+                        if (byId[id] != null) byId[id]!,
+                    ],
+              onTimer: (spec) => _startTimer(steps[index], spec),
+            ),
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: t.cookExit,
+          icon: const Icon(Icons.close),
+          onPressed: () => context.pop(),
+        ),
+        title: Text(recipe.title, overflow: TextOverflow.ellipsis),
+      ),
+      body: SafeArea(
+        child: Directionality(
+          textDirection: direction,
+          child: Column(
+            children: [
+              LinearProgressIndicator(value: total == 0 ? 1 : (_page / total).clamp(0, 1)),
+              Expanded(
+                child: sidePanel
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(flex: 3, child: pager),
+                          const VerticalDivider(width: 1),
+                          SizedBox(
+                            width: 320,
+                            child: _SidePanel(
+                              ingredients: stepIngredients,
+                              timers: _timers,
+                              onChanged: _replaceTimer,
+                            ),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        children: [
+                          Expanded(child: pager),
+                          if (_timers.isNotEmpty)
+                            _TimerTray(timers: _timers, onChanged: _replaceTimer),
+                        ],
+                      ),
+              ),
+              _NavBar(
+                canBack: _page > 0,
+                canNext: _page < total,
+                onBack: () => _go(-1, total),
+                onNext: () => _go(1, total),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _replaceTimer(CookingTimer? updated, String id) => setState(() {
+    final i = _timers.indexWhere((t) => t.id == id);
+    if (i < 0) return;
+    if (updated == null) {
+      _timers.removeAt(i);
+    } else {
+      _timers[i] = updated;
+    }
+  });
+}
+
+class _StepPage extends StatelessWidget {
+  const _StepPage({
+    required this.step,
+    required this.total,
+    required this.ingredients,
+    required this.onTimer,
+  });
+
+  final RecipeStep step;
+  final int total;
+  final List<Ingredient> ingredients;
+  final ValueChanged<TimerSpec> onTimer;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Directionality(
+            textDirection: TextDirection.rtl,
+            child: Text(t.stepOf(step.number, total), style: theme.textTheme.titleMedium),
+          ),
+          if (step.section != null) Text(step.section!, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 16),
+          Text(step.text, style: theme.textTheme.headlineSmall?.copyWith(height: 1.5)),
+          const SizedBox(height: 24),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final spec in step.timers)
+                FilledButton.tonalIcon(
+                  style: FilledButton.styleFrom(minimumSize: const Size(64, 64)),
+                  onPressed: () => onTimer(spec),
+                  icon: const Icon(Icons.timer_outlined),
+                  label: Text(
+                    spec.label == null
+                        ? formatShort(spec.seconds)
+                        : '${spec.label} · ${formatShort(spec.seconds)}',
+                  ),
+                ),
+            ],
+          ),
+          if (ingredients.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: Text(t.cookYouNeed, style: theme.textTheme.titleMedium),
+            ),
+            for (final i in ingredients)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text('• ${i.display}', style: theme.textTheme.titleLarge),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SidePanel extends StatelessWidget {
+  const _SidePanel({required this.ingredients, required this.timers, required this.onChanged});
+  final List<Ingredient> ingredients;
+  final List<CookingTimer> timers;
+  final void Function(CookingTimer?, String) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (timers.isNotEmpty) ...[
+          Text(t.timers, style: theme.textTheme.titleMedium),
+          for (final timer in timers) _TimerTile(timer: timer, onChanged: onChanged),
+          const Divider(height: 32),
+        ],
+        Text(t.cookYouNeed, style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        for (final i in ingredients)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Text(i.display, style: theme.textTheme.titleMedium),
+          ),
+      ],
+    );
+  }
+}
+
+class _TimerTray extends StatelessWidget {
+  const _TimerTray({required this.timers, required this.onChanged});
+  final List<CookingTimer> timers;
+  final void Function(CookingTimer?, String) onChanged;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Theme.of(context).colorScheme.surfaceContainerHigh,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [for (final timer in timers) _TimerTile(timer: timer, onChanged: onChanged)],
+    ),
+  );
+}
+
+class _TimerTile extends StatelessWidget {
+  const _TimerTile({required this.timer, required this.onChanged});
+  final CookingTimer timer;
+  final void Function(CookingTimer?, String) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final now = DateTime.now();
+    final done = timer.isDone(now);
+    final theme = Theme.of(context);
+    return ListTile(
+      title: Text(timer.label),
+      subtitle: Text(
+        done ? t.timerDone : formatClock(timer.remaining(now)),
+        style: theme.textTheme.headlineSmall?.copyWith(
+          color: done ? theme.colorScheme.error : null,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!done)
+            IconButton(
+              tooltip: timer.isRunning ? t.timerPause : t.timerResume,
+              icon: Icon(timer.isRunning ? Icons.pause : Icons.play_arrow),
+              onPressed: () => onChanged(
+                timer.isRunning ? timer.pause(DateTime.now()) : timer.resume(DateTime.now()),
+                timer.id,
+              ),
+            ),
+          IconButton(
+            tooltip: t.timerRemove,
+            icon: const Icon(Icons.close),
+            onPressed: () => onChanged(null, timer.id),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NavBar extends StatelessWidget {
+  const _NavBar({
+    required this.canBack,
+    required this.canNext,
+    required this.onBack,
+    required this.onNext,
+  });
+
+  final bool canBack;
+  final bool canNext;
+  final VoidCallback onBack;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    // Big (64 dp) targets: hands are often busy or messy in the kitchen.
+    final style = FilledButton.styleFrom(minimumSize: const Size.fromHeight(64));
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(64)),
+              onPressed: canBack ? onBack : null,
+              child: Text(t.cookPrevious),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 2,
+            child: FilledButton(
+              style: style,
+              onPressed: canNext ? onNext : null,
+              child: Text(t.cookNext),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DonePage extends StatelessWidget {
+  const _DonePage({required this.onBack});
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('🎉', style: TextStyle(fontSize: 64)),
+          Text(t.cookDone, style: Theme.of(context).textTheme.headlineMedium),
+          Text(t.cookDoneBody),
+          const SizedBox(height: 16),
+          FilledButton(onPressed: onBack, child: Text(t.backToRecipe)),
+        ],
+      ),
+    );
+  }
+}

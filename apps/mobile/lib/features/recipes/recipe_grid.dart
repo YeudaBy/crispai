@@ -1,0 +1,202 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/layout.dart';
+import '../../l10n/generated/app_localizations.dart';
+import 'domain.dart';
+
+typedef PageLoader = Future<Paged<RecipeCardData>> Function(String? cursor);
+
+/// A responsive, paginated grid of recipe cards (1 column on phones, up to 5 on tablets).
+class PagedRecipeGrid extends StatefulWidget {
+  const PagedRecipeGrid({super.key, required this.load, required this.empty, this.header});
+
+  final PageLoader load;
+  final String empty;
+  final Widget? header;
+
+  @override
+  State<PagedRecipeGrid> createState() => _PagedRecipeGridState();
+}
+
+class _PagedRecipeGridState extends State<PagedRecipeGrid> {
+  final _items = <RecipeCardData>[];
+  String? _cursor;
+  bool _loading = false;
+  bool _done = false;
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _more();
+  }
+
+  Future<void> _more() async {
+    if (_loading || _done) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final page = await widget.load(_cursor);
+      if (!mounted) return;
+      setState(() {
+        final seen = _items.map((r) => r.id).toSet();
+        _items.addAll(page.items.where((r) => !seen.contains(r.id)));
+        _cursor = page.nextCursor;
+        _done = page.nextCursor == null;
+      });
+    } catch (error) {
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _refresh() async {
+    setState(() {
+      _items.clear();
+      _cursor = null;
+      _done = false;
+    });
+    await _more();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = gridColumnsFor(constraints.maxWidth);
+          return CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              if (widget.header != null) SliverToBoxAdapter(child: widget.header),
+              if (_items.isEmpty && !_loading && _error == null)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(widget.empty, textAlign: TextAlign.center),
+                    ),
+                  ),
+                ),
+              SliverPadding(
+                padding: const EdgeInsets.all(12),
+                sliver: SliverGrid.builder(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 0.95,
+                  ),
+                  itemCount: _items.length,
+                  itemBuilder: (context, index) {
+                    if (index >= _items.length - 4) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) => _more());
+                    }
+                    return RecipeCard(recipe: _items[index]);
+                  },
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  child: Center(
+                    child: _loading
+                        ? const CircularProgressIndicator()
+                        : _error != null
+                        ? Column(
+                            children: [
+                              Text(t.errorGeneric),
+                              TextButton(onPressed: _more, child: Text(t.retry)),
+                            ],
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class RecipeCard extends StatelessWidget {
+  const RecipeCard({super.key, required this.recipe});
+  final RecipeCardData recipe;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      child: InkWell(
+        onTap: () => context.push('/r/${recipe.id}'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: recipe.coverUrl == null
+                  ? ColoredBox(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      child: const Center(child: Text('🍲', style: TextStyle(fontSize: 48))),
+                    )
+                  : Image.network(
+                      recipe.coverUrl!,
+                      fit: BoxFit.cover,
+                      semanticLabel: '',
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    recipe.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    t.byAuthor(recipe.author.displayName),
+                    style: theme.textTheme.bodySmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 12,
+                    children: [
+                      if (recipe.totalMinutes != null)
+                        Text(
+                          '⏱ ${t.minutes(recipe.totalMinutes!)}',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      if (recipe.likes > 0)
+                        Text('♥ ${recipe.likes}', style: theme.textTheme.bodySmall),
+                      if (recipe.rating != null)
+                        Text(
+                          '★ ${recipe.rating!.toStringAsFixed(1)}',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

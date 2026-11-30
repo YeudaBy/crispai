@@ -1,0 +1,127 @@
+{
+  "@@locale": "he",
+  "appName": "CrispAI",
+  "tabHome": "בית",
+  "tabSearch": "חיפוש",
+  "tabSaved": "שמורים",
+  "tabProfile": "פרופיל",
+  "homeTrending": "חם עכשיו",
+  "homeNewest": "חדשים",
+  "homeFollowing": "ממי שאני עוקב/ת",
+  "homeFollowingEmpty": "עוד לא עקבת אחרי אף אחד.",
+  "emptyRecipes": "אין כאן מתכונים עדיין.",
+  "loadMore": "טעינת עוד",
+  "retry": "נסו שוב",
+  "errorGeneric": "משהו השתבש. בדקו את החיבור ונסו שוב.",
+  "searchHint": "מתכון, מצרך או תגית",
+  "searchEmpty": "לא מצאנו מתכונים שמתאימים.",
+  "minutes": "{count} דק׳",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "byAuthor": "מאת {name}",
+  "@byAuthor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredients": "מצרכים",
+  "steps": "אופן ההכנה",
+  "tips": "טיפים",
+  "servings": "מנות",
+  "servingsCount": "{count} מנות",
+  "@servingsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "decreaseServings": "פחות מנות",
+  "increaseServings": "יותר מנות",
+  "optional": "לא חובה",
+  "stepNumber": "שלב {number}",
+  "@stepNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "stepOf": "שלב {current} מתוך {total}",
+  "@stepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "startCooking": "מתחילים לבשל",
+  "like": "לייק",
+  "liked": "אהבתי",
+  "save": "שמירה",
+  "saved": "נשמר",
+  "signInToAct": "צריך להתחבר כדי לעשות את זה",
+  "signIn": "התחברות",
+  "signUp": "הרשמה",
+  "signOut": "התנתקות",
+  "email": "אימייל",
+  "password": "סיסמה",
+  "displayName": "שם לתצוגה",
+  "passwordHint": "לפחות 10 תווים",
+  "noAccount": "אין לך חשבון? להרשמה",
+  "haveAccount": "כבר יש לך חשבון? להתחברות",
+  "invalidCredentials": "האימייל או הסיסמה לא נכונים.",
+  "emailTaken": "כבר יש חשבון עם האימייל הזה.",
+  "signInTitle": "ברוכים השבים",
+  "signUpTitle": "מצטרפים ל-CrispAI",
+  "profileSignedOut": "התחברו כדי לשמור מתכונים ולעקוב אחרי בשלנים.",
+  "savedEmpty": "עוד לא שמרתם מתכונים.",
+  "savedSignedOut": "התחברו כדי לראות את המתכונים ששמרתם.",
+  "recipesCount": "{count} מתכונים",
+  "@recipesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "followersCount": "{count} עוקבים",
+  "@followersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cookExit": "יציאה ממצב בישול",
+  "cookNext": "הבא",
+  "cookPrevious": "הקודם",
+  "cookDone": "בתיאבון!",
+  "cookDoneBody": "סיימתם את כל השלבים.",
+  "cookYouNeed": "צריך לשלב הזה",
+  "cookIngredients": "מצרכים",
+  "timerStart": "הפעלת טיימר {duration}",
+  "@timerStart": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "timerDone": "הטיימר הסתיים!",
+  "timerPause": "השהיה",
+  "timerResume": "המשך",
+  "timerRemove": "הסרה",
+  "timers": "טיימרים",
+  "backToRecipe": "חזרה למתכון"
+}
