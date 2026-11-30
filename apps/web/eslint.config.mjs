@@ -14,7 +14,7 @@ const config = [
         "error",
         {
           selector:
-            "Literal[value=/(^|\\s)-?(ml|mr|pl|pr|left|right|rounded-l|rounded-r|border-l|border-r|text-left|text-right)-/]",
+            "JSXAttribute[name.name='className'] Literal[value=/(^|\\s)-?(ml|mr|pl|pr|left|right|rounded-l|rounded-r|border-l|border-r|text-left|text-right)-/], JSXAttribute[name.name='className'] TemplateElement[value.raw=/(^|\\s)-?(ml|mr|pl|pr|left|right|rounded-l|rounded-r|border-l|border-r|text-left|text-right)-/]",
           message: "Use logical Tailwind utilities (ms-/me-/ps-/pe-/start-/end-/text-start) for RTL.",
         },
       ],

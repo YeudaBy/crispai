@@ -20,7 +20,14 @@
   --color-mint-600: #5d7a6a;
   --color-mint-700: #4a6154;
   --color-mint-900: #28302b;
+}
 
+/*
+ * Semantic tokens are `inline` so utilities reference the variables directly (e.g.
+ * `bg-bg` -> `var(--bg)`), which lets [data-theme] / [data-cook-theme] override them on
+ * any element, not only on :root.
+ */
+@theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -34,7 +41,9 @@
   --color-fresh-soft: var(--fresh-soft);
   --color-danger: var(--danger);
   --color-focus: var(--focus);
+}
 
+@theme {
   --font-sans:
     system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Hebrew", Arial,
     "Arial Hebrew", sans-serif;
