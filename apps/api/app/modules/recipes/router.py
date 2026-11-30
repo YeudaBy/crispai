@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
 
-from app.core.auth_deps import AuthUser, OptionalUser, VerifiedUser
+from app.core.auth_deps import AuthUser, OptionalUser
 from app.core.errors import PreconditionRequiredError, problem_responses
 from app.core.pagination import DEFAULT_LIMIT, MAX_LIMIT, Page
 from app.core.rate_limit import Limit, rate_limit
@@ -185,14 +185,15 @@ async def replace_recipe(
     "/{recipe_id}/publish",
     operation_id="recipes_publish",
     summary="Publish (or re-publish) a recipe",
-    description="Requires a verified email. Each publish stores a revision snapshot.",
+    description="Requires a verified email (unless the server allows unverified publishing). "
+    "Each publish stores a revision snapshot.",
     response_model=RecipeDocument,
     responses=problem_responses(401, 403, 404, 412, 422, 429),
     dependencies=[WriteLimit],
 )
 async def publish_recipe(
     recipe_id: uuid.UUID,
-    user: VerifiedUser,
+    user: AuthUser,
     service: Service,
     response: Response,
     if_match: IfMatch = None,

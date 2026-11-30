@@ -699,7 +699,7 @@ class RecipesApi {
   }
 
   /// Publish (or re-publish) a recipe
-  /// Requires a verified email. Each publish stores a revision snapshot.
+  /// Requires a verified email (unless the server allows unverified publishing). Each publish stores a revision snapshot.
   ///
   /// Parameters:
   /// * [recipeId] 

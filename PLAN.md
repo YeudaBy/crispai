@@ -445,6 +445,7 @@ Decisions that belong to the owner. Record each one as an ADR once it is made.
 | D4 | Product name and domains | Keep "CrispAI" · rename | Keep for now |
 | D5 | Email provider | Postmark · SES · Resend | Postmark (deliverability) |
 | D6 | Analytics | PostHog · Plausible · none | PostHog (self-hostable, product analytics + feature flags) |
+| D8 | Require a verified email to publish | Always · only once email works · never (rely on moderation and rate limits) | Temporarily off on the VPS (`PUBLISH_REQUIRES_VERIFIED_EMAIL=false`) because there is no email provider yet (D5). Decide together with D5 |
 | D7 | Default locale and measurement system | he + metric · en + metric | ✅ Decided: Hebrew-only UI, recipe language per recipe, units from each user's settings (default metric) |
 
 ---

@@ -399,7 +399,7 @@ export interface paths {
     put?: never;
     /**
      * Publish (or re-publish) a recipe
-     * @description Requires a verified email. Each publish stores a revision snapshot.
+     * @description Requires a verified email (unless the server allows unverified publishing). Each publish stores a revision snapshot.
      */
     post: operations["recipes_publish"];
     delete?: never;

@@ -20,6 +20,7 @@ from app.core.config import Settings
 from app.core.errors import (
     BadRequestError,
     FieldError,
+    ForbiddenError,
     NotFoundError,
     PreconditionFailedError,
     ValidationFailedError,
@@ -513,6 +514,8 @@ class RecipeService:
     async def publish(
         self, viewer: CurrentUser, recipe_id: uuid.UUID, if_match: int | None
     ) -> RecipeDocument:
+        if self.settings.publish_requires_verified_email and not viewer.is_verified:
+            raise ForbiddenError("Verify your email address to do this.", code="email_not_verified")
         async with self.session.begin():
             recipe = await self._editable(viewer, recipe_id, if_match)
             problems: list[FieldError] = []

@@ -338,6 +338,17 @@ async def test_publish_requires_verified_email(client: AsyncClient) -> None:
     assert response.json()["code"] == "email_not_verified"
 
 
+async def test_publish_without_verification_when_allowed(client: AsyncClient, app: Any) -> None:
+    app.state.settings = app.state.settings.model_copy(
+        update={"publish_requires_verified_email": False}
+    )
+    token = (await register(client))["access_token"]
+    doc = await _create(client, token, full_recipe())
+    response = await client.post(f"/v1/recipes/{doc['id']}/publish", headers=bearer(token))
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "published"
+
+
 async def test_publish_requires_ingredients_and_steps(
     client: AsyncClient, db: AsyncSession
 ) -> None:

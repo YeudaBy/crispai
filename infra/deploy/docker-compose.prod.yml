@@ -20,6 +20,9 @@ x-api-env: &api-env
   STORAGE_LOCAL_PATH: /data/media
   STORAGE_LOCAL_SIGNING_KEY: ${STORAGE_LOCAL_SIGNING_KEY}
   MEDIA_PUBLIC_BASE_URL: ${SITE_URL}/media
+  # No email provider yet (PLAN D5), so nobody can verify an email: let unverified users
+  # publish until one is configured (PLAN D8). Set to true once SMTP works.
+  PUBLISH_REQUIRES_VERIFIED_EMAIL: ${PUBLISH_REQUIRES_VERIFIED_EMAIL:-false}
   # No SMTP provider yet (PLAN D5): sends fail and the outbox worker retries with backoff.
   SMTP_HOST: ${SMTP_HOST:-localhost}
   SMTP_PORT: ${SMTP_PORT:-25}
