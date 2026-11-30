@@ -1,0 +1,69 @@
+import 'package:crispai/core/api.dart';
+import 'package:crispai/core/token_store.dart';
+import 'package:crispai/features/recipes/domain.dart';
+import 'package:crispai/features/recipes/recipe_repository.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+
+const _author = Author(id: 'u1', handle: 'noa_cooks', displayName: 'נועה כהן');
+
+final sampleRecipe = RecipeDetail(
+  id: 'r1',
+  title: 'שקשוקה',
+  language: 'he',
+  author: _author,
+  servings: 4,
+  servingsUnit: 'servings',
+  totalMinutes: 35,
+  ingredients: const [
+    IngredientGroup(
+      items: [
+        Ingredient(id: 'i1', display: '2 כפות שמן זית'),
+        Ingredient(id: 'i2', display: '6 ביצים'),
+      ],
+    ),
+  ],
+  steps: const [
+    RecipeStep(
+      id: 's1',
+      number: 1,
+      text: 'מחממים שמן ומבשלים 10 דקות.',
+      timers: [TimerSpec(id: 't1', seconds: 600)],
+      ingredientIds: ['i1'],
+    ),
+    RecipeStep(id: 's2', number: 2, text: 'שוברים פנימה את הביצים.', ingredientIds: ['i2']),
+  ],
+);
+
+class FakeRecipeRepository implements RecipeRepository {
+  int likeCalls = 0;
+
+  Paged<RecipeCardData> get _page => Paged([
+    for (var i = 0; i < 3; i++)
+      RecipeCardData(id: 'r$i', title: 'מתכון $i', author: _author, totalMinutes: 20 + i),
+  ], null);
+
+  @override
+  Future<Paged<RecipeCardData>> feed(Feed feed, {String? cursor}) async => _page;
+  @override
+  Future<Paged<RecipeCardData>> search(String query, {String? cursor}) async => _page;
+  @override
+  Future<Paged<RecipeCardData>> saved({String? cursor}) async => _page;
+  @override
+  Future<Paged<RecipeCardData>> byAuthor(String handle, {String? cursor}) async => _page;
+  @override
+  Future<RecipeDetail> recipe(String id, {double? servings}) async => sampleRecipe;
+  @override
+  Future<({bool liked, int likes})> setLiked(String id, bool liked) async {
+    likeCalls++;
+    return (liked: liked, likes: liked ? 1 : 0);
+  }
+
+  @override
+  Future<({bool saved, int saves})> setSaved(String id, bool saved) async =>
+      (saved: saved, saves: saved ? 1 : 0);
+}
+
+List<Override> fakeOverrides(FakeRecipeRepository repo) => [
+  recipeRepositoryProvider.overrideWithValue(repo),
+  tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
+];

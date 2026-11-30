@@ -1,6 +1,7 @@
 # Infrastructure
 
-- `docker/`: Dockerfiles for each deployable (api, web, admin). These are added during scaffolding.
+- `docker/`: Dockerfiles for each deployable (api, web).
+- `deploy/`: single-VPS Docker Compose deployment (Caddy, build-and-ship, deploy script). See [deploy/README.md](deploy/README.md).
 - `terraform/`: cloud resources per environment (`envs/staging`, `envs/production`), plus reusable modules. They are added once hosting decision D1 in [PLAN.md](../PLAN.md#12-open-decisions) is made.
 
 Local development infrastructure is defined in the root [`docker-compose.yml`](../docker-compose.yml).

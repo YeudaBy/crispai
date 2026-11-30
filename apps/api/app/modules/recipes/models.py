@@ -106,6 +106,12 @@ class Recipe(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
             "AND moderation_state = 'ok' AND deleted_at IS NULL",
         ),
         Index("ix_recipes_dietary_flags", "dietary_flags", postgresql_using="gin"),
+        Index(
+            "ix_recipes_search_text_trgm",
+            "search_text",
+            postgresql_using="gin",
+            postgresql_ops={"search_text": "gin_trgm_ops"},
+        ),
     )
 
     author_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
@@ -161,6 +167,12 @@ class Recipe(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
     view_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     rating_avg: Mapped[Decimal | None] = mapped_column(Numeric(3, 2))
     rating_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    search_text: Mapped[str] = mapped_column(
+        Text,
+        default="",
+        server_default="",
+        doc="Title, description, tags and ingredients, lower-cased, for search (pg_trgm index).",
+    )
 
     ingredient_sections: Mapped[list["IngredientSection"]] = relationship(
         order_by="IngredientSection.position",

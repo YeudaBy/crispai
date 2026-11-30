@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
 
-from app.core.auth_deps import AuthUser, OptionalUser, VerifiedUser
+from app.core.auth_deps import AuthUser, OptionalUser
 from app.core.errors import PreconditionRequiredError, problem_responses
 from app.core.pagination import DEFAULT_LIMIT, MAX_LIMIT, Page
 from app.core.rate_limit import Limit, rate_limit
@@ -12,7 +12,7 @@ from app.db.session import SessionDep
 from app.modules.recipes.domain.ingredient_parser import parse_ingredient_sections
 from app.modules.recipes.domain.timer_parser import detect_timers
 from app.modules.recipes.domain.units import MeasurementSystem
-from app.modules.recipes.models import RecipeStatus
+from app.modules.recipes.models import Difficulty, RecipeStatus
 from app.modules.recipes.schemas import (
     DetectedTimer,
     ParsedIngredient,
@@ -27,11 +27,12 @@ from app.modules.recipes.schemas import (
     Revision,
     RevisionDetail,
 )
-from app.modules.recipes.service import RecipeService, etag, parse_if_match
+from app.modules.recipes.service import RecipeService, SearchQuery, etag, parse_if_match
 
 router = APIRouter(prefix="/recipes", tags=["recipes"])
 user_recipes_router = APIRouter(tags=["recipes"])
 parse_router = APIRouter(prefix="/parse", tags=["parsing"])
+feed_router = APIRouter(prefix="/feed", tags=["feed"])
 
 RECIPE_WRITES = Limit("recipe_writes", 30, 60)
 PARSE = Limit("parse", 120, 60)
@@ -68,6 +69,65 @@ async def create_recipe(
     body: RecipeIn, user: AuthUser, service: Service, response: Response
 ) -> RecipeSaveResult:
     result = await service.create(user, body)
+    _with_etag(response, result)
+    response.headers["Location"] = f"/v1/recipes/{result.id}"
+    return result
+
+
+@router.get(
+    "",
+    operation_id="recipes_search",
+    summary="Search and browse public recipes",
+    description="Every word in `q` must appear in the title, description, tags or ingredients. "
+    "`sort=popular` (default) puts featured and well-loved recipes first.",
+    response_model=Page[RecipeSummary],
+    responses=problem_responses(400, 422),
+)
+async def search_recipes(
+    viewer: OptionalUser,
+    service: Service,
+    q: Annotated[str | None, Query(max_length=100)] = None,
+    category: Annotated[str | None, Query(max_length=64, description="Category slug.")] = None,
+    cuisine: Annotated[str | None, Query(max_length=64, description="Cuisine slug.")] = None,
+    diet: Annotated[
+        list[str] | None, Query(max_length=10, description="Dietary flag codes (all must match).")
+    ] = None,
+    difficulty: Difficulty | None = None,
+    max_minutes: Annotated[int | None, Query(ge=1, le=10_080)] = None,
+    sort: Annotated[str, Query(pattern="^(popular|new|trending)$")] = "popular",
+    cursor: str | None = None,
+    limit: Limit_ = DEFAULT_LIMIT,
+) -> Page[RecipeSummary]:
+    return await service.search(
+        viewer,
+        SearchQuery(
+            text=q,
+            category=category,
+            cuisine=cuisine,
+            diet=diet or [],
+            difficulty=difficulty,
+            max_minutes=max_minutes,
+            sort=sort,
+            cursor=cursor,
+            limit=limit,
+        ),
+    )
+
+
+@router.post(
+    "/{recipe_id}/fork",
+    operation_id="recipes_fork",
+    summary="Fork (remix) a published recipe",
+    description="Creates a private draft copy that links back to the original.",
+    status_code=status.HTTP_201_CREATED,
+    response_model=RecipeSaveResult,
+    responses=problem_responses(401, 404, 429),
+    dependencies=[WriteLimit],
+)
+async def fork_recipe(
+    recipe_id: uuid.UUID, user: AuthUser, service: Service, response: Response
+) -> RecipeSaveResult:
+    result = await service.fork(user, recipe_id)
     _with_etag(response, result)
     response.headers["Location"] = f"/v1/recipes/{result.id}"
     return result
@@ -125,14 +185,15 @@ async def replace_recipe(
     "/{recipe_id}/publish",
     operation_id="recipes_publish",
     summary="Publish (or re-publish) a recipe",
-    description="Requires a verified email. Each publish stores a revision snapshot.",
+    description="Requires a verified email (unless the server allows unverified publishing). "
+    "Each publish stores a revision snapshot.",
     response_model=RecipeDocument,
     responses=problem_responses(401, 403, 404, 412, 422, 429),
     dependencies=[WriteLimit],
 )
 async def publish_recipe(
     recipe_id: uuid.UUID,
-    user: VerifiedUser,
+    user: AuthUser,
     service: Service,
     response: Response,
     if_match: IfMatch = None,
@@ -304,3 +365,42 @@ async def parse_timers(body: ParseTimersIn, user: AuthUser) -> list[DetectedTime
         )
         for t in detect_timers(body.text)
     ]
+
+
+@feed_router.get(
+    "/following",
+    operation_id="feed_following",
+    summary="New recipes from people you follow",
+    response_model=Page[RecipeSummary],
+    responses=problem_responses(400, 401),
+)
+async def feed_following(
+    user: AuthUser, service: Service, cursor: str | None = None, limit: Limit_ = DEFAULT_LIMIT
+) -> Page[RecipeSummary]:
+    return await service.feed_following(user, cursor=cursor, limit=limit)
+
+
+@feed_router.get(
+    "/discover",
+    operation_id="feed_discover",
+    summary="Newest public recipes",
+    response_model=Page[RecipeSummary],
+    responses=problem_responses(400),
+)
+async def feed_discover(
+    viewer: OptionalUser, service: Service, cursor: str | None = None, limit: Limit_ = DEFAULT_LIMIT
+) -> Page[RecipeSummary]:
+    return await service.search(viewer, SearchQuery(sort="new", cursor=cursor, limit=limit))
+
+
+@feed_router.get(
+    "/trending",
+    operation_id="feed_trending",
+    summary="Recipes people are cooking, saving and liking right now",
+    response_model=Page[RecipeSummary],
+    responses=problem_responses(400),
+)
+async def feed_trending(
+    viewer: OptionalUser, service: Service, cursor: str | None = None, limit: Limit_ = DEFAULT_LIMIT
+) -> Page[RecipeSummary]:
+    return await service.search(viewer, SearchQuery(sort="trending", cursor=cursor, limit=limit))

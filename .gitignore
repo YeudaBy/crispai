@@ -72,3 +72,6 @@ apps/mobile/android/key.properties
 .data/
 *.log
 *.rdb            # Redis/Valkey snapshots
+
+# ── Deployment (generated on the server) ──
+infra/deploy/secrets/

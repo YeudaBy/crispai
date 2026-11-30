@@ -1,0 +1,34 @@
+{
+	# The host's port 80 belongs to nginx, which redirects plain HTTP itself.
+	auto_https disable_redirects
+	# No HTTP/3: Caddy would advertise h3 on :443, and UDP 8443 is not published.
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$SITE_HOST} {
+	# Let's Encrypt can only reach us on port 80 (forwarded by nginx), so skip TLS-ALPN.
+	tls {
+		issuer acme {
+			disable_tlsalpn_challenge
+		}
+	}
+
+	encode zstd gzip
+
+	# The API and its local media share the site's origin; everything else is the web app.
+	@api path /v1/* /media/* /healthz /readyz
+	handle @api {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header -Server
+	log {
+		output stdout
+		format console
+	}
+}

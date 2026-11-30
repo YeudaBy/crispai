@@ -1,0 +1,280 @@
+/**
+ * Editor model: the recipe document <-> the simple text form the editor shows.
+ *
+ * Ingredients and steps are edited as plain text (one per line, "Title:" lines start a
+ * section). On save the text is parsed again; lines whose text did not change keep their ids,
+ * so timers, step↔ingredient links and cooking sessions survive edits.
+ */
+import type { RecipeDocument, Schemas } from "@crispai/api-client";
+
+export type RecipeIn = Schemas["RecipeIn"];
+type ParsedIngredient = Schemas["ParsedIngredient"];
+type DetectedTimer = Schemas["DetectedTimer"];
+type IngredientSectionIn = Schemas["IngredientSectionIn"];
+type StepSectionIn = Schemas["StepSectionIn"];
+type StepIn = Schemas["StepIn"];
+
+export interface EditorForm {
+  title: string;
+  description: string;
+  language: "he" | "en";
+  cover: { id: string; url: string | null } | null;
+  servingsAmount: string;
+  servingsUnit: string;
+  prep: string;
+  cook: string;
+  rest: string;
+  difficulty: "" | "easy" | "medium" | "hard";
+  cuisineId: string;
+  categoryIds: string[];
+  tags: string;
+  diets: string[];
+  ingredients: string;
+  steps: string;
+  equipment: string;
+  tips: string;
+  sourceType: "original" | "url" | "book" | "other";
+  sourceName: string;
+  sourceUrl: string;
+  visibility: "public" | "unlisted" | "private";
+}
+
+const SECTION = /^(.{1,60}):\s*$/;
+const NUMBERING = /^\s*(?:\d{1,2}[.)]|[-•*])\s+/;
+
+export function isSectionHeader(line: string): string | null {
+  const match = SECTION.exec(line.trim());
+  return match?.[1] ? match[1].replace(/^#+\s*/, "").trim() : null;
+}
+
+function cleanDecimal(value: string | null | undefined): string {
+  if (value === null || value === undefined) return "";
+  const n = Number(value);
+  return Number.isFinite(n) ? String(Math.round(n * 1000) / 1000) : "";
+}
+
+export function ingredientsText(doc: RecipeDocument): string {
+  const lines: string[] = [];
+  doc.ingredient_sections
+    .filter((section) => section.items.length)
+    .forEach((section, i) => {
+      if (section.title) {
+        if (i > 0) lines.push("");
+        lines.push(`${section.title}:`);
+      }
+      for (const item of section.items) lines.push(item.raw_text || item.display);
+    });
+  return lines.join("\n");
+}
+
+export function stepsText(doc: RecipeDocument): string {
+  const lines: string[] = [];
+  doc.step_sections
+    .filter((section) => section.steps.length)
+    .forEach((section, i) => {
+      if (section.title) {
+        if (i > 0) lines.push("");
+        lines.push(`${section.title}:`);
+      }
+      for (const step of section.steps) lines.push(step.text.replace(/\s*\n\s*/g, " "));
+    });
+  return lines.join("\n");
+}
+
+export function toForm(doc: RecipeDocument): EditorForm {
+  return {
+    title: doc.title,
+    description: doc.description ?? "",
+    language: doc.language === "en" ? "en" : "he",
+    cover: doc.cover ? { id: doc.cover.media_id, url: doc.cover.url ?? null } : null,
+    servingsAmount: cleanDecimal(doc.servings.amount),
+    servingsUnit: doc.servings.unit,
+    prep: doc.times.prep_minutes?.toString() ?? "",
+    cook: doc.times.cook_minutes?.toString() ?? "",
+    rest: doc.times.rest_minutes?.toString() ?? "",
+    difficulty: doc.difficulty ?? "",
+    cuisineId: doc.cuisine?.id ?? "",
+    categoryIds: doc.categories.map((c) => c.id),
+    tags: doc.tags.join(", "),
+    diets: doc.dietary_flags,
+    ingredients: ingredientsText(doc),
+    steps: stepsText(doc),
+    equipment: doc.equipment.map((e) => e.name).join("\n"),
+    tips: doc.tips ?? "",
+    sourceType: doc.source.type,
+    sourceName: doc.source.name ?? "",
+    sourceUrl: doc.source.url ?? "",
+    visibility: doc.visibility,
+  };
+}
+
+/** Step lines grouped by section. */
+export function splitSteps(text: string): { title: string | null; steps: string[] }[] {
+  const sections: { title: string | null; steps: string[] }[] = [{ title: null, steps: [] }];
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    const header = isSectionHeader(line);
+    if (header) {
+      sections.push({ title: header, steps: [] });
+      continue;
+    }
+    const step = line.replace(NUMBERING, "").trim();
+    if (step) sections.at(-1)?.steps.push(step.slice(0, 2000));
+  }
+  return sections.filter((s) => s.steps.length || (s.title && s !== sections[0]));
+}
+
+function minutes(value: string): number | null {
+  const n = Math.round(Number(value));
+  return value.trim() && Number.isFinite(n) && n >= 0 && n <= 10_080 ? n : null;
+}
+
+function positive(value: string, fallback: number): string {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? String(Math.min(n, 100_000)) : String(fallback);
+}
+
+export interface BuildInput {
+  form: EditorForm;
+  previous: RecipeDocument;
+  parsed: ParsedIngredient[];
+  /** Timers for step text that is new or changed (keyed by the step text). */
+  detected: Map<string, DetectedTimer[]>;
+}
+
+/** Steps whose text is new or changed and therefore need timer detection. */
+export function stepsNeedingTimers(form: EditorForm, previous: RecipeDocument): string[] {
+  const known = new Set(previous.step_sections.flatMap((s) => s.steps.map((st) => st.text)));
+  return splitSteps(form.steps)
+    .flatMap((s) => s.steps)
+    .filter((text) => !known.has(text));
+}
+
+/** Reuse a previous section's id for a section with the same title (each id once). */
+function sectionIds(previous: { id: string; title?: string | null }[]) {
+  const pool = new Map<string, string[]>();
+  for (const s of previous) pool.set(s.title ?? "", [...(pool.get(s.title ?? "") ?? []), s.id]);
+  return (title: string | null) => pool.get(title ?? "")?.shift();
+}
+
+let tmpCounter = 0;
+const tmpId = () => `tmp_${Date.now().toString(36)}_${(tmpCounter++).toString(36)}`;
+
+/** Build the full-document PUT body, reusing ids for unchanged lines. */
+export function buildRecipeIn({ form, previous, parsed, detected }: BuildInput): RecipeIn {
+  // Ingredients: reuse the id of an unchanged line (same raw text), each id at most once.
+  const pool = new Map<string, string[]>();
+  for (const section of previous.ingredient_sections) {
+    for (const item of section.items) {
+      const key = (item.raw_text || item.display).trim();
+      pool.set(key, [...(pool.get(key) ?? []), item.id]);
+    }
+  }
+  const ingredientSectionId = sectionIds(previous.ingredient_sections);
+  const ingredientSections: IngredientSectionIn[] = [];
+  const keptIngredientIds = new Set<string>();
+  for (const line of parsed) {
+    const title = line.section ?? null;
+    let section = ingredientSections.at(-1);
+    if (!section || (section.title ?? null) !== title) {
+      const id = ingredientSectionId(title);
+      section = { ...(id ? { id } : {}), title, items: [] };
+      ingredientSections.push(section);
+    }
+    const reuse = pool.get(line.raw_text.trim())?.shift();
+    if (reuse) keptIngredientIds.add(reuse);
+    section.items?.push({
+      id: reuse ?? tmpId(),
+      quantity: line.quantity ? { min: line.quantity.min, max: line.quantity.max ?? null } : null,
+      unit_code: line.unit_code ?? null,
+      name: line.name.slice(0, 120) || line.raw_text.slice(0, 120),
+      note: line.note ? line.note.slice(0, 200) : null,
+      optional: line.optional,
+      raw_text: line.raw_text.slice(0, 300),
+      parse_confidence: line.confidence,
+    });
+  }
+
+  // Steps: an unchanged step keeps its id, timers and (still existing) ingredient links.
+  const previousSteps = new Map<string, Schemas["Step"][]>();
+  for (const section of previous.step_sections) {
+    for (const step of section.steps) {
+      previousSteps.set(step.text, [...(previousSteps.get(step.text) ?? []), step]);
+    }
+  }
+  const stepSectionId = sectionIds(previous.step_sections);
+  const stepSections: StepSectionIn[] = splitSteps(form.steps).map((section) => ({
+    ...((id) => (id ? { id } : {}))(stepSectionId(section.title)),
+    title: section.title,
+    steps: section.steps.map((text): StepIn => {
+      const old = previousSteps.get(text)?.shift();
+      if (old) {
+        return {
+          id: old.id,
+          text,
+          temperature_c: old.temperature_c ?? null,
+          media_id: old.media?.media_id ?? null,
+          timers: old.timers.map((t) => ({
+            id: t.id,
+            label: t.label ?? null,
+            duration_seconds: t.duration_seconds,
+          })),
+          ingredient_ids: old.ingredient_ids.filter((id) => keptIngredientIds.has(id)),
+        };
+      }
+      const timers = (detected.get(text) ?? []).slice(0, 5).map((t) => ({
+        label: null,
+        duration_seconds: Math.min(Math.max(t.duration_seconds, 1), 172_800),
+      }));
+      return { text, timers, ingredient_ids: [] };
+    }),
+  }));
+
+  const tags = [
+    ...new Set(
+      form.tags
+        .split(/[,،\n]/)
+        .map((t) => t.trim())
+        .filter(Boolean),
+    ),
+  ].slice(0, 10);
+
+  const sourceUrl = form.sourceUrl.trim();
+  return {
+    title: form.title.trim().slice(0, 120) || previous.title,
+    description: form.description.trim() || null,
+    language: form.language,
+    cover_media_id: form.cover?.id ?? null,
+    gallery_media_ids: previous.gallery.map((g) => g.media_id),
+    servings: {
+      amount: positive(form.servingsAmount, 4),
+      unit: form.servingsUnit.trim().slice(0, 40) || "servings",
+    },
+    times: {
+      prep_minutes: minutes(form.prep),
+      cook_minutes: minutes(form.cook),
+      rest_minutes: minutes(form.rest),
+    },
+    difficulty: form.difficulty || null,
+    cuisine_id: form.cuisineId || null,
+    category_ids: form.categoryIds.slice(0, 3),
+    tags,
+    dietary_flags: form.diets,
+    ingredient_sections: ingredientSections,
+    step_sections: stepSections,
+    equipment: form.equipment
+      .split("\n")
+      .map((e) => e.trim())
+      .filter(Boolean)
+      .slice(0, 30)
+      .map((name) => ({ name: name.slice(0, 80) })),
+    tips: form.tips.trim() || null,
+    source: {
+      type: form.sourceType,
+      name: form.sourceName.trim() || null,
+      url: /^https?:\/\//i.test(sourceUrl) ? sourceUrl : null,
+    },
+    visibility: form.visibility,
+  };
+}

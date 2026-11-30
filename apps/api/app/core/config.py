@@ -71,6 +71,9 @@ class Settings(BaseSettings):
     password_reset_ttl_minutes: int = Field(default=60, ge=5)
     password_breach_check: bool = True
     staff_require_mfa: bool = True
+    # Temporary switch while no email provider is configured (PLAN D8). Keep True wherever
+    # verification emails can be delivered.
+    publish_requires_verified_email: bool = True
     google_oauth_client_ids: Annotated[list[str], NoDecode] = Field(default_factory=list)
     apple_oauth_client_ids: Annotated[list[str], NoDecode] = Field(default_factory=list)
     rate_limit_enabled: bool = True

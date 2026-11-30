@@ -1,0 +1,178 @@
+# Single-VPS deployment. Run through ./deploy.sh, which passes --env-file .env.prod.
+# Images are built elsewhere (build-and-ship.sh) and loaded into the local Docker daemon.
+name: crispai
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+x-api-env: &api-env
+  APP_ENV: ${APP_ENV:-staging}
+  LOG_LEVEL: INFO
+  API_BASE_URL: ${SITE_URL}
+  WEB_BASE_URL: ${SITE_URL}
+  CORS_ORIGINS: ${SITE_URL}
+  DATABASE_URL: postgresql+asyncpg://crispai:${POSTGRES_PASSWORD}@postgres:5432/crispai
+  DATABASE_POOL_SIZE: "5"
+  REDIS_URL: redis://valkey:6379/0
+  JWT_PRIVATE_KEY_PATH: /run/secrets/jwt_key
+  STORAGE_BACKEND: local
+  STORAGE_LOCAL_PATH: /data/media
+  STORAGE_LOCAL_SIGNING_KEY: ${STORAGE_LOCAL_SIGNING_KEY}
+  MEDIA_PUBLIC_BASE_URL: ${SITE_URL}/media
+  # No email provider yet (PLAN D5), so nobody can verify an email: let unverified users
+  # publish until one is configured (PLAN D8). Set to true once SMTP works.
+  PUBLISH_REQUIRES_VERIFIED_EMAIL: ${PUBLISH_REQUIRES_VERIFIED_EMAIL:-false}
+  # No SMTP provider yet (PLAN D5): sends fail and the outbox worker retries with backoff.
+  SMTP_HOST: ${SMTP_HOST:-localhost}
+  SMTP_PORT: ${SMTP_PORT:-25}
+  SMTP_USERNAME: ${SMTP_USERNAME:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+  EMAIL_FROM: ${EMAIL_FROM:-CrispAI <no-reply@crispai.local>}
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: crispai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env.prod}
+      POSTGRES_DB: crispai
+    # Sized for a 1 GB host.
+    command: >-
+      postgres -c shared_buffers=48MB -c effective_cache_size=192MB -c work_mem=2MB
+      -c maintenance_work_mem=32MB -c max_connections=40
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crispai -d crispai"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 192m
+    networks: [crispai]
+    logging: *logging
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    # Cache and rate-limit counters only: no persistence.
+    command: valkey-server --save "" --appendonly no --maxmemory 32mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 64m
+    networks: [crispai]
+    logging: *logging
+
+  # One-shot: make the media volume writable by the image's non-root `app` user.
+  media-init:
+    image: crispai-api:${IMAGE_TAG:-latest}
+    user: root
+    command: ["chown", "-R", "app:app", "/data/media"]
+    volumes: [media:/data/media]
+    networks: [crispai]
+    logging: *logging
+
+  # One-shot: schema migrations and reference data, before the API starts.
+  migrate:
+    image: crispai-api:${IMAGE_TAG:-latest}
+    command: ["sh", "-c", "alembic upgrade head && python -m app.cli sync-reference-data"]
+    environment: *api-env
+    secrets: [jwt_key]
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+    networks: [crispai]
+    logging: *logging
+
+  api:
+    image: crispai-api:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    # Trust X-Forwarded-* only from our own network (Caddy and the web BFF).
+    command:
+      - uvicorn
+      - app.asgi:app
+      - --host=0.0.0.0
+      - --port=8000
+      - --proxy-headers
+      - --forwarded-allow-ips=172.30.42.0/24
+      - --no-access-log
+    environment: *api-env
+    secrets: [jwt_key]
+    volumes: [media:/data/media]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      media-init: { condition: service_completed_successfully }
+    mem_limit: 320m
+    networks: [crispai]
+    logging: *logging
+
+  worker:
+    image: crispai-api:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    command: ["python", "-m", "app.worker"]
+    environment: *api-env
+    secrets: [jwt_key]
+    volumes: [media:/data/media]
+    healthcheck: { disable: true }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      media-init: { condition: service_completed_successfully }
+    mem_limit: 320m
+    networks: [crispai]
+    logging: *logging
+
+  web:
+    image: crispai-web:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      # NEXT_PUBLIC_* are baked into the image at build time; repeated here for server code.
+      NEXT_PUBLIC_SITE_URL: ${SITE_URL}
+      NEXT_PUBLIC_API_URL: ${SITE_URL}
+      NODE_OPTIONS: --max-old-space-size=192
+    depends_on:
+      api: { condition: service_healthy }
+    mem_limit: 288m
+    networks: [crispai]
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_HOST: ${SITE_HOST}
+    # Ports 80/443 belong to the bengate nginx-proxy. It forwards ACME HTTP-01 challenges for
+    # SITE_HOST to this container over the `nginx-proxy` network (see nginx-crispai.conf).
+    ports: ["${HTTPS_PORT:-8443}:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api, web]
+    mem_limit: 96m
+    networks:
+      crispai: {}
+      nginx-proxy:
+        aliases: [crispai-caddy]
+    logging: *logging
+
+secrets:
+  jwt_key:
+    file: ./secrets/jwt_ed25519.pem
+
+volumes:
+  pgdata:
+  media:
+  caddy_data:
+  caddy_config:
+
+networks:
+  crispai:
+    ipam:
+      config: [{ subnet: 172.30.42.0/24 }]
+  nginx-proxy:
+    external: true

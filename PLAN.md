@@ -4,7 +4,7 @@
 > Details live in `docs/`. This file links to them rather than copying them.
 > Update this file whenever scope or sequencing changes. Treat it as a living document, not an archive.
 
-**Last updated:** 2026-11-30 · **Owner:** @YeudaBy
+**Last updated:** 2026-12-01 · **Owner:** @YeudaBy
 
 ---
 
@@ -277,7 +277,7 @@ Rough estimates assume 1–2 developers working with AI agents. Within a phase, 
 | 0.4 | CI workflow (per-app jobs that run once each app exists) | ✅ Done in this PR |
 | 0.5 | Scaffold `apps/api`: uv project, FastAPI app factory, settings (`pydantic-settings`), logging, health endpoints, Alembic, pytest with a test DB, Dockerfile | ✅ Done |
 | 0.6 | Scaffold `apps/web` and `apps/admin`: Next.js, Tailwind, ESLint, Prettier, Vitest, Playwright, i18n (en/he RTL) | ✅ `apps/web` done. `apps/admin` will be scaffolded with phase 5 |
-| 0.7 | Scaffold `apps/mobile`: Flutter app, flavors (dev/staging/prod), Riverpod, go_router, l10n, `flutter analyze`, tests | App runs on emulator, green CI |
+| 0.7 | Scaffold `apps/mobile`: Flutter app, flavors (dev/staging/prod), Riverpod, go_router, l10n, `flutter analyze`, tests | ✅ Riverpod, go_router, Hebrew l10n, analyze + tests in `make check`, Dart client generated (`dart-dio`, built_value) via Docker. Flavors pending (one `API_BASE_URL` define for now). Not yet run on a simulator (no Xcode/Android SDK on the build machine) |
 | 0.8 ⛓0.5 | OpenAPI pipeline: export `openapi.json`, generate the TS and Dart clients, CI drift check | ✅ OpenAPI + TS client (`@crispai/api-client`) with CI drift check. The Dart client comes with 0.7 |
 | 0.9 | Design system v1: color tokens (based on the prototype's brown/mint palette), typography scale, spacing, dark mode. Shared between web (Tailwind tokens) and Flutter (`ThemeData`) | ✅ Web tokens in `apps/web/src/app/globals.css` (light/dark + 3 cooking themes). The Flutter `ThemeData` mirror comes with 0.7 |
 | 0.10 | Staging environment provisioned (Terraform), deploy pipeline for API and web | Auto-deploy of `main` to staging |
@@ -315,10 +315,10 @@ Rough estimates assume 1–2 developers working with AI agents. Within a phase, 
 |---|---|---|
 | 2.1 | Auth flows on web (BFF cookie handling), profile pages | ✅ Sign up, sign in, sign out, forgot/reset password, email verification (link + banner), settings (display name, units), session refresh in `proxy.ts`. Google/Apple buttons need client IDs (later) |
 | 2.2 | **Recipe viewer:** layout, scaler, ingredient checkboxes (units from user settings), sections, JSON-LD, OG images, print stylesheet | ✅ (Open Graph uses the cover image. Generated OG cards come later) |
-| 2.3 | **Recipe editor:** structured form, sections, drag-reorder, paste-to-parse ingredients, timer chips detected from step text, image upload, autosave drafts, conflict handling (412 → merge dialog), preview, publish | Pending. Needs 2.1 |
+| 2.3 | **Recipe editor:** structured form, sections, drag-reorder, paste-to-parse ingredients, timer chips detected from step text, image upload, autosave drafts, conflict handling (412 → merge dialog), preview, publish | ✅ v1: `/new` → `/r/{id}/edit`. Ingredients and steps are edited as text (one per line, `Title:` starts a section) and parsed on save; unchanged lines keep their ids, timers and links. Autosave, cover upload, 412 dialog (keep mine / load theirs), publish, archive, delete. Drag-reorder and per-line editing come with the UI pass |
 | 2.4 | **Cooking mode (web):** fullscreen, Wake Lock (re-acquired on `visibilitychange`), step pager, per-step ingredients, multiple timers with notifications and sound, resume via `cooking-sessions`, high-contrast theme, keyboard shortcuts | ✅ Progress resumes from the device. Cross-device sync needs a `cooking-sessions` API (not built yet) |
-| 2.5 | Search page with filters, category pages | Pending |
-| 2.6 | PWA: manifest, service worker, offline read for saved recipes | Pending |
+| 2.5 | Search page with filters, category pages | ✅ `GET /recipes?q=&category=&cuisine=&diet=&difficulty=&max_minutes=&sort=` (pg_trgm over `recipes.search_text`), `/search` page; categories link to filtered search |
+| 2.6 | PWA: manifest, service worker, offline read for saved recipes | Manifest ✅. Service worker and offline reading pending |
 | 2.7 | Accessibility and RTL audit (axe in CI, manual screen-reader pass) | Axe checks in E2E ✅, RTL lint rule ✅. CI E2E job and manual pass are pending |
 | 2.8 | Playwright E2E: sign up → create recipe → publish → open cooking mode → finish | Read path ✅ (profile → recipe → scale → cook → done, resume, axe). The write path comes with 2.1/2.3 |
 
@@ -326,33 +326,35 @@ Rough estimates assume 1–2 developers working with AI agents. Within a phase, 
 
 ### Phase 3: Social layer (week 9–12)
 
-| # | Step |
-|---|---|
-| 3.1 | Follows, blocks (blocked users are filtered from every query) |
-| 3.2 | Likes, collections and saves, share links |
-| 3.3 | Comments, replies, pinning, author badge, edit window, soft delete |
-| 3.4 | Ratings and "I cooked this" posts |
-| 3.5 | Fork (remix) with attribution and a link back |
-| 3.6 | Feeds: following (fan-out on read at first, cached), discover and trending (scored by a periodic job) |
-| 3.7 | Notifications: in-app list, worker fan-out, preferences |
-| 3.8 | Reports endpoint, spam heuristics, rate limits on social writes |
-| 3.9 | Web UI for all of the above |
+| # | Step | Status |
+|---|---|---|
+| 3.1 | Follows, blocks (blocked users are filtered from every query) | ✅ |
+| 3.2 | Likes, collections and saves, share links | ✅ Default "Saved" collection + named collections |
+| 3.3 | Comments, replies, pinning, author badge, edit window, soft delete | ✅ |
+| 3.4 | Ratings and "I cooked this" posts | ✅ |
+| 3.5 | Fork (remix) with attribution and a link back | ✅ |
+| 3.6 | Feeds: following (fan-out on read at first, cached), discover and trending (scored by a periodic job) | ✅ Fan-out on read; trending is scored in the query (no job yet) |
+| 3.7 | Notifications: in-app list, worker fan-out, preferences | ✅ In-app list, written in the same transaction. Preferences pending |
+| 3.8 | Reports endpoint, spam heuristics, rate limits on social writes | ✅ Rate limits, per-hour comment cap for new accounts, deduplicated reports |
+| 3.9 | Web UI for all of the above | ✅ v1 (functional; visual polish comes with the UI pass) |
+
+Also done: cross-device `cooking-sessions` API (`GET/PUT/DELETE /cooking-sessions/{recipe_id}`); the web cooking mode still resumes from the device only.
 
 **Exit:** social loops work end to end on web. Abuse protections are in place.
 
 ### Phase 4: Mobile app (week 10–16, overlaps with phase 3)
 
-| # | Step |
-|---|---|
-| 4.1 | Auth (email, Google, Apple), secure token storage, refresh interceptor |
-| 4.2 | Feed, search, recipe viewer (scaler, units, checklist) |
-| 4.3 | **Cooking mode (mobile):** `wakelock_plus`, immersive full-screen, landscape layout, large type, swipe pager, background-safe timers with local notifications, haptics, resume |
-| 4.4 | Editor (mobile-optimized) with offline drafts in Drift and a sync queue |
-| 4.5 | Offline library: save recipes for offline use, including images |
-| 4.6 | Social: follow, like, save, comment, cooked posts with camera |
-| 4.7 | Push notifications (FCM/APNs), deep links and universal links |
-| 4.8 | Crash reporting, analytics consent, accessibility pass (TalkBack/VoiceOver, dynamic type) |
-| 4.9 | Release pipeline: fastlane, TestFlight and Play internal testing |
+| # | Step | Status |
+|---|---|---|
+| 4.1 | Auth (email, Google, Apple), secure token storage, refresh interceptor | ✅ Email + password. Google/Apple pending |
+| 4.2 | Feed, search, recipe viewer (scaler, units, checklist) | ✅ Adaptive: phones (bottom bar) and tablets (rail, multi-column, two-pane recipe) |
+| 4.3 | **Cooking mode (mobile):** `wakelock_plus`, immersive full-screen, landscape layout, large type, swipe pager, background-safe timers with local notifications, haptics, resume | ✅ v1 without local notifications and resume (timers alert in-app with sound and haptics) |
+| 4.4 | Editor (mobile-optimized) with offline drafts in Drift and a sync queue | Pending |
+| 4.5 | Offline library: save recipes for offline use, including images | Pending |
+| 4.6 | Social: follow, like, save, comment, cooked posts with camera | Pending |
+| 4.7 | Push notifications (FCM/APNs), deep links and universal links | Pending |
+| 4.8 | Crash reporting, analytics consent, accessibility pass (TalkBack/VoiceOver, dynamic type) | Pending |
+| 4.9 | Release pipeline: fastlane, TestFlight and Play internal testing | Pending |
 
 **Exit:** the app is in TestFlight and Play internal testing with feature parity for the MVP.
 
@@ -443,6 +445,7 @@ Decisions that belong to the owner. Record each one as an ADR once it is made.
 | D4 | Product name and domains | Keep "CrispAI" · rename | Keep for now |
 | D5 | Email provider | Postmark · SES · Resend | Postmark (deliverability) |
 | D6 | Analytics | PostHog · Plausible · none | PostHog (self-hostable, product analytics + feature flags) |
+| D8 | Require a verified email to publish | Always · only once email works · never (rely on moderation and rate limits) | Temporarily off on the VPS (`PUBLISH_REQUIRES_VERIFIED_EMAIL=false`) because there is no email provider yet (D5). Decide together with D5 |
 | D7 | Default locale and measurement system | he + metric · en + metric | ✅ Decided: Hebrew-only UI, recipe language per recipe, units from each user's settings (default metric) |
 
 ---

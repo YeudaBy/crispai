@@ -1,0 +1,664 @@
+"use client";
+
+import { ApiError, type RecipeDocument, type Schemas, unwrap } from "@crispai/api-client";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+
+import { recipePath } from "@/features/recipe/params";
+import { Dialog } from "@/features/social/dialog";
+import { browserApi } from "@/lib/api/browser";
+import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
+
+import { buildRecipeIn, type EditorForm, stepsNeedingTimers, toForm } from "./model";
+
+type Taxonomy = {
+  categories: Schemas["CategoryOut"][];
+  cuisines: Schemas["CuisineOut"][];
+  diets: Schemas["DietaryFlagOut"][];
+};
+type SaveState = "saved" | "dirty" | "saving" | "error";
+
+const AUTOSAVE_MS = 2500;
+const input = "min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-base";
+const area = "w-full rounded-xl border border-line bg-surface p-3 text-base leading-relaxed";
+const label = "flex flex-col gap-1 font-semibold";
+const button =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold disabled:opacity-60";
+
+export function RecipeEditor({
+  initial,
+  taxonomy,
+  emailVerified,
+}: {
+  initial: RecipeDocument;
+  taxonomy: Taxonomy;
+  emailVerified: boolean;
+}) {
+  const t = useTranslations("editor");
+  const td = useTranslations("search");
+  const router = useRouter();
+  const [form, setForm] = useState<EditorForm>(() => toForm(initial));
+  const [doc, setDoc] = useState(initial);
+  const [state, setState] = useState<SaveState>("saved");
+  const [errors, setErrors] = useState<string[]>([]);
+  const [conflict, setConflict] = useState<number | null>(null);
+  const [publishing, setPublishing] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [upload, setUpload] = useState<string | null>(null);
+  // The latest form and document, for saves that start after more typing.
+  const latest = useRef({ form, doc });
+  useEffect(() => {
+    latest.current.form = form;
+  }, [form]);
+  const saving = useRef<Promise<RecipeDocument | null> | null>(null);
+  const edits = useRef(0);
+
+  function update<K extends keyof EditorForm>(key: K, value: EditorForm[K]) {
+    edits.current += 1;
+    setForm((f) => ({ ...f, [key]: value }));
+    setState("dirty");
+  }
+
+  async function buildBody(current: EditorForm, previous: RecipeDocument) {
+    const parsed = current.ingredients.trim()
+      ? unwrap(
+          await browserApi.POST("/v1/parse/ingredients", {
+            body: { text: current.ingredients.slice(0, 20_000) },
+          }),
+        )
+      : [];
+    const detected = new Map<string, Schemas["DetectedTimer"][]>();
+    for (const text of stepsNeedingTimers(current, previous).slice(0, 60)) {
+      detected.set(text, unwrap(await browserApi.POST("/v1/parse/timers", { body: { text } })));
+    }
+    return buildRecipeIn({ form: current, previous, parsed, detected });
+  }
+
+  /** Save the current form. Concurrent calls share one request; returns the saved doc. */
+  async function save(force = false): Promise<RecipeDocument | null> {
+    if (saving.current) await saving.current;
+    const run = (async () => {
+      const startEdits = edits.current;
+      const { form: current, doc: previous } = latest.current;
+      setState("saving");
+      setErrors([]);
+      try {
+        const body = await buildBody(current, previous);
+        const version = force && conflict !== null ? conflict : previous.version;
+        const saved = unwrap(
+          await browserApi.PUT("/v1/recipes/{recipe_id}", {
+            params: { path: { recipe_id: previous.id } },
+            headers: { "If-Match": `"${version}"` },
+            body,
+          }),
+        );
+        setDoc(saved);
+        latest.current.doc = saved;
+        setConflict(null);
+        setState(edits.current === startEdits ? "saved" : "dirty");
+        return saved;
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 412) {
+          const current = (error.problem as { current_version?: number } | undefined)
+            ?.current_version;
+          setConflict(typeof current === "number" ? current : previous.version + 1);
+        } else if (error instanceof ApiError && error.status === 422) {
+          setErrors(
+            (error.problem?.errors ?? []).map((e) => `${e.loc.slice(1).join(" › ")}: ${e.message}`),
+          );
+        }
+        setState("error");
+        return null;
+      }
+    })();
+    saving.current = run;
+    try {
+      return await run;
+    } finally {
+      if (saving.current === run) saving.current = null;
+    }
+  }
+
+  const autosave = useEffectEvent(() => {
+    if (conflict === null) void save();
+  });
+  useEffect(() => {
+    if (state !== "dirty") return;
+    const timer = window.setTimeout(autosave, AUTOSAVE_MS);
+    return () => window.clearTimeout(timer);
+  }, [state, form]);
+
+  // Warn before leaving with unsaved changes.
+  useEffect(() => {
+    if (state === "saved") return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [state]);
+
+  async function publish() {
+    setNotice(null);
+    setPublishing(true);
+    try {
+      const saved = state === "saved" ? latest.current.doc : await save();
+      if (!saved) return;
+      const published = unwrap(
+        await browserApi.POST("/v1/recipes/{recipe_id}/publish", {
+          params: { path: { recipe_id: saved.id } },
+          headers: { "If-Match": `"${saved.version}"` },
+        }),
+      );
+      setDoc(published);
+      latest.current.doc = published;
+      router.push(recipePath(published));
+      router.refresh();
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "email_not_verified") {
+        setNotice(t("verifyToPublish"));
+      } else if (error instanceof ApiError && error.status === 422) {
+        setNotice(t("notReady"));
+      } else {
+        setNotice(t("autosaveFailed"));
+      }
+    } finally {
+      setPublishing(false);
+    }
+  }
+
+  async function archive() {
+    const saved = await save();
+    if (!saved) return;
+    const archived = unwrap(
+      await browserApi.POST("/v1/recipes/{recipe_id}/archive", {
+        params: { path: { recipe_id: saved.id } },
+        headers: { "If-Match": `"${saved.version}"` },
+      }),
+    );
+    setDoc(archived);
+    latest.current.doc = archived;
+  }
+
+  async function remove() {
+    if (!window.confirm(t("deleteConfirm"))) return;
+    unwrap(
+      await browserApi.DELETE("/v1/recipes/{recipe_id}", {
+        params: { path: { recipe_id: doc.id } },
+      }),
+    );
+    setState("saved");
+    router.push("/kitchen");
+    router.refresh();
+  }
+
+  async function onCover(file: File | undefined) {
+    if (!file) return;
+    try {
+      const media = await uploadImage(file, (phase) =>
+        setUpload(phase === "uploading" ? t("uploading") : t("processing")),
+      );
+      update("cover", media);
+      setUpload(null);
+    } catch {
+      setUpload(t("uploadFailed"));
+    }
+  }
+
+  const statusLabel =
+    doc.status === "published"
+      ? t("statusPublished")
+      : doc.status === "archived"
+        ? t("statusArchived")
+        : t("statusDraft");
+  const saveLabel = {
+    saved: t("saved"),
+    dirty: t("unsaved"),
+    saving: t("saving"),
+    error: t("autosaveFailed"),
+  }[state];
+
+  return (
+    <div className="flex flex-col gap-8 pb-28">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-3xl font-extrabold">{t("editTitle")}</h1>
+          <p className="text-sm text-ink-muted">
+            {t("status")}: <strong>{statusLabel}</strong>
+          </p>
+        </div>
+        <Link href={recipePath(doc)} className={`${button} border border-line`}>
+          {t("viewRecipe")}
+        </Link>
+      </header>
+
+      <Section title={t("details")}>
+        <label className={label}>
+          {t("titleLabel")}
+          <input
+            className={`${input} text-xl`}
+            value={form.title}
+            maxLength={120}
+            required
+            dir="auto"
+            onChange={(e) => update("title", e.target.value)}
+          />
+        </label>
+        <label className={label}>
+          {t("description")}
+          <textarea
+            className={area}
+            rows={3}
+            maxLength={2000}
+            dir="auto"
+            value={form.description}
+            onChange={(e) => update("description", e.target.value)}
+          />
+        </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className={label}>
+            {t("language")}
+            <select
+              className={input}
+              value={form.language}
+              onChange={(e) => update("language", e.target.value as "he" | "en")}
+            >
+              <option value="he">{t("languageHe")}</option>
+              <option value="en">{t("languageEn")}</option>
+            </select>
+          </label>
+          <label className={label}>
+            {t("visibility")}
+            <select
+              className={input}
+              value={form.visibility}
+              onChange={(e) => update("visibility", e.target.value as EditorForm["visibility"])}
+            >
+              <option value="public">{t("public")}</option>
+              <option value="unlisted">{t("unlisted")}</option>
+              <option value="private">{t("private")}</option>
+            </select>
+          </label>
+        </div>
+        <div className="flex flex-col gap-2">
+          <span className="font-semibold">{t("cover")}</span>
+          {form.cover?.url && (
+            <Image
+              src={form.cover.url}
+              alt=""
+              width={640}
+              height={427}
+              className="max-h-64 w-full max-w-md rounded-card object-cover"
+            />
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <label className={`${button} cursor-pointer border border-line bg-surface`}>
+              {form.cover ? t("replaceCover") : t("uploadCover")}
+              <input
+                type="file"
+                accept={ACCEPTED_IMAGES}
+                className="sr-only"
+                onChange={(e) => onCover(e.target.files?.[0])}
+              />
+            </label>
+            {form.cover && (
+              <button
+                type="button"
+                className={`${button} text-danger`}
+                onClick={() => update("cover", null)}
+              >
+                {t("removeCover")}
+              </button>
+            )}
+            <span role="status" aria-live="polite" className="text-sm text-ink-muted">
+              {upload}
+            </span>
+          </div>
+        </div>
+      </Section>
+
+      <Section title={t("ingredients")} hint={t("ingredientsHint")}>
+        <textarea
+          aria-label={t("ingredients")}
+          className={`${area} font-medium`}
+          rows={Math.max(8, form.ingredients.split("\n").length + 2)}
+          dir={form.language === "en" ? "ltr" : "rtl"}
+          lang={form.language}
+          value={form.ingredients}
+          onChange={(e) => update("ingredients", e.target.value)}
+        />
+        <ParsedPreview doc={doc} />
+      </Section>
+
+      <Section title={t("steps")} hint={t("stepsHint")}>
+        <textarea
+          aria-label={t("steps")}
+          className={area}
+          rows={Math.max(8, form.steps.split("\n").length + 2)}
+          dir={form.language === "en" ? "ltr" : "rtl"}
+          lang={form.language}
+          value={form.steps}
+          onChange={(e) => update("steps", e.target.value)}
+        />
+        <TimerSummary doc={doc} />
+      </Section>
+
+      <Section title={t("details")}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <label className={label}>
+            {t("servings")}
+            <input
+              className={input}
+              inputMode="decimal"
+              value={form.servingsAmount}
+              onChange={(e) => update("servingsAmount", e.target.value)}
+            />
+          </label>
+          <label className={label}>
+            {t("servingsUnit")}
+            <input
+              className={input}
+              value={
+                form.servingsUnit === "servings" ? t("servingsUnitDefault") : form.servingsUnit
+              }
+              maxLength={40}
+              onChange={(e) => update("servingsUnit", e.target.value)}
+            />
+          </label>
+          <label className={label}>
+            {t("difficulty")}
+            <select
+              className={input}
+              value={form.difficulty}
+              onChange={(e) => update("difficulty", e.target.value as EditorForm["difficulty"])}
+            >
+              <option value="">{t("noDifficulty")}</option>
+              <option value="easy">{td("easy")}</option>
+              <option value="medium">{td("medium")}</option>
+              <option value="hard">{td("hard")}</option>
+            </select>
+          </label>
+          {(["prep", "cook", "rest"] as const).map((key) => (
+            <label key={key} className={label}>
+              {t(key)}
+              <input
+                className={input}
+                inputMode="numeric"
+                value={form[key]}
+                onChange={(e) => update(key, e.target.value.replace(/[^\d]/g, ""))}
+              />
+            </label>
+          ))}
+          <label className={label}>
+            {t("cuisine")}
+            <select
+              className={input}
+              value={form.cuisineId}
+              onChange={(e) => update("cuisineId", e.target.value)}
+            >
+              <option value="">{t("noCuisine")}</option>
+              {taxonomy.cuisines.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={`${label} sm:col-span-2`}>
+            {t("tags")}
+            <input
+              className={input}
+              value={form.tags}
+              dir="auto"
+              aria-describedby="tags-hint"
+              onChange={(e) => update("tags", e.target.value)}
+            />
+            <span id="tags-hint" className="text-sm font-normal text-ink-muted">
+              {t("tagsHint")}
+            </span>
+          </label>
+        </div>
+        <Checkboxes
+          legend={t("categories")}
+          options={taxonomy.categories.map((c) => ({ value: c.id, label: c.name }))}
+          selected={form.categoryIds}
+          max={3}
+          onChange={(v) => update("categoryIds", v)}
+        />
+        <Checkboxes
+          legend={t("diet")}
+          options={taxonomy.diets.map((d) => ({ value: d.code, label: d.name }))}
+          selected={form.diets}
+          onChange={(v) => update("diets", v)}
+        />
+      </Section>
+
+      <Section title={t("equipment")} hint={t("equipmentHint")}>
+        <textarea
+          aria-label={t("equipment")}
+          className={area}
+          rows={3}
+          dir="auto"
+          value={form.equipment}
+          onChange={(e) => update("equipment", e.target.value)}
+        />
+      </Section>
+
+      <Section title={t("tips")}>
+        <textarea
+          aria-label={t("tips")}
+          className={area}
+          rows={4}
+          maxLength={4000}
+          dir="auto"
+          value={form.tips}
+          onChange={(e) => update("tips", e.target.value)}
+        />
+      </Section>
+
+      <Section title={t("source")}>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <label className={label}>
+            {t("sourceType")}
+            <select
+              className={input}
+              value={form.sourceType}
+              onChange={(e) => update("sourceType", e.target.value as EditorForm["sourceType"])}
+            >
+              <option value="original">{t("sourceOriginal")}</option>
+              <option value="url">{t("sourceUrl")}</option>
+              <option value="book">{t("sourceBook")}</option>
+              <option value="other">{t("sourceOther")}</option>
+            </select>
+          </label>
+          <label className={label}>
+            {t("sourceName")}
+            <input
+              className={input}
+              value={form.sourceName}
+              maxLength={200}
+              dir="auto"
+              onChange={(e) => update("sourceName", e.target.value)}
+            />
+          </label>
+          <label className={label}>
+            {t("sourceLink")}
+            <input
+              className={input}
+              type="url"
+              dir="ltr"
+              value={form.sourceUrl}
+              onChange={(e) => update("sourceUrl", e.target.value)}
+            />
+          </label>
+        </div>
+      </Section>
+
+      <section className="flex flex-wrap gap-2 border-t border-line pt-6">
+        {doc.status === "published" && (
+          <button type="button" onClick={archive} className={`${button} border border-line`}>
+            {t("unpublish")}
+          </button>
+        )}
+        <button type="button" onClick={remove} className={`${button} text-danger`}>
+          {t("delete")}
+        </button>
+      </section>
+
+      {errors.length > 0 && (
+        <div role="alert" className="rounded-card border border-danger p-4 text-danger">
+          <p className="font-semibold">{t("invalid")}</p>
+          <ul className="list-disc ps-5">
+            {errors.map((e) => (
+              <li key={e} dir="auto">
+                {e}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Sticky action bar */}
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/95 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3">
+          <span role="status" aria-live="polite" className="me-auto text-sm text-ink-muted">
+            {notice ?? saveLabel}
+            {!emailVerified && !notice ? ` · ${t("verifyToPublish")}` : ""}
+          </span>
+          <button
+            type="button"
+            onClick={() => save()}
+            disabled={state === "saving" || state === "saved"}
+            className={`${button} border border-line`}
+          >
+            {state === "saving" ? t("saving") : t("save")}
+          </button>
+          <button
+            type="button"
+            onClick={publish}
+            disabled={publishing || !emailVerified}
+            className={`${button} bg-accent text-accent-ink`}
+          >
+            {publishing
+              ? t("publishing")
+              : doc.status === "published"
+                ? t("republish")
+                : t("publish")}
+          </button>
+        </div>
+      </div>
+
+      {conflict !== null && (
+        <Dialog title={t("conflictTitle")} onClose={() => setConflict(null)}>
+          <p>{t("conflictBody")}</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={`${button} bg-accent text-accent-ink`}
+              onClick={() => void save(true)}
+            >
+              {t("keepMine")}
+            </button>
+            <button
+              type="button"
+              className={`${button} border border-line`}
+              onClick={() => {
+                setState("saved");
+                window.location.reload();
+              }}
+            >
+              {t("loadTheirs")}
+            </button>
+          </div>
+        </Dialog>
+      )}
+    </div>
+  );
+}
+
+function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 sm:p-6">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-xl font-bold">{title}</h2>
+        {hint && <p className="text-sm text-ink-muted">{hint}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Checkboxes({
+  legend,
+  options,
+  selected,
+  max,
+  onChange,
+}: {
+  legend: string;
+  options: { value: string; label: string }[];
+  selected: string[];
+  max?: number;
+  onChange: (value: string[]) => void;
+}) {
+  return (
+    <fieldset className="flex flex-wrap gap-2">
+      <legend className="mb-2 font-semibold">{legend}</legend>
+      {options.map((o) => {
+        const checked = selected.includes(o.value);
+        const full = max !== undefined && !checked && selected.length >= max;
+        return (
+          <label
+            key={o.value}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line px-3 has-[:checked]:border-fresh has-[:checked]:bg-fresh-soft has-[:disabled]:opacity-50"
+          >
+            <input
+              type="checkbox"
+              checked={checked}
+              disabled={full}
+              onChange={() =>
+                onChange(checked ? selected.filter((v) => v !== o.value) : [...selected, o.value])
+              }
+            />
+            {o.label}
+          </label>
+        );
+      })}
+    </fieldset>
+  );
+}
+
+/** What the server understood from the ingredient lines at the last save. */
+function ParsedPreview({ doc }: { doc: RecipeDocument }) {
+  const t = useTranslations("editor");
+  const items = doc.ingredient_sections.flatMap((s) => s.items);
+  if (!items.length) return null;
+  return (
+    <details className="rounded-xl bg-surface-2 p-3">
+      <summary className="min-h-11 cursor-pointer content-center font-semibold">
+        {t("parsedPreview")}
+      </summary>
+      <ul className="mt-2 flex flex-col gap-1" lang={doc.language} dir="auto">
+        {items.map((i) => (
+          <li key={i.id} className="flex flex-wrap gap-2">
+            <span>{i.display}</span>
+            {(i.parse_confidence ?? 1) < 0.5 && (
+              <span className="text-sm text-danger">({t("lowConfidence")})</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+function TimerSummary({ doc }: { doc: RecipeDocument }) {
+  const t = useTranslations("editor");
+  const count = doc.step_sections.reduce(
+    (n, s) => n + s.steps.reduce((m, st) => m + st.timers.length, 0),
+    0,
+  );
+  if (!count) return null;
+  return <p className="text-sm text-ink-muted">⏱ {t("timersFound", { count })}</p>;
+}

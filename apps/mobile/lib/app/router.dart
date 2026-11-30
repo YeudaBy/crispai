@@ -1,0 +1,109 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../features/auth/auth_screens.dart';
+import '../features/cooking/cooking_screen.dart';
+import '../features/home/home_screen.dart';
+import '../features/profile/profile_screen.dart';
+import '../features/recipes/recipe_screen.dart';
+import '../features/saved/saved_screen.dart';
+import '../features/search/search_screen.dart';
+import '../l10n/generated/app_localizations.dart';
+import 'layout.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: '/',
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/', builder: (_, _) => const HomeScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/search', builder: (_, _) => const SearchScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/saved', builder: (_, _) => const SavedScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen())],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/r/:id',
+        builder: (_, state) => RecipeScreen(recipeId: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'cook',
+            builder: (_, state) => CookingScreen(
+              recipeId: state.pathParameters['id']!,
+              servings: double.tryParse(state.uri.queryParameters['servings'] ?? ''),
+            ),
+          ),
+        ],
+      ),
+      GoRoute(path: '/login', builder: (_, _) => const SignInScreen()),
+      GoRoute(path: '/register', builder: (_, _) => const SignUpScreen()),
+    ],
+  );
+});
+
+/// Bottom navigation on phones, a navigation rail on tablets and in landscape.
+class AppShell extends StatelessWidget {
+  const AppShell({super.key, required this.shell});
+  final StatefulNavigationShell shell;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final destinations = [
+      (Icons.home_outlined, Icons.home, t.tabHome),
+      (Icons.search, Icons.search, t.tabSearch),
+      (Icons.bookmark_border, Icons.bookmark, t.tabSaved),
+      (Icons.person_outline, Icons.person, t.tabProfile),
+    ];
+    void go(int index) => shell.goBranch(index, initialLocation: index == shell.currentIndex);
+
+    if (context.windowSize == WindowSize.compact) {
+      return Scaffold(
+        body: shell,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          onDestinationSelected: go,
+          destinations: [
+            for (final (icon, selected, label) in destinations)
+              NavigationDestination(icon: Icon(icon), selectedIcon: Icon(selected), label: label),
+          ],
+        ),
+      );
+    }
+    return Scaffold(
+      body: SafeArea(
+        child: Row(
+          children: [
+            NavigationRail(
+              selectedIndex: shell.currentIndex,
+              onDestinationSelected: go,
+              labelType: NavigationRailLabelType.all,
+              extended: false,
+              destinations: [
+                for (final (icon, selected, label) in destinations)
+                  NavigationRailDestination(
+                    icon: Icon(icon),
+                    selectedIcon: Icon(selected),
+                    label: Text(label),
+                  ),
+              ],
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: shell),
+          ],
+        ),
+      ),
+    );
+  }
+}

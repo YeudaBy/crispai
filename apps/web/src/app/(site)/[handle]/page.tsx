@@ -1,11 +1,13 @@
 import { ApiError, unwrap } from "@crispai/api-client";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { recipePath } from "@/features/recipe/params";
+import { RecipeCard, RecipeGrid } from "@/features/discover/recipe-card";
+import { FollowButton } from "@/features/social/follow-button";
 import { serverApi } from "@/lib/api/server";
+import { getViewer } from "@/lib/session/server";
 
 type Props = { params: Promise<{ handle: string }> };
 
@@ -20,10 +22,10 @@ async function load(params: Props["params"]) {
     const [profile, recipes] = await Promise.all([
       api.GET("/v1/users/{handle}", { params: { path: { handle } } }).then(unwrap),
       api
-        .GET("/v1/users/{handle}/recipes", { params: { path: { handle }, query: { limit: 50 } } })
+        .GET("/v1/users/{handle}/recipes", { params: { path: { handle }, query: { limit: 60 } } })
         .then(unwrap),
     ]);
-    return { profile, recipes };
+    return { profile, recipes, api };
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
@@ -39,39 +41,110 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProfilePage({ params }: Props) {
-  const { profile, recipes } = await load(params);
-  const t = await getTranslations("home");
+  const [{ profile, recipes, api }, viewer, t, ts, tc] = await Promise.all([
+    load(params),
+    getViewer(),
+    getTranslations("profile"),
+    getTranslations("social"),
+    getTranslations("collections"),
+  ]);
+  const isMe = viewer?.id === profile.id;
+  const [relationship, collections] = await Promise.all([
+    viewer && !isMe
+      ? api
+          .GET("/v1/users/{user_id}/relationship", { params: { path: { user_id: profile.id } } })
+          .then(unwrap)
+          .catch(() => null)
+      : Promise.resolve(null),
+    api
+      .GET("/v1/users/{user_id}/collections", { params: { path: { user_id: profile.id } } })
+      .then(unwrap)
+      .catch(() => []),
+  ]);
+  const publicCollections = collections.filter((c) => c.visibility === "public");
+  const tHome = await getTranslations("home");
+
   return (
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-extrabold">{profile.display_name}</h1>
-        <p className="text-ink-muted" dir="ltr">
-          @{profile.handle}
+    <div className="flex flex-col gap-10">
+      <header className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-4">
+          <div
+            aria-hidden
+            className="flex size-20 items-center justify-center overflow-hidden rounded-full bg-surface-2 text-3xl font-bold"
+          >
+            {profile.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element -- small avatar, already resized
+              <img src={profile.avatar_url} alt="" className="size-full object-cover" />
+            ) : (
+              profile.display_name.slice(0, 1)
+            )}
+          </div>
+          <div className="flex flex-col gap-1">
+            <h1 className="text-3xl font-extrabold">
+              {profile.display_name}
+              {profile.is_verified_creator && <span aria-label="✓"> ✓</span>}
+            </h1>
+            <p className="text-ink-muted" dir="ltr">
+              @{profile.handle}
+            </p>
+          </div>
+        </div>
+        {profile.bio && (
+          <p className="max-w-2xl whitespace-pre-line" dir="auto">
+            {profile.bio}
+          </p>
+        )}
+        <p className="flex flex-wrap gap-4 text-ink-muted">
+          <span>{ts("recipesCount", { count: profile.recipe_count })}</span>
+          <span>{ts("followers", { count: profile.follower_count })}</span>
+          <span>{ts("followingCount", { count: profile.following_count })}</span>
         </p>
-        {profile.bio && <p className="max-w-2xl">{profile.bio}</p>}
+        {isMe ? (
+          <Link
+            href="/settings"
+            className="inline-flex min-h-11 items-center self-start rounded-full border border-line px-5 font-semibold"
+          >
+            {t("editProfile")}
+          </Link>
+        ) : (
+          <FollowButton userId={profile.id} initial={relationship} signedIn={viewer !== null} />
+        )}
       </header>
-      {recipes.items.length === 0 ? (
-        <p className="text-ink-muted">{t("empty")}</p>
-      ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {recipes.items.map((recipe) => (
-            <li key={recipe.id}>
-              <Link
-                href={recipePath(recipe)}
-                className="flex h-full flex-col gap-2 rounded-card border border-line bg-surface p-5 hover:border-accent"
-              >
-                <span className="text-xl font-bold" dir="auto">
-                  {recipe.title}
-                </span>
-                {recipe.description && (
-                  <span className="line-clamp-2 text-ink-muted" dir="auto">
-                    {recipe.description}
+
+      <section className="flex flex-col gap-4">
+        <h2 className="text-2xl font-bold">{t("recipes")}</h2>
+        {recipes.items.length === 0 ? (
+          <p className="text-ink-muted">{tHome("empty")}</p>
+        ) : (
+          <RecipeGrid>
+            {recipes.items.map((recipe) => (
+              <li key={recipe.id}>
+                <RecipeCard recipe={recipe} />
+              </li>
+            ))}
+          </RecipeGrid>
+        )}
+      </section>
+
+      {publicCollections.length > 0 && (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-2xl font-bold">{t("collections")}</h2>
+          <ul className="flex flex-wrap gap-2">
+            {publicCollections.map((c) => (
+              <li key={c.id}>
+                <Link
+                  href={`/collections/${c.id}`}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 hover:border-accent"
+                >
+                  <span dir="auto">{c.is_default ? tc("default") : c.name}</span>
+                  <span className="text-sm text-ink-muted">
+                    {tc("items", { count: c.item_count })}
                   </span>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

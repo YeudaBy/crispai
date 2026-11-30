@@ -1,0 +1,310 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_import
+
+import 'package:one_of_serializer/any_of_serializer.dart';
+import 'package:one_of_serializer/one_of_serializer.dart';
+import 'package:built_collection/built_collection.dart';
+import 'package:built_value/json_object.dart';
+import 'package:built_value/serializer.dart';
+import 'package:built_value/standard_json_plugin.dart';
+import 'package:built_value/iso_8601_date_time_serializer.dart';
+import 'package:crispai_api/src/date_serializer.dart';
+import 'package:crispai_api/src/model/date.dart';
+
+import 'package:crispai_api/src/model/accepted.dart';
+import 'package:crispai_api/src/model/amount.dart';
+import 'package:crispai_api/src/model/auth_provider.dart';
+import 'package:crispai_api/src/model/auth_result.dart';
+import 'package:crispai_api/src/model/category_out.dart';
+import 'package:crispai_api/src/model/change_password_request.dart';
+import 'package:crispai_api/src/model/check_status.dart';
+import 'package:crispai_api/src/model/client_kind.dart';
+import 'package:crispai_api/src/model/collection_in.dart';
+import 'package:crispai_api/src/model/collection_out.dart';
+import 'package:crispai_api/src/model/collection_update.dart';
+import 'package:crispai_api/src/model/collection_visibility.dart';
+import 'package:crispai_api/src/model/comment_in.dart';
+import 'package:crispai_api/src/model/comment_out.dart';
+import 'package:crispai_api/src/model/comment_pin_in.dart';
+import 'package:crispai_api/src/model/comment_update.dart';
+import 'package:crispai_api/src/model/cooked_in.dart';
+import 'package:crispai_api/src/model/cooked_out.dart';
+import 'package:crispai_api/src/model/cooking_session_in.dart';
+import 'package:crispai_api/src/model/cooking_session_out.dart';
+import 'package:crispai_api/src/model/cuisine_out.dart';
+import 'package:crispai_api/src/model/detected_timer.dart';
+import 'package:crispai_api/src/model/dietary_flag_out.dart';
+import 'package:crispai_api/src/model/difficulty.dart';
+import 'package:crispai_api/src/model/dimension.dart';
+import 'package:crispai_api/src/model/equipment.dart';
+import 'package:crispai_api/src/model/equipment_in.dart';
+import 'package:crispai_api/src/model/field_error.dart';
+import 'package:crispai_api/src/model/field_error_loc_inner.dart';
+import 'package:crispai_api/src/model/forgot_password_request.dart';
+import 'package:crispai_api/src/model/http_validation_error.dart';
+import 'package:crispai_api/src/model/ingredient_line.dart';
+import 'package:crispai_api/src/model/ingredient_line_in.dart';
+import 'package:crispai_api/src/model/ingredient_line_in_id.dart';
+import 'package:crispai_api/src/model/ingredient_section.dart';
+import 'package:crispai_api/src/model/ingredient_section_in.dart';
+import 'package:crispai_api/src/model/like_state.dart';
+import 'package:crispai_api/src/model/liveness.dart';
+import 'package:crispai_api/src/model/login_request.dart';
+import 'package:crispai_api/src/model/logout_request.dart';
+import 'package:crispai_api/src/model/max.dart';
+import 'package:crispai_api/src/model/me.dart';
+import 'package:crispai_api/src/model/me_update.dart';
+import 'package:crispai_api/src/model/measurement_system.dart';
+import 'package:crispai_api/src/model/media_out.dart';
+import 'package:crispai_api/src/model/media_ref.dart';
+import 'package:crispai_api/src/model/media_status.dart';
+import 'package:crispai_api/src/model/min.dart';
+import 'package:crispai_api/src/model/model_source.dart';
+import 'package:crispai_api/src/model/notification_out.dart';
+import 'package:crispai_api/src/model/notification_type.dart';
+import 'package:crispai_api/src/model/notifications_read_in.dart';
+import 'package:crispai_api/src/model/o_auth_login_request.dart';
+import 'package:crispai_api/src/model/page_comment_out.dart';
+import 'package:crispai_api/src/model/page_cooked_out.dart';
+import 'package:crispai_api/src/model/page_notification_out.dart';
+import 'package:crispai_api/src/model/page_recipe_summary.dart';
+import 'package:crispai_api/src/model/page_user_summary.dart';
+import 'package:crispai_api/src/model/parse_ingredients_in.dart';
+import 'package:crispai_api/src/model/parse_timers_in.dart';
+import 'package:crispai_api/src/model/parsed_ingredient.dart';
+import 'package:crispai_api/src/model/problem.dart';
+import 'package:crispai_api/src/model/profile_link.dart';
+import 'package:crispai_api/src/model/quantity.dart';
+import 'package:crispai_api/src/model/quantity_in.dart';
+import 'package:crispai_api/src/model/rating_in.dart';
+import 'package:crispai_api/src/model/rating_state.dart';
+import 'package:crispai_api/src/model/readiness.dart';
+import 'package:crispai_api/src/model/recipe_document.dart';
+import 'package:crispai_api/src/model/recipe_in.dart';
+import 'package:crispai_api/src/model/recipe_save_result.dart';
+import 'package:crispai_api/src/model/recipe_status.dart';
+import 'package:crispai_api/src/model/recipe_summary.dart';
+import 'package:crispai_api/src/model/recipe_visibility_in.dart';
+import 'package:crispai_api/src/model/refresh_request.dart';
+import 'package:crispai_api/src/model/register_request.dart';
+import 'package:crispai_api/src/model/relationship.dart';
+import 'package:crispai_api/src/model/report_in.dart';
+import 'package:crispai_api/src/model/report_out.dart';
+import 'package:crispai_api/src/model/report_reason.dart';
+import 'package:crispai_api/src/model/report_target.dart';
+import 'package:crispai_api/src/model/reset_password_request.dart';
+import 'package:crispai_api/src/model/revision.dart';
+import 'package:crispai_api/src/model/revision_detail.dart';
+import 'package:crispai_api/src/model/role.dart';
+import 'package:crispai_api/src/model/save_state.dart';
+import 'package:crispai_api/src/model/scaling.dart';
+import 'package:crispai_api/src/model/servings.dart';
+import 'package:crispai_api/src/model/servings1.dart';
+import 'package:crispai_api/src/model/servings2.dart';
+import 'package:crispai_api/src/model/servings_in.dart';
+import 'package:crispai_api/src/model/source_in.dart';
+import 'package:crispai_api/src/model/source_type.dart';
+import 'package:crispai_api/src/model/stats.dart';
+import 'package:crispai_api/src/model/step.dart';
+import 'package:crispai_api/src/model/step_in.dart';
+import 'package:crispai_api/src/model/step_in_ingredient_ids_inner.dart';
+import 'package:crispai_api/src/model/step_section.dart';
+import 'package:crispai_api/src/model/step_section_in.dart';
+import 'package:crispai_api/src/model/tag_out.dart';
+import 'package:crispai_api/src/model/taxonomy_ref.dart';
+import 'package:crispai_api/src/model/temperature_c.dart';
+import 'package:crispai_api/src/model/timer.dart';
+import 'package:crispai_api/src/model/timer_in.dart';
+import 'package:crispai_api/src/model/timer_state.dart';
+import 'package:crispai_api/src/model/times.dart';
+import 'package:crispai_api/src/model/times_in.dart';
+import 'package:crispai_api/src/model/unit_out.dart';
+import 'package:crispai_api/src/model/unit_ref.dart';
+import 'package:crispai_api/src/model/unit_system.dart';
+import 'package:crispai_api/src/model/unread_count.dart';
+import 'package:crispai_api/src/model/upload_instructions.dart';
+import 'package:crispai_api/src/model/upload_request.dart';
+import 'package:crispai_api/src/model/upload_ticket.dart';
+import 'package:crispai_api/src/model/user_profile.dart';
+import 'package:crispai_api/src/model/user_summary.dart';
+import 'package:crispai_api/src/model/validation_error.dart';
+import 'package:crispai_api/src/model/verify_email_request.dart';
+import 'package:crispai_api/src/model/viewer_state.dart';
+import 'package:crispai_api/src/model/visibility.dart';
+
+part 'serializers.g.dart';
+
+@SerializersFor([
+  Accepted,
+  Amount,
+  AuthProvider,
+  AuthResult,
+  CategoryOut,
+  ChangePasswordRequest,
+  CheckStatus,
+  ClientKind,
+  CollectionIn,
+  CollectionOut,
+  CollectionUpdate,
+  CollectionVisibility,
+  CommentIn,
+  CommentOut,
+  CommentPinIn,
+  CommentUpdate,
+  CookedIn,
+  CookedOut,
+  CookingSessionIn,
+  CookingSessionOut,
+  CuisineOut,
+  DetectedTimer,
+  DietaryFlagOut,
+  Difficulty,
+  Dimension,
+  Equipment,
+  EquipmentIn,
+  FieldError,
+  FieldErrorLocInner,
+  ForgotPasswordRequest,
+  HTTPValidationError,
+  IngredientLine,
+  IngredientLineIn,
+  IngredientLineInId,
+  IngredientSection,
+  IngredientSectionIn,
+  LikeState,
+  Liveness,
+  LoginRequest,
+  LogoutRequest,
+  Max,
+  Me,
+  MeUpdate,
+  MeasurementSystem,
+  MediaOut,
+  MediaRef,
+  MediaStatus,
+  Min,
+  ModelSource,
+  NotificationOut,
+  NotificationType,
+  NotificationsReadIn,
+  OAuthLoginRequest,
+  PageCommentOut,
+  PageCookedOut,
+  PageNotificationOut,
+  PageRecipeSummary,
+  PageUserSummary,
+  ParseIngredientsIn,
+  ParseTimersIn,
+  ParsedIngredient,
+  Problem,
+  ProfileLink,
+  Quantity,
+  QuantityIn,
+  RatingIn,
+  RatingState,
+  Readiness,
+  RecipeDocument,
+  RecipeIn,
+  RecipeSaveResult,
+  RecipeStatus,
+  RecipeSummary,
+  RecipeVisibilityIn,
+  RefreshRequest,
+  RegisterRequest,
+  Relationship,
+  ReportIn,
+  ReportOut,
+  ReportReason,
+  ReportTarget,
+  ResetPasswordRequest,
+  Revision,
+  RevisionDetail,
+  Role,
+  SaveState,
+  Scaling,
+  Servings,
+  Servings1,
+  Servings2,
+  ServingsIn,
+  SourceIn,
+  SourceType,
+  Stats,
+  Step,
+  StepIn,
+  StepInIngredientIdsInner,
+  StepSection,
+  StepSectionIn,
+  TagOut,
+  TaxonomyRef,
+  TemperatureC,
+  Timer,
+  TimerIn,
+  TimerState,
+  Times,
+  TimesIn,
+  UnitOut,
+  UnitRef,
+  UnitSystem,
+  UnreadCount,
+  UploadInstructions,
+  UploadRequest,
+  UploadTicket,
+  UserProfile,
+  UserSummary,
+  ValidationError,
+  VerifyEmailRequest,
+  ViewerState,
+  Visibility,
+])
+Serializers serializers = (_$serializers.toBuilder()
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(CollectionOut)]),
+        () => ListBuilder<CollectionOut>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(UnitOut)]),
+        () => ListBuilder<UnitOut>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType.nullable(String)]),
+        () => ListBuilder<String>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(CategoryOut)]),
+        () => ListBuilder<CategoryOut>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(TagOut)]),
+        () => ListBuilder<TagOut>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(Revision)]),
+        () => ListBuilder<Revision>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(DetectedTimer)]),
+        () => ListBuilder<DetectedTimer>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(DietaryFlagOut)]),
+        () => ListBuilder<DietaryFlagOut>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(CuisineOut)]),
+        () => ListBuilder<CuisineOut>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ParsedIngredient)]),
+        () => ListBuilder<ParsedIngredient>(),
+      )
+      ..add(const OneOfSerializer())
+      ..add(const AnyOfSerializer())
+      ..add(const DateSerializer())
+      ..add(Iso8601DateTimeSerializer())
+    ).build();
+
+Serializers standardSerializers =
+    (serializers.toBuilder()..addPlugin(StandardJsonPlugin())).build();
