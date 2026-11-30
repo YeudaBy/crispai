@@ -7,7 +7,7 @@
  Cooks (iOS/Android) ──▶ Mobile (Flutter) ─┼──HTTPS──▶ API (FastAPI) ──▶ PostgreSQL
  Staff ──▶ Admin (Next.js) ────────────────┘               │  │  └──────▶ Valkey (cache, rate limits, broker)
                                                           │  └─────────▶ Object storage (S3/R2) ──▶ CDN
-                                                          └─ enqueue ─▶ Worker (Celery)
+                                                          └─ outbox ──▶ Worker (python -m app.worker)
                                                                           ├─▶ Email provider
                                                                           ├─▶ FCM / APNs (push)
                                                                           └─▶ Object storage (image variants)
@@ -33,10 +33,10 @@ app/
 │   │   ├── repository.py    # SQLAlchemy queries
 │   │   ├── models.py        # ORM tables
 │   │   ├── domain/          # pure logic: scaling, units, parsing (no I/O)
-│   │   └── tasks.py         # Celery tasks for this module
+│   │   └── jobs.py          # background job handlers for this module (@job)
 │   ├── media/  social/  feed/  search/  notifications/  moderation/  taxonomy/
 │   └── admin/               # /v1/admin routers that reuse other modules' services
-├── worker.py            # Celery app
+├── worker.py            # background worker entrypoint
 └── cli.py               # typer commands: seed, create-superuser, migrate-legacy
 ```
 
@@ -50,14 +50,16 @@ app/
 5. Service runs within **one transaction per request** (`async with session.begin()`), enforces authorization, writes data, and enqueues jobs **after commit** (transactional outbox pattern: `outbox` rows are drained by the worker, so no job is lost if the broker is down).
 6. Errors are mapped to RFC 9457 `application/problem+json`.
 
-### Background jobs (Celery)
-| Queue | Jobs |
-|---|---|
-| `default` | emails, notification fan-out, counters reconciliation |
-| `media` | image variants (pyvips), EXIF stripping, blurhash, legacy image import |
-| `scheduled` (beat) | trending score (every 15 min), purge soft-deleted users (daily), idempotency key cleanup, weekly digest |
+### Background jobs
+Jobs are rows in the `outbox` table, written in the same transaction as the change they belong to. The worker claims due rows with `FOR UPDATE SKIP LOCKED`, so it is safe to run several workers. Failures retry with exponential backoff, up to 8 attempts. See [ADR-0007](adr/0007-postgres-outbox-worker.md) (proposed). It amends the Celery choice in ADR-0003 until throughput or scheduling needs justify a broker.
 
-All tasks are **idempotent** and safe to retry. Their arguments are ids, never ORM objects.
+| Job | Status |
+|---|---|
+| `email.send` (verification, password reset) | ✅ |
+| `media.process` (validate, re-encode WebP variants, strip EXIF/GPS, blurhash) | ✅ |
+| notification fan-out, counter reconciliation, trending score, soft-delete purge, digest | Later phases |
+
+All jobs are **idempotent** and safe to retry. Their payloads hold ids, never ORM objects.
 
 ## 3. Web (`apps/web`)
 - Next.js App Router. Public recipe and profile pages use **SSR with ISR** (revalidated on recipe update via an on-demand revalidation webhook from the API).

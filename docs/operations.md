@@ -20,7 +20,7 @@ Database migrations run as a **separate release job** (`alembic upgrade head`) b
 
 ## Observability
 - **Logs:** structured JSON to stdout, collected by the platform. Fields: `ts`, `level`, `event`, `request_id`, `trace_id`, `user_id` (hashed), `route`, `status`, `duration_ms`.
-- **Traces:** OpenTelemetry SDK with automatic instrumentation for FastAPI, SQLAlchemy, httpx, Celery and Redis, exported over OTLP.
+- **Traces:** OpenTelemetry SDK with automatic instrumentation for FastAPI, SQLAlchemy, httpx and Redis, exported over OTLP.
 - **Metrics:** Prometheus `/metrics` (internal): RED metrics per route, DB pool usage, queue depth, task latency and failures, plus business counters (signups, recipes published, cooking sessions started and completed).
 - **Errors:** Sentry in all apps, with release tracking and source maps or dSYMs uploaded from CI. PII scrubbing is on.
 

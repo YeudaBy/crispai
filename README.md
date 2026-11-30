@@ -17,7 +17,7 @@ CrispAI lets people write, share, discover and cook recipes. It has three parts:
 | Component | Path | Stack | Audience |
 |---|---|---|---|
 | REST API | [`apps/api`](apps/api) | Python 3.13 · FastAPI · Pydantic v2 · SQLAlchemy 2 · PostgreSQL | All clients |
-| Worker | [`apps/api`](apps/api) (`worker` entrypoint) | Celery · Valkey (Redis-compatible) | Background jobs |
+| Worker | [`apps/api`](apps/api) (`python -m app.worker`) | Postgres outbox (see ADR-0007) | Background jobs |
 | Web app | [`apps/web`](apps/web) | Next.js (App Router) · TypeScript · Tailwind · TanStack Query | Cooks (browser) |
 | Mobile app | [`apps/mobile`](apps/mobile) | Flutter · Riverpod · go_router · Drift | Cooks (iOS / Android) |
 | Admin console | [`apps/admin`](apps/admin) | Next.js · TypeScript · TanStack Table | Staff / moderators |
@@ -50,7 +50,7 @@ The **OpenAPI schema produced by the API is the single source of truth** for eve
 ```
 .
 ├── apps/
-│   ├── api/            # FastAPI service + Celery worker
+│   ├── api/            # FastAPI service + background worker
 │   ├── web/            # Public web app (SSR for SEO)
 │   ├── admin/          # Internal management console
 │   └── mobile/         # Flutter app (iOS + Android)
