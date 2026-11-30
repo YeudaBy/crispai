@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { NewCollectionForm } from "@/features/collections/new-collection-form";
 import { serverApi } from "@/lib/api/server";
 import { getViewer } from "@/lib/session/server";
+import { BookmarkIcon } from "@/components/icons";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("collections");
@@ -34,8 +35,8 @@ export default async function SavedPage() {
                 {c.cover?.url ? (
                   <Image src={c.cover.url} alt="" fill sizes="33vw" className="object-cover" />
                 ) : (
-                  <div aria-hidden className="flex h-full items-center justify-center text-5xl">
-                    🔖
+                  <div className="flex h-full items-center justify-center text-ink-muted">
+                    <BookmarkIcon size={40} stroke={1} />
                   </div>
                 )}
               </div>

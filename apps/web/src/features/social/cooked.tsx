@@ -10,6 +10,7 @@ import { browserApi } from "@/lib/api/browser";
 import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 
 import { useSignIn } from "./use-sign-in";
+import { ChefHatIcon } from "@/components/icons";
 
 type Post = Schemas["CookedOut"];
 
@@ -90,9 +91,9 @@ export function Cooked({
           <button
             type="button"
             onClick={() => (signedIn ? setOpen(true) : signIn())}
-            className="min-h-11 rounded-full bg-fresh px-5 font-semibold text-white"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-fresh px-5 font-semibold text-white"
           >
-            👩‍🍳 {t("cta")}
+            <ChefHatIcon /> {t("cta")}
           </button>
         )}
       </div>

@@ -17,6 +17,7 @@ import { getViewer } from "@/lib/session/server";
 
 import { textDirection } from "@/lib/direction";
 import { SITE_URL } from "@/lib/env";
+import { ForkIcon } from "@/components/icons";
 
 type Props = { params: Promise<{ recipe: string }> };
 
@@ -77,8 +78,12 @@ export default async function RecipePage({ params }: Props) {
           </Link>
         </p>
         {recipe.forked_from_id && (
-          <p className="text-sm text-ink-muted" lang="he" dir="rtl">
-            ⑂ {ts("forkedFrom")} ·{" "}
+          <p
+            className="inline-flex items-center gap-1.5 text-sm text-ink-muted"
+            lang="he"
+            dir="rtl"
+          >
+            <ForkIcon size={16} /> {ts("forkedFrom")} ·{" "}
             <Link href={`/r/${recipe.forked_from_id}`} className="underline">
               {ts("viewOriginal")}
             </Link>

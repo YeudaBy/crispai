@@ -9,6 +9,7 @@ import { browserApi } from "@/lib/api/browser";
 
 import { ReportButton } from "./report-dialog";
 import { useSignIn } from "./use-sign-in";
+import { PinIcon } from "@/components/icons";
 
 type Comment = Schemas["CommentOut"];
 
@@ -277,8 +278,8 @@ function CommentItem({
           </span>
         )}
         {comment.is_pinned && (
-          <span className="rounded-full bg-fresh-soft px-2 py-0.5 text-xs font-semibold text-fresh">
-            📌 {t("pinned")}
+          <span className="inline-flex items-center gap-1 rounded-full bg-fresh-soft px-2 py-0.5 text-xs font-semibold text-fresh">
+            <PinIcon size={14} /> {t("pinned")}
           </span>
         )}
         <time dateTime={comment.created_at} className="text-ink-muted">

@@ -1,0 +1,109 @@
+/**
+ * The only icon set in the app: Tabler (https://tabler.io/icons), outline style.
+ * Thin 1.5 strokes and 20 px by default so icons stay quiet next to text. Icons are decorative
+ * (aria-hidden): every control that shows one also has a text label or an aria-label.
+ * Never use emoji in the UI.
+ */
+import {
+  type Icon,
+  type IconProps,
+  IconBell,
+  IconBook,
+  IconBookmark,
+  IconBookmarkFilled,
+  IconBrandFacebook,
+  IconBrandInstagram,
+  IconBrandTiktok,
+  IconBrandX,
+  IconBrandYoutube,
+  IconCheck,
+  IconChefHat,
+  IconChevronDown,
+  IconClock,
+  IconConfetti,
+  IconFlag,
+  IconFolder,
+  IconGitFork,
+  IconHeart,
+  IconHeartFilled,
+  IconHome,
+  IconLink,
+  IconLogout,
+  IconMaximize,
+  IconMenu2,
+  IconMinimize,
+  IconMinus,
+  IconPencil,
+  IconPin,
+  IconPlayerPlay,
+  IconPlus,
+  IconRosetteDiscountCheck,
+  IconSearch,
+  IconSettings,
+  IconShare,
+  IconSoup,
+  IconStar,
+  IconStarFilled,
+  IconTemperature,
+  IconTextDecrease,
+  IconTextIncrease,
+  IconTrash,
+  IconUser,
+  IconUserPlus,
+  IconWorld,
+  IconX,
+} from "@tabler/icons-react";
+
+function thin(Base: Icon) {
+  function ThinIcon({ size = 20, stroke = 1.5, ...props }: IconProps) {
+    return <Base size={size} stroke={stroke} aria-hidden focusable={false} {...props} />;
+  }
+  ThinIcon.displayName = Base.displayName;
+  return ThinIcon;
+}
+
+export const BellIcon = thin(IconBell);
+export const BookIcon = thin(IconBook);
+export const BookmarkIcon = thin(IconBookmark);
+export const BookmarkFilledIcon = thin(IconBookmarkFilled);
+export const CheckIcon = thin(IconCheck);
+export const ChefHatIcon = thin(IconChefHat);
+export const ChevronDownIcon = thin(IconChevronDown);
+export const ClockIcon = thin(IconClock);
+export const CloseIcon = thin(IconX);
+export const ConfettiIcon = thin(IconConfetti);
+export const EditIcon = thin(IconPencil);
+export const FlagIcon = thin(IconFlag);
+export const FolderIcon = thin(IconFolder);
+export const ForkIcon = thin(IconGitFork);
+export const FullscreenIcon = thin(IconMaximize);
+export const ExitFullscreenIcon = thin(IconMinimize);
+export const HeartIcon = thin(IconHeart);
+export const HeartFilledIcon = thin(IconHeartFilled);
+export const HomeIcon = thin(IconHome);
+export const LinkIcon = thin(IconLink);
+export const LogoutIcon = thin(IconLogout);
+export const MenuIcon = thin(IconMenu2);
+export const MinusIcon = thin(IconMinus);
+export const PinIcon = thin(IconPin);
+export const PlayIcon = thin(IconPlayerPlay);
+export const PlusIcon = thin(IconPlus);
+export const RosetteCheckIcon = thin(IconRosetteDiscountCheck);
+export const SearchIcon = thin(IconSearch);
+export const SettingsIcon = thin(IconSettings);
+export const ShareIcon = thin(IconShare);
+export const SoupIcon = thin(IconSoup);
+export const StarIcon = thin(IconStar);
+export const StarFilledIcon = thin(IconStarFilled);
+export const TemperatureIcon = thin(IconTemperature);
+export const TextSmallerIcon = thin(IconTextDecrease);
+export const TextLargerIcon = thin(IconTextIncrease);
+export const TrashIcon = thin(IconTrash);
+export const UserIcon = thin(IconUser);
+export const UserPlusIcon = thin(IconUserPlus);
+export const WebsiteIcon = thin(IconWorld);
+export const InstagramIcon = thin(IconBrandInstagram);
+export const TiktokIcon = thin(IconBrandTiktok);
+export const YoutubeIcon = thin(IconBrandYoutube);
+export const FacebookIcon = thin(IconBrandFacebook);
+export const XBrandIcon = thin(IconBrandX);

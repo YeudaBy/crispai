@@ -8,6 +8,7 @@ import { browserApi } from "@/lib/api/browser";
 
 import { Dialog } from "./dialog";
 import { useSignIn } from "./use-sign-in";
+import { FlagIcon } from "@/components/icons";
 
 const REASONS = ["spam", "abuse", "copyright", "dangerous", "nsfw", "other"] as const;
 type Target = "recipe" | "comment" | "user" | "cooked_post";
@@ -61,7 +62,7 @@ export function ReportButton({
           "inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm text-ink-muted hover:bg-surface-2"
         }
       >
-        ⚑ {ts("report")}
+        <FlagIcon size={18} /> {ts("report")}
       </button>
       {open && (
         <Dialog title={t("title")} onClose={() => setOpen(false)}>

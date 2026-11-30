@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { MinusIcon, PlusIcon } from "@/components/icons";
 
 const MIN = 1;
 const MAX = 100;
@@ -27,7 +28,7 @@ export function ServingsControl({
         disabled={value <= MIN}
         aria-label={t("decreaseServings")}
       >
-        −
+        <MinusIcon />
       </button>
       <label className="flex items-center gap-2">
         <span className="sr-only">{t("servings")}</span>
@@ -52,7 +53,7 @@ export function ServingsControl({
         disabled={value >= MAX}
         aria-label={t("increaseServings")}
       >
-        +
+        <PlusIcon />
       </button>
     </div>
   );

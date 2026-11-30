@@ -8,6 +8,7 @@ import { RecipeCard, RecipeGrid } from "@/features/discover/recipe-card";
 import { FollowButton } from "@/features/social/follow-button";
 import { serverApi } from "@/lib/api/server";
 import { getViewer } from "@/lib/session/server";
+import { RosetteCheckIcon } from "@/components/icons";
 
 type Props = { params: Promise<{ handle: string }> };
 
@@ -82,7 +83,15 @@ export default async function ProfilePage({ params }: Props) {
           <div className="flex flex-col gap-1">
             <h1 className="text-2xl font-extrabold sm:text-3xl">
               {profile.display_name}
-              {profile.is_verified_creator && <span aria-label="✓"> ✓</span>}
+              {profile.is_verified_creator && (
+                <RosetteCheckIcon
+                  size={24}
+                  className="ms-2 inline text-accent"
+                  aria-hidden={false}
+                  role="img"
+                  aria-label={ts("verified")}
+                />
+              )}
             </h1>
             <p className="text-ink-muted" dir="ltr">
               @{profile.handle}

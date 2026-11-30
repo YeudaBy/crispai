@@ -7,6 +7,18 @@ import { serverApi } from "@/lib/api/server";
 import { getViewer } from "@/lib/session/server";
 
 import { MobileMenu } from "./mobile-menu";
+import {
+  BellIcon,
+  BookIcon,
+  BookmarkIcon,
+  HomeIcon,
+  LogoutIcon,
+  PlusIcon,
+  SearchIcon,
+  SettingsIcon,
+  UserIcon,
+  UserPlusIcon,
+} from "@/components/icons";
 
 const navLink =
   "inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-full px-3 font-semibold hover:bg-surface-2";
@@ -29,11 +41,11 @@ export async function SiteHeader() {
         .catch(() => 0)
     : 0;
   const sections = [
-    { href: "/search", label: t("nav.search"), icon: "🔍" },
+    { href: "/search", label: t("nav.search"), icon: SearchIcon },
     ...(viewer
       ? [
-          { href: "/kitchen", label: t("nav.kitchen"), icon: "📖" },
-          { href: "/saved", label: t("nav.saved"), icon: "🔖" },
+          { href: "/kitchen", label: t("nav.kitchen"), icon: BookIcon },
+          { href: "/saved", label: t("nav.saved"), icon: BookmarkIcon },
         ]
       : []),
   ];
@@ -43,7 +55,7 @@ export async function SiteHeader() {
       className={`${navLink} relative px-2`}
       aria-label={unread ? t("nav.notificationsCount", { count: unread }) : t("nav.notifications")}
     >
-      <span aria-hidden>🔔</span>
+      <BellIcon size={22} />
       {unread > 0 && (
         <span
           aria-hidden
@@ -82,7 +94,7 @@ export async function SiteHeader() {
             <ul className="flex items-center gap-1">
               <li>
                 <Link href="/new" className={primary}>
-                  + {t("nav.newRecipe")}
+                  <PlusIcon size={18} /> {t("nav.newRecipe")}
                 </Link>
               </li>
               <li>{bell}</li>
@@ -129,9 +141,7 @@ export async function SiteHeader() {
           {viewer ? (
             <>
               <Link href="/new" className={`${primary} px-3`} aria-label={t("nav.newRecipe")}>
-                <span aria-hidden className="text-lg leading-none">
-                  +
-                </span>
+                <PlusIcon size={22} />
               </Link>
               {bell}
             </>
@@ -145,13 +155,13 @@ export async function SiteHeader() {
               <ul className="flex flex-col">
                 <li>
                   <Link href="/" className={menuLink}>
-                    <span aria-hidden>🏠</span> {t("nav.home")}
+                    <HomeIcon /> {t("nav.home")}
                   </Link>
                 </li>
                 {sections.map((s) => (
                   <li key={s.href}>
                     <Link href={s.href} className={menuLink}>
-                      <span aria-hidden>{s.icon}</span> {s.label}
+                      <s.icon /> {s.label}
                     </Link>
                   </li>
                 ))}
@@ -160,19 +170,19 @@ export async function SiteHeader() {
                   <>
                     <li>
                       <Link href={`/@${viewer.handle}`} className={menuLink}>
-                        <span aria-hidden>👤</span>
+                        <UserIcon />
                         <span className="truncate">{viewer.display_name}</span>
                       </Link>
                     </li>
                     <li>
                       <Link href="/settings" className={menuLink}>
-                        <span aria-hidden>⚙️</span> {t("nav.settings")}
+                        <SettingsIcon /> {t("nav.settings")}
                       </Link>
                     </li>
                     <li>
                       <form action={signOut}>
                         <button type="submit" className={menuLink}>
-                          <span aria-hidden>↩</span> {t("nav.signOut")}
+                          <LogoutIcon /> {t("nav.signOut")}
                         </button>
                       </form>
                     </li>
@@ -180,7 +190,7 @@ export async function SiteHeader() {
                 ) : (
                   <li>
                     <Link href="/register" className={menuLink}>
-                      <span aria-hidden>✨</span> {t("nav.signUp")}
+                      <UserPlusIcon /> {t("nav.signUp")}
                     </Link>
                   </li>
                 )}

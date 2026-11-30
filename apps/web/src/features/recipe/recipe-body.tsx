@@ -14,6 +14,7 @@ import { cleanNumber, humanDuration } from "./format";
 import { recipePath } from "./params";
 import { ServingsControl } from "./servings-control";
 import { useScaledRecipe } from "./use-scaled-recipe";
+import { ChefHatIcon, ClockIcon, TemperatureIcon } from "@/components/icons";
 
 export const timersKey = (recipeId: string) => `crispai.timers.${recipeId}`;
 export const checksKey = (recipeId: string) => `crispai.checks.${recipeId}`;
@@ -43,7 +44,7 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
           href={{ pathname: `${recipePath(initial)}/cook`, query: cookQuery }}
           className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 text-lg font-bold text-accent-ink shadow-sm hover:opacity-90"
         >
-          <span aria-hidden>👩‍🍳</span> {t("startCooking")}
+          <ChefHatIcon size={22} /> {t("startCooking")}
         </Link>
         <button
           type="button"
@@ -148,8 +149,8 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
                       <span className="sr-only">{t("stepNumber", { n: stepNumber })}</span>
                       <p className="text-lg leading-relaxed">{step.text}</p>
                       {step.temperature_c && step.temperature_f && (
-                        <p className="text-sm font-semibold text-ink-muted">
-                          🌡{" "}
+                        <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted">
+                          <TemperatureIcon size={18} />
                           {tc("temperature", {
                             c: cleanNumber(step.temperature_c),
                             f: cleanNumber(step.temperature_f),
@@ -176,7 +177,7 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
                                 aria-label={t("startTimer", { duration })}
                                 className="inline-flex min-h-11 items-center gap-2 rounded-full border border-fresh px-4 text-sm font-semibold text-fresh hover:bg-fresh-soft"
                               >
-                                <span aria-hidden>⏱</span> {timer.label ? `${timer.label} · ` : ""}
+                                <ClockIcon size={18} /> {timer.label ? `${timer.label} · ` : ""}
                                 {duration}
                               </button>
                             );

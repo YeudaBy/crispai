@@ -12,6 +12,16 @@ import { CollectionPicker } from "./collection-picker";
 import { ReportButton } from "./report-dialog";
 import { StarRating } from "./star-rating";
 import { useSignIn } from "./use-sign-in";
+import {
+  BookmarkFilledIcon,
+  BookmarkIcon,
+  EditIcon,
+  FolderIcon,
+  ForkIcon,
+  HeartFilledIcon,
+  HeartIcon,
+  ShareIcon,
+} from "@/components/icons";
 
 // Phones show icon + count only (the label stays for screen readers); sm and up show labels.
 const pill =
@@ -89,7 +99,7 @@ export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; si
       <div className="relative -mx-3 flex items-center gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {recipe.viewer.can_edit && (
           <Link href={`/r/${recipe.id}/edit`} className={`${pill} border-accent`}>
-            <span aria-hidden>✎</span>
+            <EditIcon />
             <span className={label}>{t("edit")}</span>
           </Link>
         )}
@@ -102,7 +112,7 @@ export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; si
               disabled={busy === "like"}
               onClick={toggleLike}
             >
-              <span aria-hidden>{liked ? "♥" : "♡"}</span>
+              {liked ? <HeartFilledIcon className="text-accent" /> : <HeartIcon />}
               <span className={label}>{liked ? t("liked") : t("like")}</span>
               <span className="text-ink-muted">{likes}</span>
             </button>
@@ -113,7 +123,7 @@ export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; si
               disabled={busy === "save"}
               onClick={toggleSave}
             >
-              <span aria-hidden>🔖</span>
+              {saved ? <BookmarkFilledIcon className="text-accent" /> : <BookmarkIcon />}
               <span className={label}>{saved ? t("saved") : t("save")}</span>
               <span className="text-ink-muted">{saves}</span>
             </button>
@@ -124,7 +134,7 @@ export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; si
                 onClick={() => setPicker(true)}
                 aria-label={t("saveTo")}
               >
-                <span aria-hidden>📂</span>
+                <FolderIcon />
                 <span className="hidden sm:inline">{t("saveTo")}</span>
               </button>
             )}
@@ -135,13 +145,13 @@ export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; si
               onClick={fork}
               title={t("forkHint")}
             >
-              <span aria-hidden>⑂</span>
+              <ForkIcon />
               <span className={label}>{busy === "fork" ? t("forking") : t("fork")}</span>
             </button>
           </>
         )}
         <button type="button" className={pill} onClick={share}>
-          <span aria-hidden>↗</span>
+          <ShareIcon />
           <span className={label}>{t("share")}</span>
         </button>
         {isPublished && !recipe.viewer.can_edit && (

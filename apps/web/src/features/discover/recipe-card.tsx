@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { recipePath } from "@/features/recipe/params";
+import { ClockIcon, HeartIcon, SoupIcon, StarIcon } from "@/components/icons";
 
 export type RecipeSummary = Schemas["RecipeSummary"];
 
@@ -40,8 +41,8 @@ export function RecipeCard({
             className="object-cover"
           />
         ) : (
-          <div aria-hidden className="flex h-full items-center justify-center text-3xl sm:text-5xl">
-            🍲
+          <div className="flex h-full items-center justify-center text-ink-muted/60">
+            <SoupIcon size={40} stroke={1} />
           </div>
         )}
         {showStatus && status && (
@@ -64,11 +65,19 @@ export function RecipeCard({
         </p>
         <p className="mt-auto flex flex-wrap gap-x-3 pt-1 text-sm text-ink-muted sm:pt-2">
           {recipe.total_minutes ? (
-            <span>⏱ {t("minutes", { count: recipe.total_minutes })}</span>
+            <span className="inline-flex items-center gap-1">
+              <ClockIcon size={16} /> {t("minutes", { count: recipe.total_minutes })}
+            </span>
           ) : null}
-          {recipe.stats.likes ? <span>♥ {t("likes", { count: recipe.stats.likes })}</span> : null}
+          {recipe.stats.likes ? (
+            <span className="inline-flex items-center gap-1">
+              <HeartIcon size={16} /> {t("likes", { count: recipe.stats.likes })}
+            </span>
+          ) : null}
           {recipe.stats.rating_avg ? (
-            <span>★ {Number(recipe.stats.rating_avg).toFixed(1)}</span>
+            <span className="inline-flex items-center gap-1">
+              <StarIcon size={16} /> {Number(recipe.stats.rating_avg).toFixed(1)}
+            </span>
           ) : null}
         </p>
       </div>

@@ -24,16 +24,30 @@ function anonymousApi() {
 export const getRecipe = cache(
   async (id: string, servings?: string | null): Promise<RecipeDocument | null> => {
     const token = await accessToken();
-    const api = token ? userApi(token) : anonymousApi();
-    try {
-      return unwrap(
+    const load = async (api: ReturnType<typeof anonymousApi>) =>
+      unwrap(
         await api.GET("/v1/recipes/{recipe_id}", {
           params: { path: { recipe_id: id }, query: servings ? { servings } : {} },
         }),
       );
+    try {
+      return await load(token ? userApi(token) : anonymousApi());
     } catch (error) {
       if (error instanceof ApiError && (error.status === 404 || error.status === 422)) return null;
+      // A stale session (e.g. a rotated signing key) must not break public pages.
+      if (error instanceof ApiError && error.status === 401 && token) {
+        return loadAnonymous();
+      }
       throw error;
+    }
+
+    async function loadAnonymous(): Promise<RecipeDocument | null> {
+      try {
+        return await load(anonymousApi());
+      } catch (error) {
+        if (error instanceof ApiError && (error.status === 404 || error.status === 422)) return null;
+        throw error;
+      }
     }
   },
 );

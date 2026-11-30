@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { formatClock, isRinging, isRunning, remainingMs } from "./model";
 import type { UseTimers } from "./use-timers";
+import { CloseIcon } from "@/components/icons";
 
 /** Running timers with large controls. Rendered by the viewer and by cooking mode. */
 export function TimerTray({ timers: api, large = false }: { timers: UseTimers; large?: boolean }) {
@@ -70,7 +71,7 @@ export function TimerTray({ timers: api, large = false }: { timers: UseTimers; l
                 onClick={() => api.remove(timer.id)}
                 aria-label={`${t("removeTimer")}: ${timer.label}`}
               >
-                ✕
+                <CloseIcon size={18} />
               </button>
             </li>
           );

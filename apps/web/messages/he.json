@@ -34,7 +34,8 @@
     "searchPlaceholder": "מה מבשלים היום?",
     "browseCategories": "קטגוריות",
     "more": "עוד מתכונים",
-    "loadMore": "טעינת עוד"
+    "loadMore": "טעינת עוד",
+    "loadFailed": "הטעינה נכשלה. נסו שוב."
   },
   "recipe": {
     "by": "מאת {name}",
@@ -98,7 +99,7 @@
     "youNeed": "צריך לשלב הזה",
     "overview": "כל השלבים",
     "closeOverview": "סגירה",
-    "done": "סיימתם! בתיאבון 🎉",
+    "done": "סיימתם! בתיאבון",
     "doneBody": "איך יצא?",
     "backToRecipe": "חזרה למתכון",
     "fontSize": "גודל טקסט",
@@ -258,7 +259,8 @@
     "forkedFrom": "גרסה של מתכון אחר",
     "viewOriginal": "למתכון המקורי",
     "error": "משהו השתבש. נסו שוב.",
-    "more": "עוד"
+    "more": "עוד",
+    "verified": "יוצר/ת מאומת/ת"
   },
   "report": {
     "title": "דיווח על תוכן",

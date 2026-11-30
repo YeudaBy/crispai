@@ -13,6 +13,7 @@ import { browserApi } from "@/lib/api/browser";
 import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 
 import { buildRecipeIn, type EditorForm, stepsNeedingTimers, toForm } from "./model";
+import { ClockIcon } from "@/components/icons";
 
 type Taxonomy = {
   categories: Schemas["CategoryOut"][];
@@ -660,5 +661,9 @@ function TimerSummary({ doc }: { doc: RecipeDocument }) {
     0,
   );
   if (!count) return null;
-  return <p className="text-sm text-ink-muted">⏱ {t("timersFound", { count })}</p>;
+  return (
+    <p className="inline-flex items-center gap-1.5 text-sm text-ink-muted">
+      <ClockIcon size={16} /> {t("timersFound", { count })}
+    </p>
+  );
 }

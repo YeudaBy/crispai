@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { RecipeList } from "@/features/discover/recipe-list";
 import { getTaxonomy } from "@/features/discover/taxonomy";
 import { serverApi } from "@/lib/api/server";
+import { ChevronDownIcon } from "@/components/icons";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -84,12 +85,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         </div>
         <details open={activeFilters > 0} className="group">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold [&::-webkit-details-marker]:hidden">
-            <span aria-hidden className="text-lg leading-none group-open:hidden">
-              +
-            </span>
-            <span aria-hidden className="hidden text-lg leading-none group-open:inline">
-              −
-            </span>
+            <ChevronDownIcon size={18} className="transition-transform group-open:rotate-180" />
             {t("filters")}{" "}
             <span className="text-ink-muted">{t("activeFilters", { count: activeFilters })}</span>
           </summary>
