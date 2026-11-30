@@ -4,6 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../app/app_icon.dart';
+
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../app/layout.dart';
@@ -134,7 +137,7 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
       appBar: AppBar(
         leading: IconButton(
           tooltip: t.cookExit,
-          icon: const Icon(Icons.close),
+          icon: const AppIcon(TablerIcon.close),
           onPressed: () => context.pop(),
         ),
         title: Text(recipe.title, overflow: TextOverflow.ellipsis),
@@ -232,7 +235,7 @@ class _StepPage extends StatelessWidget {
                 FilledButton.tonalIcon(
                   style: FilledButton.styleFrom(minimumSize: const Size(64, 64)),
                   onPressed: () => onTimer(spec),
-                  icon: const Icon(Icons.timer_outlined),
+                  icon: const AppIcon(TablerIcon.alarmPlus),
                   label: Text(
                     spec.label == null
                         ? formatShort(spec.seconds)
@@ -250,7 +253,7 @@ class _StepPage extends StatelessWidget {
             for (final i in ingredients)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Text('• ${i.display}', style: theme.textTheme.titleLarge),
+                child: Text(i.display, style: theme.textTheme.titleLarge),
               ),
           ],
         ],
@@ -330,7 +333,7 @@ class _TimerTile extends StatelessWidget {
           if (!done)
             IconButton(
               tooltip: timer.isRunning ? t.timerPause : t.timerResume,
-              icon: Icon(timer.isRunning ? Icons.pause : Icons.play_arrow),
+              icon: AppIcon(timer.isRunning ? TablerIcon.pause : TablerIcon.play),
               onPressed: () => onChanged(
                 timer.isRunning ? timer.pause(DateTime.now()) : timer.resume(DateTime.now()),
                 timer.id,
@@ -338,7 +341,7 @@ class _TimerTile extends StatelessWidget {
             ),
           IconButton(
             tooltip: t.timerRemove,
-            icon: const Icon(Icons.close),
+            icon: const AppIcon(TablerIcon.close),
             onPressed: () => onChanged(null, timer.id),
           ),
         ],
@@ -402,7 +405,7 @@ class _DonePage extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('🎉', style: TextStyle(fontSize: 64)),
+          AppIcon(TablerIcon.confetti, size: 64, color: Theme.of(context).colorScheme.primary),
           Text(t.cookDone, style: Theme.of(context).textTheme.headlineMedium),
           Text(t.cookDoneBody),
           const SizedBox(height: 16),

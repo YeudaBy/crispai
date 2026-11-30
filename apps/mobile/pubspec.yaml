@@ -22,7 +22,7 @@ dependencies:
   flutter_secure_storage: ^10.0.0
   wakelock_plus: ^1.3.0
   intl: any
-
+  flutter_svg: ^2.5.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -31,3 +31,5 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/icons/

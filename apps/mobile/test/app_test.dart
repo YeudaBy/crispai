@@ -57,7 +57,7 @@ void main() {
     container.read(routerProvider).push('/r/r1/cook');
     await tester.pumpAndSettle();
     expect(find.text('שלב 1 מתוך 2'), findsOneWidget);
-    expect(find.text('• 2 כפות שמן זית'), findsOneWidget);
+    expect(find.text('2 כפות שמן זית'), findsOneWidget);
     await tester.tap(find.text('10 דק׳'));
     await tester.pump();
     // The tray lists the running timer, named after its step, counting down from ~10:00.

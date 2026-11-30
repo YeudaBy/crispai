@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_icon.dart';
+
 import '../../l10n/generated/app_localizations.dart';
 import '../recipes/recipe_grid.dart';
 import '../recipes/recipe_repository.dart';
@@ -34,7 +36,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           decoration: InputDecoration(
             hintText: t.searchHint,
             border: InputBorder.none,
-            prefixIcon: const Icon(Icons.search),
+            prefixIcon: const Padding(
+              padding: EdgeInsets.all(12),
+              child: AppIcon(TablerIcon.search),
+            ),
           ),
           onSubmitted: (value) => setState(() => _query = value.trim()),
         ),
