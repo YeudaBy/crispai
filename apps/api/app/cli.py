@@ -50,5 +50,23 @@ def sync_reference_data_command() -> None:
     asyncio.run(run())
 
 
+@cli.command("seed")
+def seed_command() -> None:
+    """Create demo users and recipes (local/test only; safe to re-run)."""
+    from app.seed.seed import DEMO_PASSWORD, DEMO_USERS, seed
+
+    async def run() -> None:
+        settings = get_settings()
+        engine = create_engine(settings)
+        try:
+            result = await seed(create_sessionmaker(engine), settings)
+        finally:
+            await engine.dispose()
+        typer.echo(f"users created: {result.users_created}, recipes: {result.recipes_created}")
+        typer.echo(f"sign in as any of {[u[0] for u in DEMO_USERS]} / {DEMO_PASSWORD}")
+
+    asyncio.run(run())
+
+
 if __name__ == "__main__":
     cli()

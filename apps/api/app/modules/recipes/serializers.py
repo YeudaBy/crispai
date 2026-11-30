@@ -1,7 +1,7 @@
 """ORM aggregate -> RecipeDocument, including display strings and optional scaling."""
 
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 
 from app.core.config import Settings
@@ -48,6 +48,7 @@ class RenderContext:
     scale_factor: Decimal | None = None
     scale_servings: Decimal | None = None
     system: MeasurementSystem | None = None
+    avatars: dict[uuid.UUID, str | None] = field(default_factory=dict)
 
 
 def localized(names: dict[str, object], locale: str) -> str:
@@ -213,7 +214,7 @@ def to_document(recipe: Recipe, author: User, ctx: RenderContext) -> RecipeDocum
         source=Source(type=recipe.source_type, url=recipe.source_url, name=recipe.source_name),
         visibility=recipe.visibility,
         status=recipe.status,
-        author=to_summary(author),
+        author=to_summary(author, ctx.avatars.get(author.id)),
         forked_from_id=recipe.forked_from_id,
         stats=stats(recipe),
         viewer=ViewerState(can_edit=ctx.can_edit),
@@ -241,7 +242,7 @@ def to_summary_out(recipe: Recipe, author: User, ctx: RenderContext) -> RecipeSu
         difficulty=recipe.difficulty,
         status=recipe.status,
         visibility=recipe.visibility,
-        author=to_summary(author),
+        author=to_summary(author, ctx.avatars.get(author.id)),
         stats=stats(recipe),
         published_at=recipe.published_at,
         updated_at=recipe.updated_at,

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Request, status
 
 from app.core.auth_deps import AuthUser, Public
 from app.core.errors import problem_responses
@@ -17,8 +17,8 @@ users_router = APIRouter(prefix="/users", tags=["users"])
     response_model=Me,
     responses=problem_responses(401),
 )
-async def get_me(user: AuthUser, session: SessionDep) -> Me:
-    return service.to_me(await service.get_active_user(session, user.id))
+async def get_me(user: AuthUser, session: SessionDep, request: Request) -> Me:
+    return await service.get_me(session, request.app.state.settings, user)
 
 
 @me_router.patch(
@@ -28,8 +28,8 @@ async def get_me(user: AuthUser, session: SessionDep) -> Me:
     response_model=Me,
     responses=problem_responses(401, 409, 422),
 )
-async def update_me(body: MeUpdate, user: AuthUser, session: SessionDep) -> Me:
-    return await service.update_me(session, user, body)
+async def update_me(body: MeUpdate, user: AuthUser, session: SessionDep, request: Request) -> Me:
+    return await service.update_me(session, request.app.state.settings, user, body)
 
 
 @me_router.delete(
@@ -52,5 +52,5 @@ async def delete_me(user: AuthUser, session: SessionDep) -> None:
     responses=problem_responses(404),
     dependencies=[Public],
 )
-async def get_user(handle: str, session: SessionDep) -> UserProfile:
-    return await service.get_profile_by_handle(session, handle)
+async def get_user(handle: str, session: SessionDep, request: Request) -> UserProfile:
+    return await service.get_profile_by_handle(session, request.app.state.settings, handle)

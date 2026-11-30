@@ -146,3 +146,29 @@ async def test_media_is_private_to_its_owner(client: AsyncClient) -> None:
         headers=bearer(other),
     )
     assert recipe.status_code == 422
+
+
+async def test_set_avatar(client: AsyncClient, run_jobs: RunJobs) -> None:
+    token = (await register(client))["access_token"]
+    data = jpeg_bytes()
+    ticket = await _start(client, token, data)
+    early = await client.patch(
+        "/v1/me", json={"avatar_media_id": ticket["media_id"]}, headers=bearer(token)
+    )
+    assert early.status_code == 422  # not processed yet
+    await _put(client, ticket, data)
+    await client.post(f"/v1/media/{ticket['media_id']}/complete", headers=bearer(token))
+    await run_jobs()
+
+    me = await client.patch(
+        "/v1/me", json={"avatar_media_id": ticket["media_id"]}, headers=bearer(token)
+    )
+    assert me.status_code == 200
+    assert me.json()["avatar_url"].endswith("/thumb.webp")
+    profile = (await client.get("/v1/users/dana_levi")).json()
+    assert profile["avatar_url"] == me.json()["avatar_url"]
+    recipe = await client.post("/v1/recipes", json={"title": "x"}, headers=bearer(token))
+    assert recipe.json()["author"]["avatar_url"] == me.json()["avatar_url"]
+
+    cleared = await client.patch("/v1/me", json={"avatar_media_id": None}, headers=bearer(token))
+    assert cleared.json()["avatar_url"] is None

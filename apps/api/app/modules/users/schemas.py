@@ -69,3 +69,6 @@ class MeUpdate(BaseModel):
     links: Annotated[list[ProfileLink], Field(max_length=5)] | None = None
     locale: Locale | None = None
     measurement_system: MeasurementSystem | None = None
+    avatar_media_id: uuid.UUID | None = Field(
+        default=None, description="A processed image you uploaded; null removes the avatar."
+    )

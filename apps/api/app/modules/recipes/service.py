@@ -54,6 +54,7 @@ from app.modules.recipes.schemas import (
 from app.modules.recipes.serializers import RenderContext, to_document, to_summary_out
 from app.modules.taxonomy.models import Category, Cuisine, DietaryFlag, Tag
 from app.modules.users.models import User
+from app.modules.users.service import avatar_urls
 
 SNAPSHOT_SCHEMA_VERSION = 1
 MAX_SCALE_SERVINGS = Decimal(1000)
@@ -609,6 +610,7 @@ class RecipeService:
         media_ids.discard(None)
         media = await self._media(media_ids)  # type: ignore[arg-type]
         cuisine = await self.session.get(Cuisine, recipe.cuisine_id) if recipe.cuisine_id else None
+        author = await self._author(recipe)
         factor = None
         if servings is not None:
             factor = scale_factor(recipe.servings_amount, min(servings, MAX_SCALE_SERVINGS))
@@ -624,6 +626,7 @@ class RecipeService:
             scale_factor=factor,
             scale_servings=servings,
             system=system,
+            avatars=await avatar_urls(self.session, self.settings, [author]),
         )
 
     async def _media(self, ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, Media]:
@@ -668,6 +671,7 @@ class RecipeService:
             locale=viewer.locale if viewer else "he",
             content_locale="he",  # summaries contain no ingredient lines
             media=media,
+            avatars=await avatar_urls(self.session, self.settings, authors.values()),
         )
         items = [to_summary_out(r, authors[r.author_id], ctx) for r in rows]
         next_cursor = encode_cursor(key(rows[-1])) if has_more and rows else None

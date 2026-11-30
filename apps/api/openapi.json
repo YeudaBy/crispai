@@ -3575,6 +3575,19 @@
                 "type": "null"
               }
             ]
+          },
+          "avatar_media_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Media Id",
+            "description": "A processed image you uploaded; null removes the avatar."
           }
         },
         "additionalProperties": false,
