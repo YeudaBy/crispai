@@ -1,40 +1,137 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# CrispAI
 
-## Getting Started
+**A social network for recipes, and a kitchen tool you actually cook from.**
 
-First, run the development server:
+CrispAI lets people write, share, discover and cook recipes. It has three parts:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+1. **Social layer:** follow cooks, like, save, comment, rate, post "I cooked this" photos, and fork (remix) other people's recipes.
+2. **Recipe editor:** a structured editor. Ingredients, steps, timers, sections and servings are real data, not a blob of text. Every recipe can be scaled, converted between units, and checked off while you cook.
+3. **Cooking mode:** one tap turns any recipe into a kitchen display. You get large type, one step at a time, the screen stays awake, timers are built in, an ingredient checklist, and controls you can use with messy hands.
+
+> **Status:** re-platforming. The original Next.js prototype lives in [`legacy/nextjs`](legacy/nextjs) and will be migrated. The new platform is being built according to [`PLAN.md`](PLAN.md).
+
+---
+
+## Platform at a glance
+
+| Component | Path | Stack | Audience |
+|---|---|---|---|
+| REST API | [`apps/api`](apps/api) | Python 3.13 · FastAPI · Pydantic v2 · SQLAlchemy 2 · PostgreSQL | All clients |
+| Worker | [`apps/api`](apps/api) (`worker` entrypoint) | Celery · Valkey (Redis-compatible) | Background jobs |
+| Web app | [`apps/web`](apps/web) | Next.js (App Router) · TypeScript · Tailwind · TanStack Query | Cooks (browser) |
+| Mobile app | [`apps/mobile`](apps/mobile) | Flutter · Riverpod · go_router · Drift | Cooks (iOS / Android) |
+| Admin console | [`apps/admin`](apps/admin) | Next.js · TypeScript · TanStack Table | Staff / moderators |
+| TS API client | [`packages/api-client-ts`](packages/api-client-ts) | Generated from OpenAPI | web, admin |
+| Infra | [`infra`](infra) | Docker · Terraform | DevOps |
+| Docs | [`docs`](docs) | Markdown · ADRs | Everyone |
+
+```
+            ┌──────────────┐   ┌──────────────┐   ┌──────────────┐
+            │  Web (Next)  │   │ Mobile (Flut)│   │ Admin (Next) │
+            └──────┬───────┘   └──────┬───────┘   └──────┬───────┘
+                   │   HTTPS / JSON  (OpenAPI contract)   │
+                   └──────────────┬───┴───────────────────┘
+                          ┌───────▼────────┐        ┌────────────┐
+                          │  FastAPI (API) │──jobs─▶│   Worker   │
+                          └──┬─────┬─────┬─┘        └─────┬──────┘
+                             │     │     │                │
+                      ┌──────▼┐ ┌──▼───┐ ┌▼─────────────┐ │
+                      │Postgres│ │Valkey│ │Object storage│◀┘
+                      └────────┘ └──────┘ │  (S3) + CDN  │
+                                          └──────────────┘
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The **OpenAPI schema produced by the API is the single source of truth** for every client. Clients use generated code. Nobody writes API types by hand. See [`docs/architecture.md`](docs/architecture.md).
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+---
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+## Repository layout
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+```
+.
+├── apps/
+│   ├── api/            # FastAPI service + Celery worker
+│   ├── web/            # Public web app (SSR for SEO)
+│   ├── admin/          # Internal management console
+│   └── mobile/         # Flutter app (iOS + Android)
+├── packages/
+│   └── api-client-ts/  # Generated TypeScript client (do not edit by hand)
+├── infra/              # Dockerfiles, Terraform, deployment manifests
+├── docs/               # Architecture, specs, conventions, ADRs
+├── legacy/nextjs/      # Original prototype, read-only, kept for migration
+├── AGENTS.md           # Instructions for AI coding agents (and humans)
+├── PLAN.md             # The build plan: scope, data, phases, steps
+└── docker-compose.yml  # Local infrastructure (Postgres, Valkey, Mailpit)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+---
 
-## Learn More
+## Getting started (local development)
 
-To learn more about Next.js, take a look at the following resources:
+### Prerequisites
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Tool | Version | Used by |
+|---|---|---|
+| Docker + Docker Compose | recent | Local infrastructure |
+| [uv](https://docs.astral.sh/uv/) | latest | API (Python toolchain + deps) |
+| Python | 3.13 (installed by `uv`) | API |
+| Node.js | 24 LTS | web, admin, TS client |
+| pnpm | 10.x (via `corepack enable`) | web, admin, TS client |
+| Flutter | latest stable | mobile |
+| make | any | Task runner |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+### First run
 
-## Deploy on Vercel
+```bash
+cp .env.example .env          # local defaults, never commit real secrets
+make infra-up                 # Postgres, Valkey, Mailpit
+make setup                    # install deps for every app that exists
+make api-migrate              # apply DB migrations
+make api-seed                 # demo users + recipes
+make dev                      # API + web + admin with hot reload
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Service | URL |
+|---|---|
+| API | http://localhost:8000 (docs at `/docs`, schema at `/openapi.json`) |
+| Web | http://localhost:3000 |
+| Admin | http://localhost:3001 |
+| Mailpit (dev email inbox) | http://localhost:8025 |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+To run the mobile app against the local API: `cd apps/mobile && flutter run --dart-define-from-file=env/local.json`.
+
+Run `make help` to see all tasks.
+
+---
+
+## Documentation
+
+| Doc | What it covers |
+|---|---|
+| [PLAN.md](PLAN.md) | Scope, data model summary, phased roadmap, exit criteria, open decisions |
+| [AGENTS.md](AGENTS.md) | Rules for AI agents and contributors working in this repo |
+| [docs/architecture.md](docs/architecture.md) | System design, components, data flow, environments |
+| [docs/data-model.md](docs/data-model.md) | Full entity and field definitions |
+| [docs/product-spec.md](docs/product-spec.md) | Features: social, editor, viewer, **cooking mode**, admin |
+| [docs/api-guidelines.md](docs/api-guidelines.md) | REST conventions: URLs, errors, pagination, versioning |
+| [docs/conventions.md](docs/conventions.md) | Code style, git workflow, testing, naming per language |
+| [docs/security.md](docs/security.md) | Auth, threat model, privacy, compliance |
+| [docs/operations.md](docs/operations.md) | Environments, deployment, observability, backups, incidents |
+| [docs/adr/](docs/adr) | Architecture Decision Records |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
+| [SECURITY.md](SECURITY.md) | Reporting vulnerabilities |
+
+---
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/conventions.md](docs/conventions.md). The short version:
+
+- Branch from `main` and use [Conventional Commits](https://www.conventionalcommits.org/).
+- Keep each PR focused on one thing.
+- CI must be green: lint, typecheck, tests, and the OpenAPI drift check.
+- Any API change ships with its regenerated clients in the same PR.
+
+## License
+
+Not chosen yet. See *Open decisions* in [PLAN.md](PLAN.md#12-open-decisions). Until a license is added, all rights are reserved by the repository owner.

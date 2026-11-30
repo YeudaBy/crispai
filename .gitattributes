@@ -1,0 +1,24 @@
+* text=auto eol=lf
+
+# Generated code: collapsed in diffs, excluded from language stats
+packages/api-client-ts/src/generated/** linguist-generated=true -diff
+apps/mobile/lib/api/generated/** linguist-generated=true
+*.g.dart linguist-generated=true
+*.freezed.dart linguist-generated=true
+apps/api/openapi.json linguist-generated=true
+pnpm-lock.yaml linguist-generated=true -diff
+uv.lock linguist-generated=true -diff
+pubspec.lock linguist-generated=true -diff
+
+# Legacy prototype
+legacy/** linguist-vendored=true
+
+# Binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.ttf binary
+*.woff2 binary

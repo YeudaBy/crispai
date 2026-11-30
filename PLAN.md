@@ -1,0 +1,452 @@
+# CrispAI: Platform Build Plan
+
+> This is the master plan. It says **what** we build, in **what order**, and **how we know each step is done**.
+> Details live in `docs/`. This file links to them rather than copying them.
+> Update this file whenever scope or sequencing changes. Treat it as a living document, not an archive.
+
+**Last updated:** 2026-11-30 · **Owner:** @YeudaBy
+
+---
+
+## Table of contents
+
+1. [Vision and goals](#1-vision-and-goals)
+2. [Users and roles](#2-users-and-roles)
+3. [Scope: MVP vs later](#3-scope-mvp-vs-later)
+4. [Technology decisions](#4-technology-decisions)
+5. [Data model (summary)](#5-data-model-summary)
+6. [API surface (summary)](#6-api-surface-summary)
+7. [Client applications](#7-client-applications)
+8. [Non-functional requirements](#8-non-functional-requirements)
+9. [Roadmap: phases, steps, exit criteria](#9-roadmap-phases-steps-exit-criteria)
+10. [Migration from the legacy prototype](#10-migration-from-the-legacy-prototype)
+11. [Risks and mitigations](#11-risks-and-mitigations)
+12. [Open decisions](#12-open-decisions)
+13. [Success metrics](#13-success-metrics)
+
+---
+
+## 1. Vision and goals
+
+**Vision:** the best place to *keep*, *share* and *cook* recipes. It is a social network where every post is a structured, cookable recipe.
+
+### Goals
+
+| # | Goal | Measured by |
+|---|---|---|
+| G1 | Writing a recipe is fast and pleasant | Median time to publish a 10-ingredient recipe < 5 min |
+| G2 | Cooking from a recipe on a phone or tablet is better than paper | Cooking-mode sessions per week; completion rate |
+| G3 | Discovery and social loops bring people back | D7 / D30 retention, follows per user, saves per recipe |
+| G4 | The platform is safe, moderated and trustworthy | Report-to-action time; spam rate |
+| G5 | The platform is production-grade from day one | SLOs met, CI green, zero critical vulnerabilities |
+
+### Non-goals (for now)
+
+- Grocery delivery or e-commerce integrations.
+- Video hosting. We support images only at launch; videos may be added later.
+- Real-time chat or DMs.
+- Paid or premium tiers. The data model should not block them.
+
+---
+
+## 2. Users and roles
+
+| Role | Who | Can |
+|---|---|---|
+| **Guest** | Not logged in | Browse public recipes and profiles, search, use cooking mode on public recipes |
+| **Member** | Registered user | Everything a guest can, plus create and edit their own recipes, follow, like, save, comment, rate, fork, report |
+| **Verified creator** | Member with a badge | Same permissions as a member, with a badge and priority in discovery |
+| **Moderator** | Staff | Admin console: review reports, hide content, warn or suspend users |
+| **Admin** | Staff | Everything a moderator can, plus manage roles, taxonomy, feature flags, announcements, and view system metrics |
+| **Super admin** | Owner | Everything an admin can, plus manage admins and use dangerous operations (hard delete, data export) |
+
+Roles are enforced **server-side** using RBAC plus resource ownership checks. See [docs/security.md](docs/security.md).
+
+---
+
+## 3. Scope: MVP vs later
+
+### MVP (public launch)
+
+**Accounts**
+- Sign up and log in with email + password, Google, or Apple (Apple is required on iOS when other social logins are offered).
+- Email verification and password reset.
+- Profile: display name, handle, avatar, bio, links.
+- Delete account and export my data (GDPR).
+
+**Recipes: editor**
+- Structured editor: title, description, cover image, gallery, servings, prep/cook/rest times, difficulty, cuisine, categories, tags, dietary flags.
+- Ingredient **sections** ("For the dough") with lines: quantity (including ranges like "2–3"), unit, ingredient, preparation note, and an optional flag.
+- Step **sections** with steps: text, optional image, **timers** (detected automatically from text such as "bake 25 min", and editable), linked ingredients.
+- Equipment list, tips and notes, source attribution (URL or book).
+- Autosaved drafts, drag-to-reorder, keyboard-first input, and paste-to-parse an ingredient list.
+- Visibility: public, unlisted, or private. Status: draft, published, or archived.
+- Revision history: a snapshot of the recipe is stored on every publish.
+
+**Recipes: viewer**
+- Clean layout that is SEO-friendly (schema.org `Recipe` JSON-LD), plus print view.
+- Servings scaler, metric/imperial conversion, ingredient checkboxes.
+
+**Cooking mode** (see [docs/product-spec.md §4](docs/product-spec.md#4-cooking-mode))
+- Full-screen, large type, one step per screen, swipe, tap or keyboard navigation.
+- Screen stays awake (Wake Lock API on web, `wakelock_plus` on Flutter).
+- Shows the ingredients used in the current step with scaled quantities.
+- Several timers can run at once, with sound and vibration. On mobile they keep running in the background.
+- Resumes where you left off. On mobile it works offline for saved recipes.
+
+**Social**
+- Follow and unfollow. Home feed of followed creators plus a discovery feed.
+- Like, save to collections ("cookbooks"), share links.
+- Comments with one level of replies. The author can pin a comment.
+- Ratings, plus "I cooked this" posts with a photo and note.
+- Fork (remix) a recipe, with attribution to the original.
+- In-app notifications. Push notifications on mobile.
+- Report content, block users.
+
+**Discovery**
+- Full-text search (title, ingredients, tags) with filters for category, time, diet and difficulty.
+- Trending, new, and editor's picks.
+
+**Admin console**
+- Dashboard (signups, DAU, recipes per day, open reports).
+- User management: search, view, change role, suspend or ban, verify creator.
+- Content management: recipes and comments. Hide, restore, feature.
+- Moderation queue: reports, with actions and resolution notes.
+- Taxonomy: categories, tags, units, cuisines, dietary flags.
+- Audit log of every staff action.
+- Feature flags and announcements.
+
+### Later (post-launch backlog, roughly prioritized)
+
+1. **AI import:** recipe from a URL, pasted text or a photo of a cookbook page → structured draft.
+2. Shopping list generated from recipes, merged across recipes and grouped by aisle.
+3. Meal planner (weekly calendar).
+4. Nutrition estimates per serving, using an ingredient catalog with nutrition data.
+5. Hands-free cooking mode with voice commands ("next", "repeat", "start timer").
+6. Smart-display and tablet "kitchen kiosk" layout, and Chromecast.
+7. Collaborative recipes (co-authors) and shared collections.
+8. Localized ingredient catalog and translation of recipes.
+9. Creator analytics.
+10. Video steps.
+
+---
+
+## 4. Technology decisions
+
+Each significant decision has an ADR in [docs/adr](docs/adr). Summary:
+
+| Area | Choice | Why |
+|---|---|---|
+| Repo | **Monorepo** (apps + packages) | One PR can change the API and its clients atomically, with shared CI and docs. [ADR-0002](docs/adr/0002-monorepo.md) |
+| API | **FastAPI + Pydantic v2**, Python 3.13 | Typed, async, OpenAPI generated automatically from models. [ADR-0003](docs/adr/0003-api-stack.md) |
+| Python tooling | **uv** (deps, venv, Python), **ruff** (lint and format), **mypy --strict**, **pytest** | Fast, single-binary tools that are the current standard |
+| ORM / migrations | **SQLAlchemy 2.0 (async) + Alembic** | Mature, typed, explicit migrations |
+| Database | **PostgreSQL 18** | Relational core, JSONB for snapshots, FTS + `pg_trgm` for search |
+| Cache / queue broker | **Valkey 8** (open-source Redis fork) | Rate limits, caching, Celery broker |
+| Background jobs | **Celery** | Image processing, notifications, emails, feed fan-out, search reindex |
+| Object storage | **S3-compatible** (AWS S3 or Cloudflare R2) behind a `Storage` interface. A local filesystem driver is used in dev | Presigned uploads, CDN in front |
+| Search | **Postgres FTS** at launch. Move to Meilisearch or OpenSearch only when metrics show it is needed | Avoids running another stateful service. [ADR-0004](docs/adr/0004-search.md) |
+| Auth | Own auth service in the API: **short-lived JWT access tokens (15 min) + rotating opaque refresh tokens**. **Argon2id** for passwords. OAuth via Google and Apple | Works the same for web, mobile and admin. No vendor lock-in. [ADR-0005](docs/adr/0005-auth.md) |
+| Web | **Next.js (App Router) + TypeScript + Tailwind + TanStack Query** | SSR/ISR for recipe SEO, strong ecosystem, continuity with the prototype |
+| Admin | **Separate Next.js app** using the same stack, plus TanStack Table | Isolated deploy and domain, can sit behind SSO or VPN, shares tooling with web |
+| Mobile | **Flutter** (stable) · Riverpod · go_router · Dio · freezed · Drift (offline) · wakelock_plus | One codebase for iOS and Android, offline-first |
+| API clients | **Generated from OpenAPI**: `openapi-typescript` + `openapi-fetch` (TS), `openapi-generator` dart-dio (Flutter) | Contract-first, so clients and API cannot drift |
+| TS monorepo tooling | **pnpm workspaces + Turborepo** | Caching, task graph |
+| CI/CD | **GitHub Actions** | Lint, test and build per app, OpenAPI drift check, container build |
+| Infra | **Docker** images, **Terraform** for cloud resources | Reproducible environments |
+| Observability | **OpenTelemetry** (traces), **structured JSON logs**, **Prometheus** metrics, **Sentry** (errors, all apps) | Standard and vendor-neutral |
+| i18n | **English + Hebrew (RTL)** from day one, using ICU messages | The existing audience is Hebrew-speaking |
+
+---
+
+## 5. Data model (summary)
+
+Full definitions, including field types, constraints and indexes, are in **[docs/data-model.md](docs/data-model.md)**.
+
+General rules:
+- Primary keys are UUIDv7, so they sort by time.
+- All tables have `created_at` and `updated_at`.
+- User-generated content tables have `deleted_at` (soft delete).
+- All timestamps are `timestamptz` and stored in UTC.
+- Quantities are stored as `numeric`, never as floats or strings.
+
+```
+users ─┬─< auth_identities          (password / google / apple)
+       ├─< refresh_tokens
+       ├─< follows >── users
+       ├─< blocks  >── users
+       ├─< recipes ─┬─< recipe_ingredient_sections ─< recipe_ingredients >─? ingredients (catalog)
+       │            ├─< recipe_step_sections ─< recipe_steps ─< step_timers
+       │            │                                        └─< step_ingredient_refs
+       │            ├─< recipe_media
+       │            ├─< recipe_equipment >── equipment (catalog)
+       │            ├─< recipe_tags >── tags
+       │            ├─< recipe_categories >── categories
+       │            ├─< recipe_revisions        (JSONB snapshot per publish)
+       │            └── forked_from_id ──> recipes
+       ├─< likes  >── recipes
+       ├─< collections ─< collection_items >── recipes
+       ├─< comments (parent_id for replies) >── recipes
+       ├─< ratings / cooked_posts >── recipes
+       ├─< cooking_sessions >── recipes       (resume position, checked items)
+       ├─< notifications
+       ├─< device_tokens                       (push)
+       └─< reports >── (recipe | comment | user)
+
+staff:  audit_logs, feature_flags, announcements, moderation_actions
+taxonomy: categories, tags, cuisines, units, dietary_flags, ingredients, equipment
+```
+
+**Key modelling decisions**
+- An **ingredient line** stores `quantity_min`, `quantity_max` (for ranges), `unit_id` (a canonical unit, which allows conversion), `ingredient_id` (optional link to the catalog) **and** `raw_text`, the original line, kept for display fallback and for re-parsing.
+- **Timers** are their own rows attached to steps (`duration_seconds`, `label`), so cooking mode never has to parse text at runtime.
+- **Step–ingredient links** let cooking mode show "you need: 200 g flour, 2 eggs" on each step.
+- **Counters** such as like count and save count are denormalized onto `recipes` and updated transactionally or by a job. Exact counts can always be recomputed.
+- **Revisions:** publishing writes an immutable JSONB snapshot. Forks reference the source recipe and revision.
+- **Optimistic concurrency:** `recipes.version` is incremented on every write. Clients send `If-Match`.
+
+---
+
+## 6. API surface (summary)
+
+Base path: `/v1`. Conventions are in **[docs/api-guidelines.md](docs/api-guidelines.md)**: snake_case JSON, cursor pagination, RFC 9457 errors, `Idempotency-Key`, ETags. The OpenAPI schema is served at `/openapi.json` and committed to `apps/api/openapi.json`.
+
+| Group | Endpoints (abridged) |
+|---|---|
+| Auth | `POST /auth/register` · `POST /auth/login` · `POST /auth/oauth/{provider}` · `POST /auth/refresh` · `POST /auth/logout` · `POST /auth/verify-email` · `POST /auth/password/forgot` · `POST /auth/password/reset` |
+| Me | `GET/PATCH /me` · `DELETE /me` · `POST /me/export` · `GET/PUT /me/preferences` · `POST/DELETE /me/devices` |
+| Users | `GET /users/{handle}` · `GET /users/{handle}/recipes` · `POST/DELETE /users/{id}/follow` · `GET /users/{id}/followers` · `GET /users/{id}/following` · `POST/DELETE /users/{id}/block` |
+| Recipes | `GET /recipes` (search and filters) · `POST /recipes` (create draft) · `GET /recipes/{id}` · `PUT /recipes/{id}` (full document, `If-Match`) · `PATCH /recipes/{id}` · `DELETE /recipes/{id}` · `POST /recipes/{id}/publish` · `POST /recipes/{id}/archive` · `POST /recipes/{id}/fork` · `GET /recipes/{id}/revisions` · `GET /recipes/{id}/scaled?servings=&system=` |
+| Parsing | `POST /parse/ingredients` (free text → structured lines) · `POST /parse/timers` |
+| Media | `POST /media/uploads` (presigned URL) · `POST /media/{id}/complete` |
+| Social | `POST/DELETE /recipes/{id}/like` · `GET/POST /recipes/{id}/comments` · `PATCH/DELETE /comments/{id}` · `POST /comments/{id}/pin` · `PUT /recipes/{id}/rating` · `GET/POST /recipes/{id}/cooked` |
+| Collections | `GET/POST /collections` · `GET/PATCH/DELETE /collections/{id}` · `POST/DELETE /collections/{id}/items/{recipe_id}` |
+| Feed | `GET /feed/following` · `GET /feed/discover` · `GET /feed/trending` |
+| Cooking | `PUT /cooking-sessions/{recipe_id}` · `GET /cooking-sessions/{recipe_id}` |
+| Notifications | `GET /notifications` · `POST /notifications/read` |
+| Reports | `POST /reports` |
+| Taxonomy | `GET /categories` · `GET /tags?q=` · `GET /units` · `GET /cuisines` · `GET /ingredients?q=` |
+| **Admin** (`/v1/admin`, staff only, all actions audited) | `GET /admin/stats` · `GET/PATCH /admin/users` · `POST /admin/users/{id}/suspend` · `POST /admin/users/{id}/role` · `GET/PATCH /admin/recipes` · `POST /admin/recipes/{id}/hide` · `POST /admin/recipes/{id}/feature` · `GET/PATCH /admin/reports` · `CRUD /admin/taxonomy/*` · `CRUD /admin/feature-flags` · `CRUD /admin/announcements` · `GET /admin/audit-logs` |
+| Ops | `GET /healthz` (liveness) · `GET /readyz` (DB and cache) · `GET /metrics` (internal only) |
+
+---
+
+## 7. Client applications
+
+Full feature specs are in **[docs/product-spec.md](docs/product-spec.md)**.
+
+| | Web (`apps/web`) | Mobile (`apps/mobile`) | Admin (`apps/admin`) |
+|---|---|---|---|
+| Rendering | SSR/ISR for public pages, CSR for the app shell | Native (Flutter) | CSR |
+| Auth storage | httpOnly secure cookie via a thin BFF route (refresh token), access token in memory | `flutter_secure_storage` | httpOnly cookie, staff-only, MFA required |
+| Offline | PWA: read cached recipes, cooking mode for saved recipes | Full offline for saved recipes plus draft editing (Drift), sync queue | Not needed |
+| Cooking mode | Wake Lock API, Fullscreen API, Web Notifications for timers | `wakelock_plus`, local notifications, background timers | n/a |
+| SEO | JSON-LD `Recipe`, OpenGraph images, sitemap | App links / universal links | `noindex` |
+| Distribution | Container or edge hosting | App Store + Google Play via CI (fastlane) | Container behind restricted access |
+
+---
+
+## 8. Non-functional requirements
+
+| Area | Requirement |
+|---|---|
+| Performance | API p95 < 200 ms for reads and < 400 ms for writes at launch load. Web LCP < 2.5 s on 4G for the recipe page. Mobile cold start < 2 s |
+| Availability | 99.9 % monthly for the API (SLO). Error budget policy in [docs/operations.md](docs/operations.md) |
+| Security | OWASP ASVS Level 2 as the target. Dependency and container scanning in CI. Secrets only in a secret manager. See [docs/security.md](docs/security.md) |
+| Privacy | GDPR-style data export and deletion. Data minimization. Cookie consent for analytics only |
+| Accessibility | WCAG 2.2 AA on web and admin. Dynamic type and screen reader support on mobile. Cooking mode passes high-contrast checks |
+| i18n | en + he (RTL) at launch. All user-facing strings externalized. Locale-aware number and unit formatting |
+| Data safety | Point-in-time recovery (PITR) backups kept for 14 days. Restore drill every quarter. Migrations are backward compatible (expand → migrate → contract) |
+| Observability | Every request has a trace ID. Logs are structured JSON with no PII. Dashboards and alerts exist for the SLOs |
+| Abuse | Rate limiting per IP and per user. Upload size and type checks. Image EXIF stripping. Spam heuristics on comments |
+| Quality | CI gates: lint, types, unit and integration tests. Coverage of at least 80 % on API domain logic. E2E smoke tests for critical flows |
+
+---
+
+## 9. Roadmap: phases, steps, exit criteria
+
+Rough estimates assume 1–2 developers working with AI agents. Within a phase, steps can run in parallel unless they are marked ⛓ (depends on an earlier step).
+
+### Phase 0: Foundation (week 1–2)
+
+| # | Step | Output |
+|---|---|---|
+| 0.1 | Monorepo skeleton: `apps/*`, `packages/*`, `infra/`, `docs/` | ✅ Done in this PR |
+| 0.2 | Repo hygiene: README, PLAN, AGENTS, CONTRIBUTING, SECURITY, CODEOWNERS, templates, `.editorconfig`, pre-commit | ✅ Done in this PR |
+| 0.3 | Local infra: `docker-compose.yml` (Postgres, Valkey, Mailpit), `.env.example`, `Makefile` | ✅ Done in this PR |
+| 0.4 | CI workflow (per-app jobs that run once each app exists) | ✅ Done in this PR |
+| 0.5 | Scaffold `apps/api`: uv project, FastAPI app factory, settings (`pydantic-settings`), logging, health endpoints, Alembic, pytest with a test DB, Dockerfile | Running `/healthz`, green CI |
+| 0.6 | Scaffold `apps/web` and `apps/admin`: Next.js, Tailwind, ESLint, Prettier, Vitest, Playwright, i18n (en/he RTL) | Running pages, green CI |
+| 0.7 | Scaffold `apps/mobile`: Flutter app, flavors (dev/staging/prod), Riverpod, go_router, l10n, `flutter analyze`, tests | App runs on emulator, green CI |
+| 0.8 ⛓0.5 | OpenAPI pipeline: export `openapi.json`, generate the TS and Dart clients, CI drift check | `make gen-clients` works |
+| 0.9 | Design system v1: color tokens (based on the prototype's brown/mint palette), typography scale, spacing, dark mode. Shared between web (Tailwind tokens) and Flutter (`ThemeData`) | `docs/design-tokens.md` + token files |
+| 0.10 | Staging environment provisioned (Terraform), deploy pipeline for API and web | Auto-deploy of `main` to staging |
+
+**Exit:** every app builds, tests and deploys to staging from CI. Clients are generated from the API.
+
+### Phase 1: Accounts and core recipe API (week 3–5)
+
+| # | Step |
+|---|---|
+| 1.1 | DB schema + migrations: users, auth_identities, refresh_tokens, taxonomy tables, recipes and all child tables (see data-model.md) |
+| 1.2 | Auth: register, login, refresh rotation with reuse detection, logout, email verification, password reset (emails via the worker) |
+| 1.3 | OAuth: Google and Apple ID-token verification |
+| 1.4 | RBAC dependencies (`require_role`, `require_owner`), rate limiting middleware |
+| 1.5 | Recipe aggregate service: create draft, full-document `PUT` with `If-Match`, validation rules, publish (snapshot revision), archive, soft delete |
+| 1.6 | Ingredient parser (`"2–3 cups flour, sifted"` → structured line), timer detector, unit conversion and scaling. Pure functions with many table-driven tests (en + he) |
+| 1.7 | Media: presigned uploads, upload completion, worker for thumbnails (WebP/AVIF), EXIF stripping, content-type sniffing |
+| 1.8 | Recipe read endpoints: detail, list by user, `scaled` view |
+| 1.9 | Seed data and fixtures (demo users, 30 realistic recipes in en and he) |
+| 1.10 | API docs pass: every endpoint has a summary, examples and error responses |
+
+**Exit:** the full recipe lifecycle works via the API with ≥ 80 % domain coverage. Generated clients compile.
+
+### Phase 2: Web, editor, viewer and cooking mode (week 5–9)
+
+| # | Step |
+|---|---|
+| 2.1 | Auth flows on web (BFF cookie handling), profile pages |
+| 2.2 | **Recipe viewer:** layout, scaler, unit toggle, ingredient checkboxes, JSON-LD, OG images, print stylesheet |
+| 2.3 | **Recipe editor:** structured form, sections, drag-reorder, paste-to-parse ingredients, timer chips detected from step text, image upload, autosave drafts, conflict handling (412 → merge dialog), preview, publish |
+| 2.4 | **Cooking mode (web):** fullscreen, Wake Lock (re-acquired on `visibilitychange`), step pager, per-step ingredients, multiple timers with notifications and sound, resume via `cooking-sessions`, high-contrast theme, keyboard shortcuts |
+| 2.5 | Search page with filters, category pages |
+| 2.6 | PWA: manifest, service worker, offline read for saved recipes |
+| 2.7 | Accessibility and RTL audit (axe in CI, manual screen-reader pass) |
+| 2.8 | Playwright E2E: sign up → create recipe → publish → open cooking mode → finish |
+
+**Exit:** a user can create, publish and cook a recipe on the web, in English and Hebrew, on desktop and mobile browsers.
+
+### Phase 3: Social layer (week 9–12)
+
+| # | Step |
+|---|---|
+| 3.1 | Follows, blocks (blocked users are filtered from every query) |
+| 3.2 | Likes, collections and saves, share links |
+| 3.3 | Comments, replies, pinning, author badge, edit window, soft delete |
+| 3.4 | Ratings and "I cooked this" posts |
+| 3.5 | Fork (remix) with attribution and a link back |
+| 3.6 | Feeds: following (fan-out on read at first, cached), discover and trending (scored by a periodic job) |
+| 3.7 | Notifications: in-app list, worker fan-out, preferences |
+| 3.8 | Reports endpoint, spam heuristics, rate limits on social writes |
+| 3.9 | Web UI for all of the above |
+
+**Exit:** social loops work end to end on web. Abuse protections are in place.
+
+### Phase 4: Mobile app (week 10–16, overlaps with phase 3)
+
+| # | Step |
+|---|---|
+| 4.1 | Auth (email, Google, Apple), secure token storage, refresh interceptor |
+| 4.2 | Feed, search, recipe viewer (scaler, units, checklist) |
+| 4.3 | **Cooking mode (mobile):** `wakelock_plus`, immersive full-screen, landscape layout, large type, swipe pager, background-safe timers with local notifications, haptics, resume |
+| 4.4 | Editor (mobile-optimized) with offline drafts in Drift and a sync queue |
+| 4.5 | Offline library: save recipes for offline use, including images |
+| 4.6 | Social: follow, like, save, comment, cooked posts with camera |
+| 4.7 | Push notifications (FCM/APNs), deep links and universal links |
+| 4.8 | Crash reporting, analytics consent, accessibility pass (TalkBack/VoiceOver, dynamic type) |
+| 4.9 | Release pipeline: fastlane, TestFlight and Play internal testing |
+
+**Exit:** the app is in TestFlight and Play internal testing with feature parity for the MVP.
+
+### Phase 5: Admin console (week 12–15)
+
+| # | Step |
+|---|---|
+| 5.1 | Staff auth: separate app and domain, MFA (TOTP) required, session timeout, IP allow-list option |
+| 5.2 | Dashboard with KPIs |
+| 5.3 | Users: search, detail, role change, suspend or ban, verify creator, impersonation-free "view as" (read-only) |
+| 5.4 | Content: recipes and comments listing, hide, restore, feature |
+| 5.5 | Moderation queue with SLA timers and resolution workflow |
+| 5.6 | Taxonomy CRUD: categories, tags (merge duplicates), units, cuisines, ingredients catalog |
+| 5.7 | Feature flags, announcements |
+| 5.8 | Audit log viewer. Every admin endpoint writes `audit_logs` (actor, action, target, diff, IP) |
+
+**Exit:** staff can moderate and manage the platform without database access.
+
+### Phase 6: Hardening and launch (week 16–18)
+
+| # | Step |
+|---|---|
+| 6.1 | Load test (k6) against the NFR targets, fix hot spots, add indexes |
+| 6.2 | Security review: threat model update, dependency audit, pen-test checklist, secret rotation drill |
+| 6.3 | Backups and restore drill, runbooks, on-call and alerting |
+| 6.4 | Legal: privacy policy, terms of service, cookie policy, app store privacy labels, content policy |
+| 6.5 | **Legacy data migration** (section 10), executed on staging, then on production |
+| 6.6 | Production environment, DNS, CDN, WAF |
+| 6.7 | Beta with invited users → fix → public launch |
+| 6.8 | App Store and Play Store submission |
+
+**Exit:** production is live, SLOs are monitored, the stores have approved the app, and legacy users are migrated.
+
+### Phase 7: Post-launch
+
+Work through the *Later* backlog in §3. Start with **AI import** and **shopping lists**, which are the highest-value features.
+
+---
+
+## 10. Migration from the legacy prototype
+
+The prototype in `legacy/nextjs` (Next.js + Kysely + Postgres) has these tables: `account`, `author`, `recipe`, `ingredient`, `step`, `comment`, `category`, `tag`, `equipment`, `recipe_like`, `recipe_category`.
+
+| Legacy | New | Notes |
+|---|---|---|
+| `account` + `author` | `users` (+ `auth_identities`) | Merge `author.bio` and `verified` into the user. Existing password hashes are re-hashed to Argon2id on first login if the format is compatible; otherwise the user is sent a forced reset email |
+| `recipe` | `recipes` | `main_image` → `recipe_media` (cover). `date` → `published_at` |
+| `ingredient` (`amount`/`unit` as strings) | `recipe_ingredients` in one default section | Run the new parser. Always keep `raw_text`. Lines that fail to parse are flagged for the author to review |
+| `step` | `recipe_steps` in one default section | Run the timer detector |
+| `comment` (`author_reply`, `pined`) | `comments` (+ a reply row, `is_pinned`) | |
+| `recipe_like` | `likes` | |
+| `category` / `tag` / `equipment` | taxonomy tables | Deduplicate by normalized name |
+| Images (UploadThing / Firebase) | Object storage | The worker downloads and re-uploads each image, then generates variants |
+
+Steps:
+1. Write an idempotent migration script (`apps/api/scripts/migrate_legacy.py`) that is safe to re-run.
+2. Dry run on a production snapshot, then produce a report (counts, parse failures).
+3. Run it on staging and have someone spot-check in the admin console.
+4. Run it on production during the launch window.
+5. Keep the legacy database read-only for 90 days, then archive it.
+6. Delete `legacy/` from the repository after the migration is signed off.
+
+---
+
+## 11. Risks and mitigations
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Ingredient parsing quality (especially Hebrew) | Bad scaling and conversion | Always keep `raw_text`. Show parsed and raw side by side in the editor. Large test corpus. AI-assisted parser later |
+| Scope creep (social + editor + 3 clients) | Late launch | Strict MVP list. Phases have exit criteria. Web first, mobile follows |
+| API ↔ client drift | Runtime bugs | Generated clients and a CI drift check |
+| Spam and abuse on a public UGC platform | Trust, store removal | Moderation queue before launch, rate limits, reports, blocks, new-account limits |
+| iOS background timers being killed | Cooking mode trust | Schedule local notifications for timer end instead of relying on the app staying alive |
+| Wake Lock not supported in a browser | Screen sleeps | Feature detection, a visible "screen may sleep" hint, and a NoSleep-style fallback video only if needed |
+| Single maintainer | Bus factor | Docs, ADRs, AGENTS.md, IaC, runbooks |
+
+---
+
+## 12. Open decisions
+
+Decisions that belong to the owner. Record each one as an ADR once it is made.
+
+| # | Decision | Options | Recommendation |
+|---|---|---|---|
+| D1 | Cloud and hosting | AWS (ECS Fargate + RDS + S3 + CloudFront) · GCP (Cloud Run + Cloud SQL) · Fly.io / Render + Neon + R2 | **GCP Cloud Run + Cloud SQL + R2** for low operations overhead with room to grow |
+| D2 | Web hosting | Vercel · same cloud as the API (container) | Vercel for web (best Next.js support). Admin goes on the same cloud as the API, behind IAP |
+| D3 | License | Proprietary · AGPL · MIT | Proprietary (closed) unless you plan to open-source |
+| D4 | Product name and domains | Keep "CrispAI" · rename | Keep for now |
+| D5 | Email provider | Postmark · SES · Resend | Postmark (deliverability) |
+| D6 | Analytics | PostHog · Plausible · none | PostHog (self-hostable, product analytics + feature flags) |
+| D7 | Default locale and measurement system | he + metric · en + metric | he + metric, auto-detected per user |
+
+---
+
+## 13. Success metrics
+
+| Metric | Launch + 3 months target |
+|---|---|
+| Registered users | 2,000 |
+| Weekly active cooks (opened cooking mode) | 30 % of WAU |
+| Recipes published | 1,500 |
+| Median time to publish (editor) | < 5 min |
+| D30 retention | > 20 % |
+| Crash-free sessions (mobile) | > 99.5 % |
+| API SLO | 99.9 % met |

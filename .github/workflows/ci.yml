@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Figure out which apps exist and which changed, so jobs only run when relevant.
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.exists.outputs.api == 'true' && (steps.changes.outputs.api == 'true' || github.event_name == 'push') }}
+      ts: ${{ steps.exists.outputs.ts == 'true' && (steps.changes.outputs.ts == 'true' || github.event_name == 'push') }}
+      mobile: ${{ steps.exists.outputs.mobile == 'true' && (steps.changes.outputs.mobile == 'true' || github.event_name == 'push') }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: exists
+        run: |
+          echo "api=$([ -f apps/api/pyproject.toml ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "ts=$([ -f pnpm-workspace.yaml ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "mobile=$([ -f apps/mobile/pubspec.yaml ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            api:
+              - 'apps/api/**'
+              - '.github/workflows/ci.yml'
+            ts:
+              - 'apps/web/**'
+              - 'apps/admin/**'
+              - 'packages/**'
+              - 'apps/api/openapi.json'
+              - 'pnpm-lock.yaml'
+              - '.github/workflows/ci.yml'
+            mobile:
+              - 'apps/mobile/**'
+              - 'apps/api/openapi.json'
+              - '.github/workflows/ci.yml'
+
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  api:
+    needs: detect
+    if: needs.detect.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/api } }
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env: { POSTGRES_USER: crispai, POSTGRES_PASSWORD: crispai, POSTGRES_DB: crispai_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U crispai" --health-interval 5s --health-timeout 3s --health-retries 10
+      valkey:
+        image: valkey/valkey:8-alpine
+        ports: ["6379:6379"]
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql+asyncpg://crispai:crispai@localhost:5432/crispai_test
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { enable-cache: true }
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy app
+      - run: uv run pytest --cov=app --cov-report=xml
+      - name: OpenAPI drift check
+        run: |
+          uv run python -m app.cli export-openapi --out openapi.json
+          git diff --exit-code -- openapi.json || (echo "::error::openapi.json is stale. Run 'make gen-clients' and commit." && exit 1)
+      - run: uvx pip-audit --strict
+
+  ts:
+    needs: detect
+    if: needs.detect.outputs.ts == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Generated client drift check
+        run: |
+          pnpm --filter @crispai/api-client generate
+          git diff --exit-code -- packages/api-client-ts || (echo "::error::TS client is stale. Run 'make gen-clients' and commit." && exit 1)
+      - run: pnpm turbo lint typecheck test build
+
+  mobile:
+    needs: detect
+    if: needs.detect.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter pub get
+      - run: dart format --line-length 100 --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test

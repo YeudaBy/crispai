@@ -1,0 +1,182 @@
+# Product specification
+
+The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) are written so they can become tests.
+
+1. [Accounts and profiles](#1-accounts-and-profiles)
+2. [Recipe editor](#2-recipe-editor)
+3. [Recipe viewer](#3-recipe-viewer)
+4. [Cooking mode](#4-cooking-mode)
+5. [Social](#5-social)
+6. [Discovery and search](#6-discovery-and-search)
+7. [Notifications](#7-notifications)
+8. [Admin console](#8-admin-console)
+9. [Cross-cutting UX](#9-cross-cutting-ux)
+
+---
+
+## 1. Accounts and profiles
+
+- Sign up with email and password (minimum 10 characters, checked against a list of breached passwords), Google, or Apple.
+- On sign-up, the user picks a handle. One is suggested from their name. Handles are unique and case-insensitive.
+- Until the email is verified, the user can create drafts but cannot publish or comment.
+- A profile shows the avatar, display name, handle, bio, links, counts (recipes, followers, following), and tabs: *Recipes*, *Cooked*, *Collections* (public ones only).
+- Settings: language (en/he), measurement system, cooking-mode defaults, notification preferences, connected logins, active sessions (with "sign out everywhere"), export data, delete account.
+
+**AC**
+- Deleting an account soft-deletes it immediately. The user's content stops being visible and personal data is purged after 30 days. Recipes that others forked keep the attribution "deleted user".
+- Exporting data produces a ZIP file (JSON + images) emailed as a link that expires after 24 hours.
+
+## 2. Recipe editor
+
+**Principles:** the editor is keyboard-first, never loses work, and treats structure as optional. A user can paste a whole recipe and clean it up later.
+
+### Layout
+1. **Header:** title, cover image (drag and drop, or paste from the clipboard), description.
+2. **Details:** servings (amount + unit), prep, cook and rest times (with an `h:mm` picker), difficulty, cuisine, categories, tags (autocomplete; new tags can be created), dietary flags.
+3. **Ingredients:** sections, each a list of lines.
+   - Typing `2 cups flour, sifted` and pressing Enter parses the line immediately into chips for *quantity | unit | name | note*. Clicking a chip lets you edit it.
+   - Pasting multiple lines creates one line per row. Lines are parsed in a batch with `POST /parse/ingredients`.
+   - A line that fails to parse is still saved, using `raw_text`, and gets a subtle "not scalable" marker.
+   - Lines can be reordered by dragging or with Alt+↑/↓. Lines can be dragged between sections.
+   - Lines can be marked optional.
+4. **Steps:** sections, each a list of steps.
+   - Durations are detected automatically as you type ("bake for 25 minutes", "10–12 דקות"). They appear as suggested timer chips, which you accept with a click. You can also add timers manually.
+   - "Link ingredients": a multi-select of this recipe's ingredients. The editor suggests links by matching ingredient names that appear in the step text.
+   - Optional photo per step. Optional temperature.
+5. **Extras:** equipment, tips, source attribution.
+6. **Publish panel:** visibility, a validation checklist, a preview button and a publish button.
+
+### Behavior
+- **Autosave:** changes are saved 1.5 s after typing stops, and immediately when the editor loses focus or the user navigates away. A status indicator shows *Saving… / Saved / Offline, will sync*.
+- **Concurrency:** saves send `If-Match: <version>`. If the server answers `412`, the editor shows a dialog that compares the server version with the local one, and the user chooses which to keep. This happens when the same recipe is edited in two tabs or on two devices.
+- **Drafts** are private until published. Editing a published recipe edits it live. Every publish adds a revision, and the author can view or restore old revisions.
+- **Validation before publish:** a title, at least 1 ingredient, at least 1 step, and a cover image (recommended but not required; a warning is shown). The user gets clear inline errors, not only a toast.
+- **Undo/redo:** Ctrl/Cmd+Z works within the session.
+- **Mobile editor:** the same capabilities in a stacked layout. Drafts work offline (stored in Drift) and sync later.
+
+**AC**
+- A 10-ingredient, 6-step recipe can be entered using only the keyboard.
+- Closing the tab within 2 s of typing loses no data. This is tested with `beforeunload` + `sendBeacon` or an immediate flush.
+- Pasting the test corpus (`docs/fixtures/paste-corpus/*.txt`, added in phase 1) parses at least 90 % of lines into a quantity and unit.
+
+## 3. Recipe viewer
+
+- Layout: hero image, title, author (with a follow button), stats, actions (like, save, share, fork, print, **Start cooking**).
+- The meta row shows times, servings, difficulty and dietary badges.
+- **Servings scaler:** ± buttons or direct entry. All quantities update. Quantities are shown as fractions where natural ("1½ cups"). Each unit has its own rounding rules.
+- **Unit toggle:** metric/imperial. It defaults to the user's preference.
+- **Ingredient checklist:** tick ingredients off. The ticks are kept on the device for the recipe.
+- Steps are numbered. Timer chips can be tapped to start a timer without entering cooking mode.
+- Comments, ratings and cooked posts appear below the recipe.
+- SEO: server-rendered, with schema.org `Recipe` JSON-LD, a canonical URL and an OG image (the cover with the title overlaid).
+- Print view: a single column, no chrome, with a QR code linking back to the recipe.
+
+## 4. Cooking mode
+
+> **Goal:** a phone or tablet leaning on the backsplash is easier to follow than paper, even with flour on your hands.
+
+### Entering and leaving
+- The **Start cooking** button appears on the viewer, the feed card's quick actions, and the offline library.
+- Entering cooking mode requests fullscreen (web) or immersive mode (mobile), **acquires a screen wake lock**, applies the cooking theme, and keeps the servings and unit system currently selected in the viewer.
+- Before step 1 there is an optional "Mise en place" screen: the full ingredient checklist plus equipment.
+- To leave, use the ✕ button (it asks for confirmation if timers are running) or Esc. Leaving releases the wake lock and saves the session.
+
+### Display
+- **One step per screen.** The step text is shown at a large size: at least 28 px or sp by default, adjustable in steps from 24 to 48. Line length is at most about 60 characters on tablets.
+- Under the step: **"You'll need"** lists the linked ingredients with scaled quantities, each tickable.
+- Progress: step *n / N*, plus a section title when the recipe has sections.
+- Themes: *Light*, *Dark* (default at night), *High contrast*. Every theme meets WCAG AAA contrast for step text.
+- Layout adapts: in portrait, the step is above the ingredients. In landscape and on tablets they appear in two columns. A "kitchen display" layout is used at 1024 px or wider.
+- RTL is fully supported.
+
+### Navigation (for messy hands)
+- Very large **Next** and **Back** hit areas: the right and left thirds of the screen, mirrored in RTL.
+- Swipe left and right. Keyboard: ←/→, Space, PgUp/PgDn. Bluetooth page-turner pedals work because they send arrow or page keys.
+- The step overview drawer lets the user jump to any step.
+- Accidental touches are prevented: scrolling the step text never triggers navigation, and there is a 300 ms debounce.
+- *(Later)* Voice commands: "next", "back", "repeat", "start timer", "how much flour?".
+
+### Timers
+- Timer chips on a step start the timer with one tap.
+- **Several timers can run at the same time.** They appear in a persistent tray showing label, remaining time, and pause/reset/+1 min controls.
+- When a timer ends: an alarm sound (choice of sound, volume follows the system), vibration, and a full-width banner.
+  - Web: the Web Notifications API is used if permission was granted, and the alarm plays an audio element. The tab title flashes.
+  - Mobile: a **local notification is scheduled for the moment the timer ends**, so the alarm fires even if the OS suspends the app. Timers survive app restarts because they are stored as `started_at` + duration, not as countdown state.
+- Timers continue running when the user moves between steps.
+
+### Screen awake
+- Web: `navigator.wakeLock.request('screen')`, re-requested on `visibilitychange` because browsers release it when the tab is hidden. If the API is not supported, show a dismissible hint: "Your browser may let the screen sleep."
+- Mobile: `WakelockPlus.enable()` while cooking mode is active, and disable when leaving it or when the app goes to the background without timers.
+- Users can turn keep-awake off in settings. It is on by default.
+
+### Session and offline
+- Progress (current step, ticked ingredients, completed steps, timers) is saved locally right away and synced to `PUT /cooking-sessions/{recipe_id}` with a debounce. Opening cooking mode again offers "Resume at step 4?".
+- Saved recipes work fully offline on mobile and in the PWA, including images.
+- Finishing the last step shows a "Done! 🎉" screen with **Rate**, **Post a photo (I cooked this)**, and **Add a note to self**.
+
+**AC**
+- The screen does not dim during a 30-minute session on Chrome Android, Safari iOS 16.4+, the iOS app or the Android app.
+- A 10-minute timer started on iOS rings on time even if the app is put in the background and the phone is locked.
+- Every control is usable at arm's length. Hit targets are at least 64 px or dp in cooking mode.
+- Font size, theme and keep-awake preferences persist across sessions and devices.
+
+## 5. Social
+
+| Feature | Rules |
+|---|---|
+| Follow | One-directional. No approval is needed (there are no private accounts at MVP). Following yourself is not possible |
+| Block | Hides both users from each other everywhere, and removes follows in both directions. Takes effect immediately |
+| Like | A toggle. Counts are visible. The author is notified (grouped) |
+| Save | Saves to the default "Saved" collection with one tap. A long-press saves to a specific collection |
+| Collections | Private by default and can be made public. Recipes can be reordered. A collection can be shared by link |
+| Comments | Up to 2,000 characters. One level of replies. Can be edited within 15 minutes ("edited" marker). The recipe author can pin one comment and can delete comments on their own recipe. Mentions use @handle |
+| Ratings | 1–5 stars. Requires an "I cooked this" post or a completed cooking session (this reduces fake ratings). One rating per user per recipe, and it can be changed |
+| Cooked posts | A photo (optional) and a note. Shown on the recipe and on the user's profile |
+| Fork | Creates a private draft copy that links to the original ("Remixed from @x"). The original author is notified when the fork is published |
+| Share | The native share sheet on mobile. A copy-link button plus share targets on web. The share URL has OG data |
+| Report | Available on any recipe, comment, cooked post or user. Requires a reason |
+
+**Feeds**
+- *Following:* recipes and cooked posts from people you follow, in reverse-chronological order.
+- *Discover:* a ranked mix of trending recipes (likes, saves and cooked posts with time decay, computed every 15 minutes), editor's picks, and new recipes from verified creators. Personalization by liked categories comes later.
+- Blocked users and hidden or under-review content never appear in either feed.
+
+## 6. Discovery and search
+
+- A single search box with suggestions as you type (recipes, users, tags).
+- Filters: category, cuisine, total time (≤ 15, 30, 60 min), difficulty, dietary flags, "has ingredient" / "without ingredient".
+- Sort by relevance, newest, most saved or top rated.
+- Hebrew and English are tokenized with the right Postgres FTS configuration, plus trigram matching to handle typos.
+
+## 7. Notifications
+
+- Types: follow, like (grouped), comment, reply, mention, fork, cooked, system or announcement.
+- Channels: in-app (bell icon with unread count), push (mobile), and email (weekly digest plus account emails). Each channel can be turned on or off per type.
+- There are quiet hours for push.
+
+## 8. Admin console
+
+Separate app at `admin.<domain>`, staff only, MFA required.
+
+| Area | Capabilities |
+|---|---|
+| Dashboard | Signups, DAU/WAU, recipes published, cooking sessions, open reports, error rate (linked from monitoring) |
+| Users | Search by email, handle or id. Detail page with profile, content, reports and moderation history. Actions: change role (admin+), verify creator, suspend (with a duration), ban, force logout, resend verification. Personal data is masked by default; revealing it is audited |
+| Recipes | Search and filter by status, moderation state or author. Read-only preview. Hide, restore, feature or unfeature, and view revisions |
+| Comments and cooked posts | Listing with filters. Hide, restore, delete |
+| Moderation queue | Open reports sorted by age and severity. Claim, resolve (action plus note) or dismiss. Duplicate reports are grouped by target. Shows how long each report has been waiting against its SLA |
+| Taxonomy | CRUD for categories, cuisines, units, dietary flags, the ingredient catalog and equipment. Tags can be merged, renamed or blocked. Translations are edited side by side (en/he) |
+| Feature flags | Toggle, rollout percentage, targeting rules |
+| Announcements | Create or schedule in-app banners |
+| Audit log | Filter by actor, action, target or date. Shows before and after diffs. Exportable as CSV |
+
+**Rules:** every mutating admin action asks for a reason when it affects a user, writes to the audit log, and is protected by role checks on the server. Moderators cannot change roles or taxonomy.
+
+## 9. Cross-cutting UX
+
+- **Design language:** warm, food-first and clean, continuing the prototype's brown and mint palette. Light and dark modes.
+- **Loading:** skeleton screens; avoid spinners. Optimistic updates for likes, saves and follows.
+- **Empty states:** every list has a helpful empty state with a call to action.
+- **Errors:** error messages are written for people. Show a retry button. Never show raw error codes.
+- **Motion:** subtle, and respects `prefers-reduced-motion`.
+- **i18n:** en and he. Dates and numbers are formatted per locale. Fractions are displayed per locale.
