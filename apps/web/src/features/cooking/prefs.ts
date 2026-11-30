@@ -14,7 +14,9 @@ export function parsePrefs(value: unknown): CookPrefs {
   if (typeof value !== "object" || value === null) return DEFAULT_PREFS;
   const v = value as Record<string, unknown>;
   return {
-    fontSize: FONT_SIZES.includes(v.fontSize as never) ? (v.fontSize as number) : DEFAULT_PREFS.fontSize,
+    fontSize: FONT_SIZES.includes(v.fontSize as never)
+      ? (v.fontSize as number)
+      : DEFAULT_PREFS.fontSize,
     theme: THEMES.includes(v.theme as CookTheme) ? (v.theme as CookTheme) : DEFAULT_PREFS.theme,
   };
 }

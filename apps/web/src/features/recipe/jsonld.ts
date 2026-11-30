@@ -16,9 +16,15 @@ export function recipeJsonLd(doc: RecipeDocument, url: string): Record<string, u
     inLanguage: doc.language,
     author: { "@type": "Person", name: doc.author.display_name },
     ...(doc.published_at ? { datePublished: doc.published_at } : {}),
-    ...(isoDuration(doc.times.prep_minutes) ? { prepTime: isoDuration(doc.times.prep_minutes) } : {}),
-    ...(isoDuration(doc.times.cook_minutes) ? { cookTime: isoDuration(doc.times.cook_minutes) } : {}),
-    ...(isoDuration(doc.times.total_minutes) ? { totalTime: isoDuration(doc.times.total_minutes) } : {}),
+    ...(isoDuration(doc.times.prep_minutes)
+      ? { prepTime: isoDuration(doc.times.prep_minutes) }
+      : {}),
+    ...(isoDuration(doc.times.cook_minutes)
+      ? { cookTime: isoDuration(doc.times.cook_minutes) }
+      : {}),
+    ...(isoDuration(doc.times.total_minutes)
+      ? { totalTime: isoDuration(doc.times.total_minutes) }
+      : {}),
     recipeYield: `${Number(doc.servings.amount)} ${doc.servings.unit}`,
     ...(doc.categories.length ? { recipeCategory: doc.categories.map((c) => c.name) } : {}),
     ...(doc.cuisine ? { recipeCuisine: doc.cuisine.name } : {}),

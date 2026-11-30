@@ -61,7 +61,10 @@ export default async function RecipePage({ params }: Props) {
           {recipe.title}
         </h1>
         <p className="text-ink-muted">
-          <Link href={`/@${recipe.author.handle}`} className="font-semibold text-accent underline-offset-4 hover:underline">
+          <Link
+            href={`/@${recipe.author.handle}`}
+            className="font-semibold text-accent underline-offset-4 hover:underline"
+          >
             {t("by", { name: recipe.author.display_name })}
           </Link>
         </p>

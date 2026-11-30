@@ -15,7 +15,7 @@ describe("input mapping", () => {
     ["a", "ltr", null],
   ] as const)("key %j in %s -> %s", (key, dir, action) => {
     expect(keyAction(key, dir)).toBe(action);
-  });  // prettier-ignore
+  }); // prettier-ignore
 
   it("tap zones are the outer thirds, mirrored in RTL", () => {
     expect(tapAction(50, 900, "ltr")).toBe("prev");
@@ -41,7 +41,9 @@ describe("session", () => {
     expect(shouldOfferResume({ step: 2, updatedAt: now - 1000 }, 5, now)).toBe(true);
     expect(shouldOfferResume({ step: 0, updatedAt: now }, 5, now)).toBe(false);
     expect(shouldOfferResume({ step: 5, updatedAt: now }, 5, now)).toBe(false); // finished
-    expect(shouldOfferResume({ step: 2, updatedAt: now - RESUME_WINDOW_MS - 1 }, 5, now)).toBe(false);
+    expect(shouldOfferResume({ step: 2, updatedAt: now - RESUME_WINDOW_MS - 1 }, 5, now)).toBe(
+      false,
+    );
   });
 
   it("validates stored data and clamps steps", () => {
@@ -55,7 +57,10 @@ describe("session", () => {
 
 describe("prefs", () => {
   it("validates and steps through font sizes", () => {
-    expect(parsePrefs({ fontSize: 40, theme: "contrast" })).toEqual({ fontSize: 40, theme: "contrast" });
+    expect(parsePrefs({ fontSize: 40, theme: "contrast" })).toEqual({
+      fontSize: 40,
+      theme: "contrast",
+    });
     expect(parsePrefs({ fontSize: 99, theme: "neon" })).toEqual(DEFAULT_PREFS);
     expect(stepFont(28, 1)).toBe(32);
     expect(stepFont(48, 1)).toBe(48);
@@ -66,8 +71,15 @@ describe("prefs", () => {
 describe("cookingSteps", () => {
   it("flattens sections and resolves each step's ingredients", () => {
     const steps = cookingSteps(recipeFixture());
-    expect(steps.map((s) => [s.number, s.sectionTitle])).toEqual([[1, null], [2, null], [3, "To serve"]]);
-    expect(steps[0]?.ingredients.map((i) => i.display)).toEqual(["2 tbsp olive oil", "800 g tomatoes"]);
+    expect(steps.map((s) => [s.number, s.sectionTitle])).toEqual([
+      [1, null],
+      [2, null],
+      [3, "To serve"],
+    ]);
+    expect(steps[0]?.ingredients.map((i) => i.display)).toEqual([
+      "2 tbsp olive oil",
+      "800 g tomatoes",
+    ]);
     expect(steps[2]?.ingredients.map((i) => i.id)).toEqual(["i4"]);
   });
 });

@@ -276,10 +276,10 @@ Rough estimates assume 1–2 developers working with AI agents. Within a phase, 
 | 0.3 | Local infra: `docker-compose.yml` (Postgres, Valkey, Mailpit), `.env.example`, `Makefile` | ✅ Done in this PR |
 | 0.4 | CI workflow (per-app jobs that run once each app exists) | ✅ Done in this PR |
 | 0.5 | Scaffold `apps/api`: uv project, FastAPI app factory, settings (`pydantic-settings`), logging, health endpoints, Alembic, pytest with a test DB, Dockerfile | ✅ Done |
-| 0.6 | Scaffold `apps/web` and `apps/admin`: Next.js, Tailwind, ESLint, Prettier, Vitest, Playwright, i18n (en/he RTL) | Running pages, green CI |
+| 0.6 | Scaffold `apps/web` and `apps/admin`: Next.js, Tailwind, ESLint, Prettier, Vitest, Playwright, i18n (en/he RTL) | ✅ `apps/web` done. `apps/admin` will be scaffolded with phase 5 |
 | 0.7 | Scaffold `apps/mobile`: Flutter app, flavors (dev/staging/prod), Riverpod, go_router, l10n, `flutter analyze`, tests | App runs on emulator, green CI |
-| 0.8 ⛓0.5 | OpenAPI pipeline: export `openapi.json`, generate the TS and Dart clients, CI drift check | `make gen-clients` works |
-| 0.9 | Design system v1: color tokens (based on the prototype's brown/mint palette), typography scale, spacing, dark mode. Shared between web (Tailwind tokens) and Flutter (`ThemeData`) | `docs/design-tokens.md` + token files |
+| 0.8 ⛓0.5 | OpenAPI pipeline: export `openapi.json`, generate the TS and Dart clients, CI drift check | ✅ OpenAPI + TS client (`@crispai/api-client`) with CI drift check. The Dart client comes with 0.7 |
+| 0.9 | Design system v1: color tokens (based on the prototype's brown/mint palette), typography scale, spacing, dark mode. Shared between web (Tailwind tokens) and Flutter (`ThemeData`) | ✅ Web tokens in `apps/web/src/app/globals.css` (light/dark + 3 cooking themes). The Flutter `ThemeData` mirror comes with 0.7 |
 | 0.10 | Staging environment provisioned (Terraform), deploy pipeline for API and web | Auto-deploy of `main` to staging |
 
 **Exit:** every app builds, tests and deploys to staging from CI. Clients are generated from the API.
@@ -311,16 +311,16 @@ Rough estimates assume 1–2 developers working with AI agents. Within a phase, 
 
 ### Phase 2: Web, editor, viewer and cooking mode (week 5–9)
 
-| # | Step |
-|---|---|
-| 2.1 | Auth flows on web (BFF cookie handling), profile pages |
-| 2.2 | **Recipe viewer:** layout, scaler, unit toggle, ingredient checkboxes, JSON-LD, OG images, print stylesheet |
-| 2.3 | **Recipe editor:** structured form, sections, drag-reorder, paste-to-parse ingredients, timer chips detected from step text, image upload, autosave drafts, conflict handling (412 → merge dialog), preview, publish |
-| 2.4 | **Cooking mode (web):** fullscreen, Wake Lock (re-acquired on `visibilitychange`), step pager, per-step ingredients, multiple timers with notifications and sound, resume via `cooking-sessions`, high-contrast theme, keyboard shortcuts |
-| 2.5 | Search page with filters, category pages |
-| 2.6 | PWA: manifest, service worker, offline read for saved recipes |
-| 2.7 | Accessibility and RTL audit (axe in CI, manual screen-reader pass) |
-| 2.8 | Playwright E2E: sign up → create recipe → publish → open cooking mode → finish |
+| # | Step | Status |
+|---|---|---|
+| 2.1 | Auth flows on web (BFF cookie handling), profile pages | Public profiles at `/@handle` ✅. Sign-in / BFF: **next** |
+| 2.2 | **Recipe viewer:** layout, scaler, unit toggle, ingredient checkboxes, JSON-LD, OG images, print stylesheet | ✅ (Open Graph uses the cover image. Generated OG cards come later) |
+| 2.3 | **Recipe editor:** structured form, sections, drag-reorder, paste-to-parse ingredients, timer chips detected from step text, image upload, autosave drafts, conflict handling (412 → merge dialog), preview, publish | Pending. Needs 2.1 |
+| 2.4 | **Cooking mode (web):** fullscreen, Wake Lock (re-acquired on `visibilitychange`), step pager, per-step ingredients, multiple timers with notifications and sound, resume via `cooking-sessions`, high-contrast theme, keyboard shortcuts | ✅ Progress resumes from the device. Cross-device sync needs the `cooking-sessions` API, which ships with 2.1 |
+| 2.5 | Search page with filters, category pages | Pending |
+| 2.6 | PWA: manifest, service worker, offline read for saved recipes | Pending |
+| 2.7 | Accessibility and RTL audit (axe in CI, manual screen-reader pass) | Axe checks in E2E ✅, RTL lint rule ✅. CI E2E job and manual pass are pending |
+| 2.8 | Playwright E2E: sign up → create recipe → publish → open cooking mode → finish | Read path ✅ (profile → recipe → scale → cook → done, resume, axe). The write path comes with 2.1/2.3 |
 
 **Exit:** a user can create, publish and cook a recipe on the web, in English and Hebrew, on desktop and mobile browsers.
 

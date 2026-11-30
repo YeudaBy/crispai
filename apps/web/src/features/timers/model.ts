@@ -59,7 +59,11 @@ export function resume(timer: TimerState, now: number): TimerState {
 
 export function addTime(timer: TimerState, ms: number, now: number): TimerState {
   if (timer.pausedRemainingMs !== null) {
-    return { ...timer, durationMs: timer.durationMs + ms, pausedRemainingMs: timer.pausedRemainingMs + ms };
+    return {
+      ...timer,
+      durationMs: timer.durationMs + ms,
+      pausedRemainingMs: timer.pausedRemainingMs + ms,
+    };
   }
   if (isFinished(timer, now)) {
     // A finished timer restarts with the extra time ("+1 min" on a ringing alarm).

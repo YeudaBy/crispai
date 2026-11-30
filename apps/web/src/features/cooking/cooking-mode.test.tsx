@@ -35,25 +35,46 @@ describe("CookingMode", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Let's cook" }));
     expect(progress()).toBe("Step 1 of 3");
-    expect(screen.getByText("Heat the oil and simmer the tomatoes 10 minutes.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Heat the oil and simmer the tomatoes 10 minutes."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "You'll need" })).toBeInTheDocument();
     expect(screen.getByText("800 g tomatoes")).toBeInTheDocument();
 
-    await advance();
     next();
     expect(progress()).toBe("Step 2 of 3");
-    next(); // within 300 ms: ignored as an accidental double tap
-    expect(progress()).toBe("Step 2 of 3");
-    await advance();
-    next();
+    next(); // keys and buttons are deliberate: no double-tap guard
     expect(screen.getByText("To serve")).toBeInTheDocument();
-    await advance();
-    next();
+    fireEvent.click(screen.getByRole("button", { name: "Next step" }));
     expect(screen.getByRole("heading", { name: /Done!/ })).toBeInTheDocument();
   });
 
+  it("ignores an accidental second tap on the reading area within 300 ms", async () => {
+    renderWithProviders(<CookingMode recipe={recipe} backHref="/r/x" />);
+    fireEvent.click(screen.getByRole("button", { name: "Let's cook" }));
+    const main = screen.getByRole("main");
+    main.getBoundingClientRect = () => ({ left: 0, top: 0, width: 900, height: 600 }) as DOMRect;
+    const tapRight = () => {
+      fireEvent.pointerDown(main, { clientX: 850, clientY: 100 });
+      fireEvent.pointerUp(main, { clientX: 850, clientY: 100 });
+    };
+    tapRight();
+    expect(progress()).toBe("Step 2 of 3");
+    tapRight(); // too soon: ignored
+    expect(progress()).toBe("Step 2 of 3");
+    await advance();
+    tapRight();
+    expect(progress()).toBe("Step 3 of 3");
+    fireEvent.pointerDown(main, { clientX: 450, clientY: 100 }); // middle third: reading only
+    fireEvent.pointerUp(main, { clientX: 450, clientY: 100 });
+    expect(progress()).toBe("Step 3 of 3");
+  });
+
   it("uses mirrored arrow keys for right-to-left recipes", async () => {
-    renderWithProviders(<CookingMode recipe={recipeFixture({ language: "he" })} backHref="/r/x" />, "he");
+    renderWithProviders(
+      <CookingMode recipe={recipeFixture({ language: "he" })} backHref="/r/x" />,
+      "he",
+    );
     fireEvent.click(screen.getByRole("button", { name: "יאללה מבשלים" }));
     await advance();
     fireEvent.keyDown(window, { key: "ArrowLeft" });
@@ -61,7 +82,10 @@ describe("CookingMode", () => {
   });
 
   it("offers to resume a recent session", async () => {
-    window.localStorage.setItem(sessionKey(recipe.id), JSON.stringify({ step: 2, updatedAt: Date.now() - 60_000 }));
+    window.localStorage.setItem(
+      sessionKey(recipe.id),
+      JSON.stringify({ step: 2, updatedAt: Date.now() - 60_000 }),
+    );
     renderWithProviders(<CookingMode recipe={recipe} backHref="/r/x" />);
     expect(screen.getByText("You were on step 3.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Resume" }));
@@ -69,7 +93,10 @@ describe("CookingMode", () => {
   });
 
   it("starts over on request", () => {
-    window.localStorage.setItem(sessionKey(recipe.id), JSON.stringify({ step: 2, updatedAt: Date.now() }));
+    window.localStorage.setItem(
+      sessionKey(recipe.id),
+      JSON.stringify({ step: 2, updatedAt: Date.now() }),
+    );
     renderWithProviders(<CookingMode recipe={recipe} backHref="/r/x" />);
     fireEvent.click(screen.getByRole("button", { name: "Start over" }));
     expect(screen.getByRole("heading", { name: "Get everything ready" })).toBeInTheDocument();

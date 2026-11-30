@@ -8,3 +8,8 @@ coverage/
 playwright-report/
 test-results/
 *.md
+*.yml
+*.yaml
+.github/
+infra/
+docs/

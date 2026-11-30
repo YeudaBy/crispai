@@ -21,7 +21,9 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
   const t = useTranslations("recipe");
   const tc = useTranslations("cook");
   const locale = useLocale();
-  const [servings, setServings] = useState(() => Math.max(1, Math.round(Number(initial.servings.amount))));
+  const [servings, setServings] = useState(() =>
+    Math.max(1, Math.round(Number(initial.servings.amount))),
+  );
   const [system, setSystem] = useState<MeasurementSystem | null>(null);
   const { recipe, loading, error } = useScaledRecipe(initial, servings, system);
   const checks = useStoredSet(checksKey(initial.id));
@@ -107,7 +109,9 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
                       onChange={() => checks.toggle(item.id)}
                       className="mt-1 size-5 shrink-0 accent-[var(--accent)] print:hidden"
                     />
-                    <span className={checks.values.has(item.id) ? "text-ink-muted line-through" : ""}>
+                    <span
+                      className={checks.values.has(item.id) ? "text-ink-muted line-through" : ""}
+                    >
                       <bdi>{item.display}</bdi>
                       {item.optional && (
                         <span className="text-sm text-ink-muted"> ({t("optional")})</span>
@@ -165,7 +169,11 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
                       <p className="text-lg leading-relaxed">{step.text}</p>
                       {step.temperature_c && step.temperature_f && (
                         <p className="text-sm font-semibold text-ink-muted">
-                          🌡 {tc("temperature", { c: cleanNumber(step.temperature_c), f: cleanNumber(step.temperature_f) })}
+                          🌡{" "}
+                          {tc("temperature", {
+                            c: cleanNumber(step.temperature_c),
+                            f: cleanNumber(step.temperature_f),
+                          })}
                         </p>
                       )}
                       {step.timers.length > 0 && (
@@ -179,7 +187,9 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
                                 onClick={() =>
                                   timers.start({
                                     sourceId: timer.id,
-                                    label: timer.label ?? `${t("stepNumber", { n: stepNumber })} · ${duration}`,
+                                    label:
+                                      timer.label ??
+                                      `${t("stepNumber", { n: stepNumber })} · ${duration}`,
                                     durationMs: timer.duration_seconds * 1000,
                                   })
                                 }

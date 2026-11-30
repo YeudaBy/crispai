@@ -77,10 +77,7 @@ export function isProblem(value: unknown): value is Problem {
 export function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
   if (result.error !== undefined || result.data === undefined) {
     if (result.response.ok && result.error === undefined) return undefined as T; // 204
-    throw new ApiError(
-      result.response.status,
-      isProblem(result.error) ? result.error : undefined,
-    );
+    throw new ApiError(result.response.status, isProblem(result.error) ? result.error : undefined);
   }
   return result.data;
 }

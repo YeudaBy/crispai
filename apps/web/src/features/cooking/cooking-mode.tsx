@@ -63,11 +63,15 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
     [recipe.id, total],
   );
   const navigate = useCallback(
-    (action: NavAction) => {
+    (action: NavAction, { gesture = false } = {}) => {
       if (!action) return;
-      const at = Date.now();
-      if (at - lastNav.current < DEBOUNCE_MS) return; // ignore accidental double taps
-      lastNav.current = at;
+      if (gesture) {
+        // Taps and swipes on the reading area are easy to trigger by accident (a floury
+        // knuckle, a double tap): ignore repeats within 300 ms. Buttons and keys are deliberate.
+        const at = Date.now();
+        if (at - lastNav.current < DEBOUNCE_MS) return;
+        lastNav.current = at;
+      }
       goTo(step + (action === "next" ? 1 : -1));
     },
     [goTo, step],
@@ -108,10 +112,10 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
     const swipe = swipeAction(dx, dy, dir);
-    if (swipe) return navigate(swipe);
+    if (swipe) return navigate(swipe, { gesture: true });
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
       const box = e.currentTarget.getBoundingClientRect();
-      navigate(tapAction(e.clientX - box.left, box.width, dir));
+      navigate(tapAction(e.clientX - box.left, box.width, dir), { gesture: true });
     }
   };
 
@@ -219,7 +223,11 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
       {!wakeLockSupported && !hintDismissed && (
         <div role="status" className="flex items-center gap-3 bg-accent-soft px-4 py-2 text-sm">
           <span className="flex-1">{t("wakeLockOff")}</span>
-          <button type="button" className="min-h-11 underline" onClick={() => setHintDismissed(true)}>
+          <button
+            type="button"
+            className="min-h-11 underline"
+            onClick={() => setHintDismissed(true)}
+          >
             {t("dismiss")}
           </button>
         </div>
@@ -228,11 +236,21 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
       {panel === "settings" && (
         <div className="flex flex-wrap items-center gap-4 border-b border-line bg-surface px-4 py-3">
           <div role="group" aria-label={t("fontSize")} className="flex items-center gap-2">
-            <button type="button" className={icon} onClick={() => setPrefs({ fontSize: stepFont(prefs.fontSize, -1) })} aria-label={t("smaller")}>
+            <button
+              type="button"
+              className={icon}
+              onClick={() => setPrefs({ fontSize: stepFont(prefs.fontSize, -1) })}
+              aria-label={t("smaller")}
+            >
               A−
             </button>
             <span className="w-12 text-center tabular-nums">{prefs.fontSize}</span>
-            <button type="button" className={icon} onClick={() => setPrefs({ fontSize: stepFont(prefs.fontSize, 1) })} aria-label={t("larger")}>
+            <button
+              type="button"
+              className={icon}
+              onClick={() => setPrefs({ fontSize: stepFont(prefs.fontSize, 1) })}
+              aria-label={t("larger")}
+            >
               A+
             </button>
           </div>
@@ -268,14 +286,31 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
         onPointerUp={onPointerUp}
       >
         {offerResume ? (
-          <section role="dialog" aria-labelledby="resume-title" className="m-auto flex max-w-md flex-col items-center gap-6 text-center">
-            <h2 id="resume-title" className="text-3xl font-bold">{t("resumeTitle")}</h2>
+          <section
+            role="dialog"
+            aria-labelledby="resume-title"
+            className="m-auto flex max-w-md flex-col items-center gap-6 text-center"
+          >
+            <h2 id="resume-title" className="text-3xl font-bold">
+              {t("resumeTitle")}
+            </h2>
             <p className="text-xl">{t("resumeBody", { step: session.step + 1 })}</p>
             <div className="flex flex-wrap justify-center gap-3">
-              <button type="button" className={`${big} bg-accent text-accent-ink`} onClick={() => { primeAudio(); setResumeDecided(true); }}>
+              <button
+                type="button"
+                className={`${big} bg-accent text-accent-ink`}
+                onClick={() => {
+                  primeAudio();
+                  setResumeDecided(true);
+                }}
+              >
                 {t("resume")}
               </button>
-              <button type="button" className={`${big} border border-line`} onClick={() => goTo(-1)}>
+              <button
+                type="button"
+                className={`${big} border border-line`}
+                onClick={() => goTo(-1)}
+              >
                 {t("restart")}
               </button>
             </div>
@@ -296,19 +331,30 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
               <div>
                 <h3 className="mb-2 text-xl font-semibold">{tr("equipment")}</h3>
                 <ul className="list-disc ps-6 text-lg">
-                  {recipe.equipment.map((e) => <li key={e.name}>{e.name}</li>)}
+                  {recipe.equipment.map((e) => (
+                    <li key={e.name}>{e.name}</li>
+                  ))}
                 </ul>
               </div>
             )}
-            <button type="button" onClick={begin} className={`${big} self-center bg-accent text-accent-ink`}>
+            <button
+              type="button"
+              onClick={begin}
+              className={`${big} self-center bg-accent text-accent-ink`}
+            >
               {t("start")}
             </button>
           </section>
         ) : current ? (
-          <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 lg:flex-row" aria-live="polite">
+          <section
+            className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 lg:flex-row"
+            aria-live="polite"
+          >
             <div className="flex flex-col gap-5 lg:flex-[3]">
               {current.sectionTitle && (
-                <p className="text-lg font-semibold uppercase tracking-wide text-accent">{current.sectionTitle}</p>
+                <p className="text-lg font-semibold uppercase tracking-wide text-accent">
+                  {current.sectionTitle}
+                </p>
               )}
               <p
                 className="max-w-[60ch] text-pretty leading-snug font-medium"
@@ -318,14 +364,20 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
               </p>
               {current.temperatureC && current.temperatureF && (
                 <p className="text-xl font-bold text-ink-muted">
-                  🌡 {t("temperature", { c: cleanNumber(current.temperatureC), f: cleanNumber(current.temperatureF) })}
+                  🌡{" "}
+                  {t("temperature", {
+                    c: cleanNumber(current.temperatureC),
+                    f: cleanNumber(current.temperatureF),
+                  })}
                 </p>
               )}
               {current.timers.length > 0 && (
                 <div className="flex flex-wrap gap-3">
                   {current.timers.map((timer) => {
                     const duration = humanDuration(timer.duration_seconds, locale);
-                    const running = timers.timers.some((x) => x.sourceId === timer.id && !x.dismissed);
+                    const running = timers.timers.some(
+                      (x) => x.sourceId === timer.id && !x.dismissed,
+                    );
                     return (
                       <button
                         key={timer.id}
@@ -334,7 +386,9 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
                         onClick={() =>
                           timers.start({
                             sourceId: timer.id,
-                            label: timer.label ?? `${tr("stepNumber", { n: current.number })} · ${duration}`,
+                            label:
+                              timer.label ??
+                              `${tr("stepNumber", { n: current.number })} · ${duration}`,
                             durationMs: timer.duration_seconds * 1000,
                           })
                         }
@@ -352,7 +406,9 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
             </div>
             {current.ingredients.length > 0 && (
               <aside className="lg:flex-[2]" aria-labelledby="you-need">
-                <h2 id="you-need" className="mb-2 text-xl font-bold">{t("youNeed")}</h2>
+                <h2 id="you-need" className="mb-2 text-xl font-bold">
+                  {t("youNeed")}
+                </h2>
                 {ingredientList(current.ingredients)}
               </aside>
             )}
@@ -372,12 +428,23 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
       <footer className="flex flex-col gap-3 border-t border-line bg-surface px-3 py-3">
         <TimerTray timers={timers} large />
         {step >= 0 && !offerResume && (
-          <nav className="flex gap-3" aria-label={t("progress", { current: Math.min(step + 1, total), total })}>
-            <button type="button" onClick={() => navigate("prev")} className={`${big} flex-1 border border-line`}>
+          <nav
+            className="flex gap-3"
+            aria-label={t("progress", { current: Math.min(step + 1, total), total })}
+          >
+            <button
+              type="button"
+              onClick={() => navigate("prev")}
+              className={`${big} flex-1 border border-line`}
+            >
               {t("previous")}
             </button>
             {step < total && (
-              <button type="button" onClick={() => navigate("next")} className={`${big} flex-[2] bg-accent text-accent-ink`}>
+              <button
+                type="button"
+                onClick={() => navigate("next")}
+                className={`${big} flex-[2] bg-accent text-accent-ink`}
+              >
                 {t("next")}
               </button>
             )}
@@ -386,10 +453,23 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
       </footer>
 
       {panel === "overview" && (
-        <div role="dialog" aria-modal="true" aria-labelledby="overview-title" className="fixed inset-0 z-20 flex flex-col bg-bg">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="overview-title"
+          className="fixed inset-0 z-20 flex flex-col bg-bg"
+        >
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <h2 id="overview-title" className="text-xl font-bold">{t("overview")}</h2>
-            <button type="button" className={icon} onClick={() => setPanel("none")} aria-label={t("closeOverview")} autoFocus>
+            <h2 id="overview-title" className="text-xl font-bold">
+              {t("overview")}
+            </h2>
+            <button
+              type="button"
+              className={icon}
+              onClick={() => setPanel("none")}
+              aria-label={t("closeOverview")}
+              autoFocus
+            >
               ✕
             </button>
           </div>

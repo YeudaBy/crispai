@@ -32,7 +32,10 @@ async function load(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { profile } = await load(params);
-  return { title: `${profile.display_name} (@${profile.handle})`, description: profile.bio ?? undefined };
+  return {
+    title: `${profile.display_name} (@${profile.handle})`,
+    description: profile.bio ?? undefined,
+  };
 }
 
 export default async function ProfilePage({ params }: Props) {

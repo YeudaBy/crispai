@@ -15,7 +15,8 @@ async function load({ params, searchParams }: Props) {
   const [{ locale, recipe: param }, query] = await Promise.all([params, searchParams]);
   const parsed = parseRecipeParam(param);
   if (!parsed) notFound();
-  const servings = query.servings && /^\d{1,3}(\.\d+)?$/.test(query.servings) ? query.servings : null;
+  const servings =
+    query.servings && /^\d{1,3}(\.\d+)?$/.test(query.servings) ? query.servings : null;
   const system = query.system === "metric" || query.system === "imperial" ? query.system : null;
   const recipe = await getRecipe(locale, parsed.id, servings, system);
   if (!recipe) notFound();

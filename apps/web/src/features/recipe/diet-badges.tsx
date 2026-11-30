@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 const KNOWN = new Set([
   "vegetarian", "vegan", "gluten_free", "dairy_free", "nut_free",
   "egg_free", "low_carb", "kosher_meat", "kosher_dairy", "parve",
-]);  // prettier-ignore
+]); // prettier-ignore
 
 export function DietBadges({ flags }: { flags: string[] }) {
   const t = useTranslations("diet");

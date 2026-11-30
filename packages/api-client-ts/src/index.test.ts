@@ -73,7 +73,9 @@ describe("unwrap", () => {
       baseUrl: "https://api.test",
       fetch: fakeFetch(() => new Response(null, { status: 204 })),
     });
-    const result = await client.POST("/v1/auth/logout", { body: { refresh_token: "x".repeat(43) } });
+    const result = await client.POST("/v1/auth/logout", {
+      body: { refresh_token: "x".repeat(43) },
+    });
     expect(unwrap(result)).toBeUndefined();
   });
 });

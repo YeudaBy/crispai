@@ -12,16 +12,7 @@ pnpm --filter web e2e          # playwright (needs API + infra running)
 ```
 
 ## Structure
-```
-src/
-├── app/[locale]/            # routes; (public) SSR pages, (app) authenticated area
-│   └── r/[id]/cook/         # cooking mode (client-only)
-├── features/<feature>/      # components, hooks, utils per feature (editor, viewer, cooking, feed…)
-├── components/ui/           # design-system primitives
-├── lib/api/                 # wrappers around @crispai/api-client (never edit generated code)
-├── lib/auth/                # BFF session helpers
-└── messages/{en,he}.json    # i18n
-```
+See [README.md](README.md#structure). Route groups: `app/[locale]/(site)` for pages with the header, `app/[locale]/(cook)` for full-screen cooking mode. Locale routing lives in `src/proxy.ts`. Next 16 renamed `middleware.ts` to `proxy.ts`; don't add a `middleware.ts`.
 
 ## Rules
 - **Server Components by default.** Add `"use client"` only for interactivity. Public recipe and profile pages must be SSR or ISR and must emit JSON-LD.
@@ -32,6 +23,10 @@ src/
 - **Editor** (`features/editor`): autosave is debounced, uses `If-Match`, and handles 412 with the merge dialog. Never drop user input when a request fails; keep a local draft in IndexedDB until the server acknowledges it.
 - Every string goes through `next-intl`. Add the key to **both** `en.json` and `he.json`.
 - Images use `next/image` with blurhash placeholders.
+- **Per-viewer state in localStorage** (checklists, timers, cooking session and preferences) goes through `src/lib/local-store.ts`, which uses `useSyncExternalStore`. Do not read localStorage in `useState` initializers or copy it into state from an effect; the React Compiler lint rules reject both, and they cause hydration flicker.
+- Keep logic pure and unit-tested (`features/*/model.ts`, `input.ts`, `session.ts`). Components wire it together.
+- The React Compiler lint rules (`react-hooks/*`) are errors. Fix the cause: no mutation during render, no refs read during render, use `useEffectEvent` for effect callbacks.
+- Decimals arrive from the API as strings (`"4.000"`). Use `cleanNumber` / `Number()` for display and math. Never display the raw value.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
