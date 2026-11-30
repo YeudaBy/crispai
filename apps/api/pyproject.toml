@@ -40,9 +40,11 @@ select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "RUF", "ASYNC", 
 ignore = [
     "B008", # FastAPI dependencies in defaults (Depends) are idiomatic
 ]
+# En dashes are real data in recipes ("2–3 cups").
+allowed-confusables = ["–", "ו"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106"]
+"tests/**" = ["S101", "S105", "S106", "N817", "ERA001"]
 "migrations/**" = ["ERA"]
 
 [tool.ruff.lint.isort]
