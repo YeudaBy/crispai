@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Request, Response, status
 
-from app.core.auth_deps import public
+from app.core.auth_deps import Public
 from app.modules.health.schemas import CheckStatus, Liveness, Readiness
 from app.modules.health.service import check_readiness
 
-router = APIRouter(tags=["ops"], dependencies=[public])
+router = APIRouter(tags=["ops"], dependencies=[Public])
 
 
 @router.get(

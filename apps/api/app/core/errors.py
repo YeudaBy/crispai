@@ -68,12 +68,15 @@ class AppError(Exception):
         self,
         detail: str | None = None,
         *,
+        code: str | None = None,
         errors: Sequence[FieldError] | None = None,
         headers: dict[str, str] | None = None,
         extra: dict[str, Any] | None = None,
     ) -> None:
         super().__init__(detail or self.title)
         self.detail = detail
+        # A more specific, stable code than the class default (e.g. "email_taken").
+        self.error_code = code or self.code
         self.errors = list(errors) if errors else None
         self.headers = headers
         self.extra = extra or {}
@@ -196,11 +199,11 @@ _HTTP_STATUS_CODES: dict[int, str] = {
 async def _handle_app_error(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, AppError)  # noqa: S101 - registered for AppError only
     if exc.status >= HTTPStatus.INTERNAL_SERVER_ERROR:
-        log.error("app_error", code=exc.code, exc_info=exc)
+        log.error("app_error", code=exc.error_code, exc_info=exc)
     return problem_response(
         request,
         status=exc.status,
-        code=exc.code,
+        code=exc.error_code,
         title=exc.title,
         detail=exc.detail,
         errors=exc.errors,

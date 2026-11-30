@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 from pydantic import BaseModel, Field
 
-from app.core.auth_deps import public
+from app.core.auth_deps import Public
 from app.core.errors import ConflictError, NotFoundError
 from app.core.middleware import REQUEST_ID_HEADER
 
@@ -21,19 +21,19 @@ class _Payload(BaseModel):
 def app(app: FastAPI) -> FastAPI:
     """Extends the real app with routes that exercise error paths."""
 
-    @app.post("/_test/validate", dependencies=[public])
+    @app.post("/_test/validate", dependencies=[Public])
     async def validate(payload: _Payload) -> _Payload:
         return payload
 
-    @app.get("/_test/not-found", dependencies=[public])
+    @app.get("/_test/not-found", dependencies=[Public])
     async def not_found() -> None:
         raise NotFoundError("Recipe not found.")
 
-    @app.get("/_test/conflict", dependencies=[public])
+    @app.get("/_test/conflict", dependencies=[Public])
     async def conflict() -> None:
         raise ConflictError(extra={"current_version": 7})
 
-    @app.get("/_test/boom", dependencies=[public])
+    @app.get("/_test/boom", dependencies=[Public])
     async def boom() -> None:
         raise RuntimeError("secret internal detail")
 

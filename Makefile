@@ -50,9 +50,8 @@ endif
 ifneq ($(HAS_API),)
 api-dev: ## Run API with reload on :8000
 	cd $(API) && uv run fastapi dev app/asgi.py --port 8000
-api-worker: ## Run Celery worker (added in PLAN step 1.2)
-	@test -f $(API)/app/worker.py || { echo "skip: worker not implemented yet"; exit 0; }; \
-	cd $(API) && uv run celery -A app.worker worker -l info
+api-worker: ## Run the background job worker (outbox: emails, media processing)
+	cd $(API) && uv run python -m app.worker
 api-migrate: ## Apply DB migrations + sync reference data (units, categories…)
 	cd $(API) && uv run alembic upgrade head && uv run python -m app.cli sync-reference-data
 api-seed: ## Load demo data (added in PLAN step 1.9)

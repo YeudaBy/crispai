@@ -1,9 +1,8 @@
 import json
 
-from fastapi.routing import APIRoute
-
 from app.main import create_app
 from tests.conftest import API_ROOT, make_settings
+from tests.routes import iter_api_routes
 
 
 def test_committed_openapi_matches_app() -> None:
@@ -14,7 +13,9 @@ def test_committed_openapi_matches_app() -> None:
 
 def test_every_route_has_stable_operation_id_and_summary() -> None:
     app = create_app(make_settings())
-    for route in app.routes:
-        if isinstance(route, APIRoute):
-            assert route.operation_id, f"{route.path} is missing operation_id"
-            assert route.summary, f"{route.path} is missing summary"
+    seen: set[str] = set()
+    for route in iter_api_routes(app):
+        assert route.operation_id, f"{route.path} is missing operation_id"
+        assert route.summary, f"{route.path} is missing summary"
+        assert route.operation_id not in seen, f"duplicate operation_id {route.operation_id}"
+        seen.add(route.operation_id)

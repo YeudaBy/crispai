@@ -3,6 +3,7 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -17,8 +18,13 @@ from app.core.middleware import (
     RequestContextMiddleware,
     SecurityHeadersMiddleware,
 )
+from app.core.security.tokens import TokenSigner
 from app.db.session import create_engine, create_sessionmaker
+from app.modules.auth.oauth import build_verifiers
+from app.modules.auth.router import me_router as auth_me_router
+from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
+from app.modules.users.router import me_router, users_router
 
 API_PREFIX = "/v1"
 
@@ -27,7 +33,12 @@ log = get_logger(__name__)
 
 def _build_v1_router() -> APIRouter:
     """All versioned routers are mounted here as modules are added."""
-    return APIRouter(prefix=API_PREFIX)
+    v1 = APIRouter(prefix=API_PREFIX)
+    v1.include_router(auth_router)
+    v1.include_router(me_router)
+    v1.include_router(auth_me_router)
+    v1.include_router(users_router)
+    return v1
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -41,10 +52,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.engine = engine
         app.state.sessionmaker = create_sessionmaker(engine)
         app.state.redis = redis
+        app.state.http = httpx.AsyncClient(timeout=5.0)
         log.info("startup", env=settings.app_env.value)
         try:
             yield
         finally:
+            await app.state.http.aclose()
             await redis.aclose()
             await engine.dispose()
             log.info("shutdown")
@@ -61,6 +74,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if settings.docs_enabled else None,
     )
     app.state.settings = settings
+    app.state.token_signer = TokenSigner(settings)
+    app.state.oauth_verifiers = build_verifiers(settings)
 
     register_exception_handlers(app)
 

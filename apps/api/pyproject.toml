@@ -14,6 +14,8 @@ dependencies = [
     "structlog>=24.4",
     "redis>=5.2",
     "typer>=0.15",
+    "argon2-cffi>=23.1",
+    "pyjwt[crypto]>=2.10",
 ]
 
 [dependency-groups]
@@ -39,6 +41,8 @@ extend-exclude = ["migrations/versions"]
 select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "RUF", "ASYNC", "S", "PT", "DTZ", "T20", "ERA"]
 ignore = [
     "B008", # FastAPI dependencies in defaults (Depends) are idiomatic
+    "RUF001", # Hebrew text is product content: its letters are not confusables
+    "RUF003",
 ]
 # En dashes are real data in recipes ("2–3 cups").
 allowed-confusables = ["–", "ו"]

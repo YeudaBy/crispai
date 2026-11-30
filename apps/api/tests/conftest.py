@@ -1,6 +1,6 @@
 import asyncio
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from pathlib import Path
 
 import pytest
@@ -20,7 +20,13 @@ from sqlalchemy.ext.asyncio import (
 
 from app.core.config import Environment, Settings
 from app.main import create_app
+from app.modules.emails import jobs as _email_jobs  # noqa: F401 - registers handlers
+from app.modules.emails.sender import MemoryEmailSender
+from app.modules.jobs.outbox import JobContext
+from app.modules.jobs.worker import run_once
 from app.modules.taxonomy.reference_data import sync_reference_data
+
+RunJobs = Callable[[], Awaitable[int]]
 
 API_ROOT = Path(__file__).resolve().parents[1]
 
@@ -37,6 +43,8 @@ def make_settings(**overrides: object) -> Settings:
         "redis_url": RedisDsn(TEST_REDIS_URL),
         "database_pool_size": 2,
         "log_level": "WARNING",
+        "password_breach_check": False,
+        "web_base_url": "https://crispai.test",
     }
     values.update(overrides)
     return Settings.model_validate(values)
@@ -131,3 +139,26 @@ async def client(
             base_url="http://testserver",
         ) as c:
             yield c
+
+
+@pytest.fixture
+def email_sender() -> MemoryEmailSender:
+    return MemoryEmailSender()
+
+
+@pytest.fixture
+def run_jobs(
+    settings: Settings,
+    test_sessionmaker: async_sessionmaker[AsyncSession],
+    email_sender: MemoryEmailSender,
+) -> RunJobs:
+    """Process every due outbox job, as the worker would."""
+    ctx = JobContext(settings=settings, sessionmaker=test_sessionmaker, email_sender=email_sender)
+
+    async def run() -> int:
+        total = 0
+        while processed := await run_once(ctx):
+            total += processed
+        return total
+
+    return run
