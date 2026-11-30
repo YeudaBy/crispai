@@ -71,3 +71,4 @@ apps/mobile/android/key.properties
 # ── Local data ────────────────────────────────
 .data/
 *.log
+*.rdb            # Redis/Valkey snapshots
