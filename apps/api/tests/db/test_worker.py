@@ -8,6 +8,7 @@ from app.modules.emails.sender import MemoryEmailSender
 from app.modules.jobs.models import OutboxMessage
 from app.modules.jobs.outbox import HANDLERS, JobContext, enqueue, job
 from app.modules.jobs.worker import run_once
+from app.modules.media.storage import build_storage
 
 calls: list[dict[str, Any]] = []
 
@@ -25,7 +26,7 @@ async def test_jobs_run_once_and_failures_back_off(
     db: AsyncSession,
 ) -> None:
     calls.clear()
-    ctx = JobContext(settings, test_sessionmaker, MemoryEmailSender())
+    ctx = JobContext(settings, test_sessionmaker, MemoryEmailSender(), build_storage(settings))
     enqueue(db, "test.flaky", {"n": 1})
     enqueue(db, "test.flaky", {"n": 2, "fail": True})
     enqueue(db, "missing.handler", {})

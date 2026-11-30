@@ -9,6 +9,8 @@ from app.modules.emails import jobs as _email_jobs  # noqa: F401 - registers han
 from app.modules.emails.sender import SmtpEmailSender
 from app.modules.jobs.outbox import JobContext
 from app.modules.jobs.worker import run_forever
+from app.modules.media import jobs as _media_jobs  # noqa: F401 - registers handlers
+from app.modules.media.storage import build_storage
 
 
 async def main() -> None:
@@ -19,6 +21,7 @@ async def main() -> None:
         settings=settings,
         sessionmaker=create_sessionmaker(engine),
         email_sender=SmtpEmailSender(settings),
+        storage=build_storage(settings),
     )
     try:
         await run_forever(ctx)

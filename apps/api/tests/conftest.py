@@ -24,6 +24,8 @@ from app.modules.emails import jobs as _email_jobs  # noqa: F401 - registers han
 from app.modules.emails.sender import MemoryEmailSender
 from app.modules.jobs.outbox import JobContext
 from app.modules.jobs.worker import run_once
+from app.modules.media import jobs as _media_jobs  # noqa: F401 - registers handlers
+from app.modules.media.storage import build_storage
 from app.modules.taxonomy.reference_data import sync_reference_data
 
 RunJobs = Callable[[], Awaitable[int]]
@@ -45,6 +47,8 @@ def make_settings(**overrides: object) -> Settings:
         "log_level": "WARNING",
         "password_breach_check": False,
         "web_base_url": "https://crispai.test",
+        "api_base_url": "http://testserver",
+        "media_public_base_url": "http://testserver/media",
     }
     values.update(overrides)
     return Settings.model_validate(values)
@@ -117,8 +121,8 @@ async def redis() -> AsyncIterator[Redis]:
 
 
 @pytest.fixture
-def settings() -> Settings:
-    return make_settings()
+def settings(tmp_path: Path) -> Settings:
+    return make_settings(storage_local_path=tmp_path / "media")
 
 
 @pytest.fixture
@@ -153,7 +157,12 @@ def run_jobs(
     email_sender: MemoryEmailSender,
 ) -> RunJobs:
     """Process every due outbox job, as the worker would."""
-    ctx = JobContext(settings=settings, sessionmaker=test_sessionmaker, email_sender=email_sender)
+    ctx = JobContext(
+        settings=settings,
+        sessionmaker=test_sessionmaker,
+        email_sender=email_sender,
+        storage=build_storage(settings),
+    )
 
     async def run() -> int:
         total = 0

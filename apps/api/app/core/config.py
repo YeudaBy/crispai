@@ -40,7 +40,18 @@ class Settings(BaseSettings):
     redis_url: RedisDsn = RedisDsn("redis://localhost:6379/0")
 
     web_base_url: str = "http://localhost:3000"
+
+    # ── Media storage ──
+    storage_backend: str = Field(default="local", pattern="^(local|s3)$")
+    storage_local_path: Path = Path(".data/media")
+    # Secret for signing local upload URLs (local backend only).
+    storage_local_signing_key: SecretStr = SecretStr("local-dev-only-signing-key")
+    s3_bucket: str | None = None
+    s3_region: str | None = None
+    s3_endpoint_url: str | None = None  # e.g. Cloudflare R2
     media_public_base_url: str = "http://localhost:8000/media"
+    media_max_upload_bytes: int = Field(default=15 * 1024 * 1024, ge=1024)
+    media_upload_url_ttl_seconds: int = Field(default=900, ge=60, le=3600)
     cors_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:3000", "http://localhost:3001"]
     )

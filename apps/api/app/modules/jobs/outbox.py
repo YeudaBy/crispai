@@ -13,6 +13,7 @@ from app.modules.jobs.models import OutboxMessage
 
 if TYPE_CHECKING:
     from app.modules.emails.sender import EmailSender
+    from app.modules.media.storage import Storage
 
 
 @dataclass(frozen=True, slots=True)
@@ -20,6 +21,7 @@ class JobContext:
     settings: Settings
     sessionmaker: async_sessionmaker[AsyncSession]
     email_sender: "EmailSender"
+    storage: "Storage"
 
 
 JobHandler = Callable[[JobContext, dict[str, Any]], Awaitable[None]]
