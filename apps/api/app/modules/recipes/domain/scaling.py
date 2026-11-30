@@ -42,8 +42,10 @@ def scale_and_convert(
 ) -> Amount:
     if amount.quantity is None:
         return amount
-    quantity = amount.quantity.scaled(factor)
     unit = UNITS_BY_CODE.get(amount.unit_code) if amount.unit_code else None
+    if factor == 1 and _already_in(unit, system):
+        return amount  # nothing to scale or convert: keep the author's exact amount
+    quantity = amount.quantity.scaled(factor)
 
     if unit is None or not unit.convertible:
         return Amount(_round_quantity(quantity, unit), amount.unit_code)
@@ -52,6 +54,12 @@ def scale_and_convert(
     best = _best_unit(unit, quantity.min, target_system)
     converted = _convert(quantity, unit, best)
     return Amount(_round_quantity(converted, best), best.code)
+
+
+def _already_in(unit: Unit | None, system: MeasurementSystem | None) -> bool:
+    if unit is None or not unit.convertible or system is None:
+        return True
+    return unit.system in (UnitSystem.BOTH, UnitSystem(system.value))
 
 
 def _target_system(unit: Unit, requested: MeasurementSystem | None) -> UnitSystem:

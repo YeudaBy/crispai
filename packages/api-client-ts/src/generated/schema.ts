@@ -466,7 +466,7 @@ export interface paths {
     put?: never;
     /**
      * Parse pasted ingredient lines
-     * @description One ingredient per line. Never fails: unrecognised lines come back with the whole text as `name` and a low `confidence`.
+     * @description One ingredient per line. Header lines such as `לרוטב:` or `# Glaze` start a section (returned in `section`). Never fails: unrecognised lines come back with the whole text as `name` and a low `confidence`.
      */
     post: operations["parse_ingredients"];
     delete?: never;
@@ -1081,6 +1081,11 @@ export interface components {
     };
     /** ParsedIngredient */
     ParsedIngredient: {
+      /**
+       * Section
+       * @description Section title from a header line such as "לרוטב:" or "# Glaze".
+       */
+      section?: string | null;
       /** Raw Text */
       raw_text: string;
       quantity: components["schemas"]["Quantity"] | null;

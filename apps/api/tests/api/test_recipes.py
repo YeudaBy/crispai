@@ -407,7 +407,11 @@ async def test_scaled_view(client: AsyncClient) -> None:
     url = f"/v1/recipes/{doc['id']}"
 
     doubled = (await client.get(url, params={"servings": 8}, headers=bearer(token))).json()
-    assert doubled["scaling"] == {"servings": "8", "factor": "2", "system": None}
+    assert doubled["scaling"] == {
+        "servings": "8",
+        "factor": "2",
+        "system": "metric",
+    }  # author setting
     assert doubled["servings"]["amount"] == "8"
     assert [i["display"] for i in _items(doubled)] == [
         "¼ cup olive oil",  # 4 tbsp is a clean quarter cup
@@ -463,3 +467,27 @@ async def test_my_recipes_with_status_filter_and_pagination(
 
 async def test_unknown_user_recipes(client: AsyncClient) -> None:
     assert (await client.get("/v1/users/ghost/recipes")).status_code == 404
+
+
+async def test_units_follow_the_viewers_settings(client: AsyncClient, db: AsyncSession) -> None:
+    author = (await verified_session(client, db, email="a@example.com"))["access_token"]
+    doc = await _create(client, author, full_recipe())
+    await client.post(f"/v1/recipes/{doc['id']}/publish", headers=bearer(author))
+    url = f"/v1/recipes/{doc['id']}"
+
+    reader = (await register(client, email="r@example.com"))["access_token"]
+    await client.patch("/v1/me", json={"measurement_system": "imperial"}, headers=bearer(reader))
+
+    as_reader = (await client.get(url, headers=bearer(reader))).json()
+    assert _items(as_reader)[1]["display"] == "1¾ lb tomatoes, crushed"
+    assert as_reader["scaling"]["system"] == "imperial"
+
+    anonymous = (await client.get(url)).json()
+    assert _items(anonymous)[1]["display"] == "800 g tomatoes, crushed"  # as written
+    assert anonymous["scaling"] is None
+
+    author_view = (await client.get(url, headers=bearer(author))).json()  # metric default
+    assert _items(author_view)[1]["display"] == "800 g tomatoes, crushed"
+
+    explicit = (await client.get(url, params={"system": "metric"}, headers=bearer(reader))).json()
+    assert _items(explicit)[1]["display"] == "800 g tomatoes, crushed"

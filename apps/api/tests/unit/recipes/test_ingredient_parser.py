@@ -107,3 +107,39 @@ def test_paste_corpus_parse_rate() -> None:
     ]
     assert len(corpus) >= 40
     assert len(parsed_with_quantity) / len(expected_with_quantity) >= 0.9
+
+
+@pytest.mark.parametrize(
+    ("line", "title"),
+    [
+        ("לרוטב:", "לרוטב"),
+        ("לזיגוג :", "לזיגוג"),
+        ("# Sauce", "Sauce"),
+        ("## For the dough:", "For the dough"),
+        ("For the glaze:", "For the glaze"),
+        ("2 cups flour", None),
+        ("salt to taste", None),
+        ("Step 2:", None),  # digits: not a section title
+        ("x" * 70 + ":", None),
+        ("#", None),
+    ],
+)
+def test_section_header(line: str, title: str | None) -> None:
+    from app.modules.recipes.domain.ingredient_parser import section_header
+
+    assert section_header(line) == title
+
+
+def test_parse_ingredient_sections() -> None:
+    from app.modules.recipes.domain.ingredient_parser import parse_ingredient_sections
+
+    sections = parse_ingredient_sections(
+        '1 ק"ג עוף\nמלח\n\nלרוטב:\n2 כפות סילאן\n1 כפית חרדל\n\n# לזיגוג\n100 גרם שוקולד'
+    )
+    assert [(s.title, [i.name for i in s.items]) for s in sections] == [
+        (None, ["עוף", "מלח"]),
+        ("לרוטב", ["סילאן", "חרדל"]),
+        ("לזיגוג", ["שוקולד"]),
+    ]
+    only_headed = parse_ingredient_sections("For the dough:\n500 g flour")
+    assert [s.title for s in only_headed] == ["For the dough"]
