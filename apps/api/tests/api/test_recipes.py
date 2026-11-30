@@ -491,3 +491,44 @@ async def test_units_follow_the_viewers_settings(client: AsyncClient, db: AsyncS
 
     explicit = (await client.get(url, params={"system": "metric"}, headers=bearer(reader))).json()
     assert _items(explicit)[1]["display"] == "800 g tomatoes, crushed"
+
+
+async def test_lines_moved_into_new_sections_survive(client: AsyncClient, db: AsyncSession) -> None:
+    """Regression: the web editor keeps line ids but sends id-less sections on every save.
+
+    Saving twice like that used to delete every ingredient line (the dropped section took its
+    old lines with it through the delete-orphan cascade).
+    """
+    session = await register(client)
+    token = session["access_token"]
+    doc = await _create(client, token, {"title": "Pasta"})
+
+    def body(items: list[dict[str, Any]], steps: list[dict[str, Any]]) -> dict[str, Any]:
+        return {
+            "title": "Pasta",
+            "ingredient_sections": [
+                {"title": None, "items": items[:2]},
+                {"title": "To serve", "items": items[2:]},
+            ],
+            "step_sections": [{"title": None, "steps": steps}],
+        }
+
+    first = body(
+        [{"id": f"tmp_{n}", "name": n} for n in ("pasta", "oil", "basil")],
+        [{"text": "Boil 10 minutes"}],
+    )
+    response = await _put(client, token, doc, first)
+    assert response.status_code == 200, response.text
+    doc = response.json()
+    ids = [i["id"] for s in doc["ingredient_sections"] for i in s["items"]]
+    step_ids = [st["id"] for s in doc["step_sections"] for st in s["steps"]]
+
+    second = body(
+        [{"id": i, "name": n} for i, n in zip(ids, ("pasta", "oil", "basil"), strict=True)],
+        [{"id": step_ids[0], "text": "Boil 10 minutes"}],
+    )
+    response = await _put(client, token, doc, second)
+    assert response.status_code == 200, response.text
+    again = (await client.get(f"/v1/recipes/{doc['id']}", headers=bearer(token))).json()
+    assert [i["id"] for s in again["ingredient_sections"] for i in s["items"]] == ids
+    assert [st["id"] for s in again["step_sections"] for st in s["steps"]] == step_ids

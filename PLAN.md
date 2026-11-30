@@ -4,7 +4,7 @@
 > Details live in `docs/`. This file links to them rather than copying them.
 > Update this file whenever scope or sequencing changes. Treat it as a living document, not an archive.
 
-**Last updated:** 2026-11-30 · **Owner:** @YeudaBy
+**Last updated:** 2026-12-01 · **Owner:** @YeudaBy
 
 ---
 
@@ -315,10 +315,10 @@ Rough estimates assume 1–2 developers working with AI agents. Within a phase, 
 |---|---|---|
 | 2.1 | Auth flows on web (BFF cookie handling), profile pages | ✅ Sign up, sign in, sign out, forgot/reset password, email verification (link + banner), settings (display name, units), session refresh in `proxy.ts`. Google/Apple buttons need client IDs (later) |
 | 2.2 | **Recipe viewer:** layout, scaler, ingredient checkboxes (units from user settings), sections, JSON-LD, OG images, print stylesheet | ✅ (Open Graph uses the cover image. Generated OG cards come later) |
-| 2.3 | **Recipe editor:** structured form, sections, drag-reorder, paste-to-parse ingredients, timer chips detected from step text, image upload, autosave drafts, conflict handling (412 → merge dialog), preview, publish | Pending. Needs 2.1 |
+| 2.3 | **Recipe editor:** structured form, sections, drag-reorder, paste-to-parse ingredients, timer chips detected from step text, image upload, autosave drafts, conflict handling (412 → merge dialog), preview, publish | ✅ v1: `/new` → `/r/{id}/edit`. Ingredients and steps are edited as text (one per line, `Title:` starts a section) and parsed on save; unchanged lines keep their ids, timers and links. Autosave, cover upload, 412 dialog (keep mine / load theirs), publish, archive, delete. Drag-reorder and per-line editing come with the UI pass |
 | 2.4 | **Cooking mode (web):** fullscreen, Wake Lock (re-acquired on `visibilitychange`), step pager, per-step ingredients, multiple timers with notifications and sound, resume via `cooking-sessions`, high-contrast theme, keyboard shortcuts | ✅ Progress resumes from the device. Cross-device sync needs a `cooking-sessions` API (not built yet) |
-| 2.5 | Search page with filters, category pages | Pending |
-| 2.6 | PWA: manifest, service worker, offline read for saved recipes | Pending |
+| 2.5 | Search page with filters, category pages | ✅ `GET /recipes?q=&category=&cuisine=&diet=&difficulty=&max_minutes=&sort=` (pg_trgm over `recipes.search_text`), `/search` page; categories link to filtered search |
+| 2.6 | PWA: manifest, service worker, offline read for saved recipes | Manifest ✅. Service worker and offline reading pending |
 | 2.7 | Accessibility and RTL audit (axe in CI, manual screen-reader pass) | Axe checks in E2E ✅, RTL lint rule ✅. CI E2E job and manual pass are pending |
 | 2.8 | Playwright E2E: sign up → create recipe → publish → open cooking mode → finish | Read path ✅ (profile → recipe → scale → cook → done, resume, axe). The write path comes with 2.1/2.3 |
 
@@ -326,17 +326,19 @@ Rough estimates assume 1–2 developers working with AI agents. Within a phase, 
 
 ### Phase 3: Social layer (week 9–12)
 
-| # | Step |
-|---|---|
-| 3.1 | Follows, blocks (blocked users are filtered from every query) |
-| 3.2 | Likes, collections and saves, share links |
-| 3.3 | Comments, replies, pinning, author badge, edit window, soft delete |
-| 3.4 | Ratings and "I cooked this" posts |
-| 3.5 | Fork (remix) with attribution and a link back |
-| 3.6 | Feeds: following (fan-out on read at first, cached), discover and trending (scored by a periodic job) |
-| 3.7 | Notifications: in-app list, worker fan-out, preferences |
-| 3.8 | Reports endpoint, spam heuristics, rate limits on social writes |
-| 3.9 | Web UI for all of the above |
+| # | Step | Status |
+|---|---|---|
+| 3.1 | Follows, blocks (blocked users are filtered from every query) | ✅ |
+| 3.2 | Likes, collections and saves, share links | ✅ Default "Saved" collection + named collections |
+| 3.3 | Comments, replies, pinning, author badge, edit window, soft delete | ✅ |
+| 3.4 | Ratings and "I cooked this" posts | ✅ |
+| 3.5 | Fork (remix) with attribution and a link back | ✅ |
+| 3.6 | Feeds: following (fan-out on read at first, cached), discover and trending (scored by a periodic job) | ✅ Fan-out on read; trending is scored in the query (no job yet) |
+| 3.7 | Notifications: in-app list, worker fan-out, preferences | ✅ In-app list, written in the same transaction. Preferences pending |
+| 3.8 | Reports endpoint, spam heuristics, rate limits on social writes | ✅ Rate limits, per-hour comment cap for new accounts, deduplicated reports |
+| 3.9 | Web UI for all of the above | ✅ v1 (functional; visual polish comes with the UI pass) |
+
+Also done: cross-device `cooking-sessions` API (`GET/PUT/DELETE /cooking-sessions/{recipe_id}`); the web cooking mode still resumes from the device only.
 
 **Exit:** social loops work end to end on web. Abuse protections are in place.
 

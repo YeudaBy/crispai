@@ -376,6 +376,10 @@ class _Builder:
         r = self.recipe
         sections = {s.id: s for s in r.ingredient_sections}
         items = {i.id: i for s in r.ingredient_sections for i in s.items}
+        # Detach every line first: a line may move to another (possibly new) section, and a
+        # section that is dropped must not take moved lines with it (delete-orphan cascade).
+        for old in r.ingredient_sections:
+            old.items = []
         by_key: dict[str, RecipeIngredient] = {}
         new_sections: list[IngredientSection] = []
         for si, section_in in enumerate(data.ingredient_sections):
@@ -413,6 +417,8 @@ class _Builder:
         sections = {s.id: s for s in r.step_sections}
         steps = {st.id: st for s in r.step_sections for st in s.steps}
         timers = {t.id: t for st in steps.values() for t in st.timers}
+        for old in r.step_sections:  # see _apply_ingredients: steps may move between sections
+            old.steps = []
         new_sections: list[StepSection] = []
         for si, section_in in enumerate(data.step_sections):
             loc: Loc = ["step_sections", si]

@@ -1,0 +1,95 @@
+"use client";
+
+import { unwrap } from "@crispai/api-client";
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+
+import { browserApi } from "@/lib/api/browser";
+
+import { useSignIn } from "./use-sign-in";
+
+/** Average rating plus the viewer's own 1–5 stars (radio group). */
+export function StarRating({
+  recipeId,
+  initial,
+  avg,
+  count,
+  signedIn,
+  canRate,
+}: {
+  recipeId: string;
+  initial: number | null;
+  avg: string | null;
+  count: number;
+  signedIn: boolean;
+  canRate: boolean;
+}) {
+  const t = useTranslations("social");
+  const signIn = useSignIn();
+  const [mine, setMine] = useState(initial);
+  const [summary, setSummary] = useState({ avg, count });
+  const [busy, setBusy] = useState(false);
+
+  async function rate(stars: number | null) {
+    if (!signedIn) return signIn();
+    setBusy(true);
+    try {
+      const path = { params: { path: { recipe_id: recipeId } } };
+      const state = unwrap(
+        stars === null
+          ? await browserApi.DELETE("/v1/recipes/{recipe_id}/rating", path)
+          : await browserApi.PUT("/v1/recipes/{recipe_id}/rating", { ...path, body: { stars } }),
+      );
+      setMine(state.rating ?? null);
+      setSummary({ avg: state.rating_avg ?? null, count: state.rating_count });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <span className="text-ink-muted">
+        {summary.avg
+          ? t("ratingSummary", { avg: Number(summary.avg).toFixed(1), count: summary.count })
+          : t("noRatings")}
+      </span>
+      {canRate && (
+        <fieldset className="flex items-center gap-1" disabled={busy}>
+          <legend className="sr-only">{t("yourRating")}</legend>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <label
+              key={n}
+              className="flex size-11 cursor-pointer items-center justify-center rounded-full text-2xl hover:bg-surface-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus"
+            >
+              <input
+                type="radio"
+                name={`rating-${recipeId}`}
+                value={n}
+                checked={mine === n}
+                onChange={() => rate(n)}
+                className="sr-only"
+              />
+              <span
+                aria-hidden
+                className={mine !== null && n <= mine ? "text-accent" : "text-line"}
+              >
+                ★
+              </span>
+              <span className="sr-only">{t("ratingLabel", { count: n })}</span>
+            </label>
+          ))}
+          {mine !== null && (
+            <button
+              type="button"
+              onClick={() => rate(null)}
+              className="min-h-11 px-2 text-sm text-ink-muted underline"
+            >
+              {t("removeRating")}
+            </button>
+          )}
+        </fieldset>
+      )}
+    </div>
+  );
+}

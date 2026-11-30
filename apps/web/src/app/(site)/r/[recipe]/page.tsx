@@ -9,7 +9,11 @@ import { recipeJsonLd, serializeJsonLd } from "@/features/recipe/jsonld";
 import { MetaRow } from "@/features/recipe/meta-row";
 import { parseRecipeParam, recipePath } from "@/features/recipe/params";
 import { RecipeBody } from "@/features/recipe/recipe-body";
+import { Comments } from "@/features/social/comments";
+import { Cooked } from "@/features/social/cooked";
+import { RecipeActions } from "@/features/social/recipe-actions";
 import Link from "next/link";
+import { getViewer } from "@/lib/session/server";
 
 import { textDirection } from "@/lib/direction";
 import { SITE_URL } from "@/lib/env";
@@ -43,7 +47,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function RecipePage({ params }: Props) {
   const { recipe, slug } = await load(params);
   if (slug !== recipe.slug) permanentRedirect(recipePath(recipe));
-  const t = await getTranslations("recipe");
+  const [t, ts, viewer] = await Promise.all([
+    getTranslations("recipe"),
+    getTranslations("social"),
+    getViewer(),
+  ]);
+  const signedIn = viewer !== null;
+  const isPublished = recipe.status === "published";
   const url = `${SITE_URL}${recipePath(recipe)}`;
 
   // The page UI is Hebrew; the recipe itself keeps its own language and direction.
@@ -66,7 +76,16 @@ export default async function RecipePage({ params }: Props) {
             {t("by", { name: recipe.author.display_name })}
           </Link>
         </p>
+        {recipe.forked_from_id && (
+          <p className="text-sm text-ink-muted" lang="he" dir="rtl">
+            ⑂ {ts("forkedFrom")} ·{" "}
+            <Link href={`/r/${recipe.forked_from_id}`} className="underline">
+              {ts("viewOriginal")}
+            </Link>
+          </p>
+        )}
         <MetaRow recipe={recipe} />
+        <RecipeActions recipe={recipe} signedIn={signedIn} />
         <DietBadges flags={recipe.dietary_flags} />
         {recipe.cover?.url && (
           <Image
@@ -83,6 +102,17 @@ export default async function RecipePage({ params }: Props) {
         )}
       </header>
       <RecipeBody initial={recipe} />
+      {isPublished && (
+        <div className="mt-12 flex flex-col gap-12 print:hidden">
+          <Cooked recipeId={recipe.id} signedIn={signedIn} viewerId={viewer?.id ?? null} />
+          <Comments
+            recipeId={recipe.id}
+            count={recipe.stats.comments}
+            signedIn={signedIn}
+            isAuthor={recipe.viewer.can_edit}
+          />
+        </div>
+      )}
       {recipe.source.url && (
         <p className="mt-10 text-sm text-ink-muted">
           {t("source")}:{" "}
