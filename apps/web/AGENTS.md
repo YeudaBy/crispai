@@ -12,7 +12,7 @@ pnpm --filter web e2e          # playwright (needs API + infra running)
 ```
 
 ## Structure
-See [README.md](README.md#structure). Route groups: `app/(site)` for pages with the header, `app/(cook)` for full-screen cooking mode. If request interception is ever needed, Next 16 calls it `proxy.ts` (formerly `middleware.ts`).
+See [README.md](README.md#structure). Route groups: `app/(site)` for pages with the header, `app/(cook)` for full-screen cooking mode. `src/proxy.ts` (Next 16's name for middleware) refreshes the session before each request.
 
 ## Rules
 - **Server Components by default.** Add `"use client"` only for interactivity. Public recipe and profile pages must be SSR or ISR and must emit JSON-LD.
@@ -22,6 +22,7 @@ See [README.md](README.md#structure). Route groups: `app/(site)` for pages with 
 - **Cooking mode** (`features/cooking`): keep wake-lock, fullscreen, notification and audio logic in hooks (`useWakeLock`, `useTimers`) with unit tests. Re-acquire the wake lock on `visibilitychange`. Persist timers as `{started_at, duration}`, never as a ticking counter.
 - **Editor** (`features/editor`): autosave is debounced, uses `If-Match`, and handles 412 with the merge dialog. Never drop user input when a request fails; keep a local draft in IndexedDB until the server acknowledges it.
 - Every UI string goes through `next-intl` and lives in `messages/he.json`. The UI is Hebrew-only: no other locales, no locale routing. Recipe content renders with `lang={recipe.language}` and `dir={textDirection(recipe.language)}`.
+- **Sessions (ADR-0008):** never put a token where page JavaScript can read it, and never return one from a Server Action. Browser code calls the API only through `browserApi` (`/api/v1` proxy). Server code acts as the user with `serverApi()` / `getViewer()`. Redirect targets from the URL go through `safeNextPath`.
 - Units are never chosen in the UI. The API applies the reader's `measurement_system` setting.
 - Images use `next/image` with blurhash placeholders.
 - **Per-viewer state in localStorage** (checklists, timers, cooking session and preferences) goes through `src/lib/local-store.ts`, which uses `useSyncExternalStore`. Do not read localStorage in `useState` initializers or copy it into state from an effect; the React Compiler lint rules reject both, and they cause hydration flicker.

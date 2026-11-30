@@ -4,8 +4,13 @@
     "tagline": "לכתוב, לשתף ולבשל מתכונים."
   },
   "nav": {
-    "home": "בית",
-    "skipToContent": "דילוג לתוכן"
+    "skipToContent": "דילוג לתוכן",
+    "signIn": "התחברות",
+    "signUp": "הרשמה",
+    "signOut": "התנתקות",
+    "settings": "הגדרות",
+    "account": "החשבון שלי",
+    "myProfile": "הפרופיל שלי"
   },
   "home": {
     "title": "מתכונים שבאמת מבשלים מהם",
@@ -102,5 +107,69 @@
   },
   "errors": {
     "generic": "משהו השתבש. נסו שוב."
+  },
+  "auth": {
+    "signInTitle": "התחברות",
+    "signInSubtitle": "טוב לראות אתכם שוב.",
+    "signUpTitle": "הרשמה",
+    "signUpSubtitle": "חשבון אחד, כל המתכונים שלכם.",
+    "email": "אימייל",
+    "password": "סיסמה",
+    "newPassword": "סיסמה חדשה",
+    "passwordHint": "לפחות 10 תווים.",
+    "displayName": "שם לתצוגה",
+    "displayNameHint": "כך יופיע השם שלכם ליד המתכונים.",
+    "showPassword": "הצגת הסיסמה",
+    "hidePassword": "הסתרת הסיסמה",
+    "submitSignIn": "התחברות",
+    "submitSignUp": "יצירת חשבון",
+    "submitting": "רגע…",
+    "noAccount": "אין לכם חשבון?",
+    "haveAccount": "כבר יש לכם חשבון?",
+    "forgotLink": "שכחתם סיסמה?",
+    "forgotTitle": "איפוס סיסמה",
+    "forgotSubtitle": "נשלח אליכם קישור לבחירת סיסמה חדשה.",
+    "forgotSubmit": "שליחת קישור",
+    "forgotSent": "אם קיים חשבון עם הכתובת הזו, שלחנו אליו קישור. הקישור תקף לשעה.",
+    "resetTitle": "בחירת סיסמה חדשה",
+    "resetSubmit": "שמירת הסיסמה",
+    "resetMissingToken": "הקישור לא שלם. בקשו קישור חדש.",
+    "resetDone": "הסיסמה עודכנה. אפשר להתחבר עם הסיסמה החדשה.",
+    "verifyTitle": "אימות כתובת מייל",
+    "verifyDone": "כתובת המייל אומתה. אפשר לפרסם מתכונים.",
+    "verifyFailed": "הקישור לא תקף או שפג תוקפו.",
+    "verifyBanner": "אמתו את כתובת המייל כדי לפרסם מתכונים ולהגיב.",
+    "verifyResend": "שליחה מחדש",
+    "verifyResent": "שלחנו קישור חדש.",
+    "backToSignIn": "חזרה להתחברות",
+    "requestNewLink": "בקשת קישור חדש",
+    "errors": {
+      "invalid_credentials": "האימייל או הסיסמה שגויים.",
+      "account_suspended": "החשבון הושעה. פנו לתמיכה.",
+      "email_taken": "כבר יש חשבון עם האימייל הזה.",
+      "handle_taken": "שם המשתמש תפוס.",
+      "password_breached": "הסיסמה הזו נחשפה בדליפת מידע. בחרו סיסמה אחרת.",
+      "invalid_token": "הקישור לא תקף או שפג תוקפו.",
+      "rate_limited": "יותר מדי ניסיונות. נסו שוב בעוד דקה.",
+      "too_short": "הסיסמה קצרה מדי (לפחות 10 תווים).",
+      "invalid_email": "כתובת האימייל לא תקינה.",
+      "required": "שדה חובה.",
+      "invalid_password": "הסיסמה הנוכחית שגויה.",
+      "generic": "משהו השתבש. נסו שוב."
+    },
+    "backHome": "לדף הבית"
+  },
+  "settings": {
+    "title": "הגדרות",
+    "profile": "פרופיל",
+    "units": "יחידות מידה",
+    "unitsHint": "כמויות במתכונים יוצגו ביחידות שתבחרו.",
+    "metric": "מטרי (גרם, מ״ל, °C)",
+    "imperial": "אמריקאי (כוסות, אונקיות, °F)",
+    "save": "שמירה",
+    "saved": "נשמר.",
+    "account": "חשבון",
+    "emailLabel": "אימייל",
+    "signOutEverywhere": "התנתקות מכל המכשירים"
   }
 }

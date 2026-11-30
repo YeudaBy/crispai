@@ -4,10 +4,12 @@ import { ApiError, createApiClient, type RecipeDocument, unwrap } from "@crispai
 import { cache } from "react";
 
 import { SERVER_API_URL } from "@/lib/env";
+import { accessToken, userApi } from "@/lib/session/server";
 
 const REVALIDATE_SECONDS = 60;
 
-function api() {
+/** Anonymous reads are shared between visitors, so they can be cached. */
+function anonymousApi() {
   return createApiClient({
     baseUrl: SERVER_API_URL,
     fetch: (input, init) => fetch(input, { ...init, next: { revalidate: REVALIDATE_SECONDS } }),
@@ -15,14 +17,17 @@ function api() {
 }
 
 /**
- * Public recipe, or null when it does not exist / is not visible. Deduplicated per request.
- * Units follow the signed-in viewer's settings on the API side (anonymous: as written).
+ * Recipe, or null when it does not exist / is not visible to this viewer. Deduplicated per
+ * request. Signed in, the API converts units to the viewer's settings (and shows their own
+ * private recipes); anonymous readers see the recipe as written.
  */
 export const getRecipe = cache(
   async (id: string, servings?: string | null): Promise<RecipeDocument | null> => {
+    const token = await accessToken();
+    const api = token ? userApi(token) : anonymousApi();
     try {
       return unwrap(
-        await api().GET("/v1/recipes/{recipe_id}", {
+        await api.GET("/v1/recipes/{recipe_id}", {
           params: { path: { recipe_id: id }, query: servings ? { servings } : {} },
         }),
       );

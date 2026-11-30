@@ -15,7 +15,7 @@ async function load(params: Props["params"]) {
   const decoded = decodeURIComponent(raw);
   if (!decoded.startsWith("@")) notFound();
   const handle = decoded.slice(1);
-  const api = serverApi();
+  const api = await serverApi();
   try {
     const [profile, recipes] = await Promise.all([
       api.GET("/v1/users/{handle}", { params: { path: { handle } } }).then(unwrap),

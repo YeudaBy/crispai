@@ -15,3 +15,4 @@ We record significant decisions here, following [Michael Nygard's format](https:
 | [0005](0005-auth.md) | Self-hosted token auth (JWT access + rotating refresh) | Accepted |
 | [0006](0006-generated-clients.md) | Generated API clients from OpenAPI | Accepted |
 | [0007](0007-postgres-outbox-worker.md) | Postgres outbox worker before Celery | Proposed |
+| [0008](0008-web-session-bff.md) | Web sessions: both tokens in httpOnly cookies, BFF proxy | Proposed |

@@ -238,7 +238,7 @@ Full feature specs are in **[docs/product-spec.md](docs/product-spec.md)**.
 | | Web (`apps/web`) | Mobile (`apps/mobile`) | Admin (`apps/admin`) |
 |---|---|---|---|
 | Rendering | SSR/ISR for public pages, CSR for the app shell | Native (Flutter) | CSR |
-| Auth storage | httpOnly secure cookie via a thin BFF route (refresh token), access token in memory | `flutter_secure_storage` | httpOnly cookie, staff-only, MFA required |
+| Auth storage | Access and refresh tokens in httpOnly cookies, set by Server Actions; browser calls go through a same-origin `/api/v1` proxy ([ADR-0008](docs/adr/0008-web-session-bff.md), proposed) | `flutter_secure_storage` | httpOnly cookie, staff-only, MFA required |
 | Offline | PWA: read cached recipes, cooking mode for saved recipes | Full offline for saved recipes plus draft editing (Drift), sync queue | Not needed |
 | Cooking mode | Wake Lock API, Fullscreen API, Web Notifications for timers | `wakelock_plus`, local notifications, background timers | n/a |
 | SEO | JSON-LD `Recipe`, OpenGraph images, sitemap | App links / universal links | `noindex` |
@@ -313,10 +313,10 @@ Rough estimates assume 1–2 developers working with AI agents. Within a phase, 
 
 | # | Step | Status |
 |---|---|---|
-| 2.1 | Auth flows on web (BFF cookie handling), profile pages | Public profiles at `/@handle` ✅. Sign-in / BFF: **next** |
+| 2.1 | Auth flows on web (BFF cookie handling), profile pages | ✅ Sign up, sign in, sign out, forgot/reset password, email verification (link + banner), settings (display name, units), session refresh in `proxy.ts`. Google/Apple buttons need client IDs (later) |
 | 2.2 | **Recipe viewer:** layout, scaler, ingredient checkboxes (units from user settings), sections, JSON-LD, OG images, print stylesheet | ✅ (Open Graph uses the cover image. Generated OG cards come later) |
 | 2.3 | **Recipe editor:** structured form, sections, drag-reorder, paste-to-parse ingredients, timer chips detected from step text, image upload, autosave drafts, conflict handling (412 → merge dialog), preview, publish | Pending. Needs 2.1 |
-| 2.4 | **Cooking mode (web):** fullscreen, Wake Lock (re-acquired on `visibilitychange`), step pager, per-step ingredients, multiple timers with notifications and sound, resume via `cooking-sessions`, high-contrast theme, keyboard shortcuts | ✅ Progress resumes from the device. Cross-device sync needs the `cooking-sessions` API, which ships with 2.1 |
+| 2.4 | **Cooking mode (web):** fullscreen, Wake Lock (re-acquired on `visibilitychange`), step pager, per-step ingredients, multiple timers with notifications and sound, resume via `cooking-sessions`, high-contrast theme, keyboard shortcuts | ✅ Progress resumes from the device. Cross-device sync needs a `cooking-sessions` API (not built yet) |
 | 2.5 | Search page with filters, category pages | Pending |
 | 2.6 | PWA: manifest, service worker, offline read for saved recipes | Pending |
 | 2.7 | Accessibility and RTL audit (axe in CI, manual screen-reader pass) | Axe checks in E2E ✅, RTL lint rule ✅. CI E2E job and manual pass are pending |
