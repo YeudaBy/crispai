@@ -1,0 +1,10 @@
+legacy/
+apps/api/
+apps/mobile/
+**/generated/
+pnpm-lock.yaml
+.next/
+coverage/
+playwright-report/
+test-results/
+*.md
