@@ -1,0 +1,16 @@
+# Build context is the repo root; send only what the web build needs.
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!apps/web/**
+!packages/api-client-ts/**
+**/node_modules
+**/.next
+**/.turbo
+**/.env
+**/.env.*
+apps/web/e2e
+apps/web/test-results
+apps/web/playwright-report
