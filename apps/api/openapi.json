@@ -1,0 +1,117 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CrispAI API",
+    "description": "REST API for CrispAI: recipes, social features, cooking mode and administration.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "ops"
+        ],
+        "summary": "Liveness probe",
+        "description": "Returns 200 while the process is able to serve requests. Checks no dependencies.",
+        "operationId": "health_liveness",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Liveness"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "tags": [
+          "ops"
+        ],
+        "summary": "Readiness probe",
+        "description": "Checks the database and cache. Returns 503 if any dependency is unavailable.",
+        "operationId": "health_readiness",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CheckStatus": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "fail"
+        ],
+        "title": "CheckStatus"
+      },
+      "Liveness": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus",
+            "description": "Always `ok` when the process can serve requests."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Liveness"
+      },
+      "Readiness": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus",
+            "description": "`ok` only if every dependency check passed."
+          },
+          "checks": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CheckStatus"
+            },
+            "type": "object",
+            "title": "Checks",
+            "description": "Result per dependency.",
+            "examples": [
+              {
+                "cache": "ok",
+                "database": "ok"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "checks"
+        ],
+        "title": "Readiness"
+      }
+    }
+  }
+}

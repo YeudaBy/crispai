@@ -275,7 +275,7 @@ Rough estimates assume 1–2 developers working with AI agents. Within a phase, 
 | 0.2 | Repo hygiene: README, PLAN, AGENTS, CONTRIBUTING, SECURITY, CODEOWNERS, templates, `.editorconfig`, pre-commit | ✅ Done in this PR |
 | 0.3 | Local infra: `docker-compose.yml` (Postgres, Valkey, Mailpit), `.env.example`, `Makefile` | ✅ Done in this PR |
 | 0.4 | CI workflow (per-app jobs that run once each app exists) | ✅ Done in this PR |
-| 0.5 | Scaffold `apps/api`: uv project, FastAPI app factory, settings (`pydantic-settings`), logging, health endpoints, Alembic, pytest with a test DB, Dockerfile | Running `/healthz`, green CI |
+| 0.5 | Scaffold `apps/api`: uv project, FastAPI app factory, settings (`pydantic-settings`), logging, health endpoints, Alembic, pytest with a test DB, Dockerfile | ✅ Done |
 | 0.6 | Scaffold `apps/web` and `apps/admin`: Next.js, Tailwind, ESLint, Prettier, Vitest, Playwright, i18n (en/he RTL) | Running pages, green CI |
 | 0.7 | Scaffold `apps/mobile`: Flutter app, flavors (dev/staging/prod), Riverpod, go_router, l10n, `flutter analyze`, tests | App runs on emulator, green CI |
 | 0.8 ⛓0.5 | OpenAPI pipeline: export `openapi.json`, generate the TS and Dart clients, CI drift check | `make gen-clients` works |

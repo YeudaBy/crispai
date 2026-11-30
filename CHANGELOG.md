@@ -6,5 +6,6 @@ All notable changes to this project are documented here. Entries are generated f
 ### Added
 - Monorepo foundation: README, PLAN, AGENTS, architecture and product docs, ADRs 0001–0006, conventions, security and operations docs.
 - Local infrastructure (`docker-compose.yml`), `Makefile`, `.env.example`, pre-commit, CI workflow, GitHub templates.
+- API scaffold (`apps/api`): FastAPI app factory, typed settings, structured JSON logging, RFC 9457 Problem Details errors, request-id / security-header / body-limit middleware, async SQLAlchemy + Alembic (extensions migration), `/healthz` + `/readyz`, CLI with `export-openapi`, committed `openapi.json`, Dockerfile, test suite against real Postgres.
 ### Changed
 - The original Next.js prototype moved to `legacy/nextjs/` until it is migrated.

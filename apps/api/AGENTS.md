@@ -8,12 +8,11 @@ Python 3.13 · uv · FastAPI · Pydantic v2 + pydantic-settings · SQLAlchemy 2.
 ## Commands (run from `apps/api`)
 ```bash
 uv sync                                   # install
-uv run fastapi dev app/main.py            # dev server :8000
-uv run celery -A app.worker worker -l info
+uv run fastapi dev app/asgi.py            # dev server :8000
 uv run alembic revision --autogenerate -m "add_x"   # then REVIEW the file
 uv run alembic upgrade head
 uv run ruff check . && uv run ruff format --check .
-uv run mypy app
+uv run mypy app tests
 uv run pytest -x                          # needs `make infra-up` (or testcontainers)
 uv run python -m app.cli export-openapi   # writes openapi.json
 ```
