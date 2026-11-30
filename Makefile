@@ -53,8 +53,8 @@ api-dev: ## Run API with reload on :8000
 api-worker: ## Run Celery worker (added in PLAN step 1.2)
 	@test -f $(API)/app/worker.py || { echo "skip: worker not implemented yet"; exit 0; }; \
 	cd $(API) && uv run celery -A app.worker worker -l info
-api-migrate: ## Apply DB migrations
-	cd $(API) && uv run alembic upgrade head
+api-migrate: ## Apply DB migrations + sync reference data (units, categories…)
+	cd $(API) && uv run alembic upgrade head && uv run python -m app.cli sync-reference-data
 api-seed: ## Load demo data (added in PLAN step 1.9)
 	@cd $(API) && uv run python -m app.cli --help | grep -q " seed " \
 	  && uv run python -m app.cli seed || echo "skip: seed command not implemented yet"

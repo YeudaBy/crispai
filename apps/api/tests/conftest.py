@@ -1,3 +1,4 @@
+import asyncio
 import os
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -8,9 +9,18 @@ from alembic.config import Config
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from pydantic import PostgresDsn, RedisDsn
+from redis.asyncio import Redis
+from sqlalchemy.ext.asyncio import (
+    AsyncConnection,
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 
 from app.core.config import Environment, Settings
 from app.main import create_app
+from app.modules.taxonomy.reference_data import sync_reference_data
 
 API_ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,13 +42,70 @@ def make_settings(**overrides: object) -> Settings:
     return Settings.model_validate(values)
 
 
-@pytest.fixture(scope="session", autouse=True)
-def _migrated_database() -> None:
-    """Bring the test database to the latest migration once per session."""
+def alembic_config(database_url: str) -> Config:
     config = Config(str(API_ROOT / "alembic.ini"))
-    config.attributes["database_url"] = TEST_DATABASE_URL
+    config.attributes["database_url"] = database_url
     config.attributes["configure_logger"] = False
-    command.upgrade(config, "head")
+    return config
+
+
+@pytest.fixture(scope="session")
+def _migrated_database() -> None:
+    """Bring the test database to the latest migration and load reference data once."""
+    command.upgrade(alembic_config(TEST_DATABASE_URL), "head")
+
+    async def load_reference_data() -> None:
+        engine = create_async_engine(TEST_DATABASE_URL)
+        async with async_sessionmaker(engine)() as session, session.begin():
+            await sync_reference_data(session)
+        await engine.dispose()
+
+    asyncio.run(load_reference_data())
+
+
+@pytest.fixture(scope="session")
+async def engine(_migrated_database: None) -> AsyncIterator[AsyncEngine]:
+    engine = create_async_engine(TEST_DATABASE_URL, pool_size=2)
+    yield engine
+    await engine.dispose()
+
+
+@pytest.fixture
+async def db_connection(engine: AsyncEngine) -> AsyncIterator[AsyncConnection]:
+    """One outer transaction per test, rolled back at the end: tests never leak data."""
+    async with engine.connect() as connection:
+        transaction = await connection.begin()
+        try:
+            yield connection
+        finally:
+            await transaction.rollback()
+
+
+@pytest.fixture
+def test_sessionmaker(db_connection: AsyncConnection) -> async_sessionmaker[AsyncSession]:
+    # Sessions join the outer transaction; their commits become savepoint releases.
+    return async_sessionmaker(
+        bind=db_connection,
+        expire_on_commit=False,
+        autoflush=False,
+        join_transaction_mode="create_savepoint",
+    )
+
+
+@pytest.fixture
+async def db(test_sessionmaker: async_sessionmaker[AsyncSession]) -> AsyncIterator[AsyncSession]:
+    """A session for arranging and asserting data directly in tests."""
+    async with test_sessionmaker() as session:
+        yield session
+
+
+@pytest.fixture
+async def redis() -> AsyncIterator[Redis]:
+    client = Redis.from_url(TEST_REDIS_URL)
+    await client.flushdb()
+    yield client
+    await client.flushdb()
+    await client.aclose()
 
 
 @pytest.fixture
@@ -52,12 +119,15 @@ def app(settings: Settings) -> FastAPI:
 
 
 @pytest.fixture
-async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
-    async with (
-        app.router.lifespan_context(app),
-        AsyncClient(
+async def client(
+    app: FastAPI,
+    test_sessionmaker: async_sessionmaker[AsyncSession],
+    redis: Redis,
+) -> AsyncIterator[AsyncClient]:
+    async with app.router.lifespan_context(app):
+        app.state.sessionmaker = test_sessionmaker
+        async with AsyncClient(
             transport=ASGITransport(app=app, raise_app_exceptions=False),
             base_url="http://testserver",
-        ) as c,
-    ):
-        yield c
+        ) as c:
+            yield c
