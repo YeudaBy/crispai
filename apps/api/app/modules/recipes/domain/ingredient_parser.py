@@ -179,6 +179,45 @@ def _confidence(parsed: ParsedIngredient, *, name_found: bool) -> float:
     return 0.5
 
 
+@dataclass(frozen=True, slots=True)
+class ParsedSection:
+    title: str | None
+    items: list[ParsedIngredient]
+
+
+_HEADER_MAX_LENGTH = 60
+
+
+def section_header(line: str) -> str | None:
+    """A section title line: "# Sauce", "לרוטב:", "For the glaze:". None for ingredient lines."""
+    text = line.strip()
+    if text.startswith("#"):
+        title = text.lstrip("#").strip().rstrip(":").strip()
+        return title or None
+    if not text.endswith((":", "׃")) or len(text) > _HEADER_MAX_LENGTH:
+        return None
+    title = text.rstrip(":׃").strip()
+    if not title or QUANTITY_RE.match(title) or any(ch.isdigit() for ch in title):
+        return None
+    return title
+
+
+def parse_ingredient_sections(text: str) -> list[ParsedSection]:
+    """Parse a pasted block into sections; lines before the first header are untitled."""
+    sections: list[ParsedSection] = [ParsedSection(None, [])]
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        title = section_header(line)
+        if title is not None:
+            if not sections[-1].items and sections[-1].title is None:
+                sections.pop()  # no untitled lines before the first header
+            sections.append(ParsedSection(title, []))
+        else:
+            sections[-1].items.append(parse_ingredient_line(line))
+    return [s for s in sections if s.items or s.title is not None]
+
+
 def parse_ingredient_lines(text: str) -> list[ParsedIngredient]:
-    """Parse a pasted block: one ingredient per non-empty line."""
-    return [parse_ingredient_line(line) for line in text.splitlines() if line.strip()]
+    """Parse a pasted block: one ingredient per non-empty line (section headers are skipped)."""
+    return [item for section in parse_ingredient_sections(text) for item in section.items]

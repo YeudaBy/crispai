@@ -71,20 +71,22 @@ api-dev api-worker api-migrate api-seed api-keys api-lint api-typecheck api-test
 endif
 
 # ── Web / Admin (pnpm + turbo) ────────────────────────────────────
-.PHONY: web-dev admin-dev ts-lint ts-typecheck ts-test
+.PHONY: web-dev admin-dev web-e2e ts-lint ts-typecheck ts-test
 ifneq ($(HAS_PNPM),)
 web-dev: ## Run web on :3000
 	pnpm --filter web dev
 admin-dev: ## Run admin on :3001
 	pnpm --filter admin dev
-ts-lint: ## Lint TS packages
-	pnpm turbo lint
+web-e2e: ## Playwright E2E against running API (seeded) + web dev server
+	cd $(WEB) && E2E_BASE_URL=http://localhost:3000 pnpm exec playwright test --trace off
+ts-lint: ## Lint TS packages + Prettier check
+	pnpm turbo lint && pnpm format:check
 ts-typecheck: ## Typecheck TS packages
 	pnpm turbo typecheck
 ts-test: ## Test TS packages
 	pnpm turbo test
 else
-web-dev admin-dev ts-lint ts-typecheck ts-test:
+web-dev admin-dev web-e2e ts-lint ts-typecheck ts-test:
 	$(call skip,TypeScript workspace)
 endif
 

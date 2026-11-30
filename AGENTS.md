@@ -54,7 +54,7 @@ You can also run per-app targets: `make api-test`, `make web-lint`, `make mobile
 3. **Database changes only go through Alembic migrations.** Never edit a migration that has been merged; add a new one. Migrations must be backward compatible with the previous app version (expand → migrate → contract).
 4. **No secrets in code, logs, fixtures or commits.** Use `.env` (git-ignored) locally and the secret manager in deployed environments. When you add a setting, add it to `.env.example` with a safe dummy value.
 5. **Authorization runs on the server, every time.** Client checks are only for UX. Every endpoint declares its auth dependency explicitly, and every write checks ownership or role.
-6. **Every user-facing string is translatable** (en + he). Layouts must work in RTL. Use logical CSS properties (`ms-`/`me-`, `start`/`end`) and `Directionality`-aware widgets.
+6. **The UI is Hebrew-only (RTL) for now.** There is no locale routing and no language switch, and you should not add translations. Still put every UI string in the message files (`apps/web/messages/he.json`, Flutter `app_he.arb`), never inline. Each **recipe carries its own `language`**: render recipe content with that `lang`/`dir`, so an English recipe reads left-to-right inside the Hebrew UI. Use logical CSS properties (`ms-`/`me-`, `start`/`end`) and `Directionality`-aware widgets.
 7. **Accessibility is part of "done":** labels, focus order, contrast, hit targets of at least 44 × 44 px (48 dp on Android), and nothing that relies on color alone.
 8. **Tests ship with the code.** Bug fix → regression test. New endpoint → API tests for success, validation, auth and permission. New UI flow → component test, plus an E2E test if it is a critical path.
 9. **Keep changes small and focused.** Do not mix refactors with features. Do not reformat files you did not otherwise change.
@@ -92,7 +92,7 @@ You can also run per-app targets: `make api-test`, `make web-lint`, `make mobile
 - [ ] Tests cover the new behavior, including error and permission paths.
 - [ ] OpenAPI and clients are regenerated if the API changed.
 - [ ] Migrations are included, reversible and backward compatible.
-- [ ] Strings are translated (en + he) and the UI works in RTL and dark mode.
+- [ ] UI strings live in the Hebrew message files. The UI works in RTL and dark mode. Recipe content uses the recipe's own direction.
 - [ ] It is accessible (labels, focus, contrast).
 - [ ] No PII in logs. New settings are documented in `.env.example`.
 - [ ] Docs, specs and ADRs are updated where needed.

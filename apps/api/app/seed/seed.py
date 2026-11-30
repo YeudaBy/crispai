@@ -12,7 +12,7 @@ from app.core.clock import now
 from app.core.config import Environment, Settings
 from app.core.security.passwords import hash_password
 from app.modules.auth.models import AuthIdentity, AuthProvider
-from app.modules.recipes.domain.ingredient_parser import parse_ingredient_lines
+from app.modules.recipes.domain.ingredient_parser import parse_ingredient_sections, section_header
 from app.modules.recipes.domain.timer_parser import detect_timers
 from app.modules.recipes.models import Recipe, Visibility
 from app.modules.recipes.schemas import RecipeIn
@@ -38,37 +38,52 @@ class SeedResult:
 def recipe_input(
     seed: SeedRecipe, categories: dict[str, uuid.UUID], cuisines: dict[str, uuid.UUID]
 ) -> RecipeIn:
-    parsed = parse_ingredient_lines(seed.ingredients)
-    items = [
-        {
-            "id": f"tmp_i{n}",
-            "quantity": {"min": p.quantity.min, "max": p.quantity.max} if p.quantity else None,
-            "unit_code": p.unit_code,
-            "name": p.name[:120],
-            "note": p.note,
-            "optional": p.optional,
-            "raw_text": p.raw_text,
-            "parse_confidence": p.confidence,
-        }
-        for n, p in enumerate(parsed)
-    ]
-    steps = []
-    for n, text in enumerate(seed.steps):
-        linked = [
-            item["id"]
-            for item, p in zip(items, parsed, strict=True)
-            if p.name.split()[0].casefold() in text.casefold()
-        ]
+    ingredient_sections: list[dict[str, object]] = []
+    linkable: list[tuple[str, str]] = []  # (tmp id, first word of the name)
+    for section in parse_ingredient_sections(seed.ingredients):
+        items = []
+        for p in section.items:
+            tmp = f"tmp_i{len(linkable)}"
+            linkable.append((tmp, p.name.split()[0].casefold()))
+            items.append(
+                {
+                    "id": tmp,
+                    "quantity": {"min": p.quantity.min, "max": p.quantity.max}
+                    if p.quantity
+                    else None,
+                    "unit_code": p.unit_code,
+                    "name": p.name[:120],
+                    "note": p.note,
+                    "optional": p.optional,
+                    "raw_text": p.raw_text,
+                    "parse_confidence": p.confidence,
+                }
+            )
+        ingredient_sections.append({"title": section.title, "items": items})
+
+    # Steps: "# Title" (or "Title:") entries start a new step section.
+    step_sections: list[dict[str, object]] = [{"title": None, "steps": []}]
+    step_index = 0
+    for text in seed.steps:
+        title = section_header(text) if text.startswith("#") else None
+        if title is not None:
+            if not step_sections[-1]["steps"] and step_sections[-1]["title"] is None:
+                step_sections.pop()
+            step_sections.append({"title": title, "steps": []})
+            continue
+        steps = step_sections[-1]["steps"]
+        assert isinstance(steps, list)  # noqa: S101 - built just above
         steps.append(
             {
                 "text": text,
                 "timers": [
                     {"duration_seconds": t.duration_seconds} for t in detect_timers(text)[:5]
                 ],
-                "ingredient_ids": linked,
-                "temperature_c": seed.temperature_c.get(n),
+                "ingredient_ids": [tmp for tmp, word in linkable if word in text.casefold()],
+                "temperature_c": seed.temperature_c.get(step_index),
             }
         )
+        step_index += 1
     return RecipeIn.model_validate(
         {
             "title": seed.title,
@@ -81,8 +96,8 @@ def recipe_input(
             "category_ids": [categories[c] for c in seed.categories if c in categories],
             "cuisine_id": cuisines.get(seed.cuisine) if seed.cuisine else None,
             "dietary_flags": list(seed.dietary),
-            "ingredient_sections": [{"items": items}],
-            "step_sections": [{"steps": steps}],
+            "ingredient_sections": ingredient_sections,
+            "step_sections": step_sections,
             "visibility": Visibility.PUBLIC,
         }
     )

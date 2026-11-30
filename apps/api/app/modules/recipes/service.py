@@ -489,6 +489,9 @@ class RecipeService:
         recipe = await repository.load_aggregate(self.session, recipe_id)
         if recipe is None or not can_view(recipe, viewer):
             raise NotFoundError("Recipe not found.")
+        # Units follow the viewer's settings unless the request asks for a system explicitly.
+        if system is None and viewer is not None:
+            system = viewer.measurement_system
         ctx = await self._ctx(recipe, viewer, servings=servings, system=system)
         return to_document(recipe, await self._author(recipe), ctx)
 

@@ -355,6 +355,9 @@ class ParseIngredientsIn(_In):
 
 
 class ParsedIngredient(_Out):
+    section: str | None = Field(
+        default=None, description='Section title from a header line such as "לרוטב:" or "# Glaze".'
+    )
     raw_text: str
     quantity: Quantity | None
     unit_code: str | None

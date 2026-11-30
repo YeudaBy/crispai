@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens (PLAN 0.9). Brand palette continues the prototype's brown + mint.
+ * Components use the semantic tokens (bg, surface, ink, accent…), never raw hex values.
+ */
+@theme {
+  --color-brown-50: #fdf7f0;
+  --color-brown-100: #f3e6d5;
+  --color-brown-200: #e5c5af;
+  --color-brown-400: #f5ae84;
+  --color-brown-600: #a06b47;
+  --color-brown-700: #7d5235;
+  --color-brown-800: #5a3a26;
+  --color-brown-900: #3d291e;
+  --color-brown-950: #2a1c14;
+  --color-mint-100: #dee5e1;
+  --color-mint-200: #baddd0;
+  --color-mint-300: #8db8ae;
+  --color-mint-600: #5d7a6a;
+  --color-mint-700: #4a6154;
+  --color-mint-900: #28302b;
+}
+
+/*
+ * Semantic tokens are `inline` so utilities reference the variables directly (e.g.
+ * `bg-bg` -> `var(--bg)`), which lets [data-theme] / [data-cook-theme] override them on
+ * any element, not only on :root.
+ */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-fresh: var(--fresh);
+  --color-fresh-soft: var(--fresh-soft);
+  --color-danger: var(--danger);
+  --color-focus: var(--focus);
+}
+
+@theme {
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Hebrew", Arial,
+    "Arial Hebrew", sans-serif;
+
+  --radius-card: 1rem;
+}
+
+:root {
+  color-scheme: light;
+  --bg: var(--color-brown-50);
+  --surface: #ffffff;
+  --surface-2: var(--color-brown-100);
+  --ink: var(--color-brown-950);
+  --ink-muted: #6b5546; /* 6.3:1 on bg */
+  --line: var(--color-brown-200);
+  --accent: var(--color-brown-700); /* 7:1 with white text */
+  --accent-ink: #ffffff;
+  --accent-soft: var(--color-brown-100);
+  --fresh: var(--color-mint-700);
+  --fresh-soft: var(--color-mint-100);
+  --danger: #b42318;
+  --focus: #1d4ed8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #17110d;
+    --surface: #221a15;
+    --surface-2: #2e241d;
+    --ink: #f6ede4;
+    --ink-muted: #c9b6a6;
+    --line: #4a3a2f;
+    --accent: var(--color-brown-400);
+    --accent-ink: var(--color-brown-950);
+    --accent-soft: #3a2b21;
+    --fresh: var(--color-mint-300);
+    --fresh-soft: #24302b;
+    --danger: #ff8a80;
+    --focus: #93c5fd;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17110d;
+  --surface: #221a15;
+  --surface-2: #2e241d;
+  --ink: #f6ede4;
+  --ink-muted: #c9b6a6;
+  --line: #4a3a2f;
+  --accent: var(--color-brown-400);
+  --accent-ink: var(--color-brown-950);
+  --accent-soft: #3a2b21;
+  --fresh: var(--color-mint-300);
+  --fresh-soft: #24302b;
+  --danger: #ff8a80;
+  --focus: #93c5fd;
+}
+
+/* Cooking mode themes (product-spec §4): step text meets WCAG AAA (7:1) in all three. */
+[data-cook-theme="light"] {
+  --bg: #fffaf4;
+  --surface: #ffffff;
+  --ink: #1f140d;
+  --ink-muted: #5a463a;
+}
+[data-cook-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f0b08;
+  --surface: #1b1410;
+  --surface-2: #261d17;
+  --ink: #fbf3ea;
+  --ink-muted: #d8c6b6;
+  --line: #3d3028;
+  --accent: var(--color-brown-400);
+  --accent-ink: var(--color-brown-950);
+  --accent-soft: #33261d;
+}
+[data-cook-theme="contrast"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #000000;
+  --surface-2: #111111;
+  --ink: #ffffff;
+  --ink-muted: #ffffff;
+  --line: #ffffff;
+  --accent: #ffd400;
+  --accent-ink: #000000;
+  --accent-soft: #222200;
+  --fresh: #7dffb3;
+  --focus: #00e5ff;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

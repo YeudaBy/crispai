@@ -53,6 +53,11 @@ def A(q: str | None, unit: str | None, q_max: str | None = None) -> Amount:  # n
         (A("5", "ml"), "1", IMP, A("1", "tsp")),
         (A("2", "piece"), "1", IMP, A("2", "piece")),
         (A("1", "kg"), "1", MET, A("1", "kg")),
+        # A viewer preference alone never touches amounts already in that system
+        (A("112", "g"), "1", MET, A("112", "g")),
+        (A("1500", "g"), "1", MET, A("1500", "g")),
+        (A("1.3", "cup"), "1", IMP, A("1.3", "cup")),
+        (A("3", "piece"), "1", MET, A("3", "piece")),
     ],
 )
 def test_scale_and_convert(

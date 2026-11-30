@@ -9,7 +9,7 @@ from app.core.errors import PreconditionRequiredError, problem_responses
 from app.core.pagination import DEFAULT_LIMIT, MAX_LIMIT, Page
 from app.core.rate_limit import Limit, rate_limit
 from app.db.session import SessionDep
-from app.modules.recipes.domain.ingredient_parser import parse_ingredient_lines
+from app.modules.recipes.domain.ingredient_parser import parse_ingredient_sections
 from app.modules.recipes.domain.timer_parser import detect_timers
 from app.modules.recipes.domain.units import MeasurementSystem
 from app.modules.recipes.models import RecipeStatus
@@ -260,8 +260,9 @@ async def list_my_recipes(
     "/ingredients",
     operation_id="parse_ingredients",
     summary="Parse pasted ingredient lines",
-    description="One ingredient per line. Never fails: unrecognised lines come back with the "
-    "whole text as `name` and a low `confidence`.",
+    description="One ingredient per line. Header lines such as `לרוטב:` or `# Glaze` start a "
+    "section (returned in `section`). Never fails: unrecognised lines come back with the whole "
+    "text as `name` and a low `confidence`.",
     response_model=list[ParsedIngredient],
     responses=problem_responses(401, 422, 429),
     dependencies=[Depends(rate_limit(PARSE))],
@@ -269,6 +270,7 @@ async def list_my_recipes(
 async def parse_ingredients(body: ParseIngredientsIn, user: AuthUser) -> list[ParsedIngredient]:
     return [
         ParsedIngredient(
+            section=section.title,
             raw_text=p.raw_text,
             quantity=Quantity(min=p.quantity.min, max=p.quantity.max) if p.quantity else None,
             unit_code=p.unit_code,
@@ -277,8 +279,9 @@ async def parse_ingredients(body: ParseIngredientsIn, user: AuthUser) -> list[Pa
             optional=p.optional,
             confidence=p.confidence,
         )
-        for p in parse_ingredient_lines(body.text)[:200]
-    ]
+        for section in parse_ingredient_sections(body.text)
+        for p in section.items
+    ][:200]
 
 
 @parse_router.post(

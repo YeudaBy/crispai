@@ -20,7 +20,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 - On sign-up, the user picks a handle. One is suggested from their name. Handles are unique and case-insensitive.
 - Until the email is verified, the user can create drafts but cannot publish or comment.
 - A profile shows the avatar, display name, handle, bio, links, counts (recipes, followers, following), and tabs: *Recipes*, *Cooked*, *Collections* (public ones only).
-- Settings: language (en/he), measurement system, cooking-mode defaults, notification preferences, connected logins, active sessions (with "sign out everywhere"), export data, delete account.
+- Settings: measurement system (metric/imperial: it decides how every recipe's units are shown), cooking-mode defaults, notification preferences, connected logins, active sessions (with "sign out everywhere"), export data, delete account.
 
 **AC**
 - Deleting an account soft-deletes it immediately. The user's content stops being visible and personal data is purged after 30 days. Recipes that others forked keep the attribution "deleted user".
@@ -64,7 +64,8 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 - Layout: hero image, title, author (with a follow button), stats, actions (like, save, share, fork, print, **Start cooking**).
 - The meta row shows times, servings, difficulty and dietary badges.
 - **Servings scaler:** ± buttons or direct entry. All quantities update. Quantities are shown as fractions where natural ("1½ cups"). Each unit has its own rounding rules.
-- **Unit toggle:** metric/imperial. It defaults to the user's preference.
+- **Units** follow the reader's settings (metric/imperial). There is no toggle on the page. Anonymous readers see the recipe as written. Amounts already in the reader's system are never altered.
+- **Sections:** ingredients and steps can be grouped under titles ("לרוטב", "לזיגוג"). Pasting a header line such as `לרוטב:` or `# Glaze` starts a new section.
 - **Ingredient checklist:** tick ingredients off. The ticks are kept on the device for the recipe.
 - Steps are numbered. Timer chips can be tapped to start a timer without entering cooking mode.
 - Comments, ratings and cooked posts appear below the recipe.
@@ -77,7 +78,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 
 ### Entering and leaving
 - The **Start cooking** button appears on the viewer, the feed card's quick actions, and the offline library.
-- Entering cooking mode requests fullscreen (web) or immersive mode (mobile), **acquires a screen wake lock**, applies the cooking theme, and keeps the servings and unit system currently selected in the viewer.
+- Entering cooking mode requests fullscreen (web) or immersive mode (mobile), **acquires a screen wake lock**, applies the cooking theme, and keeps the servings currently selected in the viewer.
 - Before step 1 there is an optional "Mise en place" screen: the full ingredient checklist plus equipment.
 - To leave, use the ✕ button (it asks for confirmation if timers are running) or Esc. Leaving releases the wake lock and saves the session.
 
@@ -165,7 +166,7 @@ Separate app at `admin.<domain>`, staff only, MFA required.
 | Recipes | Search and filter by status, moderation state or author. Read-only preview. Hide, restore, feature or unfeature, and view revisions |
 | Comments and cooked posts | Listing with filters. Hide, restore, delete |
 | Moderation queue | Open reports sorted by age and severity. Claim, resolve (action plus note) or dismiss. Duplicate reports are grouped by target. Shows how long each report has been waiting against its SLA |
-| Taxonomy | CRUD for categories, cuisines, units, dietary flags, the ingredient catalog and equipment. Tags can be merged, renamed or blocked. Translations are edited side by side (en/he) |
+| Taxonomy | CRUD for categories, cuisines, units, dietary flags, the ingredient catalog and equipment. Tags can be merged, renamed or blocked. Names are edited in Hebrew |
 | Feature flags | Toggle, rollout percentage, targeting rules |
 | Announcements | Create or schedule in-app banners |
 | Audit log | Filter by actor, action, target or date. Shows before and after diffs. Exportable as CSV |
@@ -179,4 +180,4 @@ Separate app at `admin.<domain>`, staff only, MFA required.
 - **Empty states:** every list has a helpful empty state with a call to action.
 - **Errors:** error messages are written for people. Show a retry button. Never show raw error codes.
 - **Motion:** subtle, and respects `prefers-reduced-motion`.
-- **i18n:** en and he. Dates and numbers are formatted per locale. Fractions are displayed per locale.
+- **Language:** the UI is Hebrew-only (RTL) for now; there is no language switch. Every recipe has a `language` chosen by its author, and its content is shown in that language and direction. Recipes are not translated (a later idea: authors adding their own translation).

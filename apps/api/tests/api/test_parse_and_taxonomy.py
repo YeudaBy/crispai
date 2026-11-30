@@ -67,3 +67,16 @@ async def test_tag_autocomplete(client: AsyncClient) -> None:
     tags = (await client.get("/v1/tags", params={"q": "BRE"})).json()
     assert {t["slug"] for t in tags} == {"breakfast", "bread"}
     assert (await client.get("/v1/tags", params={"q": "zzz"})).json() == []
+
+
+async def test_parse_ingredients_with_sections(client: AsyncClient) -> None:
+    token = (await register(client))["access_token"]
+    response = await client.post(
+        "/v1/parse/ingredients",
+        json={"text": "200 גרם קמח\nלציפוי:\n100 גרם שוקולד מריר"},
+        headers=bearer(token),
+    )
+    assert [(p["section"], p["name"]) for p in response.json()] == [
+        (None, "קמח"),
+        ("לציפוי", "שוקולד מריר"),
+    ]

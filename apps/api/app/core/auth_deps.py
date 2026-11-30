@@ -17,6 +17,7 @@ from app.core.clock import now
 from app.core.errors import ForbiddenError, UnauthorizedError
 from app.core.security.tokens import InvalidTokenError, TokenSigner
 from app.db.session import SessionDep
+from app.modules.recipes.domain.units import MeasurementSystem
 from app.modules.users.models import Role, User, UserStatus
 
 _bearer = HTTPBearer(auto_error=False, description="Access token from /v1/auth/login")
@@ -30,6 +31,7 @@ class CurrentUser:
     session_id: uuid.UUID
     amr: tuple[str, ...]
     locale: str
+    measurement_system: MeasurementSystem = MeasurementSystem.METRIC
 
     @property
     def is_staff(self) -> bool:
@@ -83,6 +85,7 @@ async def _resolve(
         session_id=claims.session_id,
         amr=claims.amr,
         locale=user.locale,
+        measurement_system=user.measurement_system,
     )
 
 

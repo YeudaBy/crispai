@@ -1982,7 +1982,7 @@
           "parsing"
         ],
         "summary": "Parse pasted ingredient lines",
-        "description": "One ingredient per line. Never fails: unrecognised lines come back with the whole text as `name` and a low `confidence`.",
+        "description": "One ingredient per line. Header lines such as `לרוטב:` or `# Glaze` start a section (returned in `section`). Never fails: unrecognised lines come back with the whole text as `name` and a low `confidence`.",
         "operationId": "parse_ingredients",
         "requestBody": {
           "content": {
@@ -3879,6 +3879,18 @@
       },
       "ParsedIngredient": {
         "properties": {
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section",
+            "description": "Section title from a header line such as \"לרוטב:\" or \"# Glaze\"."
+          },
           "raw_text": {
             "type": "string",
             "title": "Raw Text"
