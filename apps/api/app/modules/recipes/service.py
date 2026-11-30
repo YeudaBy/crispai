@@ -10,13 +10,15 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import ARRAY, String, and_, cast, func, or_, select
+from sqlalchemy.dialects.postgresql import array as pg_array
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth_deps import CurrentUser
 from app.core.clock import now
 from app.core.config import Settings
 from app.core.errors import (
+    BadRequestError,
     FieldError,
     NotFoundError,
     PreconditionFailedError,
@@ -30,6 +32,7 @@ from app.modules.recipes.domain.quantities import format_number
 from app.modules.recipes.domain.scaling import scale_factor
 from app.modules.recipes.domain.units import UNITS_BY_CODE, MeasurementSystem
 from app.modules.recipes.models import (
+    Difficulty,
     IngredientSection,
     ModerationState,
     Recipe,
@@ -42,6 +45,7 @@ from app.modules.recipes.models import (
     StepSection,
     StepTimer,
     Visibility,
+    recipe_categories,
 )
 from app.modules.recipes.schemas import (
     RecipeDocument,
@@ -50,6 +54,7 @@ from app.modules.recipes.schemas import (
     RecipeSummary,
     Revision,
     RevisionDetail,
+    ViewerState,
 )
 from app.modules.recipes.serializers import RenderContext, to_document, to_summary_out
 from app.modules.taxonomy.models import Category, Cuisine, DietaryFlag, Tag
@@ -70,6 +75,20 @@ def slugify(title: str) -> str:
 
 def tag_slug(text: str) -> str:
     return re.sub(r"\s+", "-", text.strip().casefold())[:30]
+
+
+def search_text(data: RecipeIn) -> str:
+    """The text that `GET /recipes?q=` matches: title, description, tags, ingredient names."""
+    parts = [data.title, data.description or "", *data.tags]
+    parts += [i.name for s in data.ingredient_sections for i in s.items]
+    return normalize_search(" ".join(parts))
+
+
+def normalize_search(text: str) -> str:
+    text = unicodedata.normalize("NFKC", text).casefold()
+    # Drop Hebrew niqqud and other combining marks so "עגבנייה" matches with or without them.
+    text = "".join(c for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c))
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def parse_if_match(value: str | None) -> int | None:
@@ -99,6 +118,91 @@ def _public_listing_filter() -> Any:
         Recipe.visibility == Visibility.PUBLIC,
         Recipe.moderation_state == ModerationState.OK,
         Recipe.deleted_at.is_(None),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class SearchQuery:
+    text: str | None = None
+    category: str | None = None
+    cuisine: str | None = None
+    diet: list[str] = field(default_factory=list)
+    difficulty: Difficulty | None = None
+    max_minutes: int | None = None
+    sort: str = "popular"  # "popular" | "new" | "trending"
+    author_ids: list[uuid.UUID] | None = None
+    cursor: str | None = None
+    limit: int = 20
+
+
+def fork_input(doc: RecipeDocument) -> RecipeIn:
+    """A new private draft with the same content (ids become temporary ids)."""
+
+    def tmp(value: uuid.UUID) -> str:
+        return f"tmp_{value.hex}"
+
+    return RecipeIn.model_validate(
+        {
+            "title": doc.title[:120],
+            "description": doc.description,
+            "language": doc.language if doc.language in ("en", "he") else "he",
+            "cover_media_id": None,
+            "servings": {"amount": doc.servings.amount, "unit": doc.servings.unit},
+            "times": {
+                "prep_minutes": doc.times.prep_minutes,
+                "cook_minutes": doc.times.cook_minutes,
+                "rest_minutes": doc.times.rest_minutes,
+            },
+            "difficulty": doc.difficulty,
+            "cuisine_id": doc.cuisine.id if doc.cuisine else None,
+            "category_ids": [c.id for c in doc.categories],
+            "tags": doc.tags,
+            "dietary_flags": doc.dietary_flags,
+            "ingredient_sections": [
+                {
+                    "title": sec.title,
+                    "items": [
+                        {
+                            "id": tmp(i.id),
+                            "quantity": {"min": i.quantity.min, "max": i.quantity.max}
+                            if i.quantity
+                            else None,
+                            "unit_code": i.unit.code if i.unit else None,
+                            "unit_text": i.unit_text,
+                            "name": i.name,
+                            "note": i.note,
+                            "optional": i.optional,
+                            "raw_text": i.raw_text,
+                            "ingredient_id": i.ingredient_id,
+                        }
+                        for i in sec.items
+                    ],
+                }
+                for sec in doc.ingredient_sections
+            ],
+            "step_sections": [
+                {
+                    "title": sec.title,
+                    "steps": [
+                        {
+                            "text": st.text,
+                            "temperature_c": st.temperature_c,
+                            "timers": [
+                                {"label": t.label, "duration_seconds": t.duration_seconds}
+                                for t in st.timers
+                            ],
+                            "ingredient_ids": [tmp(i) for i in st.ingredient_ids],
+                        }
+                        for st in sec.steps
+                    ],
+                }
+                for sec in doc.step_sections
+            ],
+            "equipment": [{"name": e.name, "equipment_id": e.equipment_id} for e in doc.equipment],
+            "tips": doc.tips,
+            "source": {"type": "other", "name": doc.author.display_name},
+            "visibility": "private",
+        }
     )
 
 
@@ -159,6 +263,7 @@ class _Builder:
             RecipeEquipment(name=e.name, equipment_id=e.equipment_id, position=i)
             for i, e in enumerate(data.equipment)
         ]
+        r.search_text = search_text(data)
 
     async def _apply_taxonomy(self, data: RecipeIn) -> None:
         r = self.recipe
@@ -492,8 +597,182 @@ class RecipeService:
         # Units follow the viewer's settings unless the request asks for a system explicitly.
         if system is None and viewer is not None:
             system = viewer.measurement_system
+        if viewer is not None and viewer.id != recipe.author_id:
+            from app.modules.social.service import is_blocked_between
+
+            if await is_blocked_between(self.session, viewer.id, recipe.author_id):
+                raise NotFoundError("Recipe not found.")
         ctx = await self._ctx(recipe, viewer, servings=servings, system=system)
-        return to_document(recipe, await self._author(recipe), ctx)
+        document = to_document(recipe, await self._author(recipe), ctx)
+        return document.model_copy(
+            update={"viewer": await self._viewer_state(recipe, viewer, ctx.can_edit)}
+        )
+
+    async def _viewer_state(
+        self, recipe: Recipe, viewer: CurrentUser | None, can_edit: bool
+    ) -> ViewerState:
+        from app.modules.social.service import viewer_state
+
+        return await viewer_state(self.session, viewer, recipe, can_edit)
+
+    # ── Discovery (PLAN 2.5, 3.6) ──────────────────────────────────────────
+
+    async def search(self, viewer: CurrentUser | None, q: SearchQuery) -> Page[RecipeSummary]:
+        query = select(Recipe).where(_public_listing_filter())
+        query = await self._hide_blocked(query, viewer)
+        for term in normalize_search(q.text or "").split()[:8]:
+            query = query.where(Recipe.search_text.contains(term, autoescape=True))
+        if q.category:
+            query = query.where(
+                Recipe.id.in_(
+                    select(recipe_categories.c.recipe_id)
+                    .join(Category, Category.id == recipe_categories.c.category_id)
+                    .where(Category.slug == q.category)
+                )
+            )
+        if q.cuisine:
+            query = query.where(
+                Recipe.cuisine_id.in_(select(Cuisine.id).where(Cuisine.slug == q.cuisine))
+            )
+        if q.diet:
+            wanted = cast(pg_array(q.diet), ARRAY(String(32)))
+            query = query.where(Recipe.dietary_flags.op("@>")(wanted))
+        if q.difficulty:
+            query = query.where(Recipe.difficulty == q.difficulty)
+        if q.max_minutes:
+            total = (
+                func.coalesce(Recipe.prep_minutes, 0)
+                + func.coalesce(Recipe.cook_minutes, 0)
+                + func.coalesce(Recipe.rest_minutes, 0)
+            )
+            query = query.where(total > 0, total <= q.max_minutes)
+        if q.author_ids is not None:
+            query = query.where(Recipe.author_id.in_(q.author_ids))
+        if q.sort == "new":
+            return await self._keyset_page(query, viewer, q.cursor, q.limit)
+        if q.sort == "trending":
+            age_hours = func.extract("epoch", func.now() - Recipe.published_at) / 3600
+            score = (
+                Recipe.like_count
+                + 2 * Recipe.save_count
+                + 3 * Recipe.cooked_count
+                + Recipe.comment_count
+                + 1
+            ) / func.power(age_hours + 2, 1.5)
+            order: list[Any] = [score.desc(), Recipe.id.desc()]
+        else:  # popular
+            order = [
+                Recipe.is_featured.desc(),
+                (Recipe.like_count + 2 * Recipe.save_count + 3 * Recipe.cooked_count).desc(),
+                Recipe.published_at.desc(),
+                Recipe.id.desc(),
+            ]
+        offset = int(decode_cursor(q.cursor).get("offset", 0)) if q.cursor else 0
+        rows = list(
+            (
+                await self.session.execute(query.order_by(*order).offset(offset).limit(q.limit + 1))
+            ).scalars()
+        )
+        return await self._page(rows, q.limit, viewer, lambda _r: {"offset": offset + q.limit})
+
+    async def feed_following(
+        self, viewer: CurrentUser, *, cursor: str | None, limit: int
+    ) -> Page[RecipeSummary]:
+        from app.modules.social.models import Follow
+
+        followed = select(Follow.followee_id).where(Follow.follower_id == viewer.id)
+        query = select(Recipe).where(_public_listing_filter(), Recipe.author_id.in_(followed))
+        return await self._keyset_page(query, viewer, cursor, limit)
+
+    async def by_ids(
+        self, viewer: CurrentUser | None, ids: list[uuid.UUID], next_cursor: str | None
+    ) -> Page[RecipeSummary]:
+        """Summaries for ids in the given order, skipping recipes the viewer cannot see."""
+        rows = {
+            r.id: r
+            for r in (
+                await self.session.execute(
+                    select(Recipe).where(Recipe.id.in_(ids), Recipe.deleted_at.is_(None))
+                )
+            ).scalars()
+        }
+        visible = [rows[i] for i in ids if i in rows and can_view(rows[i], viewer)]
+        page = await self._page(visible, len(visible) or 1, viewer, lambda _r: {})
+        return Page[RecipeSummary](items=page.items, next_cursor=next_cursor)
+
+    async def _hide_blocked(self, query: Any, viewer: CurrentUser | None) -> Any:
+        if viewer is None:
+            return query
+        from app.modules.social.service import blocked_ids
+
+        hidden = await blocked_ids(self.session, viewer.id)
+        return query.where(Recipe.author_id.not_in(hidden)) if hidden else query
+
+    async def _keyset_page(
+        self, query: Any, viewer: CurrentUser | None, cursor: str | None, limit: int
+    ) -> Page[RecipeSummary]:
+        query = await self._hide_blocked(query, viewer)
+        if cursor:
+            c = decode_cursor(cursor)
+            try:
+                at, rid = datetime.fromisoformat(c["at"]), uuid.UUID(str(c["id"]))
+            except (KeyError, ValueError) as exc:
+                raise BadRequestError("Invalid cursor.", code="invalid_cursor") from exc
+            query = query.where(
+                or_(Recipe.published_at < at, and_(Recipe.published_at == at, Recipe.id < rid))
+            )
+        rows = list(
+            (
+                await self.session.execute(
+                    query.order_by(Recipe.published_at.desc(), Recipe.id.desc()).limit(limit + 1)
+                )
+            ).scalars()
+        )
+        return await self._page(rows, limit, viewer, lambda r: {"at": r.published_at, "id": r.id})
+
+    # ── Fork (PLAN 3.5) ────────────────────────────────────────────────────
+
+    async def fork(self, viewer: CurrentUser, recipe_id: uuid.UUID) -> RecipeSaveResult:
+        source = await repository.load_aggregate(self.session, recipe_id)
+        if (
+            source is None
+            or not can_view(source, viewer)
+            or source.status is not RecipeStatus.PUBLISHED
+        ):
+            raise NotFoundError("Recipe not found.")
+        await self.session.commit()
+        document = await self.get(viewer, recipe_id)
+        await self.session.commit()
+        data = fork_input(document)
+        result = await self.create(viewer, data)
+        async with self.session.begin():
+            revision_id = await self.session.scalar(
+                select(RecipeRevision.id)
+                .where(RecipeRevision.recipe_id == recipe_id)
+                .order_by(RecipeRevision.revision_number.desc())
+                .limit(1)
+            )
+            forked = await self.session.get(Recipe, result.id)
+            original = await self.session.get(Recipe, recipe_id, with_for_update=True)
+            if forked is None or original is None:  # pragma: no cover - just created/loaded
+                raise NotFoundError("Recipe not found.")
+            forked.forked_from_id = recipe_id
+            forked.forked_from_revision_id = revision_id
+            original.fork_count += 1
+            if original.author_id != viewer.id:
+                from app.modules.social.models import Notification, NotificationType
+
+                self.session.add(
+                    Notification(
+                        user_id=original.author_id,
+                        type=NotificationType.FORK,
+                        actor_id=viewer.id,
+                        entity_type="recipe",
+                        entity_id=forked.id,
+                        data={"recipe_id": str(original.id), "recipe_title": original.title},
+                    )
+                )
+        return result.model_copy(update={"forked_from_id": recipe_id})
 
     async def list_by_author(
         self, viewer: CurrentUser | None, handle: str, *, cursor: str | None, limit: int
