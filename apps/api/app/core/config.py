@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     redis_url: RedisDsn = RedisDsn("redis://localhost:6379/0")
 
     web_base_url: str = "http://localhost:3000"
+    media_public_base_url: str = "http://localhost:8000/media"
     cors_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:3000", "http://localhost:3001"]
     )

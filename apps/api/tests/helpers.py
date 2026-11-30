@@ -2,6 +2,7 @@ import re
 from typing import Any
 
 from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.emails.sender import MemoryEmailSender
 
@@ -34,3 +35,18 @@ def token_from_last_email(sender: MemoryEmailSender) -> str:
     match = re.search(r"token=([\w-]+)", sender.outbox[-1].text)
     assert match, sender.outbox[-1].text
     return match.group(1)
+
+
+async def verified_session(client: AsyncClient, db: AsyncSession, **kwargs: Any) -> dict[str, Any]:
+    """Register and mark the email verified (as if the link was clicked)."""
+    from sqlalchemy import update
+
+    from app.core.clock import now
+    from app.modules.users.models import User
+
+    session = await register(client, **kwargs)
+    await db.execute(
+        update(User).where(User.id == session["user"]["id"]).values(email_verified_at=now())
+    )
+    await db.flush()
+    return session

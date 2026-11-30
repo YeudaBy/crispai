@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import (
     ARRAY,
@@ -28,6 +28,9 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, SoftDeleteMixin, TimestampMixin, UUIDPrimaryKeyMixin, str_enum
+
+if TYPE_CHECKING:
+    from app.modules.taxonomy.models import Category, Tag
 
 
 class Visibility(StrEnum):
@@ -173,6 +176,8 @@ class Recipe(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
     gallery: Mapped[list["RecipeMedia"]] = relationship(
         order_by="RecipeMedia.position", cascade="all, delete-orphan", lazy="raise"
     )
+    categories: Mapped[list["Category"]] = relationship(secondary=recipe_categories, lazy="raise")
+    tags: Mapped[list["Tag"]] = relationship(secondary=recipe_tags, lazy="raise")
 
 
 class IngredientSection(UUIDPrimaryKeyMixin, Base):

@@ -48,7 +48,7 @@ ignore = [
 allowed-confusables = ["–", "ו"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106", "N817", "ERA001"]
+"tests/**" = ["S101", "S105", "S106", "N817", "ERA001", "E501"]  # long literal tables
 "migrations/**" = ["ERA"]
 
 [tool.ruff.lint.isort]

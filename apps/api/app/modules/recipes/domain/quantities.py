@@ -76,7 +76,14 @@ def fraction_to_decimal(value: Fraction, places: int = 3) -> Decimal:
     result = (Decimal(value.numerator) / Decimal(value.denominator)).quantize(
         quantum, rounding=ROUND_HALF_UP
     )
-    return result.normalize() if result == result.to_integral() else result
+    return clean_decimal(result)
+
+
+def clean_decimal(value: Decimal) -> Decimal:
+    """Drop trailing zeros without switching to exponent form (800, not 8E+2; 1.5, not 1.500)."""
+    if value == value.to_integral():
+        return value.quantize(Decimal(1))
+    return value.normalize()
 
 
 def parse_quantity(text: str) -> Quantity | None:

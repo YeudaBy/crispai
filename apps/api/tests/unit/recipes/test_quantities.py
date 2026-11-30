@@ -59,3 +59,19 @@ def test_format_number(value: D, fractions: bool, expected: str) -> None:
 
 def test_format_range() -> None:
     assert format_quantity(Quantity(D(2), D(3))) == "2–3"
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (D("800"), "800"),
+        (D("800.000"), "800"),
+        (D("1600"), "1600"),
+        (D("1.500"), "1.5"),
+        (D("0.250"), "0.25"),
+    ],
+)
+def test_clean_decimal_never_uses_exponent_form(value: D, expected: str) -> None:
+    from app.modules.recipes.domain.quantities import clean_decimal
+
+    assert str(clean_decimal(value)) == expected

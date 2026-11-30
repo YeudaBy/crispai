@@ -24,6 +24,9 @@ from app.modules.auth.oauth import build_verifiers
 from app.modules.auth.router import me_router as auth_me_router
 from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
+from app.modules.recipes.router import parse_router, user_recipes_router
+from app.modules.recipes.router import router as recipes_router
+from app.modules.taxonomy.router import router as taxonomy_router
 from app.modules.users.router import me_router, users_router
 
 API_PREFIX = "/v1"
@@ -38,6 +41,10 @@ def _build_v1_router() -> APIRouter:
     v1.include_router(me_router)
     v1.include_router(auth_me_router)
     v1.include_router(users_router)
+    v1.include_router(user_recipes_router)
+    v1.include_router(recipes_router)
+    v1.include_router(parse_router)
+    v1.include_router(taxonomy_router)
     return v1
 
 

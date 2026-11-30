@@ -12,7 +12,7 @@ Rules:
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 
-from app.modules.recipes.domain.quantities import Quantity
+from app.modules.recipes.domain.quantities import Quantity, clean_decimal
 from app.modules.recipes.domain.units import (
     UNITS_BY_CODE,
     Dimension,
@@ -132,7 +132,7 @@ def _round_value(value: Decimal, unit: Unit | None) -> Decimal:
     rounded = (value / step).quantize(Decimal(1), rounding=ROUND_HALF_UP) * step
     if rounded == 0 and value > 0:
         rounded = step  # never round a real amount down to nothing
-    return rounded.normalize() if rounded == rounded.to_integral() else rounded
+    return clean_decimal(rounded)
 
 
 def _round_quantity(quantity: Quantity, unit: Unit | None) -> Quantity:
