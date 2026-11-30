@@ -1,0 +1,49 @@
+# Operations
+
+## Deployables
+| Unit | Artifact | Scaling |
+|---|---|---|
+| `api` | Docker image `crispai-api` (uvicorn, run by gunicorn with uvicorn workers or `uvicorn --workers`) | Horizontal, stateless |
+| `worker` | The same image, started with the `worker` command | Horizontal, one pool per queue |
+| `beat` | The same image, started with the `beat` command | **Exactly one** replica |
+| `web` | Next.js standalone image (or Vercel) | Horizontal / edge |
+| `admin` | Next.js image | 1–2 replicas, restricted ingress |
+| `mobile` | IPA / AAB through fastlane | Store tracks |
+
+Database migrations run as a **separate release job** (`alembic upgrade head`) before new API pods receive traffic. Because migrations are backward compatible, old pods keep working while the upgrade runs.
+
+## CI/CD pipeline
+1. **PR:** lint, typecheck, unit and integration tests, OpenAPI drift check, build, security scans, and a preview deploy (web).
+2. **Merge to `main`:** build images (tagged with the git SHA), push them to the registry, run migrations on staging, deploy to staging, run smoke tests.
+3. **Release tag:** promote the same images to production (no rebuild), run migrations, deploy gradually, run smoke tests, roll back automatically if error rates rise.
+4. **Mobile:** a tag `mobile-vX.Y.Z` triggers fastlane to upload to TestFlight and the Play internal track. Promotion to production is manual.
+
+## Observability
+- **Logs:** structured JSON to stdout, collected by the platform. Fields: `ts`, `level`, `event`, `request_id`, `trace_id`, `user_id` (hashed), `route`, `status`, `duration_ms`.
+- **Traces:** OpenTelemetry SDK with automatic instrumentation for FastAPI, SQLAlchemy, httpx, Celery and Redis, exported over OTLP.
+- **Metrics:** Prometheus `/metrics` (internal): RED metrics per route, DB pool usage, queue depth, task latency and failures, plus business counters (signups, recipes published, cooking sessions started and completed).
+- **Errors:** Sentry in all apps, with release tracking and source maps or dSYMs uploaded from CI. PII scrubbing is on.
+
+## SLOs and alerts
+| SLO | Target | Alert |
+|---|---|---|
+| API availability (non-5xx, excluding 429) | 99.9 % / 30 days | Burn rate 14× over 1 h, or 6× over 6 h |
+| API latency, p95 reads | < 200 ms | Above for 15 min |
+| Job latency (`default` queue, enqueue to start) | p95 < 30 s | Above for 10 min |
+| Image processing | 99 % within 60 s | Failure rate > 2 % |
+
+**Error budget policy:** if the budget is spent, feature deploys freeze until reliability work brings it back.
+
+## Backups and disaster recovery
+- Managed Postgres with **PITR (14 days)** plus daily logical dumps to separate storage (encrypted, 30-day retention).
+- Object storage uses versioning, with lifecycle rules for `pending` uploads (deleted after 24 h).
+- **RPO** ≤ 5 min, **RTO** ≤ 2 h.
+- A restore drill runs every quarter. The results are recorded in `docs/runbooks/restore-drill-log.md`.
+
+## Runbooks (to be written in phase 6, in `docs/runbooks/`)
+- `deploy-and-rollback.md`
+- `db-restore.md`
+- `rotate-secrets.md` (JWT keys, OAuth secrets, DB password)
+- `incident-response.md` (severity levels, communication, postmortem template)
+- `moderation-escalation.md` (illegal content, legal requests)
+- `queue-backlog.md`

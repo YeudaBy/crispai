@@ -1,0 +1,35 @@
+name: Bug report
+description: Something isn't working as expected
+labels: ["type: bug", "status: triage"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options: [api, web, admin, mobile (iOS), mobile (Android), infra, docs]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open recipe…\n2. Tap Start cooking…\n3. …"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "e.g. staging, Chrome 131 / iPhone 15 iOS 18, app 1.2.0 (45), locale he"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots / request_id
+      render: shell

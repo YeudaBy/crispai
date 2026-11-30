@@ -1,0 +1,10 @@
+# Default owner
+*                         @YeudaBy
+
+# Security-sensitive areas always need owner review
+/apps/api/app/core/       @YeudaBy
+/apps/api/app/modules/auth/ @YeudaBy
+/apps/api/migrations/     @YeudaBy
+/infra/                   @YeudaBy
+/.github/                 @YeudaBy
+/docs/security.md         @YeudaBy
