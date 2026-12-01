@@ -354,7 +354,7 @@ Also done: cross-device `cooking-sessions` API (`GET/PUT/DELETE /cooking-session
 | 4.6 | Social: follow, like, save, comment, cooked posts with camera | Pending |
 | 4.7 | Push notifications (FCM/APNs), deep links and universal links | Pending |
 | 4.8 | Crash reporting, analytics consent, accessibility pass (TalkBack/VoiceOver, dynamic type) | Pending |
-| 4.9 | Release pipeline: fastlane, TestFlight and Play internal testing | Pending |
+| 4.9 | Release pipeline: fastlane, TestFlight and Play internal testing | 🟡 Android: manual `mobile-release.yml` workflow (signed AAB → Play track, [docs/release-android.md](docs/release-android.md)). iOS/TestFlight pending |
 
 **Exit:** the app is in TestFlight and Play internal testing with feature parity for the MVP.
 

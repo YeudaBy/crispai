@@ -1,0 +1,128 @@
+name: Mobile release (Android)
+
+# Runs only when started by hand: Actions → "Mobile release (Android)" → Run workflow.
+# Setup (secrets, first manual upload): docs/release-android.md
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Google Play track to release to
+        type: choice
+        options: [internal, alpha, beta, production]
+        default: internal
+      status:
+        description: "completed = roll out now, draft = review and roll out in Play Console"
+        type: choice
+        options: [completed, draft]
+        default: completed
+      release_notes:
+        description: "What's new (Hebrew, max 500 chars). Optional."
+        type: string
+        required: false
+      upload:
+        description: Upload to Google Play (off = only build the .aab and attach it to the run)
+        type: boolean
+        default: true
+
+concurrency:
+  group: mobile-release-android
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: play-store
+    defaults: { run: { working-directory: apps/mobile } }
+    env:
+      API_BASE_URL: ${{ vars.MOBILE_API_BASE_URL }}
+      WEB_BASE_URL: ${{ vars.MOBILE_WEB_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check required secrets
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          UPLOAD: ${{ inputs.upload }}
+        run: |
+          missing=()
+          [ -n "$KEYSTORE" ] || missing+=(ANDROID_KEYSTORE_BASE64)
+          [ -n "$STORE_PASSWORD" ] || missing+=(ANDROID_KEYSTORE_PASSWORD)
+          [ -n "$KEY_ALIAS" ] || missing+=(ANDROID_KEY_ALIAS)
+          [ -n "$KEY_PASSWORD" ] || missing+=(ANDROID_KEY_PASSWORD)
+          if [ "$UPLOAD" = "true" ] && [ -z "$PLAY_JSON" ]; then missing+=(PLAY_SERVICE_ACCOUNT_JSON); fi
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Missing secrets: ${missing[*]}. See docs/release-android.md"
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version-file: apps/mobile/.fvmrc, cache: true }
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+      - name: Write signing config
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE" | base64 --decode > android/app/upload-keystore.jks
+          {
+            echo "storeFile=upload-keystore.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      # versionName comes from pubspec.yaml; versionCode is the run number, which only goes up.
+      - name: Build app bundle
+        run: |
+          args=(--release --build-number="$GITHUB_RUN_NUMBER")
+          [ -n "$API_BASE_URL" ] && args+=(--dart-define=API_BASE_URL="$API_BASE_URL")
+          [ -n "$WEB_BASE_URL" ] && args+=(--dart-define=WEB_BASE_URL="$WEB_BASE_URL")
+          flutter build appbundle "${args[@]}"
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/key.properties
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crispai-android-${{ github.run_number }}
+          path: apps/mobile/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Prepare release notes
+        if: inputs.upload && inputs.release_notes != ''
+        env:
+          NOTES: ${{ inputs.release_notes }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/whatsnew"
+          printf '%s' "$NOTES" > "$RUNNER_TEMP/whatsnew/whatsnew-iw-IL"
+
+      - name: Upload to Google Play
+        if: inputs.upload
+        # Pinned to the v1.1.5 commit.
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: app.crispai.crispai
+          releaseFiles: apps/mobile/build/app/outputs/bundle/release/app-release.aab
+          track: ${{ inputs.track }}
+          status: ${{ inputs.status }}
+          whatsNewDirectory: ${{ inputs.release_notes != '' && format('{0}/whatsnew', runner.temp) || '' }}
