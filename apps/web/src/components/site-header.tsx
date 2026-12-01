@@ -11,8 +11,10 @@ import {
   BellIcon,
   BookIcon,
   BookmarkIcon,
+  CartIcon,
   HomeIcon,
   LogoutIcon,
+  PantryIcon,
   PlusIcon,
   SearchIcon,
   SettingsIcon,
@@ -42,10 +44,12 @@ export async function SiteHeader() {
     : 0;
   const sections = [
     { href: "/search", label: t("nav.search"), icon: SearchIcon },
+    { href: "/pantry", label: t("nav.pantry"), icon: PantryIcon },
     ...(viewer
       ? [
           { href: "/kitchen", label: t("nav.kitchen"), icon: BookIcon },
           { href: "/saved", label: t("nav.saved"), icon: BookmarkIcon },
+          { href: "/shopping", label: t("nav.shopping"), icon: CartIcon },
         ]
       : []),
   ];

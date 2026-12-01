@@ -12,7 +12,14 @@ import { Dialog } from "@/features/social/dialog";
 import { browserApi } from "@/lib/api/browser";
 import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 
-import { buildRecipeIn, type EditorForm, stepsNeedingTimers, toForm } from "./model";
+import {
+  buildRecipeIn,
+  type EditorForm,
+  formatHoursMinutes,
+  stepsNeedingTimers,
+  timerMinutes,
+  toForm,
+} from "./model";
 import { ClockIcon } from "@/components/icons";
 
 type Taxonomy = {
@@ -343,6 +350,33 @@ export function RecipeEditor({
           onChange={(e) => update("steps", e.target.value)}
         />
         <TimerSummary doc={doc} />
+        {timerMinutes(doc) > 0 && (
+          <div className="flex flex-wrap items-center gap-3 rounded-xl bg-surface-2 p-3 text-sm">
+            <span>{t("estimatedTime", { time: formatHoursMinutes(timerMinutes(doc)) })}</span>
+            {String(timerMinutes(doc)) !== form.cook && (
+              <button
+                type="button"
+                onClick={() => update("cook", String(timerMinutes(doc)))}
+                className="min-h-11 rounded-full border border-line bg-surface px-4 font-semibold hover:border-accent"
+              >
+                {t("useEstimate")}
+              </button>
+            )}
+          </div>
+        )}
+      </Section>
+
+      <Section title={t("links")} hint={t("linksHint")}>
+        <textarea
+          aria-label={t("links")}
+          className={area}
+          rows={3}
+          dir="ltr"
+          inputMode="url"
+          placeholder="https://www.instagram.com/p/…"
+          value={form.links}
+          onChange={(e) => update("links", e.target.value)}
+        />
       </Section>
 
       <Section title={t("details")}>

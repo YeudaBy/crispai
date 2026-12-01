@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import { recipeFixture } from "@/test/fixtures";
 
-import { buildRecipeIn, isSectionHeader, splitSteps, stepsNeedingTimers, toForm } from "./model";
+import {
+  buildRecipeIn,
+  formatHoursMinutes,
+  isSectionHeader,
+  parseLinks,
+  splitSteps,
+  stepsNeedingTimers,
+  timerMinutes,
+  toForm,
+} from "./model";
 
 const parsedFrom = (lines: string[], section: string | null = null) =>
   lines.map((raw_text) => ({
@@ -122,5 +131,20 @@ describe("editor model", () => {
     expect(body.times?.prep_minutes).toBeNull();
     expect(body.tags).toEqual(["חורף", "מרק"]);
     expect(body.source?.url).toBeNull();
+  });
+
+  it("adds up step timers for the time estimate", () => {
+    // fixture: 600 s + 360 s
+    expect(timerMinutes(recipeFixture())).toBe(16);
+    expect(formatHoursMinutes(84)).toBe("1:24");
+    expect(formatHoursMinutes(25)).toBe("0:25");
+  });
+
+  it("keeps up to five distinct web links", () => {
+    expect(
+      parseLinks(
+        "https://youtu.be/abc\nnot a link\nhttps://youtu.be/abc  https://tiktok.com/@a/video/1",
+      ),
+    ).toEqual(["https://youtu.be/abc", "https://tiktok.com/@a/video/1"]);
   });
 });

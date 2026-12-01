@@ -41,6 +41,9 @@ import {
   IconSearch,
   IconSettings,
   IconShare,
+  IconShoppingCart,
+  IconShoppingCartPlus,
+  IconToolsKitchen2,
   IconSoup,
   IconStar,
   IconStarFilled,
@@ -92,6 +95,9 @@ export const RosetteCheckIcon = thin(IconRosetteDiscountCheck);
 export const SearchIcon = thin(IconSearch);
 export const SettingsIcon = thin(IconSettings);
 export const ShareIcon = thin(IconShare);
+export const CartIcon = thin(IconShoppingCart);
+export const CartPlusIcon = thin(IconShoppingCartPlus);
+export const PantryIcon = thin(IconToolsKitchen2);
 export const SoupIcon = thin(IconSoup);
 export const StarIcon = thin(IconStar);
 export const StarFilledIcon = thin(IconStarFilled);

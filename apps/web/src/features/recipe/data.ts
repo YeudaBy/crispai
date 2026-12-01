@@ -45,7 +45,8 @@ export const getRecipe = cache(
       try {
         return await load(anonymousApi());
       } catch (error) {
-        if (error instanceof ApiError && (error.status === 404 || error.status === 422)) return null;
+        if (error instanceof ApiError && (error.status === 404 || error.status === 422))
+          return null;
         throw error;
       }
     }

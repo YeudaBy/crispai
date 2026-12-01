@@ -1,0 +1,164 @@
+"use client";
+
+import { type Schemas, unwrap } from "@crispai/api-client";
+import Link from "next/link";
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+
+import { CloseIcon, PlusIcon } from "@/components/icons";
+import { browserApi } from "@/lib/api/browser";
+
+type Item = Schemas["ShoppingItemOut"];
+
+/** The shopping list, grouped by recipe; ticked items sink to the bottom of each group. */
+export function ShoppingList({ initial }: { initial: Item[] }) {
+  const t = useTranslations("shopping");
+  const [items, setItems] = useState(initial);
+  const [text, setText] = useState("");
+
+  async function toggle(item: Item) {
+    setItems((all) => all.map((i) => (i.id === item.id ? { ...i, checked: !i.checked } : i)));
+    try {
+      unwrap(
+        await browserApi.PATCH("/v1/shopping-list/items/{item_id}", {
+          params: { path: { item_id: item.id } },
+          body: { checked: !item.checked },
+        }),
+      );
+    } catch {
+      setItems((all) => all.map((i) => (i.id === item.id ? item : i)));
+    }
+  }
+
+  async function remove(item: Item) {
+    setItems((all) => all.filter((i) => i.id !== item.id));
+    await browserApi.DELETE("/v1/shopping-list/items/{item_id}", {
+      params: { path: { item_id: item.id } },
+    });
+  }
+
+  async function add(event: React.FormEvent) {
+    event.preventDefault();
+    const value = text.trim();
+    if (!value) return;
+    const added = unwrap(
+      await browserApi.POST("/v1/shopping-list/items", { body: { items: [{ text: value }] } }),
+    );
+    setItems((all) => [...all, ...added]);
+    setText("");
+  }
+
+  async function clear(checkedOnly: boolean) {
+    if (!checkedOnly && !window.confirm(t("clearAllConfirm"))) return;
+    await browserApi.DELETE("/v1/shopping-list", {
+      params: { query: { checked_only: checkedOnly } },
+    });
+    setItems((all) => (checkedOnly ? all.filter((i) => !i.checked) : []));
+  }
+
+  const groups = new Map<string, { title: string; recipeId: string | null; items: Item[] }>();
+  for (const item of items) {
+    const key = item.recipe_id ?? "";
+    const group = groups.get(key) ?? {
+      title: item.recipe_title ?? t("other"),
+      recipeId: item.recipe_id ?? null,
+      items: [],
+    };
+    group.items.push(item);
+    groups.set(key, group);
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <form onSubmit={add} className="flex gap-2">
+        <label htmlFor="shopping-new" className="sr-only">
+          {t("newItem")}
+        </label>
+        <input
+          id="shopping-new"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={300}
+          dir="auto"
+          placeholder={t("newItem")}
+          className="min-h-12 min-w-0 flex-1 rounded-full border border-line bg-surface px-4"
+        />
+        <button
+          type="submit"
+          className="inline-flex min-h-12 shrink-0 items-center gap-1 rounded-full bg-accent px-5 font-semibold text-accent-ink"
+        >
+          <PlusIcon /> {t("addItem")}
+        </button>
+      </form>
+
+      {items.length === 0 ? (
+        <p className="text-ink-muted">{t("empty")}</p>
+      ) : (
+        [...groups.values()].map((group) => (
+          <section key={group.recipeId ?? "other"} className="flex flex-col gap-1">
+            <h2 className="text-lg font-semibold">
+              {group.recipeId ? (
+                <Link href={`/r/${group.recipeId}`} className="hover:underline" dir="auto">
+                  {group.title}
+                </Link>
+              ) : (
+                group.title
+              )}
+            </h2>
+            <ul className="divide-y divide-line rounded-card border border-line bg-surface">
+              {[...group.items]
+                .sort((a, b) => Number(a.checked) - Number(b.checked))
+                .map((item) => (
+                  <li key={item.id} className="flex items-center gap-2 pe-1">
+                    <label className="flex min-h-12 flex-1 cursor-pointer items-center gap-3 px-4">
+                      <input
+                        type="checkbox"
+                        checked={item.checked}
+                        onChange={() => toggle(item)}
+                        className="size-5 shrink-0 accent-[var(--accent)]"
+                      />
+                      <span
+                        className={item.checked ? "text-ink-muted line-through" : ""}
+                        dir="auto"
+                      >
+                        {item.text}
+                      </span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => remove(item)}
+                      aria-label={`${t("remove")}: ${item.text}`}
+                      className="flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-2"
+                    >
+                      <CloseIcon size={18} />
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ))
+      )}
+
+      {items.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {items.some((i) => i.checked) && (
+            <button
+              type="button"
+              onClick={() => clear(true)}
+              className="min-h-11 rounded-full border border-line px-4 font-semibold"
+            >
+              {t("clearChecked")}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => clear(false)}
+            className="min-h-11 rounded-full px-4 font-semibold text-danger"
+          >
+            {t("clearAll")}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

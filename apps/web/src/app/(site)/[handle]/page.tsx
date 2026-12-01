@@ -8,9 +8,26 @@ import { RecipeCard, RecipeGrid } from "@/features/discover/recipe-card";
 import { FollowButton } from "@/features/social/follow-button";
 import { serverApi } from "@/lib/api/server";
 import { getViewer } from "@/lib/session/server";
-import { RosetteCheckIcon } from "@/components/icons";
+import {
+  FacebookIcon,
+  InstagramIcon,
+  RosetteCheckIcon,
+  TiktokIcon,
+  WebsiteIcon,
+  XBrandIcon,
+  YoutubeIcon,
+} from "@/components/icons";
 
 type Props = { params: Promise<{ handle: string }> };
+
+const SOCIAL_ICONS: Record<string, typeof WebsiteIcon> = {
+  instagram: InstagramIcon,
+  tiktok: TiktokIcon,
+  youtube: YoutubeIcon,
+  facebook: FacebookIcon,
+  x: XBrandIcon,
+  website: WebsiteIcon,
+};
 
 /** Public profile at `/@handle` (product-spec §1). */
 async function load(params: Props["params"]) {
@@ -102,6 +119,26 @@ export default async function ProfilePage({ params }: Props) {
           <p className="max-w-2xl whitespace-pre-line" dir="auto">
             {profile.bio}
           </p>
+        )}
+        {profile.links.length > 0 && (
+          <ul className="flex flex-wrap gap-2">
+            {profile.links.map((link) => {
+              const Icon = SOCIAL_ICONS[link.label] ?? WebsiteIcon;
+              return (
+                <li key={link.url}>
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow me"
+                    aria-label={`${link.label}: ${link.url}`}
+                    className="flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink hover:border-accent hover:text-accent"
+                  >
+                    <Icon />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         )}
         <p className="flex flex-wrap gap-4 text-ink-muted">
           <span>{ts("recipesCount", { count: profile.recipe_count })}</span>

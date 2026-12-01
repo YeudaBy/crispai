@@ -9,6 +9,7 @@ import { recipeJsonLd, serializeJsonLd } from "@/features/recipe/jsonld";
 import { MetaRow } from "@/features/recipe/meta-row";
 import { parseRecipeParam, recipePath } from "@/features/recipe/params";
 import { RecipeBody } from "@/features/recipe/recipe-body";
+import { RecipeLinks } from "@/features/recipe/recipe-links";
 import { Comments } from "@/features/social/comments";
 import { Cooked } from "@/features/social/cooked";
 import { RecipeActions } from "@/features/social/recipe-actions";
@@ -106,7 +107,8 @@ export default async function RecipePage({ params }: Props) {
           <p className="max-w-3xl text-pretty text-lg leading-relaxed">{recipe.description}</p>
         )}
       </header>
-      <RecipeBody initial={recipe} />
+      <RecipeBody initial={recipe} signedIn={signedIn} />
+      <RecipeLinks links={recipe.links ?? []} title={recipe.title} />
       {isPublished && (
         <div className="mt-12 flex flex-col gap-12 print:hidden">
           <Cooked recipeId={recipe.id} signedIn={signedIn} viewerId={viewer?.id ?? null} />

@@ -20,7 +20,9 @@
     "main": "ניווט ראשי",
     "menu": "תפריט",
     "closeMenu": "סגירת התפריט",
-    "home": "בית"
+    "home": "בית",
+    "shopping": "רשימת קניות",
+    "pantry": "מה יש לי"
   },
   "home": {
     "title": "מתכונים שבאמת מבשלים מהם",
@@ -68,7 +70,10 @@
     "checkedCount": "{checked} מתוך {total} מוכנים",
     "clearChecks": "ניקוי סימונים",
     "startTimer": "הפעלת טיימר ל-{duration}",
-    "source": "מקור"
+    "source": "מקור",
+    "watch": "צפייה",
+    "videos": "המתכון ברשתות",
+    "openOn": "פתיחה ב-{platform}"
   },
   "diet": {
     "vegetarian": "צמחוני",
@@ -189,7 +194,14 @@
     "saved": "נשמר.",
     "account": "חשבון",
     "emailLabel": "אימייל",
-    "signOutEverywhere": "התנתקות מכל המכשירים"
+    "signOutEverywhere": "התנתקות מכל המכשירים",
+    "social": "רשתות חברתיות",
+    "socialHint": "קישורים לפרופילים שלכם. יופיעו בעמוד הפרופיל.",
+    "instagram": "אינסטגרם",
+    "tiktok": "טיקטוק",
+    "youtube": "יוטיוב",
+    "facebook": "פייסבוק",
+    "website": "אתר"
   },
   "card": {
     "minutes": "{count} דק׳",
@@ -435,12 +447,47 @@
     "statusDraft": "טיוטה",
     "statusPublished": "פורסם",
     "statusArchived": "בארכיון",
-    "back": "חזרה"
+    "back": "חזרה",
+    "links": "פוסטים וסרטונים",
+    "linksHint": "קישור לסרטון ביוטיוב, טיקטוק או אינסטגרם, או לפוסט של המתכון. קישור בכל שורה (עד 5).",
+    "estimatedTime": "לפי הטיימרים בשלבים: {time}",
+    "useEstimate": "להשתמש כזמן בישול"
   },
   "profile": {
     "recipes": "מתכונים",
     "collections": "אוספים",
     "noCollections": "אין אוספים ציבוריים.",
     "editProfile": "עריכת פרופיל"
+  },
+  "shopping": {
+    "title": "רשימת קניות",
+    "add": "הוספה לרשימת הקניות",
+    "addOne": "הוספת {item} לרשימת הקניות",
+    "addMissing": "הוספת מה שחסר לרשימה",
+    "added": "נוסף לרשימת הקניות",
+    "addedMany": "{count, plural, one {פריט אחד נוסף} other {# פריטים נוספו}} לרשימת הקניות",
+    "alreadyThere": "כבר ברשימה",
+    "empty": "הרשימה ריקה. מוסיפים מצרכים מתוך מתכון.",
+    "newItem": "מה עוד צריך לקנות?",
+    "addItem": "הוספה",
+    "clearChecked": "הסרת מה שנקנה",
+    "clearAll": "ניקוי הרשימה",
+    "clearAllConfirm": "לנקות את כל רשימת הקניות?",
+    "remove": "הסרה",
+    "forRecipe": "עבור {title}",
+    "other": "שונות",
+    "view": "לרשימת הקניות",
+    "signIn": "צריך להתחבר כדי לשמור רשימת קניות"
+  },
+  "pantry": {
+    "title": "מה אפשר לבשל ממה שיש לי?",
+    "hint": "כתבו את המצרכים שיש לכם, מופרדים בפסיקים.",
+    "placeholder": "עגבניות, פסטה, אורז",
+    "submit": "מה אפשר להכין?",
+    "results": "מתכונים שמתאימים",
+    "none": "לא מצאנו מתכון עם המצרכים האלה. נסו מצרכים בסיסיים יותר.",
+    "uses": "משתמש ב: {items}",
+    "missingNone": "יש לכם הכול",
+    "missing": "{count, plural, one {חסר מצרך אחד} other {חסרים # מצרכים}}"
   }
 }

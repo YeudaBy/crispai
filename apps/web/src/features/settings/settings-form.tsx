@@ -8,6 +8,7 @@ import { FormAlert, SubmitButton, TextField } from "@/components/form";
 import { IDLE } from "@/features/auth/form-state";
 
 import { saveSettings } from "./actions";
+import { linkFor, NETWORKS } from "./social";
 
 export function SettingsForm({ me }: { me: Me }) {
   const t = useTranslations("settings");
@@ -43,6 +44,24 @@ export function SettingsForm({ me }: { me: Me }) {
               className="size-5 accent-[var(--accent)]"
             />
             {t(system)}
+          </label>
+        ))}
+      </fieldset>
+      <fieldset className="flex flex-col gap-3">
+        <legend className="font-semibold">{t("social")}</legend>
+        <p className="text-sm text-ink-muted">{t("socialHint")}</p>
+        {NETWORKS.map((network) => (
+          <label key={network} className="flex flex-col gap-1 text-sm font-semibold">
+            {t(network)}
+            <input
+              name={`link_${network}`}
+              defaultValue={linkFor(me.links, network)}
+              dir="ltr"
+              inputMode="url"
+              autoComplete="off"
+              placeholder={network === "website" ? "https://" : "@"}
+              className="min-h-12 rounded-xl border border-line bg-surface px-4 text-base font-normal"
+            />
           </label>
         ))}
       </fieldset>

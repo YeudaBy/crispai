@@ -14,13 +14,22 @@ import { cleanNumber, humanDuration } from "./format";
 import { recipePath } from "./params";
 import { ServingsControl } from "./servings-control";
 import { useScaledRecipe } from "./use-scaled-recipe";
-import { ChefHatIcon, ClockIcon, TemperatureIcon } from "@/components/icons";
+import { CartPlusIcon, ChefHatIcon, ClockIcon, TemperatureIcon } from "@/components/icons";
+import { useAddToShoppingList } from "@/features/shopping/use-add-to-list";
 
 export const timersKey = (recipeId: string) => `crispai.timers.${recipeId}`;
 export const checksKey = (recipeId: string) => `crispai.checks.${recipeId}`;
 
-export function RecipeBody({ initial }: { initial: RecipeDocument }) {
+export function RecipeBody({
+  initial,
+  signedIn = false,
+}: {
+  initial: RecipeDocument;
+  signedIn?: boolean;
+}) {
   const t = useTranslations("recipe");
+  const ts = useTranslations("shopping");
+  const shopping = useAddToShoppingList(initial.id, signedIn);
   const tc = useTranslations("cook");
   const [servings, setServings] = useState(() =>
     Math.max(1, Math.round(Number(initial.servings.amount))),
@@ -82,8 +91,8 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
             {section.title && <h3 className="mb-2 text-lg font-semibold">{section.title}</h3>}
             <ul className="flex flex-col gap-1">
               {section.items.map((item) => (
-                <li key={item.id}>
-                  <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg px-2 py-2 hover:bg-surface-2">
+                <li key={item.id} className="group flex items-start gap-1">
+                  <label className="flex min-h-11 flex-1 cursor-pointer items-start gap-3 rounded-lg px-2 py-2 hover:bg-surface-2">
                     <input
                       type="checkbox"
                       checked={checks.values.has(item.id)}
@@ -99,11 +108,49 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
                       )}
                     </span>
                   </label>
+                  <button
+                    type="button"
+                    onClick={() => shopping.add([item.display])}
+                    disabled={shopping.busy}
+                    aria-label={ts("addOne", { item: item.display })}
+                    title={ts("add")}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-surface-2 hover:text-accent print:hidden"
+                  >
+                    <CartPlusIcon />
+                  </button>
                 </li>
               ))}
             </ul>
           </div>
         ))}
+        {items.length > 0 && (
+          <div className="flex flex-col gap-2 print:hidden">
+            <button
+              type="button"
+              disabled={shopping.busy}
+              onClick={() =>
+                shopping.add(
+                  items
+                    .filter((i) => !checks.values.has(i.id) && !i.optional)
+                    .map((i) => i.display),
+                )
+              }
+              className="inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-line px-4 font-semibold hover:border-accent disabled:opacity-60"
+            >
+              <CartPlusIcon /> {ts("addMissing")}
+            </button>
+            <p role="status" aria-live="polite" className="min-h-5 text-sm text-ink-muted">
+              {shopping.message && (
+                <>
+                  {shopping.message} ·{" "}
+                  <Link href="/shopping" className="font-semibold text-accent underline">
+                    {ts("view")}
+                  </Link>
+                </>
+              )}
+            </p>
+          </div>
+        )}
         {items.length > 0 && (
           <div className="flex items-center gap-3 text-sm text-ink-muted print:hidden">
             <span>{t("checkedCount", { checked: checkedCount, total: items.length })}</span>
