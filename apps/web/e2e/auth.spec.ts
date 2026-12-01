@@ -119,3 +119,12 @@ test("auth pages are accessible", async ({ page }) => {
     expect(results.violations, path).toEqual([]);
   }
 });
+
+test("the privacy policy is public, linked from the footer and accessible", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "מדיניות פרטיות" }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page.getByRole("heading", { level: 1, name: "מדיניות פרטיות" })).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+});
