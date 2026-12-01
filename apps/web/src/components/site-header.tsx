@@ -143,12 +143,7 @@ export async function SiteHeader() {
         {/* Phones and tablets */}
         <div className="flex items-center gap-1 lg:hidden">
           {viewer ? (
-            <>
-              <Link href="/new" className={`${primary} px-3`} aria-label={t("nav.newRecipe")}>
-                <PlusIcon size={22} />
-              </Link>
-              {bell}
-            </>
+            <>{bell}</>
           ) : (
             <Link href="/login" className={navLink}>
               {t("nav.signIn")}

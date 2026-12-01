@@ -22,7 +22,8 @@
     "closeMenu": "סגירת התפריט",
     "home": "בית",
     "shopping": "רשימת קניות",
-    "pantry": "מה יש לי"
+    "pantry": "מה יש לי",
+    "shoppingShort": "קניות"
   },
   "home": {
     "title": "מתכונים שבאמת מבשלים מהם",

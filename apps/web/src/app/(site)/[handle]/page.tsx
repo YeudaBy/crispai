@@ -88,7 +88,7 @@ export default async function ProfilePage({ params }: Props) {
         <div className="flex flex-wrap items-center gap-4">
           <div
             aria-hidden
-            className="flex size-20 items-center justify-center overflow-hidden rounded-full bg-surface-2 text-3xl font-bold"
+            className="shape-cookie flex size-24 items-center justify-center overflow-hidden bg-accent-soft text-3xl font-bold text-accent"
           >
             {profile.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element -- small avatar, already resized

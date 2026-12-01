@@ -30,8 +30,8 @@ export function RecipeCard({
             ? t("unlisted")
             : null;
   return (
-    <article className="group relative flex h-full flex-row overflow-hidden rounded-card border border-line bg-surface focus-within:ring-2 focus-within:ring-focus hover:border-accent sm:flex-col">
-      <div className="relative aspect-square w-28 shrink-0 bg-surface-2 sm:aspect-[4/3] sm:w-auto">
+    <article className="group relative flex h-full flex-row items-center gap-1 overflow-hidden rounded-card border border-line bg-surface p-2 transition-[border-radius,border-color] duration-200 focus-within:ring-2 focus-within:ring-focus hover:rounded-[2.25rem] hover:border-accent sm:flex-col sm:items-stretch sm:gap-0 sm:p-0">
+      <div className="shape-cookie relative aspect-square w-24 shrink-0 bg-surface-2 sm:aspect-[4/3] sm:w-auto sm:mask-none">
         {recipe.cover?.url ? (
           <Image
             src={recipe.cover.url}
