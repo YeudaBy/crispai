@@ -1,4 +1,5 @@
 import 'package:crispai/app/app.dart';
+import 'package:crispai/app/floating_nav.dart';
 import 'package:crispai/app/router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,20 +19,20 @@ Future<ProviderContainer> pumpApp(WidgetTester tester, Size size) async {
 }
 
 void main() {
-  testWidgets('phones get a bottom navigation bar and RTL layout', (tester) async {
+  testWidgets('phones get a floating navigation bar and RTL layout', (tester) async {
     await pumpApp(tester, const Size(390, 844));
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(FloatingNavBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
     expect(find.text('חם עכשיו'), findsOneWidget);
     expect(find.text('מתכון 0'), findsOneWidget);
-    final direction = Directionality.of(tester.element(find.byType(NavigationBar)));
+    final direction = Directionality.of(tester.element(find.byType(FloatingNavBar)));
     expect(direction, TextDirection.rtl);
   });
 
   testWidgets('tablets get a navigation rail and a multi-column grid', (tester) async {
     await pumpApp(tester, const Size(1024, 768));
     expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(FloatingNavBar), findsNothing);
     final first = tester.getCenter(find.text('מתכון 0'));
     final second = tester.getCenter(find.text('מתכון 1'));
     expect(first.dy, closeTo(second.dy, 1)); // same row
