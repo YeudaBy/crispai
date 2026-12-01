@@ -637,6 +637,12 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'לא מצאנו מתכון עם המצרכים האלה.'**
   String get pantryNone;
+
+  /// No description provided for @timerInClock.
+  ///
+  /// In he, this message translates to:
+  /// **'הטיימר נוסף גם לשעון של הטלפון, ויצלצל גם אם האפליקציה סגורה.'**
+  String get timerInClock;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -313,4 +313,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get pantryNone => 'לא מצאנו מתכון עם המצרכים האלה.';
+
+  @override
+  String get timerInClock => 'הטיימר נוסף גם לשעון של הטלפון, ויצלצל גם אם האפליקציה סגורה.';
 }

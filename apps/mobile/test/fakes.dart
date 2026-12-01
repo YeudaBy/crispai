@@ -1,4 +1,5 @@
 import 'package:crispai/core/api.dart';
+import 'package:crispai/core/clock_timers.dart';
 import 'package:crispai/core/token_store.dart';
 import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/recipes/recipe_repository.dart';
@@ -84,7 +85,19 @@ class FakeRecipeRepository implements RecipeRepository {
       (saved: saved, saves: saved ? 1 : 0);
 }
 
-List<Override> fakeOverrides(FakeRecipeRepository repo) => [
+class FakeClockTimers implements ClockTimers {
+  final started = <(Duration, String)>[];
+  bool accept = true;
+
+  @override
+  Future<bool> start(Duration duration, String label) async {
+    started.add((duration, label));
+    return accept;
+  }
+}
+
+List<Override> fakeOverrides(FakeRecipeRepository repo, {ClockTimers? clock}) => [
+  clockTimersProvider.overrideWithValue(clock ?? FakeClockTimers()),
   recipeRepositoryProvider.overrideWithValue(repo),
   tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
 ];

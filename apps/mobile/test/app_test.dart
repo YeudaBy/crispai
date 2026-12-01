@@ -7,11 +7,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
 
-Future<ProviderContainer> pumpApp(WidgetTester tester, Size size) async {
+Future<ProviderContainer> pumpApp(WidgetTester tester, Size size, {FakeClockTimers? clock}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final container = ProviderContainer(overrides: fakeOverrides(FakeRecipeRepository()));
+  final container = ProviderContainer(
+    overrides: fakeOverrides(FakeRecipeRepository(), clock: clock),
+  );
   addTearDown(container.dispose);
   await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const CrispApp()));
   await tester.pumpAndSettle();
@@ -54,7 +56,8 @@ void main() {
   });
 
   testWidgets('cooking mode pages through steps and starts timers', (tester) async {
-    final container = await pumpApp(tester, const Size(390, 844));
+    final clock = FakeClockTimers();
+    final container = await pumpApp(tester, const Size(390, 844), clock: clock);
     container.read(routerProvider).push('/r/r1/cook');
     await tester.pumpAndSettle();
     expect(find.text('שלב 1 מתוך 2'), findsOneWidget);
@@ -64,6 +67,10 @@ void main() {
     // The tray lists the running timer, named after its step, counting down from ~10:00.
     expect(find.text('שלב 1'), findsOneWidget);
     expect(find.textContaining(RegExp(r'^(10:00|9:5\d)$')), findsOneWidget);
+    // The same timer goes to the phone's Clock app so it rings even if the app is closed.
+    expect(clock.started.single.$1, const Duration(minutes: 10));
+    expect(clock.started.single.$2, 'CrispAI: שלב 1');
+    expect(find.textContaining('הטיימר נוסף גם לשעון'), findsOneWidget);
     await tester.tap(find.text('הבא'));
     await tester.pumpAndSettle();
     expect(find.text('שלב 2 מתוך 2'), findsOneWidget);

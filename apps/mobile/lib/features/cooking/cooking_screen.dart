@@ -11,6 +11,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../app/layout.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../core/clock_timers.dart';
 import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
 import 'timers.dart';
@@ -69,20 +70,24 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     setState(() {});
   }
 
-  void _startTimer(RecipeStep step, TimerSpec spec) {
+  Future<void> _startTimer(RecipeStep step, TimerSpec spec) async {
+    final t = AppLocalizations.of(context);
     final id = '${step.id}:${spec.id}';
+    final label = spec.label ?? t.stepNumber(step.number);
+    final duration = Duration(seconds: spec.seconds);
+    HapticFeedback.selectionClick();
     setState(() {
-      _timers.removeWhere((t) => t.id == id);
+      _timers.removeWhere((timer) => timer.id == id);
       _alerted.remove(id);
-      _timers.add(
-        CookingTimer.start(
-          id,
-          spec.label ?? AppLocalizations.of(context).stepNumber(step.number),
-          Duration(seconds: spec.seconds),
-          DateTime.now(),
-        ),
-      );
+      _timers.add(CookingTimer.start(id, label, duration, DateTime.now()));
     });
+    // Also set the timer in the phone's Clock app: it rings even if CrispAI is closed.
+    final inClock = await ref.read(clockTimersProvider).start(duration, '${t.appName}: $label');
+    if (inClock && mounted) {
+      // The Clock app rings, so the in-app alert stays quiet for this timer.
+      _alerted.add(id);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.timerInClock)));
+    }
   }
 
   void _go(int delta, int total) {
