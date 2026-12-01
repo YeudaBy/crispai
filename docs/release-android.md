@@ -59,7 +59,8 @@ The Play API cannot create an app or accept its very first bundle.
 2. Run the workflow with **upload off**. Download the `crispai-android-<n>` artifact from the run.
 3. Play Console → **Testing → Internal testing → Create new release**, accept Play App
    Signing, upload the `.aab`, add yourself as a tester, roll out.
-4. Complete **App content**: privacy policy URL, Data safety (account info, email, photos
+4. Complete **App content**: privacy policy URL (`https://crispai.yeudaby.com:8443/privacy`, served by
+   `apps/web`; text in `messages/he.json` under `privacy`), Data safety (account info, email, photos
    the user uploads), content rating, target audience, ads declaration. Fill in the
    **Store listing** (icon 512×512, feature graphic 1024×500, phone screenshots, descriptions).
 
