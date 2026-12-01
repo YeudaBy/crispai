@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { browserApi } from "@/lib/api/browser";
 
 import { useSignIn } from "./use-sign-in";
+import { StarFilledIcon, StarIcon } from "@/components/icons";
 
 /** Average rating plus the viewer's own 1–5 stars (radio group). */
 export function StarRating({
@@ -70,12 +71,11 @@ export function StarRating({
                 onChange={() => rate(n)}
                 className="sr-only"
               />
-              <span
-                aria-hidden
-                className={mine !== null && n <= mine ? "text-accent" : "text-line"}
-              >
-                ★
-              </span>
+              {mine !== null && n <= mine ? (
+                <StarFilledIcon size={26} className="text-accent" />
+              ) : (
+                <StarIcon size={26} className="text-ink-muted" />
+              )}
               <span className="sr-only">{t("ratingLabel", { count: n })}</span>
             </label>
           ))}

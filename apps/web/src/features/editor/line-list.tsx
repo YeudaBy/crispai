@@ -12,6 +12,8 @@ import {
 } from "react";
 import { useTranslations } from "next-intl";
 
+import { CloseIcon, GripIcon, PlusIcon } from "@/components/icons";
+
 import { fromLines, itemNumbers, type Line, moveLine, newLine, toLines } from "./lines";
 
 type Part = "input" | "handle";
@@ -228,7 +230,7 @@ export function LineList({
                 onPointerUp={endDrag}
                 onPointerCancel={endDrag}
               >
-                <span aria-hidden>⠿</span>
+                <GripIcon size={20} />
               </button>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 {line.kind === "section" ? (
@@ -273,7 +275,7 @@ export function LineList({
                 className={`${iconButton} hover:text-danger`}
                 onClick={() => remove(index)}
               >
-                <span aria-hidden>✕</span>
+                <CloseIcon size={20} />
               </button>
             </li>
           );
@@ -285,7 +287,7 @@ export function LineList({
           className={addButton}
           onClick={() => insertAfter(lines.length - 1, [newLine("item")])}
         >
-          <span aria-hidden>+</span>
+          <PlusIcon size={18} />
           {t(kind === "steps" ? "addStep" : "addIngredient")}
         </button>
         <button
@@ -293,7 +295,7 @@ export function LineList({
           className={addButton}
           onClick={() => insertAfter(lines.length - 1, [newLine("section")])}
         >
-          <span aria-hidden>+</span>
+          <PlusIcon size={18} />
           {t("addSection")}
         </button>
       </div>

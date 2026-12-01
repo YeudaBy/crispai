@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_icon.dart';
+
 import '../../app/layout.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
@@ -68,16 +70,16 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
         actions: [
           _ToggleButton(
             on: recipe.liked,
-            icon: Icons.favorite_border,
-            onIcon: Icons.favorite,
+            icon: TablerIcon.heart,
+            onIcon: TablerIcon.heartFilled,
             label: recipe.liked ? t.liked : t.like,
             count: recipe.likes,
             onPressed: recipe.published ? () => _toggleLike(recipe) : null,
           ),
           _ToggleButton(
             on: recipe.saved,
-            icon: Icons.bookmark_border,
-            onIcon: Icons.bookmark,
+            icon: TablerIcon.bookmark,
+            onIcon: TablerIcon.bookmarkFilled,
             label: recipe.saved ? t.saved : t.save,
             count: recipe.saves,
             onPressed: recipe.published ? () => _toggleSave(recipe) : null,
@@ -90,7 +92,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
               onPressed: () => context.push(
                 '/r/${recipe.id}/cook${_servings == null ? '' : '?servings=${formatServings(_servings!)}'}',
               ),
-              icon: const Icon(Icons.restaurant),
+              icon: const AppIcon(TablerIcon.chefHat),
               label: Text(t.startCooking),
             ),
       body: Directionality(
@@ -188,8 +190,8 @@ class _ToggleButton extends StatelessWidget {
   });
 
   final bool on;
-  final IconData icon;
-  final IconData onIcon;
+  final TablerIcon icon;
+  final TablerIcon onIcon;
   final String label;
   final int count;
   final VoidCallback? onPressed;
@@ -197,7 +199,11 @@ class _ToggleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextButton.icon(
     onPressed: onPressed,
-    icon: Icon(on ? onIcon : icon, semanticLabel: label),
+    icon: AppIcon(
+      on ? onIcon : icon,
+      semanticLabel: label,
+      color: on ? Theme.of(context).colorScheme.primary : null,
+    ),
     label: Text('$count'),
   );
 }
@@ -239,7 +245,14 @@ class _Header extends StatelessWidget {
                 const SizedBox(height: 4),
                 Directionality(
                   textDirection: TextDirection.rtl,
-                  child: Text('⏱ ${t.minutes(recipe.totalMinutes!)}'),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const AppIcon(TablerIcon.clock, size: 18),
+                      const SizedBox(width: 6),
+                      Text(t.minutes(recipe.totalMinutes!)),
+                    ],
+                  ),
                 ),
               ],
               if (recipe.description != null) ...[
@@ -285,13 +298,13 @@ class _IngredientList extends StatelessWidget {
                 IconButton(
                   tooltip: t.decreaseServings,
                   onPressed: servings > 1 ? () => onServings(servings - 1) : null,
-                  icon: const Icon(Icons.remove),
+                  icon: const AppIcon(TablerIcon.minus),
                 ),
                 Text(t.servingsCount(formatServings(servings)), style: theme.textTheme.titleMedium),
                 IconButton(
                   tooltip: t.increaseServings,
                   onPressed: servings < 100 ? () => onServings(servings + 1) : null,
-                  icon: const Icon(Icons.add),
+                  icon: const AppIcon(TablerIcon.plus),
                 ),
               ],
             ),

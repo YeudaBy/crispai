@@ -14,12 +14,22 @@ import { cleanNumber, humanDuration } from "./format";
 import { recipePath } from "./params";
 import { ServingsControl } from "./servings-control";
 import { useScaledRecipe } from "./use-scaled-recipe";
+import { CartPlusIcon, ChefHatIcon, ClockIcon, TemperatureIcon } from "@/components/icons";
+import { useAddToShoppingList } from "@/features/shopping/use-add-to-list";
 
 export const timersKey = (recipeId: string) => `crispai.timers.${recipeId}`;
 export const checksKey = (recipeId: string) => `crispai.checks.${recipeId}`;
 
-export function RecipeBody({ initial }: { initial: RecipeDocument }) {
+export function RecipeBody({
+  initial,
+  signedIn = false,
+}: {
+  initial: RecipeDocument;
+  signedIn?: boolean;
+}) {
   const t = useTranslations("recipe");
+  const ts = useTranslations("shopping");
+  const shopping = useAddToShoppingList(initial.id, signedIn);
   const tc = useTranslations("cook");
   const [servings, setServings] = useState(() =>
     Math.max(1, Math.round(Number(initial.servings.amount))),
@@ -37,13 +47,13 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
   if (servings !== Number(initial.servings.amount)) cookQuery.servings = String(servings);
 
   return (
-    <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="mt-6 grid gap-8 sm:mt-8 sm:gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="flex flex-wrap items-center gap-3 lg:col-span-2 print:hidden">
         <Link
           href={{ pathname: `${recipePath(initial)}/cook`, query: cookQuery }}
           className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 text-lg font-bold text-accent-ink shadow-sm hover:opacity-90"
         >
-          <span aria-hidden>👩‍🍳</span> {t("startCooking")}
+          <ChefHatIcon size={22} /> {t("startCooking")}
         </Link>
         <button
           type="button"
@@ -81,8 +91,8 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
             {section.title && <h3 className="mb-2 text-lg font-semibold">{section.title}</h3>}
             <ul className="flex flex-col gap-1">
               {section.items.map((item) => (
-                <li key={item.id}>
-                  <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg px-2 py-2 hover:bg-surface-2">
+                <li key={item.id} className="group flex items-start gap-1">
+                  <label className="flex min-h-11 flex-1 cursor-pointer items-start gap-3 rounded-lg px-2 py-2 hover:bg-surface-2">
                     <input
                       type="checkbox"
                       checked={checks.values.has(item.id)}
@@ -98,11 +108,49 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
                       )}
                     </span>
                   </label>
+                  <button
+                    type="button"
+                    onClick={() => shopping.add([item.display])}
+                    disabled={shopping.busy}
+                    aria-label={ts("addOne", { item: item.display })}
+                    title={ts("add")}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-surface-2 hover:text-accent print:hidden"
+                  >
+                    <CartPlusIcon />
+                  </button>
                 </li>
               ))}
             </ul>
           </div>
         ))}
+        {items.length > 0 && (
+          <div className="flex flex-col gap-2 print:hidden">
+            <button
+              type="button"
+              disabled={shopping.busy}
+              onClick={() =>
+                shopping.add(
+                  items
+                    .filter((i) => !checks.values.has(i.id) && !i.optional)
+                    .map((i) => i.display),
+                )
+              }
+              className="inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-line px-4 font-semibold hover:border-accent disabled:opacity-60"
+            >
+              <CartPlusIcon /> {ts("addMissing")}
+            </button>
+            <p role="status" aria-live="polite" className="min-h-5 text-sm text-ink-muted">
+              {shopping.message && (
+                <>
+                  {shopping.message} ·{" "}
+                  <Link href="/shopping" className="font-semibold text-accent underline">
+                    {ts("view")}
+                  </Link>
+                </>
+              )}
+            </p>
+          </div>
+        )}
         {items.length > 0 && (
           <div className="flex items-center gap-3 text-sm text-ink-muted print:hidden">
             <span>{t("checkedCount", { checked: checkedCount, total: items.length })}</span>
@@ -148,8 +196,8 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
                       <span className="sr-only">{t("stepNumber", { n: stepNumber })}</span>
                       <p className="text-lg leading-relaxed">{step.text}</p>
                       {step.temperature_c && step.temperature_f && (
-                        <p className="text-sm font-semibold text-ink-muted">
-                          🌡{" "}
+                        <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted">
+                          <TemperatureIcon size={18} />
                           {tc("temperature", {
                             c: cleanNumber(step.temperature_c),
                             f: cleanNumber(step.temperature_f),
@@ -176,7 +224,7 @@ export function RecipeBody({ initial }: { initial: RecipeDocument }) {
                                 aria-label={t("startTimer", { duration })}
                                 className="inline-flex min-h-11 items-center gap-2 rounded-full border border-fresh px-4 text-sm font-semibold text-fresh hover:bg-fresh-soft"
                               >
-                                <span aria-hidden>⏱</span> {timer.label ? `${timer.label} · ` : ""}
+                                <ClockIcon size={18} /> {timer.label ? `${timer.label} · ` : ""}
                                 {duration}
                               </button>
                             );

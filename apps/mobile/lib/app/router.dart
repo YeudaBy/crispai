@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_icon.dart';
+import 'floating_nav.dart';
+
 import '../features/auth/auth_screens.dart';
 import '../features/cooking/cooking_screen.dart';
 import '../features/home/home_screen.dart';
@@ -61,22 +64,23 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final destinations = [
-      (Icons.home_outlined, Icons.home, t.tabHome),
-      (Icons.search, Icons.search, t.tabSearch),
-      (Icons.bookmark_border, Icons.bookmark, t.tabSaved),
-      (Icons.person_outline, Icons.person, t.tabProfile),
+      (TablerIcon.home, TablerIcon.homeFilled, t.tabHome),
+      (TablerIcon.search, TablerIcon.search, t.tabSearch),
+      (TablerIcon.bookmark, TablerIcon.bookmarkFilled, t.tabSaved),
+      (TablerIcon.user, TablerIcon.userFilled, t.tabProfile),
     ];
     void go(int index) => shell.goBranch(index, initialLocation: index == shell.currentIndex);
 
     if (context.windowSize == WindowSize.compact) {
       return Scaffold(
+        extendBody: true,
         body: shell,
-        bottomNavigationBar: NavigationBar(
+        bottomNavigationBar: FloatingNavBar(
           selectedIndex: shell.currentIndex,
-          onDestinationSelected: go,
-          destinations: [
+          onSelected: go,
+          items: [
             for (final (icon, selected, label) in destinations)
-              NavigationDestination(icon: Icon(icon), selectedIcon: Icon(selected), label: label),
+              FloatingNavItem(icon, selected, label),
           ],
         ),
       );
@@ -93,8 +97,8 @@ class AppShell extends StatelessWidget {
               destinations: [
                 for (final (icon, selected, label) in destinations)
                   NavigationRailDestination(
-                    icon: Icon(icon),
-                    selectedIcon: Icon(selected),
+                    icon: AppIcon(icon),
+                    selectedIcon: AppIcon(selected),
                     label: Text(label),
                   ),
               ],

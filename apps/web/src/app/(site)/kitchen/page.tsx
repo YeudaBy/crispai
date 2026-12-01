@@ -41,7 +41,7 @@ export default async function KitchenPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold">{t("title")}</h1>
+        <h1 className="text-2xl font-extrabold sm:text-3xl">{t("title")}</h1>
         <Link
           href="/new"
           className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-accent-ink"

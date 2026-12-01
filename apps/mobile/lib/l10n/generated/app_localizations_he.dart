@@ -219,4 +219,101 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get backToRecipe => 'חזרה למתכון';
+
+  @override
+  String get searchModeRecipes => 'חיפוש מתכונים';
+
+  @override
+  String get searchModePantry => 'מה יש לי';
+
+  @override
+  String get filters => 'סינון ומיון';
+
+  @override
+  String filtersCount(int count) {
+    return 'סינון ($count)';
+  }
+
+  @override
+  String get filterCategory => 'קטגוריה';
+
+  @override
+  String get filterDiet => 'תזונה';
+
+  @override
+  String get filterDifficulty => 'רמת קושי';
+
+  @override
+  String get filterTime => 'זמן מקסימלי';
+
+  @override
+  String get filterSort => 'מיון';
+
+  @override
+  String get anyOption => 'הכול';
+
+  @override
+  String get difficultyEasy => 'קל';
+
+  @override
+  String get difficultyMedium => 'בינוני';
+
+  @override
+  String get difficultyHard => 'מאתגר';
+
+  @override
+  String upToMinutes(int count) {
+    return 'עד $count דק׳';
+  }
+
+  @override
+  String get sortPopular => 'פופולרי';
+
+  @override
+  String get sortNewest => 'חדש';
+
+  @override
+  String get sortTrending => 'חם עכשיו';
+
+  @override
+  String get clearFilters => 'ניקוי';
+
+  @override
+  String get showResults => 'הצגת תוצאות';
+
+  @override
+  String removeFilter(String name) {
+    return 'הסרת $name';
+  }
+
+  @override
+  String get pantryHint => 'עגבניות, פסטה, אורז';
+
+  @override
+  String get pantryIntro => 'כתבו מה יש לכם במטבח, מופרד בפסיקים, ונמצא מה אפשר לבשל.';
+
+  @override
+  String pantryUses(String items) {
+    return 'משתמש ב: $items';
+  }
+
+  @override
+  String get pantryMissingNone => 'יש לכם הכול';
+
+  @override
+  String pantryMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'חסרים $count מצרכים',
+      one: 'חסר מצרך אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pantryNone => 'לא מצאנו מתכון עם המצרכים האלה.';
+
+  @override
+  String get timerInClock => 'הטיימר נוסף גם לשעון של הטלפון, ויצלצל גם אם האפליקציה סגורה.';
 }

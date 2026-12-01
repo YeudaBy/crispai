@@ -8,8 +8,26 @@ import { RecipeCard, RecipeGrid } from "@/features/discover/recipe-card";
 import { FollowButton } from "@/features/social/follow-button";
 import { serverApi } from "@/lib/api/server";
 import { getViewer } from "@/lib/session/server";
+import {
+  FacebookIcon,
+  InstagramIcon,
+  RosetteCheckIcon,
+  TiktokIcon,
+  WebsiteIcon,
+  XBrandIcon,
+  YoutubeIcon,
+} from "@/components/icons";
 
 type Props = { params: Promise<{ handle: string }> };
+
+const SOCIAL_ICONS: Record<string, typeof WebsiteIcon> = {
+  instagram: InstagramIcon,
+  tiktok: TiktokIcon,
+  youtube: YoutubeIcon,
+  facebook: FacebookIcon,
+  x: XBrandIcon,
+  website: WebsiteIcon,
+};
 
 /** Public profile at `/@handle` (product-spec §1). */
 async function load(params: Props["params"]) {
@@ -70,7 +88,7 @@ export default async function ProfilePage({ params }: Props) {
         <div className="flex flex-wrap items-center gap-4">
           <div
             aria-hidden
-            className="flex size-20 items-center justify-center overflow-hidden rounded-full bg-surface-2 text-3xl font-bold"
+            className="shape-cookie flex size-24 items-center justify-center overflow-hidden bg-accent-soft text-3xl font-bold text-accent"
           >
             {profile.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element -- small avatar, already resized
@@ -80,9 +98,17 @@ export default async function ProfilePage({ params }: Props) {
             )}
           </div>
           <div className="flex flex-col gap-1">
-            <h1 className="text-3xl font-extrabold">
+            <h1 className="text-2xl font-extrabold sm:text-3xl">
               {profile.display_name}
-              {profile.is_verified_creator && <span aria-label="✓"> ✓</span>}
+              {profile.is_verified_creator && (
+                <RosetteCheckIcon
+                  size={24}
+                  className="ms-2 inline text-accent"
+                  aria-hidden={false}
+                  role="img"
+                  aria-label={ts("verified")}
+                />
+              )}
             </h1>
             <p className="text-ink-muted" dir="ltr">
               @{profile.handle}
@@ -93,6 +119,26 @@ export default async function ProfilePage({ params }: Props) {
           <p className="max-w-2xl whitespace-pre-line" dir="auto">
             {profile.bio}
           </p>
+        )}
+        {profile.links.length > 0 && (
+          <ul className="flex flex-wrap gap-2">
+            {profile.links.map((link) => {
+              const Icon = SOCIAL_ICONS[link.label] ?? WebsiteIcon;
+              return (
+                <li key={link.url}>
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow me"
+                    aria-label={`${link.label}: ${link.url}`}
+                    className="flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink hover:border-accent hover:text-accent"
+                  >
+                    <Icon />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         )}
         <p className="flex flex-wrap gap-4 text-ink-muted">
           <span>{ts("recipesCount", { count: profile.recipe_count })}</span>

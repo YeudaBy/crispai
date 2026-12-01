@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { FloatingNav } from "@/components/floating-nav";
 import { SiteHeader } from "@/components/site-header";
 import { VerifyBanner } from "@/features/auth/verify-banner";
 import { getViewer } from "@/lib/session/server";
@@ -13,11 +14,11 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
     <>
       <SiteHeader />
       {viewer && !viewer.email_verified ? <VerifyBanner /> : null}
-      <main id="content" className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
+      <main id="content" className="mx-auto max-w-6xl px-3 pt-4 pb-8 sm:px-4 sm:pt-8 lg:pb-10">
         {children}
       </main>
       <footer className="border-t border-line print:hidden">
-        <nav aria-label={t("footer")} className="mx-auto max-w-5xl px-4 py-2 text-sm">
+        <nav aria-label={t("footer")} className="mx-auto max-w-6xl px-4 pt-2 pb-28 text-sm lg:pb-2">
           <Link
             href="/privacy"
             className="inline-flex min-h-11 items-center text-ink-muted underline hover:text-ink"
@@ -26,6 +27,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           </Link>
         </nav>
       </footer>
+      <FloatingNav signedIn={viewer !== null} />
     </>
   );
 }

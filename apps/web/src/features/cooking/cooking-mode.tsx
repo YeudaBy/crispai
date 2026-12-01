@@ -20,6 +20,17 @@ import { clampStep, FRESH, parseSession, sessionKey, shouldOfferResume } from ".
 import { cookingSteps } from "./steps";
 import { useFullscreen } from "./use-fullscreen";
 import { useWakeLock, useWakeLockSupported } from "./use-wake-lock";
+import {
+  ClockIcon,
+  CloseIcon,
+  ExitFullscreenIcon,
+  FullscreenIcon,
+  MenuIcon,
+  SettingsIcon,
+  TemperatureIcon,
+  TextLargerIcon,
+  TextSmallerIcon,
+} from "@/components/icons";
 
 const DEBOUNCE_MS = 300;
 const INTERACTIVE = "button, a, input, label, select, textarea, [role='dialog']";
@@ -168,7 +179,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
       {/* ── Top bar ── */}
       <header className="flex items-center gap-2 border-b border-line px-3 py-2">
         <button type="button" onClick={exit} className={icon} aria-label={t("exit")}>
-          ✕
+          <CloseIcon size={24} />
         </button>
         <div className="min-w-0 flex-1 px-2">
           <h1 className="truncate text-lg font-bold" dir="auto" lang={recipe.language}>
@@ -187,7 +198,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
           aria-label={t("overview")}
           aria-expanded={panel === "overview"}
         >
-          ☰
+          <MenuIcon size={24} />
         </button>
         <button
           type="button"
@@ -196,7 +207,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
           aria-label={t("settings")}
           aria-expanded={panel === "settings"}
         >
-          Aa
+          <SettingsIcon size={24} />
         </button>
         {fullscreen.supported && (
           <button
@@ -205,7 +216,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
             onClick={() => void (fullscreen.active ? fullscreen.exit() : fullscreen.enter())}
             aria-label={fullscreen.active ? t("exitFullscreen") : t("fullscreen")}
           >
-            {fullscreen.active ? "⤡" : "⤢"}
+            {fullscreen.active ? <ExitFullscreenIcon size={24} /> : <FullscreenIcon size={24} />}
           </button>
         )}
       </header>
@@ -240,7 +251,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
               onClick={() => setPrefs({ fontSize: stepFont(prefs.fontSize, -1) })}
               aria-label={t("smaller")}
             >
-              A−
+              <TextSmallerIcon size={24} />
             </button>
             <span className="w-12 text-center tabular-nums">{prefs.fontSize}</span>
             <button
@@ -249,7 +260,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
               onClick={() => setPrefs({ fontSize: stepFont(prefs.fontSize, 1) })}
               aria-label={t("larger")}
             >
-              A+
+              <TextLargerIcon size={24} />
             </button>
           </div>
           <div role="group" aria-label={t("theme")} className="flex flex-wrap gap-2">
@@ -363,8 +374,8 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
                 {current.text}
               </p>
               {current.temperatureC && current.temperatureF && (
-                <p className="text-xl font-bold text-ink-muted">
-                  🌡{" "}
+                <p className="inline-flex items-center gap-2 text-xl font-bold text-ink-muted">
+                  <TemperatureIcon size={24} />
                   {t("temperature", {
                     c: cleanNumber(current.temperatureC),
                     f: cleanNumber(current.temperatureF),
@@ -395,7 +406,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
                         aria-label={tr("startTimer", { duration })}
                         className="inline-flex min-h-16 items-center gap-3 rounded-2xl border-2 border-fresh px-6 text-xl font-bold text-fresh hover:bg-fresh-soft disabled:opacity-50"
                       >
-                        <span aria-hidden>⏱</span>
+                        <ClockIcon size={24} />
                         {timer.label ? `${timer.label} · ` : ""}
                         {duration}
                       </button>
@@ -471,7 +482,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
               aria-label={t("closeOverview")}
               autoFocus
             >
-              ✕
+              <CloseIcon size={24} />
             </button>
           </div>
           <ol className="flex-1 overflow-y-auto p-4">

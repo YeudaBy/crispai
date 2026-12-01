@@ -15,7 +15,7 @@ export default async function NewRecipePage() {
   const t = await getTranslations("editor");
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-extrabold">{t("newTitle")}</h1>
+      <h1 className="text-2xl font-extrabold sm:text-3xl">{t("newTitle")}</h1>
       <NewRecipeForm />
     </div>
   );

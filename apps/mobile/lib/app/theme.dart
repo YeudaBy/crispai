@@ -24,16 +24,37 @@ ThemeData buildTheme(Brightness brightness) {
     colorScheme: scheme,
     useMaterial3: true,
     scaffoldBackgroundColor: scheme.surface,
+    // Expressive shapes: large, soft corners; pill buttons that square up a little when pressed.
     cardTheme: CardThemeData(
       clipBehavior: Clip.antiAlias,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(28),
         side: BorderSide(color: scheme.outlineVariant),
       ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(style: ButtonStyle(shape: _pressMorph)),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: ButtonStyle(shape: _pressMorph)),
+    textButtonTheme: TextButtonThemeData(style: ButtonStyle(shape: _pressMorph)),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      elevation: 2,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(20)),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
     ),
     // 48 dp minimum hit targets everywhere.
     materialTapTargetSize: MaterialTapTargetSize.padded,
     visualDensity: VisualDensity.standard,
   );
 }
+
+final WidgetStateProperty<OutlinedBorder> _pressMorph = WidgetStateProperty.resolveWith(
+  (states) => states.contains(WidgetState.pressed)
+      ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))
+      : const StadiumBorder(),
+);

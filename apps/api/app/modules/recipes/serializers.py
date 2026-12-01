@@ -7,6 +7,7 @@ from decimal import Decimal
 from app.core.config import Settings
 from app.modules.media.models import Media
 from app.modules.media.urls import media_url
+from app.modules.recipes.domain.links import classify
 from app.modules.recipes.domain.quantities import Quantity as DomainQuantity
 from app.modules.recipes.domain.quantities import format_quantity
 from app.modules.recipes.domain.scaling import Amount, celsius_to_fahrenheit, scale_and_convert
@@ -19,6 +20,7 @@ from app.modules.recipes.schemas import (
     MediaRef,
     Quantity,
     RecipeDocument,
+    RecipeLink,
     RecipeSummary,
     Scaling,
     Servings,
@@ -138,6 +140,13 @@ def total_minutes(recipe: Recipe) -> int | None:
     return sum(p for p in parts if p) if any(p is not None for p in parts) else None
 
 
+def link_out(url: str) -> RecipeLink:
+    info = classify(url)
+    return RecipeLink.model_validate(
+        {"url": url, "platform": info.platform, "kind": info.kind, "embed_url": info.embed_url}
+    )
+
+
 def stats(recipe: Recipe) -> Stats:
     return Stats(
         likes=recipe.like_count,
@@ -211,6 +220,7 @@ def to_document(recipe: Recipe, author: User, ctx: RenderContext) -> RecipeDocum
         ],
         equipment=[Equipment(name=e.name, equipment_id=e.equipment_id) for e in recipe.equipment],
         tips=recipe.tips,
+        links=[link_out(item["url"]) for item in recipe.links or []],
         source=Source(type=recipe.source_type, url=recipe.source_url, name=recipe.source_name),
         visibility=recipe.visibility,
         status=recipe.status,

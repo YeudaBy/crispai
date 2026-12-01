@@ -5,7 +5,11 @@ import { PrivacyPolicy } from "@/features/legal/privacy-policy";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("privacy");
-  return { title: t("title"), description: t("description"), alternates: { canonical: "/privacy" } };
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: { canonical: "/privacy" },
+  };
 }
 
 export default function PrivacyPage() {

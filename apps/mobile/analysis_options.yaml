@@ -1,5 +1,9 @@
 include: package:flutter_lints/flutter.yaml
 
+# Same width as the CI format check, so generated localizations already match it.
+formatter:
+  page_width: 100
+
 analyzer:
   exclude:
     - build/**

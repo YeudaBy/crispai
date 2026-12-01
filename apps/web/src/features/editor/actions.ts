@@ -27,6 +27,7 @@ export async function createDraft(_previous: FormState, form: FormData): Promise
           ingredient_sections: [],
           step_sections: [],
           equipment: [],
+          links: [],
           source: { type: "original" },
         },
       }),

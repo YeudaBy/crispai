@@ -481,6 +481,168 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'חזרה למתכון'**
   String get backToRecipe;
+
+  /// No description provided for @searchModeRecipes.
+  ///
+  /// In he, this message translates to:
+  /// **'חיפוש מתכונים'**
+  String get searchModeRecipes;
+
+  /// No description provided for @searchModePantry.
+  ///
+  /// In he, this message translates to:
+  /// **'מה יש לי'**
+  String get searchModePantry;
+
+  /// No description provided for @filters.
+  ///
+  /// In he, this message translates to:
+  /// **'סינון ומיון'**
+  String get filters;
+
+  /// No description provided for @filtersCount.
+  ///
+  /// In he, this message translates to:
+  /// **'סינון ({count})'**
+  String filtersCount(int count);
+
+  /// No description provided for @filterCategory.
+  ///
+  /// In he, this message translates to:
+  /// **'קטגוריה'**
+  String get filterCategory;
+
+  /// No description provided for @filterDiet.
+  ///
+  /// In he, this message translates to:
+  /// **'תזונה'**
+  String get filterDiet;
+
+  /// No description provided for @filterDifficulty.
+  ///
+  /// In he, this message translates to:
+  /// **'רמת קושי'**
+  String get filterDifficulty;
+
+  /// No description provided for @filterTime.
+  ///
+  /// In he, this message translates to:
+  /// **'זמן מקסימלי'**
+  String get filterTime;
+
+  /// No description provided for @filterSort.
+  ///
+  /// In he, this message translates to:
+  /// **'מיון'**
+  String get filterSort;
+
+  /// No description provided for @anyOption.
+  ///
+  /// In he, this message translates to:
+  /// **'הכול'**
+  String get anyOption;
+
+  /// No description provided for @difficultyEasy.
+  ///
+  /// In he, this message translates to:
+  /// **'קל'**
+  String get difficultyEasy;
+
+  /// No description provided for @difficultyMedium.
+  ///
+  /// In he, this message translates to:
+  /// **'בינוני'**
+  String get difficultyMedium;
+
+  /// No description provided for @difficultyHard.
+  ///
+  /// In he, this message translates to:
+  /// **'מאתגר'**
+  String get difficultyHard;
+
+  /// No description provided for @upToMinutes.
+  ///
+  /// In he, this message translates to:
+  /// **'עד {count} דק׳'**
+  String upToMinutes(int count);
+
+  /// No description provided for @sortPopular.
+  ///
+  /// In he, this message translates to:
+  /// **'פופולרי'**
+  String get sortPopular;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In he, this message translates to:
+  /// **'חדש'**
+  String get sortNewest;
+
+  /// No description provided for @sortTrending.
+  ///
+  /// In he, this message translates to:
+  /// **'חם עכשיו'**
+  String get sortTrending;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In he, this message translates to:
+  /// **'ניקוי'**
+  String get clearFilters;
+
+  /// No description provided for @showResults.
+  ///
+  /// In he, this message translates to:
+  /// **'הצגת תוצאות'**
+  String get showResults;
+
+  /// No description provided for @removeFilter.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת {name}'**
+  String removeFilter(String name);
+
+  /// No description provided for @pantryHint.
+  ///
+  /// In he, this message translates to:
+  /// **'עגבניות, פסטה, אורז'**
+  String get pantryHint;
+
+  /// No description provided for @pantryIntro.
+  ///
+  /// In he, this message translates to:
+  /// **'כתבו מה יש לכם במטבח, מופרד בפסיקים, ונמצא מה אפשר לבשל.'**
+  String get pantryIntro;
+
+  /// No description provided for @pantryUses.
+  ///
+  /// In he, this message translates to:
+  /// **'משתמש ב: {items}'**
+  String pantryUses(String items);
+
+  /// No description provided for @pantryMissingNone.
+  ///
+  /// In he, this message translates to:
+  /// **'יש לכם הכול'**
+  String get pantryMissingNone;
+
+  /// No description provided for @pantryMissing.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{חסר מצרך אחד} other{חסרים {count} מצרכים}}'**
+  String pantryMissing(int count);
+
+  /// No description provided for @pantryNone.
+  ///
+  /// In he, this message translates to:
+  /// **'לא מצאנו מתכון עם המצרכים האלה.'**
+  String get pantryNone;
+
+  /// No description provided for @timerInClock.
+  ///
+  /// In he, this message translates to:
+  /// **'הטיימר נוסף גם לשעון של הטלפון, ויצלצל גם אם האפליקציה סגורה.'**
+  String get timerInClock;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

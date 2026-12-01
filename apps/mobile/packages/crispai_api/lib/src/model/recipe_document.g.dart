@@ -46,6 +46,8 @@ class _$RecipeDocument extends RecipeDocument {
   @override
   final String? tips;
   @override
+  final BuiltList<RecipeLink>? links;
+  @override
   final ModelSource source_;
   @override
   final Visibility visibility;
@@ -91,6 +93,7 @@ class _$RecipeDocument extends RecipeDocument {
       required this.stepSections,
       required this.equipment,
       this.tips,
+      this.links,
       required this.source_,
       required this.visibility,
       required this.status,
@@ -133,6 +136,7 @@ class _$RecipeDocument extends RecipeDocument {
         stepSections == other.stepSections &&
         equipment == other.equipment &&
         tips == other.tips &&
+        links == other.links &&
         source_ == other.source_ &&
         visibility == other.visibility &&
         status == other.status &&
@@ -168,6 +172,7 @@ class _$RecipeDocument extends RecipeDocument {
     _$hash = $jc(_$hash, stepSections.hashCode);
     _$hash = $jc(_$hash, equipment.hashCode);
     _$hash = $jc(_$hash, tips.hashCode);
+    _$hash = $jc(_$hash, links.hashCode);
     _$hash = $jc(_$hash, source_.hashCode);
     _$hash = $jc(_$hash, visibility.hashCode);
     _$hash = $jc(_$hash, status.hashCode);
@@ -205,6 +210,7 @@ class _$RecipeDocument extends RecipeDocument {
           ..add('stepSections', stepSections)
           ..add('equipment', equipment)
           ..add('tips', tips)
+          ..add('links', links)
           ..add('source_', source_)
           ..add('visibility', visibility)
           ..add('status', status)
@@ -311,6 +317,11 @@ class RecipeDocumentBuilder
   String? get tips => _$this._tips;
   set tips(String? tips) => _$this._tips = tips;
 
+  ListBuilder<RecipeLink>? _links;
+  ListBuilder<RecipeLink> get links =>
+      _$this._links ??= ListBuilder<RecipeLink>();
+  set links(ListBuilder<RecipeLink>? links) => _$this._links = links;
+
   ModelSourceBuilder? _source_;
   ModelSourceBuilder get source_ => _$this._source_ ??= ModelSourceBuilder();
   set source_(ModelSourceBuilder? source_) => _$this._source_ = source_;
@@ -381,6 +392,7 @@ class RecipeDocumentBuilder
       _stepSections = $v.stepSections.toBuilder();
       _equipment = $v.equipment.toBuilder();
       _tips = $v.tips;
+      _links = $v.links?.toBuilder();
       _source_ = $v.source_.toBuilder();
       _visibility = $v.visibility;
       _status = $v.status;
@@ -439,6 +451,7 @@ class RecipeDocumentBuilder
             stepSections: stepSections.build(),
             equipment: equipment.build(),
             tips: tips,
+            links: _links?.build(),
             source_: source_.build(),
             visibility: BuiltValueNullFieldError.checkNotNull(
                 visibility, r'RecipeDocument', 'visibility'),
@@ -482,6 +495,8 @@ class RecipeDocumentBuilder
         _$failedField = 'equipment';
         equipment.build();
 
+        _$failedField = 'links';
+        _links?.build();
         _$failedField = 'source_';
         source_.build();
 

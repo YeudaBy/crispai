@@ -1,7 +1,9 @@
 import 'package:crispai/core/api.dart';
+import 'package:crispai/core/clock_timers.dart';
 import 'package:crispai/core/token_store.dart';
 import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/recipes/recipe_repository.dart';
+import 'package:crispai/features/search/search_filters.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 const _author = Author(id: 'u1', handle: 'noa_cooks', displayName: 'נועה כהן');
@@ -45,7 +47,27 @@ class FakeRecipeRepository implements RecipeRepository {
   @override
   Future<Paged<RecipeCardData>> feed(Feed feed, {String? cursor}) async => _page;
   @override
-  Future<Paged<RecipeCardData>> search(String query, {String? cursor}) async => _page;
+  Future<Paged<RecipeCardData>> search(
+    String query, {
+    SearchFilters filters = const SearchFilters(),
+    String? cursor,
+  }) async {
+    lastFilters = filters;
+    return _page;
+  }
+
+  SearchFilters? lastFilters;
+
+  @override
+  Future<Paged<PantryMatch>> byIngredients(List<String> have, {String? cursor}) async => Paged([
+    PantryMatch(recipe: _page.items.first, matched: have.take(1).toList(), missing: 2, total: 4),
+  ], null);
+
+  @override
+  Future<({List<TaxonomyOption> categories, List<TaxonomyOption> diets})> taxonomy() async => (
+    categories: const [TaxonomyOption('soups', 'מרקים'), TaxonomyOption('breakfast', 'ארוחת בוקר')],
+    diets: const [TaxonomyOption('vegan', 'טבעוני')],
+  );
   @override
   Future<Paged<RecipeCardData>> saved({String? cursor}) async => _page;
   @override
@@ -63,7 +85,19 @@ class FakeRecipeRepository implements RecipeRepository {
       (saved: saved, saves: saved ? 1 : 0);
 }
 
-List<Override> fakeOverrides(FakeRecipeRepository repo) => [
+class FakeClockTimers implements ClockTimers {
+  final started = <(Duration, String)>[];
+  bool accept = true;
+
+  @override
+  Future<bool> start(Duration duration, String label) async {
+    started.add((duration, label));
+    return accept;
+  }
+}
+
+List<Override> fakeOverrides(FakeRecipeRepository repo, {ClockTimers? clock}) => [
+  clockTimersProvider.overrideWithValue(clock ?? FakeClockTimers()),
   recipeRepositoryProvider.overrideWithValue(repo),
   tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
 ];

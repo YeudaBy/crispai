@@ -4,10 +4,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../app/app_icon.dart';
+
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../app/layout.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../core/clock_timers.dart';
 import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
 import 'timers.dart';
@@ -66,20 +70,24 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     setState(() {});
   }
 
-  void _startTimer(RecipeStep step, TimerSpec spec) {
+  Future<void> _startTimer(RecipeStep step, TimerSpec spec) async {
+    final t = AppLocalizations.of(context);
     final id = '${step.id}:${spec.id}';
+    final label = spec.label ?? t.stepNumber(step.number);
+    final duration = Duration(seconds: spec.seconds);
+    HapticFeedback.selectionClick();
     setState(() {
-      _timers.removeWhere((t) => t.id == id);
+      _timers.removeWhere((timer) => timer.id == id);
       _alerted.remove(id);
-      _timers.add(
-        CookingTimer.start(
-          id,
-          spec.label ?? AppLocalizations.of(context).stepNumber(step.number),
-          Duration(seconds: spec.seconds),
-          DateTime.now(),
-        ),
-      );
+      _timers.add(CookingTimer.start(id, label, duration, DateTime.now()));
     });
+    // Also set the timer in the phone's Clock app: it rings even if CrispAI is closed.
+    final inClock = await ref.read(clockTimersProvider).start(duration, '${t.appName}: $label');
+    if (inClock && mounted) {
+      // The Clock app rings, so the in-app alert stays quiet for this timer.
+      _alerted.add(id);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.timerInClock)));
+    }
   }
 
   void _go(int delta, int total) {
@@ -134,7 +142,7 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
       appBar: AppBar(
         leading: IconButton(
           tooltip: t.cookExit,
-          icon: const Icon(Icons.close),
+          icon: const AppIcon(TablerIcon.close),
           onPressed: () => context.pop(),
         ),
         title: Text(recipe.title, overflow: TextOverflow.ellipsis),
@@ -232,7 +240,7 @@ class _StepPage extends StatelessWidget {
                 FilledButton.tonalIcon(
                   style: FilledButton.styleFrom(minimumSize: const Size(64, 64)),
                   onPressed: () => onTimer(spec),
-                  icon: const Icon(Icons.timer_outlined),
+                  icon: const AppIcon(TablerIcon.alarmPlus),
                   label: Text(
                     spec.label == null
                         ? formatShort(spec.seconds)
@@ -250,7 +258,7 @@ class _StepPage extends StatelessWidget {
             for (final i in ingredients)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Text('• ${i.display}', style: theme.textTheme.titleLarge),
+                child: Text(i.display, style: theme.textTheme.titleLarge),
               ),
           ],
         ],
@@ -330,7 +338,7 @@ class _TimerTile extends StatelessWidget {
           if (!done)
             IconButton(
               tooltip: timer.isRunning ? t.timerPause : t.timerResume,
-              icon: Icon(timer.isRunning ? Icons.pause : Icons.play_arrow),
+              icon: AppIcon(timer.isRunning ? TablerIcon.pause : TablerIcon.play),
               onPressed: () => onChanged(
                 timer.isRunning ? timer.pause(DateTime.now()) : timer.resume(DateTime.now()),
                 timer.id,
@@ -338,7 +346,7 @@ class _TimerTile extends StatelessWidget {
             ),
           IconButton(
             tooltip: t.timerRemove,
-            icon: const Icon(Icons.close),
+            icon: const AppIcon(TablerIcon.close),
             onPressed: () => onChanged(null, timer.id),
           ),
         ],
@@ -402,7 +410,7 @@ class _DonePage extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('🎉', style: TextStyle(fontSize: 64)),
+          AppIcon(TablerIcon.confetti, size: 64, color: Theme.of(context).colorScheme.primary),
           Text(t.cookDone, style: Theme.of(context).textTheme.headlineMedium),
           Text(t.cookDoneBody),
           const SizedBox(height: 16),

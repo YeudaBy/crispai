@@ -135,6 +135,9 @@ class Recipe(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
         ARRAY(String(32)), default=list, server_default="{}"
     )
     tips: Mapped[str | None] = mapped_column(Text)
+    links: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, default=list, server_default="[]", doc="Social posts and videos: [{url}]."
+    )
     source_type: Mapped[SourceType] = mapped_column(
         str_enum(SourceType), default=SourceType.ORIGINAL, server_default="original"
     )

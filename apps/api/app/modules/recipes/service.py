@@ -10,7 +10,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import ARRAY, String, and_, cast, func, or_, select
+from sqlalchemy import ARRAY, String, and_, case, cast, func, literal, or_, select
 from sqlalchemy.dialects.postgresql import array as pg_array
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -49,6 +49,7 @@ from app.modules.recipes.models import (
     recipe_categories,
 )
 from app.modules.recipes.schemas import (
+    IngredientMatch,
     RecipeDocument,
     RecipeIn,
     RecipeSaveResult,
@@ -251,6 +252,7 @@ class _Builder:
         r.rest_minutes = data.times.rest_minutes
         r.difficulty = data.difficulty
         r.tips = data.tips or None
+        r.links = [{"url": str(u)} for u in dict.fromkeys(data.links)]
         r.source_type = data.source.type
         r.source_url = str(data.source.url) if data.source.url else None
         r.source_name = data.source.name
@@ -683,6 +685,66 @@ class RecipeService:
             ).scalars()
         )
         return await self._page(rows, q.limit, viewer, lambda _r: {"offset": offset + q.limit})
+
+    async def by_ingredients(
+        self, viewer: CurrentUser | None, have: list[str], *, cursor: str | None, limit: int
+    ) -> Page[IngredientMatch]:
+        """Recipes that use the most of what you have and need the fewest extra lines."""
+        terms = list(dict.fromkeys(t for t in (normalize_search(h) for h in have) if t))[:12]
+        if not terms:
+            return Page[IngredientMatch](items=[], next_cursor=None)
+        name = func.lower(RecipeIngredient.name)
+        hits = [case((name.contains(t, autoescape=True), 1), else_=0) for t in terms]
+        line_hit = func.greatest(*hits) if len(hits) > 1 else hits[0]
+        per_term = [func.max(h).label(f"t{i}") for i, h in enumerate(hits)]
+        required = RecipeIngredient.is_optional.is_(False)
+        matched_terms = sum((func.max(h) for h in hits), start=literal(0))
+        total = func.count().filter(required)
+        missing = total - func.coalesce(func.sum(line_hit).filter(required), 0)
+        stats_q = (
+            select(
+                IngredientSection.recipe_id,
+                total.label("total"),
+                missing.label("missing"),
+                *per_term,
+            )
+            .join(RecipeIngredient, RecipeIngredient.section_id == IngredientSection.id)
+            .group_by(IngredientSection.recipe_id)
+            .having(matched_terms > 0)
+            .subquery()
+        )
+        query = (
+            select(Recipe, stats_q)
+            .join(stats_q, stats_q.c.recipe_id == Recipe.id)
+            .where(_public_listing_filter())
+        )
+        query = await self._hide_blocked(query, viewer)
+        score = sum((stats_q.c[f"t{i}"] for i in range(len(terms))), start=literal(0))
+        offset = int(decode_cursor(cursor).get("offset", 0)) if cursor else 0
+        rows = (
+            await self.session.execute(
+                query.order_by(
+                    score.desc(), stats_q.c.missing.asc(), Recipe.like_count.desc(), Recipe.id
+                )
+                .offset(offset)
+                .limit(limit + 1)
+            )
+        ).all()
+        more = len(rows) > limit
+        rows = rows[:limit]
+        page = await self._page([r[0] for r in rows], len(rows) or 1, viewer, lambda _r: {})
+        items = [
+            IngredientMatch(
+                recipe=summary,
+                matched=[have_t for i, have_t in enumerate(terms) if getattr(row, f"t{i}")],
+                missing_count=max(int(row.missing or 0), 0),
+                total_count=int(row.total or 0),
+            )
+            for summary, row in zip(page.items, rows, strict=True)
+        ]
+        return Page[IngredientMatch](
+            items=items, next_cursor=encode_cursor({"offset": offset + limit}) if more else None
+        )
 
     async def feed_following(
         self, viewer: CurrentUser, *, cursor: str | None, limit: int

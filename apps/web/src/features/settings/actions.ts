@@ -9,16 +9,22 @@ import { type FormState, text, toFormState } from "@/features/auth/form-state";
 import { clearSession } from "@/lib/session/cookies";
 import { accessToken, userApi } from "@/lib/session/server";
 
+import { NETWORKS, socialUrl } from "./social";
+
 const SYSTEMS = new Set(["metric", "imperial"]);
 
 export async function saveSettings(_previous: FormState, form: FormData): Promise<FormState> {
   const display_name = text(form, "display_name");
   const system = text(form, "measurement_system");
   const measurement_system = SYSTEMS.has(system) ? (system as "metric" | "imperial") : undefined;
+  const links = NETWORKS.flatMap((network) => {
+    const url = socialUrl(network, text(form, `link_${network}`));
+    return url ? [{ label: network, url }] : [];
+  });
   try {
     unwrap(
       await userApi(await accessToken()).PATCH("/v1/me", {
-        body: { display_name, ...(measurement_system ? { measurement_system } : {}) },
+        body: { display_name, links, ...(measurement_system ? { measurement_system } : {}) },
       }),
     );
   } catch (error) {

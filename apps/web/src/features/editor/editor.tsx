@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { ClockIcon } from "@/components/icons";
 import { humanDuration } from "@/features/recipe/format";
 import { recipePath } from "@/features/recipe/params";
 import { Dialog } from "@/features/social/dialog";
@@ -16,7 +17,14 @@ import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 
 import { LineList } from "./line-list";
 import type { Line } from "./lines";
-import { buildRecipeIn, type EditorForm, stepsNeedingTimers, toForm } from "./model";
+import {
+  buildRecipeIn,
+  type EditorForm,
+  formatHoursMinutes,
+  stepsNeedingTimers,
+  timerMinutes,
+  toForm,
+} from "./model";
 
 type Taxonomy = {
   categories: Schemas["CategoryOut"][];
@@ -227,7 +235,7 @@ export function RecipeEditor({
     <div className="flex flex-col gap-8 pb-28">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-3xl font-extrabold">{t("editTitle")}</h1>
+          <h1 className="text-2xl font-extrabold sm:text-3xl">{t("editTitle")}</h1>
           <p className="text-sm text-ink-muted">
             {t("status")}: <strong>{statusLabel}</strong>
           </p>
@@ -340,7 +348,34 @@ export function RecipeEditor({
         annotate={(line) => <StepTimers doc={doc} text={line.text} />}
       >
         <TimerSummary doc={doc} />
+        {timerMinutes(doc) > 0 && (
+          <div className="flex flex-wrap items-center gap-3 rounded-xl bg-surface-2 p-3 text-sm">
+            <span>{t("estimatedTime", { time: formatHoursMinutes(timerMinutes(doc)) })}</span>
+            {String(timerMinutes(doc)) !== form.cook && (
+              <button
+                type="button"
+                onClick={() => update("cook", String(timerMinutes(doc)))}
+                className="min-h-11 rounded-full border border-line bg-surface px-4 font-semibold hover:border-accent"
+              >
+                {t("useEstimate")}
+              </button>
+            )}
+          </div>
+        )}
       </LinesSection>
+
+      <Section title={t("links")} hint={t("linksHint")}>
+        <textarea
+          aria-label={t("links")}
+          className={area}
+          rows={3}
+          dir="ltr"
+          inputMode="url"
+          placeholder="https://www.instagram.com/p/…"
+          value={form.links}
+          onChange={(e) => update("links", e.target.value)}
+        />
+      </Section>
 
       <Section title={t("details")}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -519,7 +554,7 @@ export function RecipeEditor({
 
       {/* Sticky action bar */}
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4 sm:py-3">
           <span role="status" aria-live="polite" className="me-auto text-sm text-ink-muted">
             {notice ?? saveLabel}
             {!emailVerified && !notice ? ` · ${t("verifyToPublish")}` : ""}
@@ -671,7 +706,11 @@ function TimerSummary({ doc }: { doc: RecipeDocument }) {
     0,
   );
   if (!count) return null;
-  return <p className="text-sm text-ink-muted">⏱ {t("timersFound", { count })}</p>;
+  return (
+    <p className="inline-flex items-center gap-1.5 text-sm text-ink-muted">
+      <ClockIcon size={16} /> {t("timersFound", { count })}
+    </p>
+  );
 }
 
 /**
@@ -762,8 +801,11 @@ function StepTimers({ doc, text }: { doc: RecipeDocument; text: string }) {
   return (
     <ul className="flex flex-wrap gap-2 ps-8" aria-label={t("stepTimers")}>
       {step.timers.map((timer) => (
-        <li key={timer.id} className="rounded-full bg-fresh-soft px-3 py-1 text-sm font-semibold">
-          <span aria-hidden>⏱ </span>
+        <li
+          key={timer.id}
+          className="inline-flex items-center gap-1.5 rounded-full bg-fresh-soft px-3 py-1 text-sm font-semibold"
+        >
+          <ClockIcon size={16} />
           {humanDuration(timer.duration_seconds, UI_LOCALE)}
         </li>
       ))}

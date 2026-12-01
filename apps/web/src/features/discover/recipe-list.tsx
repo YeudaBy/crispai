@@ -108,7 +108,7 @@ export function RecipeList({
       )}
       {failed && (
         <p role="alert" className="text-center text-danger">
-          {t("loadMore")} ✕
+          {t("loadFailed")}
         </p>
       )}
     </div>

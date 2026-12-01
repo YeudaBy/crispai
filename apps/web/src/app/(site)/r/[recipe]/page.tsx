@@ -9,6 +9,7 @@ import { recipeJsonLd, serializeJsonLd } from "@/features/recipe/jsonld";
 import { MetaRow } from "@/features/recipe/meta-row";
 import { parseRecipeParam, recipePath } from "@/features/recipe/params";
 import { RecipeBody } from "@/features/recipe/recipe-body";
+import { RecipeLinks } from "@/features/recipe/recipe-links";
 import { Comments } from "@/features/social/comments";
 import { Cooked } from "@/features/social/cooked";
 import { RecipeActions } from "@/features/social/recipe-actions";
@@ -17,6 +18,7 @@ import { getViewer } from "@/lib/session/server";
 
 import { textDirection } from "@/lib/direction";
 import { SITE_URL } from "@/lib/env";
+import { ForkIcon } from "@/components/icons";
 
 type Props = { params: Promise<{ recipe: string }> };
 
@@ -65,7 +67,7 @@ export default async function RecipePage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(recipeJsonLd(recipe, url)) }}
       />
       <header className="flex flex-col gap-4">
-        <h1 className="text-balance text-4xl font-extrabold tracking-tight sm:text-5xl">
+        <h1 className="text-balance text-3xl font-extrabold tracking-tight sm:text-5xl">
           {recipe.title}
         </h1>
         <p className="text-ink-muted">
@@ -77,8 +79,12 @@ export default async function RecipePage({ params }: Props) {
           </Link>
         </p>
         {recipe.forked_from_id && (
-          <p className="text-sm text-ink-muted" lang="he" dir="rtl">
-            ⑂ {ts("forkedFrom")} ·{" "}
+          <p
+            className="inline-flex items-center gap-1.5 text-sm text-ink-muted"
+            lang="he"
+            dir="rtl"
+          >
+            <ForkIcon size={16} /> {ts("forkedFrom")} ·{" "}
             <Link href={`/r/${recipe.forked_from_id}`} className="underline">
               {ts("viewOriginal")}
             </Link>
@@ -101,7 +107,8 @@ export default async function RecipePage({ params }: Props) {
           <p className="max-w-3xl text-pretty text-lg leading-relaxed">{recipe.description}</p>
         )}
       </header>
-      <RecipeBody initial={recipe} />
+      <RecipeBody initial={recipe} signedIn={signedIn} />
+      <RecipeLinks links={recipe.links ?? []} title={recipe.title} />
       {isPublished && (
         <div className="mt-12 flex flex-col gap-12 print:hidden">
           <Cooked recipeId={recipe.id} signedIn={signedIn} viewerId={viewer?.id ?? null} />

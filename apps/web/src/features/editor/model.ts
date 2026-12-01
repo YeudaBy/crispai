@@ -33,6 +33,7 @@ export interface EditorForm {
   steps: string;
   equipment: string;
   tips: string;
+  links: string;
   sourceType: "original" | "url" | "book" | "other";
   sourceName: string;
   sourceUrl: string;
@@ -101,6 +102,7 @@ export function toForm(doc: RecipeDocument): EditorForm {
     steps: stepsText(doc),
     equipment: doc.equipment.map((e) => e.name).join("\n"),
     tips: doc.tips ?? "",
+    links: (doc.links ?? []).map((l) => l.url).join("\n"),
     sourceType: doc.source.type,
     sourceName: doc.source.name ?? "",
     sourceUrl: doc.source.url ?? "",
@@ -270,6 +272,7 @@ export function buildRecipeIn({ form, previous, parsed, detected }: BuildInput):
       .slice(0, 30)
       .map((name) => ({ name: name.slice(0, 80) })),
     tips: form.tips.trim() || null,
+    links: parseLinks(form.links),
     source: {
       type: form.sourceType,
       name: form.sourceName.trim() || null,
@@ -277,4 +280,32 @@ export function buildRecipeIn({ form, previous, parsed, detected }: BuildInput):
     },
     visibility: form.visibility,
   };
+}
+
+/** Up to 5 distinct http(s) links, one per line; anything else is ignored. */
+export function parseLinks(text: string): string[] {
+  const urls = text
+    .split(/\s+/)
+    .map((u) => u.trim())
+    .filter((u) => /^https?:\/\/\S+\.\S+/i.test(u));
+  return [...new Set(urls)].slice(0, 5);
+}
+
+/** Minutes the step timers add up to (the hands-on and waiting time the steps describe). */
+export function timerMinutes(doc: RecipeDocument): number {
+  const seconds = doc.step_sections.reduce(
+    (sum, section) =>
+      sum +
+      section.steps.reduce(
+        (s, step) => s + step.timers.reduce((t, x) => t + x.duration_seconds, 0),
+        0,
+      ),
+    0,
+  );
+  return Math.round(seconds / 60);
+}
+
+/** 84 -> "1:24", 25 -> "0:25". */
+export function formatHoursMinutes(minutes: number): string {
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
 }

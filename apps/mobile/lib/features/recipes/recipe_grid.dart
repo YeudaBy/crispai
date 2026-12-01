@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_icon.dart';
+
 import '../../app/layout.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'domain.dart';
@@ -105,7 +107,8 @@ class _PagedRecipeGridState extends State<PagedRecipeGrid> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: 24),
+                  // Clear the floating navigation bar.
+                  padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
                   child: Center(
                     child: _loading
                         ? const CircularProgressIndicator()
@@ -146,7 +149,13 @@ class RecipeCard extends StatelessWidget {
               child: recipe.coverUrl == null
                   ? ColoredBox(
                       color: theme.colorScheme.surfaceContainerHighest,
-                      child: const Center(child: Text('🍲', style: TextStyle(fontSize: 48))),
+                      child: Center(
+                        child: AppIcon(
+                          TablerIcon.soup,
+                          size: 44,
+                          color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                        ),
+                      ),
                     )
                   : Image.network(
                       recipe.coverUrl!,
@@ -178,17 +187,10 @@ class RecipeCard extends StatelessWidget {
                     spacing: 12,
                     children: [
                       if (recipe.totalMinutes != null)
-                        Text(
-                          '⏱ ${t.minutes(recipe.totalMinutes!)}',
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      if (recipe.likes > 0)
-                        Text('♥ ${recipe.likes}', style: theme.textTheme.bodySmall),
+                        _Stat(TablerIcon.clock, t.minutes(recipe.totalMinutes!)),
+                      if (recipe.likes > 0) _Stat(TablerIcon.heart, '${recipe.likes}'),
                       if (recipe.rating != null)
-                        Text(
-                          '★ ${recipe.rating!.toStringAsFixed(1)}',
-                          style: theme.textTheme.bodySmall,
-                        ),
+                        _Stat(TablerIcon.star, recipe.rating!.toStringAsFixed(1)),
                     ],
                   ),
                 ],
@@ -197,6 +199,25 @@ class RecipeCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat(this.icon, this.text);
+  final TablerIcon icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppIcon(icon, size: 16, color: style?.color),
+        const SizedBox(width: 4),
+        Text(text, style: style),
+      ],
     );
   }
 }
