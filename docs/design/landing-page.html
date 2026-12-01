@@ -1,0 +1,173 @@
+<!doctype html>
+<!--
+  CrispAI landing page: design reference, not production code.
+  Static export of the design canvas. Links in [BRACKETS] are placeholders.
+  When this is built for real it belongs in apps/web, with strings in messages/he.json.
+-->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrispAI – דף נחיתה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&amp;family=Heebo:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#fbf6ef}
+a{color:#2a1c14}a:hover{color:#7d5235}
+a:focus-visible{outline:3px solid #1d4ed8;outline-offset:3px}
+.store:hover{background:#2a1c14;color:#fbf6ef}
+.primary:hover{opacity:.9}
+@media (max-width: 760px){
+  .hero-title{font-size:48px !important}
+  .big-step{font-size:34px !important}
+  .row-num{display:none !important}
+}
+</style>
+</head>
+<body>
+<div style="font-family: Heebo, system-ui, sans-serif; color: #2a1c14; background: #fbf6ef; width: 100%">
+
+  <!-- Header -->
+  <header style="max-width: 1160px; margin: 0 auto; padding: 28px 24px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid #2a1c14">
+    <span style="font-family: 'Frank Ruhl Libre', serif; font-weight: 900; font-size: 26px" dir="ltr">CrispAI</span>
+    <nav aria-label="ניווט ראשי" style="display: flex; gap: 28px; font-size: 16px; font-weight: 500">
+      <a href="#download">הורדה</a>
+      <a href="https://[YOUR-WEBSITE]">לאתר</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section style="max-width: 1160px; margin: 0 auto; padding: 72px 24px 88px; display: flex; flex-wrap: wrap; gap: 72px; align-items: flex-start">
+    <div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+      <h1 class="hero-title" style="margin: 0; font-family: 'Frank Ruhl Libre', serif; font-weight: 900; font-size: 76px; line-height: 1; letter-spacing: -1px">
+        מחברת מתכונים<br>שאפשר לבשל ממנה.
+      </h1>
+      <p style="margin: 0; font-size: 19px; line-height: 1.65; max-width: 470px">
+        מדביקים מתכון כמו שהוא. קריספ מפריד כמויות ממצרכים, מוצא את הזמנים בהוראות, ומציג שלב אחד בכל פעם כשהידיים בבצק.
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+        <a class="primary" href="https://[YOUR-WEBSITE]" style="min-height: 52px; display: inline-flex; align-items: center; padding: 0 26px; border-radius: 6px; background: #7d5235; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 17px">לפתוח בדפדפן</a>
+        <a class="store" href="https://[APP-STORE-LINK]" style="min-height: 52px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 6px; border: 1.5px solid #2a1c14; text-decoration: none; font-weight: 700; font-size: 16px">iPhone</a>
+        <a class="store" href="https://[GOOGLE-PLAY-LINK]" style="min-height: 52px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 6px; border: 1.5px solid #2a1c14; text-decoration: none; font-weight: 700; font-size: 16px">אנדרואיד</a>
+      </div>
+    </div>
+
+    <!-- A real recipe, as it looks in the app -->
+    <figure style="flex: 1 1 400px; min-width: 0; margin: 0; background: #ffffff; border: 1px solid #2a1c14; padding: 32px; display: flex; flex-direction: column; gap: 22px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+        <span style="font-family: 'Frank Ruhl Libre', serif; font-weight: 700; font-size: 28px">שקשוקה</span>
+        <span style="font-size: 14px; color: #6b5546">25 דק׳ · קל</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 14px; font-size: 15px; border-top: 1px solid #e5c5af; border-bottom: 1px solid #e5c5af; padding: 10px 0">
+        <span style="color: #6b5546">מנות</span>
+        <span style="width: 32px; height: 32px; border: 1px solid #2a1c14; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center">−</span>
+        <span style="font-weight: 700; font-size: 18px">6</span>
+        <span style="width: 32px; height: 32px; border: 1px solid #2a1c14; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center">+</span>
+      </div>
+      <ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 96px 1fr; row-gap: 10px; font-size: 16px">
+        <li style="display: contents"><span style="font-weight: 700">3 כפות</span><span>שמן זית</span></li>
+        <li style="display: contents"><span style="font-weight: 700">1.2 ק״ג</span><span>עגבניות בשלות, חתוכות</span></li>
+        <li style="display: contents"><span style="font-weight: 700">9</span><span>ביצים</span></li>
+        <li style="display: contents"><span style="font-weight: 700">½ צרור</span><span>פטרוזיליה</span></li>
+      </ul>
+      <p style="margin: 0; font-size: 16px; line-height: 1.7; border-top: 1px solid #e5c5af; padding-top: 18px">
+        <span style="font-weight: 700">2.</span> שוברים פנימה את הביצים, מכסים ומבשלים
+        <span style="white-space: nowrap; border-bottom: 2px solid #7d5235; font-weight: 700">6 דקות</span>
+        עד שהחלבון מתייצב.
+      </p>
+      <figcaption style="font-size: 13px; color: #6b5546">הכמויות עודכנו מ-4 ל-6 מנות. ״6 דקות״ הוא טיימר: נוגעים ומתחילים.</figcaption>
+    </figure>
+  </section>
+
+  <!-- How it works: three concrete examples -->
+  <section style="max-width: 1160px; margin: 0 auto; padding: 0 24px 96px">
+    <h2 style="margin: 0 0 8px; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; font-size: 20px; padding-bottom: 14px; border-bottom: 1px solid #2a1c14">מה קורה למתכון</h2>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px 48px; padding: 36px 0; border-bottom: 1px solid #e5c5af">
+      <span class="row-num" style="flex: 0 0 48px; font-family: 'Frank Ruhl Libre', serif; font-size: 40px; font-weight: 500; color: #a06b47; line-height: 1">1</span>
+      <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+        <h3 style="margin: 0; font-family: 'Frank Ruhl Libre', serif; font-size: 30px; font-weight: 700">מדביקים טקסט</h3>
+        <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #6b5546">מהמחברת, מהוואטסאפ של אמא, מכל מקום. כל שורה מתפרקת לכמות, יחידה ומצרך.</p>
+      </div>
+      <div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 10px; font-size: 16px">
+        <span dir="rtl" style="align-self: flex-start; background: #f3e6d5; padding: 10px 14px; font-weight: 500">״<bdi dir="ltr">2–3</bdi> כוסות קמח, מנופה״</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px 24px">
+          <span><span style="color: #6b5546">כמות </span><b>2–3</b></span>
+          <span><span style="color: #6b5546">יחידה </span><b>כוס</b></span>
+          <span><span style="color: #6b5546">מצרך </span><b>קמח</b></span>
+          <span><span style="color: #6b5546">הערה </span><b>מנופה</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px 48px; padding: 36px 0; border-bottom: 1px solid #e5c5af">
+      <span class="row-num" style="flex: 0 0 48px; font-family: 'Frank Ruhl Libre', serif; font-size: 40px; font-weight: 500; color: #a06b47; line-height: 1">2</span>
+      <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+        <h3 style="margin: 0; font-family: 'Frank Ruhl Libre', serif; font-size: 30px; font-weight: 700">מבשלים לכמה שצריך</h3>
+        <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #6b5546">משנים מספר מנות והכמויות מתעדכנות, ביחידות שבחרתם: גרמים או כוסות.</p>
+      </div>
+      <div style="flex: 1 1 380px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid #e5c5af">
+          <span style="font-size: 13px; color: #6b5546">4 מנות</span>
+          <span>200 גרם חמאה</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid #2a1c14">
+          <span style="font-size: 13px; color: #6b5546">10 מנות</span>
+          <span><b>500 גרם</b> חמאה</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px 48px; padding: 36px 0">
+      <span class="row-num" style="flex: 0 0 48px; font-family: 'Frank Ruhl Libre', serif; font-size: 40px; font-weight: 500; color: #a06b47; line-height: 1">3</span>
+      <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+        <h3 style="margin: 0; font-family: 'Frank Ruhl Libre', serif; font-size: 30px; font-weight: 700">הזמנים הופכים לטיימרים</h3>
+        <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #6b5546">אין צורך להגדיר כלום. כמה טיימרים יכולים לרוץ ביחד, וכל אחד יודע לאיזה שלב הוא שייך.</p>
+      </div>
+      <p style="flex: 1 1 380px; min-width: 0; margin: 0; font-size: 18px; line-height: 1.7">
+        אופים
+        <span style="white-space: nowrap; border-bottom: 2px solid #7d5235; font-weight: 700">25 דקות</span>
+        ב-180 מעלות, מוציאים ומשאירים לנוח
+        <span style="white-space: nowrap; border-bottom: 2px solid #7d5235; font-weight: 700">10 דקות</span>
+        לפני החיתוך.
+      </p>
+    </div>
+  </section>
+
+  <!-- Cooking mode -->
+  <section style="background: #1c130e; color: #f6ede4; padding: 96px 24px 104px">
+    <div style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px">
+      <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 15px; color: #c9b6a6; border-bottom: 1px solid #4a3a2f; padding-bottom: 14px">
+        <span>מצב בישול · לחם מחמצת</span>
+        <span>שלב 4 מתוך 7</span>
+      </div>
+      <p class="big-step" style="margin: 0; font-family: 'Frank Ruhl Libre', serif; font-weight: 700; font-size: 58px; line-height: 1.2; max-width: 980px">
+        מקפלים את הבצק פעם אחת ומשאירים לתפוח מכוסה <span style="color: #f5ae84; white-space: nowrap">45 דקות</span>.
+      </p>
+      <p style="margin: 0; font-size: 18px; line-height: 1.65; color: #c9b6a6; max-width: 560px">
+        ככה נראה שלב במצב בישול: אותיות שקוראים מהכיריים, המסך לא נכבה, וההתקדמות נשמרת אם עוברים מהטלפון למחשב.
+      </p>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section id="download" style="max-width: 1160px; margin: 0 auto; padding: 88px 24px 72px; display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; align-items: flex-end">
+    <h2 style="margin: 0; font-family: 'Frank Ruhl Libre', serif; font-weight: 900; font-size: 48px; line-height: 1.05; flex: 1 1 420px">אותם מתכונים,<br>בטלפון ובמחשב.</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px">
+      <a class="primary" href="https://[YOUR-WEBSITE]" style="min-height: 52px; display: inline-flex; align-items: center; padding: 0 26px; border-radius: 6px; background: #7d5235; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 17px">לפתוח בדפדפן</a>
+      <a class="store" href="https://[APP-STORE-LINK]" style="min-height: 52px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 6px; border: 1.5px solid #2a1c14; text-decoration: none; font-weight: 700; font-size: 16px">להורדה ל-iPhone</a>
+      <a class="store" href="https://[GOOGLE-PLAY-LINK]" style="min-height: 52px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 6px; border: 1.5px solid #2a1c14; text-decoration: none; font-weight: 700; font-size: 16px">להורדה לאנדרואיד</a>
+    </div>
+  </section>
+
+  <footer style="max-width: 1160px; margin: 0 auto; padding: 20px 24px 40px; border-top: 1px solid #2a1c14; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; color: #6b5546">
+    <span dir="ltr">CrispAI</span>
+    <nav aria-label="קישורים נוספים" style="display: flex; gap: 22px">
+      <a href="https://[YOUR-WEBSITE]/privacy" style="color: #6b5546">פרטיות</a>
+      <a href="https://[YOUR-WEBSITE]/terms" style="color: #6b5546">תנאי שימוש</a>
+      <a href="mailto:[CONTACT-EMAIL]" style="color: #6b5546">צרו קשר</a>
+    </nav>
+  </footer>
+</div>
+</body>
+</html>
