@@ -7,11 +7,16 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { ClockIcon } from "@/components/icons";
+import { humanDuration } from "@/features/recipe/format";
 import { recipePath } from "@/features/recipe/params";
 import { Dialog } from "@/features/social/dialog";
 import { browserApi } from "@/lib/api/browser";
+import { UI_LOCALE } from "@/lib/direction";
 import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 
+import { LineList } from "./line-list";
+import type { Line } from "./lines";
 import {
   buildRecipeIn,
   type EditorForm,
@@ -20,7 +25,6 @@ import {
   timerMinutes,
   toForm,
 } from "./model";
-import { ClockIcon } from "@/components/icons";
 
 type Taxonomy = {
   categories: Schemas["CategoryOut"][];
@@ -326,29 +330,23 @@ export function RecipeEditor({
         </div>
       </Section>
 
-      <Section title={t("ingredients")} hint={t("ingredientsHint")}>
-        <textarea
-          aria-label={t("ingredients")}
-          className={`${area} font-medium`}
-          rows={Math.max(8, form.ingredients.split("\n").length + 2)}
-          dir={form.language === "en" ? "ltr" : "rtl"}
-          lang={form.language}
-          value={form.ingredients}
-          onChange={(e) => update("ingredients", e.target.value)}
-        />
+      <LinesSection
+        kind="ingredients"
+        value={form.ingredients}
+        language={form.language}
+        onChange={(v) => update("ingredients", v)}
+        annotate={(line) => <IngredientNote doc={doc} text={line.text} />}
+      >
         <ParsedPreview doc={doc} />
-      </Section>
+      </LinesSection>
 
-      <Section title={t("steps")} hint={t("stepsHint")}>
-        <textarea
-          aria-label={t("steps")}
-          className={area}
-          rows={Math.max(8, form.steps.split("\n").length + 2)}
-          dir={form.language === "en" ? "ltr" : "rtl"}
-          lang={form.language}
-          value={form.steps}
-          onChange={(e) => update("steps", e.target.value)}
-        />
+      <LinesSection
+        kind="steps"
+        value={form.steps}
+        language={form.language}
+        onChange={(v) => update("steps", v)}
+        annotate={(line) => <StepTimers doc={doc} text={line.text} />}
+      >
         <TimerSummary doc={doc} />
         {timerMinutes(doc) > 0 && (
           <div className="flex flex-wrap items-center gap-3 rounded-xl bg-surface-2 p-3 text-sm">
@@ -364,7 +362,7 @@ export function RecipeEditor({
             )}
           </div>
         )}
-      </Section>
+      </LinesSection>
 
       <Section title={t("links")} hint={t("linksHint")}>
         <textarea
@@ -612,12 +610,25 @@ export function RecipeEditor({
   );
 }
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+function Section({
+  title,
+  hint,
+  actions,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 sm:p-6">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-bold">{title}</h2>
-        {hint && <p className="text-sm text-ink-muted">{hint}</p>}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-xl font-bold">{title}</h2>
+          {hint && <p className="text-sm text-ink-muted">{hint}</p>}
+        </div>
+        {actions}
       </div>
       {children}
     </section>
@@ -699,5 +710,105 @@ function TimerSummary({ doc }: { doc: RecipeDocument }) {
     <p className="inline-flex items-center gap-1.5 text-sm text-ink-muted">
       <ClockIcon size={16} /> {t("timersFound", { count })}
     </p>
+  );
+}
+
+/**
+ * Ingredients or steps, edited one row at a time (default) or as free text, which is easier
+ * for pasting a whole recipe. Both views edit the same text in the form.
+ */
+function LinesSection({
+  kind,
+  value,
+  language,
+  onChange,
+  annotate,
+  children,
+}: {
+  kind: "ingredients" | "steps";
+  value: string;
+  language: "he" | "en";
+  onChange: (text: string) => void;
+  annotate: (line: Line) => ReactNode;
+  children: ReactNode;
+}) {
+  const t = useTranslations("editor");
+  const [mode, setMode] = useState<"list" | "text">("list");
+  const toggle = (m: "list" | "text", text: string) => (
+    <button
+      type="button"
+      aria-pressed={mode === m}
+      onClick={() => setMode(m)}
+      className="min-h-11 rounded-full px-4 text-sm font-semibold aria-pressed:bg-accent aria-pressed:text-accent-ink"
+    >
+      {text}
+    </button>
+  );
+  return (
+    <Section
+      title={t(kind)}
+      hint={t(mode === "list" ? `${kind}ListHint` : `${kind}Hint`)}
+      actions={
+        <div
+          role="group"
+          aria-label={t("editMode", { name: t(kind) })}
+          className="flex rounded-full border border-line p-0.5"
+        >
+          {toggle("list", t("viewList"))}
+          {toggle("text", t("viewText"))}
+        </div>
+      }
+    >
+      {mode === "list" ? (
+        <LineList
+          kind={kind}
+          value={value}
+          language={language}
+          onChange={onChange}
+          annotate={annotate}
+        />
+      ) : (
+        <textarea
+          aria-label={t(kind)}
+          className={`${area} ${kind === "ingredients" ? "font-medium" : ""}`}
+          rows={Math.max(8, value.split("\n").length + 2)}
+          dir={language === "en" ? "ltr" : "rtl"}
+          lang={language}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+      {children}
+    </Section>
+  );
+}
+
+/** A warning under an ingredient row the server could not parse well at the last save. */
+function IngredientNote({ doc, text }: { doc: RecipeDocument; text: string }) {
+  const t = useTranslations("editor");
+  const item = doc.ingredient_sections
+    .flatMap((s) => s.items)
+    .find((i) => (i.raw_text || i.display).trim() === text.trim());
+  if (!item || (item.parse_confidence ?? 1) >= 0.5) return null;
+  return <p className="ps-8 text-sm text-danger">{t("lowConfidence")}</p>;
+}
+
+/** Timers detected in a step at the last save. */
+function StepTimers({ doc, text }: { doc: RecipeDocument; text: string }) {
+  const t = useTranslations("editor");
+  const step = doc.step_sections.flatMap((s) => s.steps).find((s) => s.text === text.trim());
+  if (!step?.timers.length) return null;
+  return (
+    <ul className="flex flex-wrap gap-2 ps-8" aria-label={t("stepTimers")}>
+      {step.timers.map((timer) => (
+        <li
+          key={timer.id}
+          className="inline-flex items-center gap-1.5 rounded-full bg-fresh-soft px-3 py-1 text-sm font-semibold"
+        >
+          <ClockIcon size={16} />
+          {humanDuration(timer.duration_seconds, UI_LOCALE)}
+        </li>
+      ))}
+    </ul>
   );
 }

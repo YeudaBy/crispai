@@ -315,7 +315,7 @@ Rough estimates assume 1–2 developers working with AI agents. Within a phase, 
 |---|---|---|
 | 2.1 | Auth flows on web (BFF cookie handling), profile pages | ✅ Sign up, sign in, sign out, forgot/reset password, email verification (link + banner), settings (display name, units), session refresh in `proxy.ts`. Google/Apple buttons need client IDs (later) |
 | 2.2 | **Recipe viewer:** layout, scaler, ingredient checkboxes (units from user settings), sections, JSON-LD, OG images, print stylesheet | ✅ (Open Graph uses the cover image. Generated OG cards come later) |
-| 2.3 | **Recipe editor:** structured form, sections, drag-reorder, paste-to-parse ingredients, timer chips detected from step text, image upload, autosave drafts, conflict handling (412 → merge dialog), preview, publish | ✅ v1: `/new` → `/r/{id}/edit`. Ingredients and steps are edited as text (one per line, `Title:` starts a section) and parsed on save; unchanged lines keep their ids, timers and links. Autosave, cover upload, 412 dialog (keep mine / load theirs), publish, archive, delete. Drag-reorder and per-line editing come with the UI pass |
+| 2.3 | **Recipe editor:** structured form, sections, drag-reorder, paste-to-parse ingredients, timer chips detected from step text, image upload, autosave drafts, conflict handling (412 → merge dialog), preview, publish | ✅ v1: `/new` → `/r/{id}/edit`. Ingredients and steps are edited as text (one per line, `Title:` starts a section) and parsed on save; unchanged lines keep their ids, timers and links. Autosave, cover upload, 412 dialog (keep mine / load theirs), publish, archive, delete. ✅ v2: ingredients and steps are edited one row at a time (default) or as free text (toggle). Rows reorder by drag (mouse and touch) or arrow keys on the handle (Alt+arrow from the field); Enter adds a row, Backspace removes an empty one, a multi-line paste becomes rows. Rows show parse warnings and detected timers from the last save |
 | 2.4 | **Cooking mode (web):** fullscreen, Wake Lock (re-acquired on `visibilitychange`), step pager, per-step ingredients, multiple timers with notifications and sound, resume via `cooking-sessions`, high-contrast theme, keyboard shortcuts | ✅ Progress resumes from the device. Cross-device sync needs a `cooking-sessions` API (not built yet) |
 | 2.5 | Search page with filters, category pages | ✅ `GET /recipes?q=&category=&cuisine=&diet=&difficulty=&max_minutes=&sort=` (pg_trgm over `recipes.search_text`), `/search` page; categories link to filtered search |
 | 2.6 | PWA: manifest, service worker, offline read for saved recipes | Manifest ✅. Service worker and offline reading pending |
@@ -354,7 +354,7 @@ Also done: cross-device `cooking-sessions` API (`GET/PUT/DELETE /cooking-session
 | 4.6 | Social: follow, like, save, comment, cooked posts with camera | Pending |
 | 4.7 | Push notifications (FCM/APNs), deep links and universal links | Pending |
 | 4.8 | Crash reporting, analytics consent, accessibility pass (TalkBack/VoiceOver, dynamic type) | Pending |
-| 4.9 | Release pipeline: fastlane, TestFlight and Play internal testing | Pending |
+| 4.9 | Release pipeline: fastlane, TestFlight and Play internal testing | 🟡 Android: manual `mobile-release.yml` workflow (signed AAB → Play track, [docs/release-android.md](docs/release-android.md)). iOS/TestFlight pending |
 
 **Exit:** the app is in TestFlight and Play internal testing with feature parity for the MVP.
 
@@ -443,9 +443,9 @@ Decisions that belong to the owner. Record each one as an ADR once it is made.
 | D2 | Web hosting | Vercel · same cloud as the API (container) | Vercel for web (best Next.js support). Admin goes on the same cloud as the API, behind IAP |
 | D3 | License | Proprietary · AGPL · MIT | Proprietary (closed) unless you plan to open-source |
 | D4 | Product name and domains | Keep "CrispAI" · rename | Keep for now |
-| D5 | Email provider | Postmark · SES · Resend | Postmark (deliverability) |
+| D5 | Email provider | Postmark · SES · Resend | ✅ Decided: Resend over SMTP from `crispai@yeudaby.com` (free plan, 100/day) for the beta. Move to a paid plan (Resend Pro or Postmark Basic) before the public launch. Switching is config only |
 | D6 | Analytics | PostHog · Plausible · none | PostHog (self-hostable, product analytics + feature flags) |
-| D8 | Require a verified email to publish | Always · only once email works · never (rely on moderation and rate limits) | Temporarily off on the VPS (`PUBLISH_REQUIRES_VERIFIED_EMAIL=false`) because there is no email provider yet (D5). Decide together with D5 |
+| D8 | Require a verified email to publish | Always · only once email works · never (rely on moderation and rate limits) | ✅ Decided: always. On again on the VPS now that email works (D5) |
 | D7 | Default locale and measurement system | he + metric · en + metric | ✅ Decided: Hebrew-only UI, recipe language per recipe, units from each user's settings (default metric) |
 
 ---

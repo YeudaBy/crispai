@@ -23,6 +23,7 @@ import {
   IconConfetti,
   IconFlag,
   IconFolder,
+  IconGripVertical,
   IconGitFork,
   IconHeart,
   IconHeartFilled,
@@ -78,6 +79,7 @@ export const ConfettiIcon = thin(IconConfetti);
 export const EditIcon = thin(IconPencil);
 export const FlagIcon = thin(IconFlag);
 export const FolderIcon = thin(IconFolder);
+export const GripIcon = thin(IconGripVertical);
 export const ForkIcon = thin(IconGitFork);
 export const FullscreenIcon = thin(IconMaximize);
 export const ExitFullscreenIcon = thin(IconMinimize);

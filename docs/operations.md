@@ -8,7 +8,7 @@
 | `beat` | The same image, started with the `beat` command | **Exactly one** replica |
 | `web` | Next.js standalone image (or Vercel) | Horizontal / edge |
 | `admin` | Next.js image | 1–2 replicas, restricted ingress |
-| `mobile` | IPA / AAB through fastlane | Store tracks |
+| `mobile` | AAB through GitHub Actions (IPA later) | Store tracks |
 
 Database migrations run as a **separate release job** (`alembic upgrade head`) before new API pods receive traffic. Because migrations are backward compatible, old pods keep working while the upgrade runs.
 
@@ -16,7 +16,7 @@ Database migrations run as a **separate release job** (`alembic upgrade head`) b
 1. **PR:** lint, typecheck, unit and integration tests, OpenAPI drift check, build, security scans, and a preview deploy (web).
 2. **Merge to `main`:** build images (tagged with the git SHA), push them to the registry, run migrations on staging, deploy to staging, run smoke tests.
 3. **Release tag:** promote the same images to production (no rebuild), run migrations, deploy gradually, run smoke tests, roll back automatically if error rates rise.
-4. **Mobile:** a tag `mobile-vX.Y.Z` triggers fastlane to upload to TestFlight and the Play internal track. Promotion to production is manual.
+4. **Mobile:** Android releases are started by hand with the `Mobile release (Android)` workflow, which builds a signed AAB and uploads it to the chosen Play track (see [release-android.md](release-android.md)). iOS/TestFlight is not set up yet.
 
 ## Observability
 - **Logs:** structured JSON to stdout, collected by the platform. Fields: `ts`, `level`, `event`, `request_id`, `trace_id`, `user_id` (hashed), `route`, `status`, `duration_ms`.
