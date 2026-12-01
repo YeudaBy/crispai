@@ -1,4 +1,4 @@
-package app.crispai.crispai
+package com.yeudaby.crispai
 
 import io.flutter.embedding.android.FlutterActivity
 

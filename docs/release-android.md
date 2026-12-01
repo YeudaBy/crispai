@@ -13,7 +13,7 @@ GitHub → **Actions** → **Mobile release (Android)** → **Run workflow**.
 
 Each run runs `flutter analyze` and `flutter test`, builds a signed app bundle and uploads it.
 `versionName` comes from `version:` in `apps/mobile/pubspec.yaml` (bump it for user-visible
-releases). `versionCode` is the workflow run number, so it always goes up.
+releases). `versionCode` is the workflow run number + 10 (1–10 are left for bundles built by hand), so it always goes up.
 
 ## One-time setup
 
@@ -70,7 +70,7 @@ The Play API cannot create an app or accept its very first bundle.
    Open it → **Keys → Add key → JSON**. Paste the whole file into `PLAY_SERVICE_ACCOUNT_JSON`
    and delete the local copy.
 3. Play Console → **Users and permissions → Invite new users** → the service account's email.
-   Under **App permissions** add CrispAI with *Release to testing tracks* (and *Release to
+   Under **App permissions** add CrispAI (`com.yeudaby.crispai`) with *Release to testing tracks* (and *Release to
    production* if you want to publish to production from CI).
 
 Permissions can take up to a day to apply. After that, every run with **upload on** goes straight to the track you choose.
