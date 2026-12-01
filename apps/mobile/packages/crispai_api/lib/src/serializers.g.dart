@@ -43,6 +43,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(IngredientLine.serializer)
       ..add(IngredientLineIn.serializer)
       ..add(IngredientLineInId.serializer)
+      ..add(IngredientMatch.serializer)
       ..add(IngredientSection.serializer)
       ..add(IngredientSectionIn.serializer)
       ..add(LikeState.serializer)
@@ -64,6 +65,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(OAuthLoginRequest.serializer)
       ..add(PageCommentOut.serializer)
       ..add(PageCookedOut.serializer)
+      ..add(PageIngredientMatch.serializer)
       ..add(PageNotificationOut.serializer)
       ..add(PageRecipeSummary.serializer)
       ..add(PageUserSummary.serializer)
@@ -80,6 +82,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(RecipeDocument.serializer)
       ..add(RecipeIn.serializer)
       ..add(RecipeInLanguageEnum.serializer)
+      ..add(RecipeLink.serializer)
+      ..add(RecipeLinkKindEnum.serializer)
+      ..add(RecipeLinkPlatformEnum.serializer)
       ..add(RecipeSaveResult.serializer)
       ..add(RecipeStatus.serializer)
       ..add(RecipeSummary.serializer)
@@ -101,6 +106,10 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(Servings1.serializer)
       ..add(Servings2.serializer)
       ..add(ServingsIn.serializer)
+      ..add(ShoppingItemIn.serializer)
+      ..add(ShoppingItemOut.serializer)
+      ..add(ShoppingItemUpdate.serializer)
+      ..add(ShoppingItemsIn.serializer)
       ..add(SourceIn.serializer)
       ..add(SourceType.serializer)
       ..add(Stats.serializer)
@@ -157,26 +166,8 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(IngredientLineIn)]),
           () => ListBuilder<IngredientLineIn>())
       ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(MediaRef)]),
-          () => ListBuilder<MediaRef>())
-      ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(TaxonomyRef)]),
-          () => ListBuilder<TaxonomyRef>())
-      ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(String)]),
-          () => ListBuilder<String>())
-      ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(String)]),
-          () => ListBuilder<String>())
-      ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(IngredientSection)]),
-          () => ListBuilder<IngredientSection>())
-      ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(StepSection)]),
-          () => ListBuilder<StepSection>())
-      ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(Equipment)]),
-          () => ListBuilder<Equipment>())
+          const FullType(BuiltList, const [const FullType(IngredientMatch)]),
+          () => ListBuilder<IngredientMatch>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(MediaRef)]),
           () => ListBuilder<MediaRef>())
@@ -198,6 +189,33 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(Equipment)]),
           () => ListBuilder<Equipment>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(RecipeLink)]),
+          () => ListBuilder<RecipeLink>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(MediaRef)]),
+          () => ListBuilder<MediaRef>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(TaxonomyRef)]),
+          () => ListBuilder<TaxonomyRef>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(IngredientSection)]),
+          () => ListBuilder<IngredientSection>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(StepSection)]),
+          () => ListBuilder<StepSection>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Equipment)]),
+          () => ListBuilder<Equipment>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(RecipeLink)]),
+          () => ListBuilder<RecipeLink>())
       ..addBuilderFactory(
           const FullType(
               BuiltMap, const [const FullType(String), const FullType(String)]),
@@ -218,11 +236,17 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(RecipeSummary)]),
           () => ListBuilder<RecipeSummary>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ShoppingItemIn)]),
+          () => ListBuilder<ShoppingItemIn>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(Step)]),
           () => ListBuilder<Step>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(StepIn)]),
           () => ListBuilder<StepIn>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())
@@ -251,6 +275,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(EquipmentIn)]),
           () => ListBuilder<EquipmentIn>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())

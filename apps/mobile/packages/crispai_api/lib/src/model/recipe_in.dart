@@ -36,6 +36,7 @@ part 'recipe_in.g.dart';
 /// * [stepSections] 
 /// * [equipment] 
 /// * [tips] 
+/// * [links] - Posts or videos of this recipe (YouTube, TikTok, Instagram, Facebook…).
 /// * [source_] 
 /// * [visibility] 
 @BuiltValue()
@@ -90,6 +91,10 @@ abstract class RecipeIn implements Built<RecipeIn, RecipeInBuilder> {
   @BuiltValueField(wireName: r'tips')
   String? get tips;
 
+  /// Posts or videos of this recipe (YouTube, TikTok, Instagram, Facebook…).
+  @BuiltValueField(wireName: r'links')
+  BuiltList<String>? get links;
+
   @BuiltValueField(wireName: r'source')
   SourceIn? get source_;
 
@@ -111,6 +116,7 @@ abstract class RecipeIn implements Built<RecipeIn, RecipeInBuilder> {
       ..ingredientSections = ListBuilder()
       ..stepSections = ListBuilder()
       ..equipment = ListBuilder()
+      ..links = ListBuilder()
       ..visibility = Visibility.private;
 
   @BuiltValueSerializer(custom: true)
@@ -237,6 +243,13 @@ class _$RecipeInSerializer implements PrimitiveSerializer<RecipeIn> {
       yield serializers.serialize(
         object.tips,
         specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.links != null) {
+      yield r'links';
+      yield serializers.serialize(
+        object.links,
+        specifiedType: const FullType(BuiltList, [FullType(String)]),
       );
     }
     if (object.source_ != null) {
@@ -392,6 +405,13 @@ class _$RecipeInSerializer implements PrimitiveSerializer<RecipeIn> {
           ) as String?;
           if (valueDes == null) continue;
           result.tips = valueDes;
+          break;
+        case r'links':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(String)]),
+          ) as BuiltList<String>;
+          result.links.replace(valueDes);
           break;
         case r'source':
           final valueDes = serializers.deserialize(

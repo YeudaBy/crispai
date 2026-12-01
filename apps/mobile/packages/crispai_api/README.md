@@ -105,6 +105,7 @@ Class | Method | HTTP request | Description
 [*ParsingApi*](doc/ParsingApi.md) | [**parseTimers**](doc/ParsingApi.md#parsetimers) | **POST** /v1/parse/timers | Detect durations in a step
 [*RecipesApi*](doc/RecipesApi.md) | [**meListRecipes**](doc/RecipesApi.md#melistrecipes) | **GET** /v1/me/recipes | My recipes, including drafts, most recently edited first
 [*RecipesApi*](doc/RecipesApi.md) | [**recipesArchive**](doc/RecipesApi.md#recipesarchive) | **POST** /v1/recipes/{recipe_id}/archive | Archive a recipe
+[*RecipesApi*](doc/RecipesApi.md) | [**recipesByIngredients**](doc/RecipesApi.md#recipesbyingredients) | **GET** /v1/recipes/by-ingredients | What can I make with what I have?
 [*RecipesApi*](doc/RecipesApi.md) | [**recipesCreate**](doc/RecipesApi.md#recipescreate) | **POST** /v1/recipes | Create a recipe (draft)
 [*RecipesApi*](doc/RecipesApi.md) | [**recipesDelete**](doc/RecipesApi.md#recipesdelete) | **DELETE** /v1/recipes/{recipe_id} | Delete a recipe
 [*RecipesApi*](doc/RecipesApi.md) | [**recipesFork**](doc/RecipesApi.md#recipesfork) | **POST** /v1/recipes/{recipe_id}/fork | Fork (remix) a published recipe
@@ -117,6 +118,11 @@ Class | Method | HTTP request | Description
 [*RecipesApi*](doc/RecipesApi.md) | [**recipesSetVisibility**](doc/RecipesApi.md#recipessetvisibility) | **PUT** /v1/recipes/{recipe_id}/visibility | Change who can see a recipe
 [*RecipesApi*](doc/RecipesApi.md) | [**usersListRecipes**](doc/RecipesApi.md#userslistrecipes) | **GET** /v1/users/{handle}/recipes | A user&#39;s public recipes, newest first
 [*ReportsApi*](doc/ReportsApi.md) | [**reportsCreate**](doc/ReportsApi.md#reportscreate) | **POST** /v1/reports | Report a recipe, comment, user or post
+[*ShoppingApi*](doc/ShoppingApi.md) | [**shoppingAdd**](doc/ShoppingApi.md#shoppingadd) | **POST** /v1/shopping-list/items | Add items (e.g. ingredients from a recipe)
+[*ShoppingApi*](doc/ShoppingApi.md) | [**shoppingClear**](doc/ShoppingApi.md#shoppingclear) | **DELETE** /v1/shopping-list | Clear the list (or only the ticked items)
+[*ShoppingApi*](doc/ShoppingApi.md) | [**shoppingDelete**](doc/ShoppingApi.md#shoppingdelete) | **DELETE** /v1/shopping-list/items/{item_id} | Remove an item
+[*ShoppingApi*](doc/ShoppingApi.md) | [**shoppingList**](doc/ShoppingApi.md#shoppinglist) | **GET** /v1/shopping-list | My shopping list (unchecked first)
+[*ShoppingApi*](doc/ShoppingApi.md) | [**shoppingUpdate**](doc/ShoppingApi.md#shoppingupdate) | **PATCH** /v1/shopping-list/items/{item_id} | Tick or rename an item
 [*SocialApi*](doc/SocialApi.md) | [**commentsCreate**](doc/SocialApi.md#commentscreate) | **POST** /v1/recipes/{recipe_id}/comments | Comment on a recipe, or reply to a comment
 [*SocialApi*](doc/SocialApi.md) | [**commentsDelete**](doc/SocialApi.md#commentsdelete) | **DELETE** /v1/comments/{comment_id} | Delete a comment (yours, or any on your recipe)
 [*SocialApi*](doc/SocialApi.md) | [**commentsList**](doc/SocialApi.md#commentslist) | **GET** /v1/recipes/{recipe_id}/comments | Comments on a recipe
@@ -183,6 +189,7 @@ Class | Method | HTTP request | Description
  - [IngredientLine](doc/IngredientLine.md)
  - [IngredientLineIn](doc/IngredientLineIn.md)
  - [IngredientLineInId](doc/IngredientLineInId.md)
+ - [IngredientMatch](doc/IngredientMatch.md)
  - [IngredientSection](doc/IngredientSection.md)
  - [IngredientSectionIn](doc/IngredientSectionIn.md)
  - [LikeState](doc/LikeState.md)
@@ -204,6 +211,7 @@ Class | Method | HTTP request | Description
  - [OAuthLoginRequest](doc/OAuthLoginRequest.md)
  - [PageCommentOut](doc/PageCommentOut.md)
  - [PageCookedOut](doc/PageCookedOut.md)
+ - [PageIngredientMatch](doc/PageIngredientMatch.md)
  - [PageNotificationOut](doc/PageNotificationOut.md)
  - [PageRecipeSummary](doc/PageRecipeSummary.md)
  - [PageUserSummary](doc/PageUserSummary.md)
@@ -219,6 +227,7 @@ Class | Method | HTTP request | Description
  - [Readiness](doc/Readiness.md)
  - [RecipeDocument](doc/RecipeDocument.md)
  - [RecipeIn](doc/RecipeIn.md)
+ - [RecipeLink](doc/RecipeLink.md)
  - [RecipeSaveResult](doc/RecipeSaveResult.md)
  - [RecipeStatus](doc/RecipeStatus.md)
  - [RecipeSummary](doc/RecipeSummary.md)
@@ -240,6 +249,10 @@ Class | Method | HTTP request | Description
  - [Servings1](doc/Servings1.md)
  - [Servings2](doc/Servings2.md)
  - [ServingsIn](doc/ServingsIn.md)
+ - [ShoppingItemIn](doc/ShoppingItemIn.md)
+ - [ShoppingItemOut](doc/ShoppingItemOut.md)
+ - [ShoppingItemUpdate](doc/ShoppingItemUpdate.md)
+ - [ShoppingItemsIn](doc/ShoppingItemsIn.md)
  - [SourceIn](doc/SourceIn.md)
  - [SourceType](doc/SourceType.md)
  - [Stats](doc/Stats.md)

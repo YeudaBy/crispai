@@ -343,6 +343,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/recipes/by-ingredients": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * What can I make with what I have?
+     * @description Pass each ingredient you have as `have`. Recipes using more of them, and needing fewer extra ingredients, come first.
+     */
+    get: operations["recipes_by_ingredients"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/recipes/{recipe_id}/fork": {
     parameters: {
       query?: never;
@@ -710,6 +730,62 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  "/v1/shopping-list": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** My shopping list (unchecked first) */
+    get: operations["shopping_list"];
+    put?: never;
+    post?: never;
+    /** Clear the list (or only the ticked items) */
+    delete: operations["shopping_clear"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/shopping-list/items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add items (e.g. ingredients from a recipe)
+     * @description Lines already on the list for the same recipe are skipped.
+     */
+    post: operations["shopping_add"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/shopping-list/items/{item_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove an item */
+    delete: operations["shopping_delete"];
+    options?: never;
+    head?: never;
+    /** Tick or rename an item */
+    patch: operations["shopping_update"];
     trace?: never;
   };
   "/v1/users/{user_id}/relationship": {
@@ -1569,6 +1645,25 @@ export interface components {
       /** Parse Confidence */
       parse_confidence?: number | null;
     };
+    /** IngredientMatch */
+    IngredientMatch: {
+      recipe: components["schemas"]["RecipeSummary"];
+      /**
+       * Matched
+       * @description Which of your ingredients the recipe uses.
+       */
+      matched: string[];
+      /**
+       * Missing Count
+       * @description Required ingredient lines you did not list.
+       */
+      missing_count: number;
+      /**
+       * Total Count
+       * @description Required ingredient lines in the recipe.
+       */
+      total_count: number;
+    };
     /** IngredientSection */
     IngredientSection: {
       /**
@@ -1819,6 +1914,16 @@ export interface components {
        */
       next_cursor: string | null;
     };
+    /** Page[IngredientMatch] */
+    Page_IngredientMatch_: {
+      /** Items */
+      items: components["schemas"]["IngredientMatch"][];
+      /**
+       * Next Cursor
+       * @description Pass as `cursor` to get the next page.
+       */
+      next_cursor: string | null;
+    };
     /** Page[NotificationOut] */
     Page_NotificationOut_: {
       /** Items */
@@ -2016,6 +2121,11 @@ export interface components {
       equipment: components["schemas"]["Equipment"][];
       /** Tips */
       tips: string | null;
+      /**
+       * Links
+       * @default []
+       */
+      links: components["schemas"]["RecipeLink"][];
       source: components["schemas"]["Source"];
       visibility: components["schemas"]["Visibility"];
       status: components["schemas"]["RecipeStatus"];
@@ -2105,6 +2215,12 @@ export interface components {
       /** Tips */
       tips?: string | null;
       /**
+       * Links
+       * @description Posts or videos of this recipe (YouTube, TikTok, Instagram, Facebook…).
+       * @default []
+       */
+      links: string[];
+      /**
        * @default {
        *       "type": "original"
        *     }
@@ -2112,6 +2228,26 @@ export interface components {
       source: components["schemas"]["SourceIn"];
       /** @default private */
       visibility: components["schemas"]["Visibility"];
+    };
+    /** RecipeLink */
+    RecipeLink: {
+      /** Url */
+      url: string;
+      /**
+       * Platform
+       * @enum {string}
+       */
+      platform: "youtube" | "tiktok" | "instagram" | "facebook" | "other";
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "video" | "post" | "link";
+      /**
+       * Embed Url
+       * @description Embeddable player URL, when the platform has one.
+       */
+      embed_url: string | null;
     };
     /** RecipeSaveResult */
     RecipeSaveResult: {
@@ -2154,6 +2290,11 @@ export interface components {
       equipment: components["schemas"]["Equipment"][];
       /** Tips */
       tips: string | null;
+      /**
+       * Links
+       * @default []
+       */
+      links: components["schemas"]["RecipeLink"][];
       source: components["schemas"]["Source"];
       visibility: components["schemas"]["Visibility"];
       status: components["schemas"]["RecipeStatus"];
@@ -2381,6 +2522,52 @@ export interface components {
        * @default servings
        */
       unit: string;
+    };
+    /** ShoppingItemIn */
+    ShoppingItemIn: {
+      /**
+       * Text
+       * @description What to buy, e.g. "2 כוסות קמח".
+       */
+      text: string;
+      /**
+       * Recipe Id
+       * @description The recipe it is for.
+       */
+      recipe_id?: string | null;
+    };
+    /** ShoppingItemOut */
+    ShoppingItemOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Text */
+      text: string;
+      /** Recipe Id */
+      recipe_id: string | null;
+      /** Recipe Title */
+      recipe_title: string | null;
+      /** Checked */
+      checked: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /** ShoppingItemUpdate */
+    ShoppingItemUpdate: {
+      /** Checked */
+      checked?: boolean | null;
+      /** Text */
+      text?: string | null;
+    };
+    /** ShoppingItemsIn */
+    ShoppingItemsIn: {
+      /** Items */
+      items: components["schemas"]["ShoppingItemIn"][];
     };
     /** Source */
     Source: {
@@ -3714,6 +3901,50 @@ export interface operations {
       };
     };
   };
+  recipes_by_ingredients: {
+    parameters: {
+      query: {
+        have: string[];
+        cursor?: string | null;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_IngredientMatch_"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
   recipes_fork: {
     parameters: {
       query?: never;
@@ -4895,6 +5126,274 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  shopping_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShoppingItemOut"][];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  shopping_clear: {
+    parameters: {
+      query?: {
+        checked_only?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  shopping_add: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ShoppingItemsIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShoppingItemOut"][];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  shopping_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  shopping_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ShoppingItemUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShoppingItemOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
         };
       };
     };

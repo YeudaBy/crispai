@@ -20,6 +20,7 @@ import 'package:crispai_api/src/api/ops_api.dart';
 import 'package:crispai_api/src/api/parsing_api.dart';
 import 'package:crispai_api/src/api/recipes_api.dart';
 import 'package:crispai_api/src/api/reports_api.dart';
+import 'package:crispai_api/src/api/shopping_api.dart';
 import 'package:crispai_api/src/api/social_api.dart';
 import 'package:crispai_api/src/api/taxonomy_api.dart';
 import 'package:crispai_api/src/api/users_api.dart';
@@ -142,6 +143,12 @@ class CrispaiApi {
   /// by doing that all interceptors will not be executed
   ReportsApi getReportsApi() {
     return ReportsApi(dio, serializers);
+  }
+
+  /// Get ShoppingApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  ShoppingApi getShoppingApi() {
+    return ShoppingApi(dio, serializers);
   }
 
   /// Get SocialApi instance, base route and serializer can be overridden by a given but be careful,

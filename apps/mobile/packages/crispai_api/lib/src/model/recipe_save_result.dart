@@ -12,6 +12,7 @@ import 'package:crispai_api/src/model/media_ref.dart';
 import 'package:crispai_api/src/model/stats.dart';
 import 'package:crispai_api/src/model/times.dart';
 import 'package:crispai_api/src/model/recipe_status.dart';
+import 'package:crispai_api/src/model/recipe_link.dart';
 import 'package:crispai_api/src/model/step_section.dart';
 import 'package:crispai_api/src/model/difficulty.dart';
 import 'package:built_collection/built_collection.dart';
@@ -46,6 +47,7 @@ part 'recipe_save_result.g.dart';
 /// * [stepSections] 
 /// * [equipment] 
 /// * [tips] 
+/// * [links] 
 /// * [source_] 
 /// * [visibility] 
 /// * [status] 
@@ -119,6 +121,9 @@ abstract class RecipeSaveResult implements Built<RecipeSaveResult, RecipeSaveRes
   @BuiltValueField(wireName: r'tips')
   String? get tips;
 
+  @BuiltValueField(wireName: r'links')
+  BuiltList<RecipeLink>? get links;
+
   @BuiltValueField(wireName: r'source')
   ModelSource get source_;
 
@@ -164,6 +169,7 @@ abstract class RecipeSaveResult implements Built<RecipeSaveResult, RecipeSaveRes
 
   @BuiltValueHook(initializeBuilder: true)
   static void _defaults(RecipeSaveResultBuilder b) => b
+      ..links = ListBuilder()
       ..idMap = MapBuilder();
 
   @BuiltValueSerializer(custom: true)
@@ -277,6 +283,13 @@ class _$RecipeSaveResultSerializer implements PrimitiveSerializer<RecipeSaveResu
       object.tips,
       specifiedType: const FullType.nullable(String),
     );
+    if (object.links != null) {
+      yield r'links';
+      yield serializers.serialize(
+        object.links,
+        specifiedType: const FullType(BuiltList, [FullType(RecipeLink)]),
+      );
+    }
     yield r'source';
     yield serializers.serialize(
       object.source_,
@@ -501,6 +514,13 @@ class _$RecipeSaveResultSerializer implements PrimitiveSerializer<RecipeSaveResu
           ) as String?;
           if (valueDes == null) continue;
           result.tips = valueDes;
+          break;
+        case r'links':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(RecipeLink)]),
+          ) as BuiltList<RecipeLink>;
+          result.links.replace(valueDes);
           break;
         case r'source':
           final valueDes = serializers.deserialize(

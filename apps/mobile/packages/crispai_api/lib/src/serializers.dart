@@ -48,6 +48,7 @@ import 'package:crispai_api/src/model/http_validation_error.dart';
 import 'package:crispai_api/src/model/ingredient_line.dart';
 import 'package:crispai_api/src/model/ingredient_line_in.dart';
 import 'package:crispai_api/src/model/ingredient_line_in_id.dart';
+import 'package:crispai_api/src/model/ingredient_match.dart';
 import 'package:crispai_api/src/model/ingredient_section.dart';
 import 'package:crispai_api/src/model/ingredient_section_in.dart';
 import 'package:crispai_api/src/model/like_state.dart';
@@ -69,6 +70,7 @@ import 'package:crispai_api/src/model/notifications_read_in.dart';
 import 'package:crispai_api/src/model/o_auth_login_request.dart';
 import 'package:crispai_api/src/model/page_comment_out.dart';
 import 'package:crispai_api/src/model/page_cooked_out.dart';
+import 'package:crispai_api/src/model/page_ingredient_match.dart';
 import 'package:crispai_api/src/model/page_notification_out.dart';
 import 'package:crispai_api/src/model/page_recipe_summary.dart';
 import 'package:crispai_api/src/model/page_user_summary.dart';
@@ -84,6 +86,7 @@ import 'package:crispai_api/src/model/rating_state.dart';
 import 'package:crispai_api/src/model/readiness.dart';
 import 'package:crispai_api/src/model/recipe_document.dart';
 import 'package:crispai_api/src/model/recipe_in.dart';
+import 'package:crispai_api/src/model/recipe_link.dart';
 import 'package:crispai_api/src/model/recipe_save_result.dart';
 import 'package:crispai_api/src/model/recipe_status.dart';
 import 'package:crispai_api/src/model/recipe_summary.dart';
@@ -105,6 +108,10 @@ import 'package:crispai_api/src/model/servings.dart';
 import 'package:crispai_api/src/model/servings1.dart';
 import 'package:crispai_api/src/model/servings2.dart';
 import 'package:crispai_api/src/model/servings_in.dart';
+import 'package:crispai_api/src/model/shopping_item_in.dart';
+import 'package:crispai_api/src/model/shopping_item_out.dart';
+import 'package:crispai_api/src/model/shopping_item_update.dart';
+import 'package:crispai_api/src/model/shopping_items_in.dart';
 import 'package:crispai_api/src/model/source_in.dart';
 import 'package:crispai_api/src/model/source_type.dart';
 import 'package:crispai_api/src/model/stats.dart';
@@ -172,6 +179,7 @@ part 'serializers.g.dart';
   IngredientLine,
   IngredientLineIn,
   IngredientLineInId,
+  IngredientMatch,
   IngredientSection,
   IngredientSectionIn,
   LikeState,
@@ -193,6 +201,7 @@ part 'serializers.g.dart';
   OAuthLoginRequest,
   PageCommentOut,
   PageCookedOut,
+  PageIngredientMatch,
   PageNotificationOut,
   PageRecipeSummary,
   PageUserSummary,
@@ -208,6 +217,7 @@ part 'serializers.g.dart';
   Readiness,
   RecipeDocument,
   RecipeIn,
+  RecipeLink,
   RecipeSaveResult,
   RecipeStatus,
   RecipeSummary,
@@ -229,6 +239,10 @@ part 'serializers.g.dart';
   Servings1,
   Servings2,
   ServingsIn,
+  ShoppingItemIn,
+  ShoppingItemOut,
+  ShoppingItemUpdate,
+  ShoppingItemsIn,
   SourceIn,
   SourceType,
   Stats,
@@ -271,6 +285,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType.nullable(String)]),
         () => ListBuilder<String>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ShoppingItemOut)]),
+        () => ListBuilder<ShoppingItemOut>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CategoryOut)]),

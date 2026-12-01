@@ -148,6 +148,10 @@ class RecipeIn(_In):
     step_sections: Annotated[list[StepSectionIn], Field(max_length=MAX_SECTIONS)] = []
     equipment: Annotated[list[EquipmentIn], Field(max_length=30)] = []
     tips: Annotated[Text, StringConstraints(max_length=4000)] | None = None
+    links: Annotated[list[AnyHttpUrl], Field(max_length=5)] = Field(
+        default=[],
+        description="Posts or videos of this recipe (YouTube, TikTok, Instagram, Facebook…).",
+    )
     source: SourceIn = SourceIn()
     visibility: Visibility = Visibility.PRIVATE
 
@@ -283,6 +287,13 @@ class Scaling(_Out):
     system: MeasurementSystem | None
 
 
+class RecipeLink(_Out):
+    url: str
+    platform: Literal["youtube", "tiktok", "instagram", "facebook", "other"]
+    kind: Literal["video", "post", "link"]
+    embed_url: str | None = Field(description="Embeddable player URL, when the platform has one.")
+
+
 class RecipeDocument(_Out):
     id: uuid.UUID
     version: int = Field(description="Send as `If-Match` when saving.")
@@ -303,6 +314,7 @@ class RecipeDocument(_Out):
     step_sections: list[StepSection]
     equipment: list[Equipment]
     tips: str | None
+    links: list[RecipeLink] = []
     source: Source
     visibility: Visibility
     status: RecipeStatus
@@ -336,6 +348,13 @@ class RecipeSummary(_Out):
     stats: Stats
     published_at: datetime | None
     updated_at: datetime
+
+
+class IngredientMatch(_Out):
+    recipe: RecipeSummary
+    matched: list[str] = Field(description="Which of your ingredients the recipe uses.")
+    missing_count: int = Field(description="Required ingredient lines you did not list.")
+    total_count: int = Field(description="Required ingredient lines in the recipe.")
 
 
 class Revision(_Out):

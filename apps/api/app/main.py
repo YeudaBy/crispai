@@ -29,6 +29,7 @@ from app.modules.media.router import router as media_router
 from app.modules.media.storage import LocalStorage, build_storage
 from app.modules.recipes.router import feed_router, parse_router, user_recipes_router
 from app.modules.recipes.router import router as recipes_router
+from app.modules.shopping.router import router as shopping_router
 from app.modules.social.router import routers as social_routers
 from app.modules.taxonomy.router import router as taxonomy_router
 from app.modules.users.router import me_router, users_router
@@ -51,6 +52,7 @@ def _build_v1_router() -> APIRouter:
     v1.include_router(taxonomy_router)
     v1.include_router(media_router)
     v1.include_router(feed_router)
+    v1.include_router(shopping_router)
     for social_router in social_routers:
         v1.include_router(social_router)
     return v1

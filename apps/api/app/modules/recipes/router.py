@@ -15,6 +15,7 @@ from app.modules.recipes.domain.units import MeasurementSystem
 from app.modules.recipes.models import Difficulty, RecipeStatus
 from app.modules.recipes.schemas import (
     DetectedTimer,
+    IngredientMatch,
     ParsedIngredient,
     ParseIngredientsIn,
     ParseTimersIn,
@@ -112,6 +113,25 @@ async def search_recipes(
             limit=limit,
         ),
     )
+
+
+@router.get(
+    "/by-ingredients",
+    operation_id="recipes_by_ingredients",
+    summary="What can I make with what I have?",
+    description="Pass each ingredient you have as `have`. Recipes using more of them, and "
+    "needing fewer extra ingredients, come first.",
+    response_model=Page[IngredientMatch],
+    responses=problem_responses(400, 422),
+)
+async def recipes_by_ingredients(
+    viewer: OptionalUser,
+    service: Service,
+    have: Annotated[list[str], Query(min_length=1, max_length=12)],
+    cursor: str | None = None,
+    limit: Limit_ = DEFAULT_LIMIT,
+) -> Page[IngredientMatch]:
+    return await service.by_ingredients(viewer, have, cursor=cursor, limit=limit)
 
 
 @router.post(

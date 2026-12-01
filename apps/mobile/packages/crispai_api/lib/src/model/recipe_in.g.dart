@@ -93,6 +93,8 @@ class _$RecipeIn extends RecipeIn {
   @override
   final String? tips;
   @override
+  final BuiltList<String>? links;
+  @override
   final SourceIn? source_;
   @override
   final Visibility? visibility;
@@ -117,6 +119,7 @@ class _$RecipeIn extends RecipeIn {
       this.stepSections,
       this.equipment,
       this.tips,
+      this.links,
       this.source_,
       this.visibility})
       : super._();
@@ -147,6 +150,7 @@ class _$RecipeIn extends RecipeIn {
         stepSections == other.stepSections &&
         equipment == other.equipment &&
         tips == other.tips &&
+        links == other.links &&
         source_ == other.source_ &&
         visibility == other.visibility;
   }
@@ -170,6 +174,7 @@ class _$RecipeIn extends RecipeIn {
     _$hash = $jc(_$hash, stepSections.hashCode);
     _$hash = $jc(_$hash, equipment.hashCode);
     _$hash = $jc(_$hash, tips.hashCode);
+    _$hash = $jc(_$hash, links.hashCode);
     _$hash = $jc(_$hash, source_.hashCode);
     _$hash = $jc(_$hash, visibility.hashCode);
     _$hash = $jf(_$hash);
@@ -195,6 +200,7 @@ class _$RecipeIn extends RecipeIn {
           ..add('stepSections', stepSections)
           ..add('equipment', equipment)
           ..add('tips', tips)
+          ..add('links', links)
           ..add('source_', source_)
           ..add('visibility', visibility))
         .toString();
@@ -281,6 +287,10 @@ class RecipeInBuilder implements Builder<RecipeIn, RecipeInBuilder> {
   String? get tips => _$this._tips;
   set tips(String? tips) => _$this._tips = tips;
 
+  ListBuilder<String>? _links;
+  ListBuilder<String> get links => _$this._links ??= ListBuilder<String>();
+  set links(ListBuilder<String>? links) => _$this._links = links;
+
   SourceInBuilder? _source_;
   SourceInBuilder get source_ => _$this._source_ ??= SourceInBuilder();
   set source_(SourceInBuilder? source_) => _$this._source_ = source_;
@@ -312,6 +322,7 @@ class RecipeInBuilder implements Builder<RecipeIn, RecipeInBuilder> {
       _stepSections = $v.stepSections?.toBuilder();
       _equipment = $v.equipment?.toBuilder();
       _tips = $v.tips;
+      _links = $v.links?.toBuilder();
       _source_ = $v.source_?.toBuilder();
       _visibility = $v.visibility;
       _$v = null;
@@ -354,6 +365,7 @@ class RecipeInBuilder implements Builder<RecipeIn, RecipeInBuilder> {
             stepSections: _stepSections?.build(),
             equipment: _equipment?.build(),
             tips: tips,
+            links: _links?.build(),
             source_: _source_?.build(),
             visibility: visibility,
           );
@@ -380,6 +392,8 @@ class RecipeInBuilder implements Builder<RecipeIn, RecipeInBuilder> {
         _$failedField = 'equipment';
         _equipment?.build();
 
+        _$failedField = 'links';
+        _links?.build();
         _$failedField = 'source_';
         _source_?.build();
       } catch (e) {
