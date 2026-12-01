@@ -17,8 +17,11 @@ nginx (bengate, :80) ── /.well-known/acme-challenge/ ──► caddy:80   (a
 - **`APP_ENV=staging`.** Production turns on HSTS, which would send browsers to port 443.
 - **Client IPs.** uvicorn trusts `X-Forwarded-*` only from the compose network `172.30.42.0/24`
   (Caddy and the web BFF), not from `*` (ADR-0008).
-- **No SMTP yet.** Emails go to the outbox; the worker retries and then gives up on each job.
-  Set `SMTP_*` in `.env.prod` once PLAN D5 is decided.
+- **Email via Resend** (PLAN D5): SMTP to `smtp.resend.com:587` with STARTTLS, from
+  `no-reply@yeudaby.com` (the domain is verified in Resend). Put a Resend API key with sending
+  access in `.env.prod` as `SMTP_PASSWORD=re_...`; the stack refuses to start without it. The
+  free plan allows 100 emails a day: move to a paid plan before launch. To check delivery,
+  `docker compose ... logs -f worker` while requesting a password reset.
 
 ## Files
 
