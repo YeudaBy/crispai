@@ -123,5 +123,66 @@
   "timerResume": "המשך",
   "timerRemove": "הסרה",
   "timers": "טיימרים",
-  "backToRecipe": "חזרה למתכון"
+  "backToRecipe": "חזרה למתכון",
+  "searchModeRecipes": "חיפוש מתכונים",
+  "searchModePantry": "מה יש לי",
+  "filters": "סינון ומיון",
+  "filtersCount": "סינון ({count})",
+  "@filtersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterCategory": "קטגוריה",
+  "filterDiet": "תזונה",
+  "filterDifficulty": "רמת קושי",
+  "filterTime": "זמן מקסימלי",
+  "filterSort": "מיון",
+  "anyOption": "הכול",
+  "difficultyEasy": "קל",
+  "difficultyMedium": "בינוני",
+  "difficultyHard": "מאתגר",
+  "upToMinutes": "עד {count} דק׳",
+  "@upToMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortPopular": "פופולרי",
+  "sortNewest": "חדש",
+  "sortTrending": "חם עכשיו",
+  "clearFilters": "ניקוי",
+  "showResults": "הצגת תוצאות",
+  "removeFilter": "הסרת {name}",
+  "@removeFilter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pantryHint": "עגבניות, פסטה, אורז",
+  "pantryIntro": "כתבו מה יש לכם במטבח, מופרד בפסיקים, ונמצא מה אפשר לבשל.",
+  "pantryUses": "משתמש ב: {items}",
+  "@pantryUses": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "pantryMissingNone": "יש לכם הכול",
+  "pantryMissing": "{count, plural, =1{חסר מצרך אחד} other{חסרים {count} מצרכים}}",
+  "@pantryMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pantryNone": "לא מצאנו מתכון עם המצרכים האלה."
 }

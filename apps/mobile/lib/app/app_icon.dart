@@ -35,7 +35,9 @@ enum TablerIcon {
   x('brand-x'),
   website('world'),
   link('link'),
-  check('circle-check');
+  check('circle-check'),
+  filter('adjustments-horizontal'),
+  pantry('tools-kitchen-2');
 
   const TablerIcon(this.file);
   final String file;

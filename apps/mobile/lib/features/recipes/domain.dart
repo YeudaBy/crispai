@@ -138,6 +138,25 @@ class RecipeDetail {
   );
 }
 
+class TaxonomyOption {
+  const TaxonomyOption(this.value, this.label);
+  final String value;
+  final String label;
+}
+
+class PantryMatch {
+  const PantryMatch({
+    required this.recipe,
+    required this.matched,
+    required this.missing,
+    required this.total,
+  });
+  final RecipeCardData recipe;
+  final List<String> matched;
+  final int missing;
+  final int total;
+}
+
 class Paged<T> {
   const Paged(this.items, this.nextCursor);
   final List<T> items;

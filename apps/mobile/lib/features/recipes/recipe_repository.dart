@@ -1,7 +1,9 @@
 import 'package:crispai_api/crispai_api.dart' as api;
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
+import '../search/search_filters.dart';
 import 'domain.dart';
 
 enum Feed { trending, newest, following }
@@ -12,7 +14,13 @@ final recipeRepositoryProvider = Provider<RecipeRepository>(
 
 abstract class RecipeRepository {
   Future<Paged<RecipeCardData>> feed(Feed feed, {String? cursor});
-  Future<Paged<RecipeCardData>> search(String query, {String? cursor});
+  Future<Paged<RecipeCardData>> search(
+    String query, {
+    SearchFilters filters = const SearchFilters(),
+    String? cursor,
+  });
+  Future<Paged<PantryMatch>> byIngredients(List<String> have, {String? cursor});
+  Future<({List<TaxonomyOption> categories, List<TaxonomyOption> diets})> taxonomy();
   Future<Paged<RecipeCardData>> saved({String? cursor});
   Future<Paged<RecipeCardData>> byAuthor(String handle, {String? cursor});
   Future<RecipeDetail> recipe(String id, {double? servings});
@@ -39,14 +47,54 @@ class ApiRecipeRepository implements RecipeRepository {
   }
 
   @override
-  Future<Paged<RecipeCardData>> search(String query, {String? cursor}) async {
+  Future<Paged<RecipeCardData>> search(
+    String query, {
+    SearchFilters filters = const SearchFilters(),
+    String? cursor,
+  }) async {
     // The generated `recipesSearch` throws when the optional `diet` list is null, so build
     // the query here and let the generated serializers read the response.
     final response = await _api.dio.get<Object>(
       '/v1/recipes',
-      queryParameters: {if (query.trim().isNotEmpty) 'q': query.trim(), 'cursor': ?cursor},
+      queryParameters: {...filters.toQuery(query), 'cursor': ?cursor},
+      options: Options(listFormat: ListFormat.multi),
     );
     return _page(_api.serializers.deserializeWith(api.PageRecipeSummary.serializer, response.data));
+  }
+
+  @override
+  Future<Paged<PantryMatch>> byIngredients(List<String> have, {String? cursor}) async {
+    final response = await _api.dio.get<Object>(
+      '/v1/recipes/by-ingredients',
+      queryParameters: {'have': have, 'cursor': ?cursor},
+      options: Options(listFormat: ListFormat.multi),
+    );
+    final page = _api.serializers.deserializeWith(
+      api.PageIngredientMatch.serializer,
+      response.data,
+    )!;
+    return Paged([
+      for (final m in page.items)
+        PantryMatch(
+          recipe: cardFrom(m.recipe),
+          matched: m.matched.toList(),
+          missing: m.missingCount,
+          total: m.totalCount,
+        ),
+    ], page.nextCursor);
+  }
+
+  @override
+  Future<({List<TaxonomyOption> categories, List<TaxonomyOption> diets})> taxonomy() async {
+    final t = _api.getTaxonomyApi();
+    final categories = (await t.taxonomyCategories()).data;
+    final diets = (await t.taxonomyDietaryFlags()).data;
+    return (
+      categories: [
+        for (final c in categories ?? <api.CategoryOut>[]) TaxonomyOption(c.slug, c.name),
+      ],
+      diets: [for (final d in diets ?? <api.DietaryFlagOut>[]) TaxonomyOption(d.code, d.name)],
+    );
   }
 
   @override

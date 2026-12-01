@@ -7,7 +7,8 @@ cd "$(dirname "$0")/.."
 SRC=$(ls -d ../../node_modules/.pnpm/@tabler+icons@*/node_modules/@tabler/icons/icons | head -1)
 OUTLINE=(home search bookmark user heart clock chef-hat soup star x plus minus player-play
   player-pause alarm-plus confetti logout settings share brand-instagram brand-tiktok
-  brand-youtube brand-facebook brand-x world link circle-check)
+  brand-youtube brand-facebook brand-x world link circle-check adjustments-horizontal
+  tools-kitchen-2)
 FILLED=(heart bookmark star home user)
 rm -rf assets/icons && mkdir -p assets/icons
 for name in "${OUTLINE[@]}"; do
