@@ -30,7 +30,7 @@ x-api-env: &api-env
   SMTP_USERNAME: ${SMTP_USERNAME:-resend}
   SMTP_PASSWORD: ${SMTP_PASSWORD:?set SMTP_PASSWORD (Resend API key) in .env.prod}
   SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
-  EMAIL_FROM: ${EMAIL_FROM:-CrispAI <no-reply@yeudaby.com>}
+  EMAIL_FROM: ${EMAIL_FROM:-CrispAI <crispai@yeudaby.com>}
 
 services:
   postgres:

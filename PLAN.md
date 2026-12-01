@@ -443,7 +443,7 @@ Decisions that belong to the owner. Record each one as an ADR once it is made.
 | D2 | Web hosting | Vercel · same cloud as the API (container) | Vercel for web (best Next.js support). Admin goes on the same cloud as the API, behind IAP |
 | D3 | License | Proprietary · AGPL · MIT | Proprietary (closed) unless you plan to open-source |
 | D4 | Product name and domains | Keep "CrispAI" · rename | Keep for now |
-| D5 | Email provider | Postmark · SES · Resend | ✅ Decided: Resend over SMTP from `no-reply@yeudaby.com` (free plan, 100/day) for the beta. Move to a paid plan (Resend Pro or Postmark Basic) before the public launch. Switching is config only |
+| D5 | Email provider | Postmark · SES · Resend | ✅ Decided: Resend over SMTP from `crispai@yeudaby.com` (free plan, 100/day) for the beta. Move to a paid plan (Resend Pro or Postmark Basic) before the public launch. Switching is config only |
 | D6 | Analytics | PostHog · Plausible · none | PostHog (self-hostable, product analytics + feature flags) |
 | D8 | Require a verified email to publish | Always · only once email works · never (rely on moderation and rate limits) | ✅ Decided: always. On again on the VPS now that email works (D5) |
 | D7 | Default locale and measurement system | he + metric · en + metric | ✅ Decided: Hebrew-only UI, recipe language per recipe, units from each user's settings (default metric) |
