@@ -1168,6 +1168,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/notifications/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Which notifications you get */
+    get: operations["notifications_settings_get"];
+    /**
+     * Choose which notifications you get
+     * @description Replaces your settings. A type you turn off is no longer added to your list; notifications you already have stay.
+     */
+    put: operations["notifications_settings_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/notifications/read": {
     parameters: {
       query?: never;
@@ -1585,6 +1606,47 @@ export interface components {
       /** Detail */
       detail?: components["schemas"]["ValidationError"][];
     };
+    /**
+     * InAppNotificationSettings
+     * @description Which notification types appear in the in-app list. System messages always do.
+     */
+    InAppNotificationSettings: {
+      /**
+       * Follow
+       * @default true
+       */
+      follow: boolean;
+      /**
+       * Like
+       * @default true
+       */
+      like: boolean;
+      /**
+       * Comment
+       * @default true
+       */
+      comment: boolean;
+      /**
+       * Reply
+       * @default true
+       */
+      reply: boolean;
+      /**
+       * Mention
+       * @default true
+       */
+      mention: boolean;
+      /**
+       * Fork
+       * @default true
+       */
+      fork: boolean;
+      /**
+       * Cooked
+       * @default true
+       */
+      cooked: boolean;
+    };
     /** IngredientLine */
     IngredientLine: {
       /**
@@ -1858,6 +1920,17 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
+    };
+    /**
+     * NotificationSettings
+     * @example {
+     *       "in_app": {
+     *         "like": false
+     *       }
+     *     }
+     */
+    NotificationSettings: {
+      in_app?: components["schemas"]["InAppNotificationSettings"];
     };
     /**
      * NotificationType
@@ -7479,6 +7552,90 @@ export interface operations {
       };
       /** @description Unauthorized */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  notifications_settings_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NotificationSettings"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  notifications_settings_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NotificationSettings"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NotificationSettings"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
         headers: {
           [name: string]: unknown;
         };

@@ -39,6 +39,7 @@ from app.modules.social.models import (
     Rating,
     Report,
     ReportTarget,
+    UserPreferences,
 )
 from app.modules.social.schemas import (
     CollectionIn,
@@ -52,6 +53,7 @@ from app.modules.social.schemas import (
     CookingSessionOut,
     LikeState,
     NotificationOut,
+    NotificationSettings,
     RatingState,
     Relationship,
     ReportIn,
@@ -193,7 +195,7 @@ class SocialService:
         if media is None or media.owner_id != viewer.id or media.status is not MediaStatus.READY:
             raise BadRequestError("Upload the image first.", code="invalid_media")
 
-    def _notify(
+    async def _notify(
         self,
         user_id: uuid.UUID,
         type_: NotificationType,
@@ -205,6 +207,14 @@ class SocialService:
     ) -> None:
         if user_id == actor_id:
             return
+        if type_ is not NotificationType.SYSTEM:
+            settings = await self.session.scalar(
+                select(UserPreferences.notification_settings).where(
+                    UserPreferences.user_id == user_id
+                )
+            )
+            if (settings or {}).get("in_app", {}).get(type_.value) is False:
+                return
         self.session.add(
             Notification(
                 user_id=user_id,
@@ -253,7 +263,7 @@ class SocialService:
                     .where(User.id == viewer.id)
                     .values(following_count=User.following_count + 1)
                 )
-                self._notify(user_id, NotificationType.FOLLOW, viewer.id, entity_type="user")
+                await self._notify(user_id, NotificationType.FOLLOW, viewer.id, entity_type="user")
                 await self.session.flush()
             return await self._relationship(viewer.id, user_id)
 
@@ -349,7 +359,7 @@ class SocialService:
             if liked and current is None:
                 self.session.add(Like(user_id=viewer.id, recipe_id=recipe.id))
                 recipe.like_count += 1
-                self._notify(
+                await self._notify(
                     recipe.author_id,
                     NotificationType.LIKE,
                     viewer.id,
@@ -756,7 +766,7 @@ class SocialService:
                 "comment_excerpt": data.body[:120],
             }
             if parent is not None and parent.author_id != viewer.id:
-                self._notify(
+                await self._notify(
                     parent.author_id,
                     NotificationType.REPLY,
                     viewer.id,
@@ -765,7 +775,7 @@ class SocialService:
                     data=data_,
                 )
             if parent is None or parent.author_id != recipe.author_id:
-                self._notify(
+                await self._notify(
                     recipe.author_id,
                     NotificationType.COMMENT,
                     viewer.id,
@@ -960,7 +970,7 @@ class SocialService:
             )
             self.session.add(post)
             recipe.cooked_count += 1
-            self._notify(
+            await self._notify(
                 recipe.author_id,
                 NotificationType.COOKED,
                 viewer.id,
@@ -1093,6 +1103,26 @@ class SocialService:
                 .where(Notification.user_id == viewer.id, Notification.read_at.is_(None))
             )
             return UnreadCount(unread=int(count or 0))
+
+    async def notification_settings(self, viewer: CurrentUser) -> NotificationSettings:
+        async with self.session.begin():
+            stored = await self.session.scalar(
+                select(UserPreferences.notification_settings).where(
+                    UserPreferences.user_id == viewer.id
+                )
+            )
+        return NotificationSettings.model_validate(stored or {})
+
+    async def update_notification_settings(
+        self, viewer: CurrentUser, data: NotificationSettings
+    ) -> NotificationSettings:
+        async with self.session.begin():
+            row = await self.session.get(UserPreferences, viewer.id)
+            if row is None:
+                row = UserPreferences(user_id=viewer.id)
+                self.session.add(row)
+            row.notification_settings = data.model_dump(mode="json")
+        return data
 
     async def mark_read(self, viewer: CurrentUser, ids: list[uuid.UUID] | None) -> UnreadCount:
         async with self.session.begin():

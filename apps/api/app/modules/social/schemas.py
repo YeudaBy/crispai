@@ -195,6 +195,29 @@ class UnreadCount(_Out):
     unread: int
 
 
+class InAppNotificationSettings(BaseModel):
+    """Which notification types appear in the in-app list. System messages always do."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    follow: bool = True
+    like: bool = True
+    comment: bool = True
+    reply: bool = True
+    mention: bool = True
+    fork: bool = True
+    cooked: bool = True
+
+
+class NotificationSettings(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={"examples": [{"in_app": {"like": False}}]},
+    )
+
+    in_app: InAppNotificationSettings = Field(default_factory=InAppNotificationSettings)
+
+
 # ── Reports ────────────────────────────────────────────────────────────────
 
 

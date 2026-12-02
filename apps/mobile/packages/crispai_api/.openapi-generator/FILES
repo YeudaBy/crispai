@@ -58,6 +58,7 @@ lib/src/model/field_error.dart
 lib/src/model/field_error_loc_inner.dart
 lib/src/model/forgot_password_request.dart
 lib/src/model/http_validation_error.dart
+lib/src/model/in_app_notification_settings.dart
 lib/src/model/ingredient_line.dart
 lib/src/model/ingredient_line_in.dart
 lib/src/model/ingredient_line_in_id.dart
@@ -78,6 +79,7 @@ lib/src/model/media_status.dart
 lib/src/model/min.dart
 lib/src/model/model_source.dart
 lib/src/model/notification_out.dart
+lib/src/model/notification_settings.dart
 lib/src/model/notification_type.dart
 lib/src/model/notifications_read_in.dart
 lib/src/model/o_auth_login_request.dart

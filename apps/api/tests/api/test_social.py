@@ -464,6 +464,70 @@ async def test_notifications_read_and_unread_count(client: AsyncClient, db: Asyn
     assert count == 2
 
 
+async def test_notification_settings_default_to_everything_on(
+    client: AsyncClient, db: AsyncSession
+) -> None:
+    author, _ = await _users(client, db)
+    r = await client.get("/v1/notifications/settings", headers=bearer(author["access_token"]))
+    assert r.status_code == 200, r.text
+    assert set(r.json()["in_app"].values()) == {True}
+    assert (await client.get("/v1/notifications/settings")).status_code == 401
+
+
+async def test_turning_a_type_off_stops_those_notifications(
+    client: AsyncClient, db: AsyncSession
+) -> None:
+    author, reader = await _users(client, db)
+    atoken, rtoken = author["access_token"], reader["access_token"]
+    recipe = await _published(client, atoken)
+
+    r = await client.put(
+        "/v1/notifications/settings", json={"in_app": {"like": False}}, headers=bearer(atoken)
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["in_app"]["like"] is False
+    assert r.json()["in_app"]["follow"] is True  # omitted types stay on
+    stored = (await client.get("/v1/notifications/settings", headers=bearer(atoken))).json()
+    assert stored == r.json()
+
+    await client.post(f"/v1/recipes/{recipe['id']}/like", headers=bearer(rtoken))
+    await client.post(f"/v1/users/{author['user']['id']}/follow", headers=bearer(rtoken))
+    notes = (await client.get("/v1/notifications", headers=bearer(atoken))).json()["items"]
+    assert [n["type"] for n in notes] == ["follow"]
+
+    # Turning it back on applies to new likes only.
+    await client.put("/v1/notifications/settings", json={}, headers=bearer(atoken))
+    await client.delete(f"/v1/recipes/{recipe['id']}/like", headers=bearer(rtoken))
+    await client.post(f"/v1/recipes/{recipe['id']}/like", headers=bearer(rtoken))
+    notes = (await client.get("/v1/notifications", headers=bearer(atoken))).json()["items"]
+    assert sorted(n["type"] for n in notes) == ["follow", "like"]
+
+
+async def test_notification_settings_are_per_user(client: AsyncClient, db: AsyncSession) -> None:
+    author, reader = await _users(client, db)
+    await client.put(
+        "/v1/notifications/settings",
+        json={"in_app": {"follow": False}},
+        headers=bearer(author["access_token"]),
+    )
+    theirs = await client.get("/v1/notifications/settings", headers=bearer(reader["access_token"]))
+    assert theirs.json()["in_app"]["follow"] is True
+
+
+async def test_notification_settings_validation(client: AsyncClient, db: AsyncSession) -> None:
+    author, _ = await _users(client, db)
+    headers = bearer(author["access_token"])
+    bodies: list[dict[str, Any]] = [
+        {"in_app": {"likes": False}},  # unknown type
+        {"in_app": {"like": "nope"}},
+        {"push": {}},  # no such channel yet
+    ]
+    for body in bodies:
+        r = await client.put("/v1/notifications/settings", json=body, headers=headers)
+        assert r.status_code == 422, body
+    assert (await client.put("/v1/notifications/settings", json={})).status_code == 401
+
+
 async def test_reports_are_deduplicated(client: AsyncClient, db: AsyncSession) -> None:
     author, reader = await _users(client, db)
     recipe = await _published(client, author["access_token"])
