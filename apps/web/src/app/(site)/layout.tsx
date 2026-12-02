@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { FloatingNav } from "@/components/floating-nav";
 import { SiteHeader } from "@/components/site-header";
 import { VerifyBanner } from "@/features/auth/verify-banner";
+import { OfflineSync } from "@/features/offline/offline-sync";
 import { getViewer } from "@/lib/session/server";
 
 /** Regular pages: header + content. Cooking mode lives outside this group (full screen). */
@@ -28,6 +29,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         </nav>
       </footer>
       <FloatingNav signedIn={viewer !== null} />
+      <OfflineSync viewerId={viewer?.id ?? null} />
     </>
   );
 }

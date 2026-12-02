@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-/** Installable web app (PLAN 2.6). Offline reading comes with the service worker later. */
+/** Installable web app (PLAN 2.6). Offline reading: `public/sw.js`. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "CrispAI",
