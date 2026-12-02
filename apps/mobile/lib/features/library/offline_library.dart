@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/api.dart';
 import '../../core/image_files.dart';
 import '../../core/local_db.dart';
 import '../recipes/domain.dart';
@@ -103,13 +103,6 @@ class OfflineLibrary {
   RecipeDetail _decode(OfflineRecipeRow row) =>
       RecipeDetail.fromJson((jsonDecode(row.detail) as Map).cast<String, Object?>());
 }
-
-/// True for failures where showing the device copy makes sense: no connection or a timeout.
-bool isOffline(Object error) =>
-    error is DioException &&
-    (error.response == null ||
-        error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout);
 
 /// The recipe repository the app uses: the API, with the offline library as a fallback for
 /// saved recipes, so the recipe page, cooking mode and the Saved tab work without a network.
