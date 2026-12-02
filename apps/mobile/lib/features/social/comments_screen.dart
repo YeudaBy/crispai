@@ -67,7 +67,7 @@ class _Byline extends StatelessWidget {
         InkWell(
           onTap: () => context.push('/u/${author.handle}'),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
             child: Align(
               widthFactor: 1,
               child: Text(
