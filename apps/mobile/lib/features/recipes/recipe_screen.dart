@@ -10,6 +10,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../editor/draft_actions.dart';
 import '../editor/recipe_remote.dart';
+import '../social/social_bar.dart';
 import 'domain.dart';
 import 'recipe_repository.dart';
 
@@ -112,6 +113,13 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
             child: CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(child: _Header(recipe: recipe)),
+                if (recipe.published && !recipe.fromDevice)
+                  SliverToBoxAdapter(
+                    child: RecipeSocialBar(
+                      recipe: recipe,
+                      onChanged: (updated) => setState(() => _overlay = updated),
+                    ),
+                  ),
                 if (wide)
                   SliverToBoxAdapter(
                     child: Row(
@@ -280,9 +288,21 @@ class _Header extends StatelessWidget {
               const SizedBox(height: 4),
               Directionality(
                 textDirection: TextDirection.rtl,
-                child: Text(
-                  t.byAuthor(recipe.author.displayName),
-                  style: theme.textTheme.bodyMedium,
+                child: InkWell(
+                  onTap: () => context.push('/u/${recipe.author.handle}'),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: 1,
+                      child: Text(
+                        t.byAuthor(recipe.author.displayName),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
               if (recipe.totalMinutes != null) ...[

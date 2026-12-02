@@ -2,6 +2,9 @@ import 'package:crispai/core/api.dart';
 
 import 'dart:io';
 
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+
 import 'package:crispai/core/clock_timers.dart';
 import 'package:crispai/core/image_files.dart';
 import 'package:crispai/core/local_db.dart';
@@ -11,6 +14,7 @@ import 'package:crispai/features/editor/recipe_remote.dart';
 import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/recipes/recipe_repository.dart';
 import 'package:crispai/features/search/search_filters.dart';
+import 'package:crispai/features/social/social_repository.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 const _author = Author(id: 'u1', handle: 'noa_cooks', displayName: 'נועה כהן');
@@ -45,6 +49,7 @@ final sampleRecipe = RecipeDetail(
 
 class FakeRecipeRepository implements RecipeRepository {
   int likeCalls = 0;
+  final savedCalls = <(String, bool)>[];
 
   Paged<RecipeCardData> get _page => Paged([
     for (var i = 0; i < 3; i++)
@@ -88,8 +93,10 @@ class FakeRecipeRepository implements RecipeRepository {
   }
 
   @override
-  Future<({bool saved, int saves})> setSaved(String id, bool saved) async =>
-      (saved: saved, saves: saved ? 1 : 0);
+  Future<({bool saved, int saves})> setSaved(String id, bool saved) async {
+    savedCalls.add((id, saved));
+    return (saved: saved, saves: saved ? 1 : 0);
+  }
 }
 
 class FakeClockTimers implements ClockTimers {
@@ -125,16 +132,23 @@ List<Override> fakeOverrides(
   Viewer? viewer,
   LocalDatabase? db,
   RecipeRemote? remote,
-}) => [
-  clockTimersProvider.overrideWithValue(clock ?? FakeClockTimers()),
-  recipeRepositoryProvider.overrideWithValue(repo),
-  apiRecipeRepositoryProvider.overrideWithValue(repo),
-  imageFilesProvider.overrideWithValue(FakeImageFiles()),
-  tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
-  if (viewer != null) sessionProvider.overrideWith(() => FakeSession(viewer)),
-  if (db != null) localDatabaseProvider.overrideWithValue(db),
-  if (remote != null) recipeRemoteProvider.overrideWithValue(remote),
-];
+  SocialRepository? social,
+}) {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  // Signing in syncs drafts and the offline library: never let tests open the on-disk database.
+  final database = db ?? (viewer == null ? null : LocalDatabase(NativeDatabase.memory()));
+  return [
+    clockTimersProvider.overrideWithValue(clock ?? FakeClockTimers()),
+    recipeRepositoryProvider.overrideWithValue(repo),
+    apiRecipeRepositoryProvider.overrideWithValue(repo),
+    imageFilesProvider.overrideWithValue(FakeImageFiles()),
+    tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
+    if (viewer != null) sessionProvider.overrideWith(() => FakeSession(viewer)),
+    if (database != null) localDatabaseProvider.overrideWithValue(database),
+    if (remote != null) recipeRemoteProvider.overrideWithValue(remote),
+    socialRepositoryProvider.overrideWithValue(social ?? FakeSocialRepository()),
+  ];
+}
 
 /// Records image downloads without touching the network or the disk.
 class FakeImageFiles implements ImageFiles {
@@ -147,4 +161,122 @@ class FakeImageFiles implements ImageFiles {
   Future<void> download(String url) async => stored.add(url);
   @override
   Future<void> remove(String url) async => stored.remove(url);
+}
+
+/// In-memory comments, cooked posts, ratings, follows and collections.
+class FakeSocialRepository implements SocialRepository {
+  final comments_ = <Comment>[
+    Comment(
+      id: 'c1',
+      author: const Author(id: 'u2', handle: 'dana', displayName: 'דנה'),
+      body: 'יצא מעולה!',
+      createdAt: DateTime(2026, 11, 1),
+      replies: [
+        Comment(
+          id: 'c2',
+          parentId: 'c1',
+          author: _author,
+          body: 'תודה!',
+          createdAt: DateTime(2026, 11, 2),
+          byRecipeAuthor: true,
+        ),
+      ],
+    ),
+  ];
+  final cooked_ = <CookedPost>[];
+  final collections_ = [
+    const CollectionEntry(id: 'saved', name: 'Saved', itemCount: 0, isDefault: true),
+    const CollectionEntry(id: 'k1', name: 'ארוחות שישי', itemCount: 3),
+  ];
+  final inCollection = <String>{};
+  final follows = <String>{};
+  final sentComments = <(String, String?)>[];
+  int? rated;
+  int _ids = 0;
+
+  @override
+  Future<Paged<Comment>> comments(String recipeId, {String? cursor}) async =>
+      Paged(List.of(comments_), null);
+
+  @override
+  Future<Comment> addComment(String recipeId, String body, {String? parentId}) async {
+    sentComments.add((body, parentId));
+    final c = Comment(
+      id: 'n${_ids++}',
+      parentId: parentId,
+      author: _author,
+      body: body,
+      createdAt: DateTime(2026, 12, 1),
+      canDelete: true,
+    );
+    if (parentId == null) comments_.add(c);
+    return c;
+  }
+
+  @override
+  Future<void> deleteComment(String commentId) async =>
+      comments_.removeWhere((c) => c.id == commentId);
+
+  @override
+  Future<Paged<CookedPost>> cooked(String recipeId, {String? cursor}) async =>
+      Paged(List.of(cooked_), null);
+
+  @override
+  Future<CookedPost> addCooked(String recipeId, String note) async {
+    final p = CookedPost(
+      id: 'p${_ids++}',
+      user: _author,
+      createdAt: DateTime(2026, 12, 1),
+      note: note.isEmpty ? null : note,
+    );
+    cooked_.add(p);
+    return p;
+  }
+
+  @override
+  Future<RatingSummary> rate(String recipeId, int? stars) async {
+    rated = stars;
+    return (mine: stars, average: stars?.toDouble(), count: stars == null ? 0 : 1);
+  }
+
+  @override
+  Future<Profile> profile(String handle) async => const Profile(
+    author: Author(id: 'u2', handle: 'dana', displayName: 'דנה'),
+    bio: 'אופה בסופי שבוע',
+    recipeCount: 3,
+    followerCount: 10,
+    followingCount: 2,
+  );
+
+  @override
+  Future<bool> following(String userId) async => follows.contains(userId);
+
+  @override
+  Future<bool> setFollowing(String userId, bool follow) async {
+    follow ? follows.add(userId) : follows.remove(userId);
+    return follow;
+  }
+
+  @override
+  Future<List<CollectionEntry>> collections(String recipeId) async => [
+    for (final c in collections_)
+      CollectionEntry(
+        id: c.id,
+        name: c.name,
+        itemCount: c.itemCount,
+        isDefault: c.isDefault,
+        containsRecipe: inCollection.contains(c.id),
+      ),
+  ];
+
+  @override
+  Future<CollectionEntry> createCollection(String name) async {
+    final c = CollectionEntry(id: 'k${_ids++}', name: name, itemCount: 0);
+    collections_.add(c);
+    return c;
+  }
+
+  @override
+  Future<void> setInCollection(String collectionId, String recipeId, bool add) async =>
+      add ? inCollection.add(collectionId) : inCollection.remove(collectionId);
 }

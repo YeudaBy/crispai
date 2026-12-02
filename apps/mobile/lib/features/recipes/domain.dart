@@ -89,6 +89,11 @@ class RecipeDetail {
     this.canEdit = false,
     this.published = true,
     this.fromDevice = false,
+    this.commentCount = 0,
+    this.cookedCount = 0,
+    this.ratingAverage,
+    this.ratingCount = 0,
+    this.myRating,
   });
 
   final String id;
@@ -112,6 +117,13 @@ class RecipeDetail {
 
   /// Shown from the copy saved on this device (the network was unavailable).
   final bool fromDevice;
+  final int commentCount;
+  final int cookedCount;
+  final double? ratingAverage;
+  final int ratingCount;
+
+  /// The viewer's own stars (1–5), if they rated it.
+  final int? myRating;
 
   bool get isRtl => language == 'he' || language == 'ar';
 
@@ -120,28 +132,41 @@ class RecipeDetail {
       for (final item in group.items) item.id: item,
   };
 
-  RecipeDetail copyWith({bool? liked, int? likes, bool? saved, int? saves, bool? fromDevice}) =>
-      RecipeDetail(
-        id: id,
-        title: title,
-        language: language,
-        description: description,
-        coverUrl: coverUrl,
-        author: author,
-        servings: servings,
-        servingsUnit: servingsUnit,
-        totalMinutes: totalMinutes,
-        ingredients: ingredients,
-        steps: steps,
-        tips: tips,
-        likes: likes ?? this.likes,
-        saves: saves ?? this.saves,
-        liked: liked ?? this.liked,
-        saved: saved ?? this.saved,
-        canEdit: canEdit,
-        published: published,
-        fromDevice: fromDevice ?? this.fromDevice,
-      );
+  RecipeDetail copyWith({
+    bool? liked,
+    int? likes,
+    bool? saved,
+    int? saves,
+    bool? fromDevice,
+    int? commentCount,
+    int? cookedCount,
+    ({int? mine, double? average, int count})? rating,
+  }) => RecipeDetail(
+    id: id,
+    title: title,
+    language: language,
+    description: description,
+    coverUrl: coverUrl,
+    author: author,
+    servings: servings,
+    servingsUnit: servingsUnit,
+    totalMinutes: totalMinutes,
+    ingredients: ingredients,
+    steps: steps,
+    tips: tips,
+    likes: likes ?? this.likes,
+    saves: saves ?? this.saves,
+    liked: liked ?? this.liked,
+    saved: saved ?? this.saved,
+    canEdit: canEdit,
+    published: published,
+    fromDevice: fromDevice ?? this.fromDevice,
+    commentCount: commentCount ?? this.commentCount,
+    cookedCount: cookedCount ?? this.cookedCount,
+    ratingAverage: rating == null ? ratingAverage : rating.average,
+    ratingCount: rating?.count ?? ratingCount,
+    myRating: rating == null ? myRating : rating.mine,
+  );
 
   /// The on-device storage format of the offline library (not an API shape).
   Map<String, Object?> toJson() => {
@@ -161,6 +186,11 @@ class RecipeDetail {
     'saved': saved,
     'can_edit': canEdit,
     'published': published,
+    'comment_count': commentCount,
+    'cooked_count': cookedCount,
+    'rating_average': ratingAverage,
+    'rating_count': ratingCount,
+    'my_rating': myRating,
     'ingredients': [
       for (final g in ingredients)
         {
@@ -211,6 +241,11 @@ class RecipeDetail {
       saved: json['saved'] as bool? ?? false,
       canEdit: json['can_edit'] as bool? ?? false,
       published: json['published'] as bool? ?? true,
+      commentCount: json['comment_count'] as int? ?? 0,
+      cookedCount: json['cooked_count'] as int? ?? 0,
+      ratingAverage: (json['rating_average'] as num?)?.toDouble(),
+      ratingCount: json['rating_count'] as int? ?? 0,
+      myRating: json['my_rating'] as int?,
       ingredients: [
         for (final g in list(json['ingredients']))
           IngredientGroup(
@@ -343,6 +378,11 @@ RecipeDetail detailFrom(api.RecipeDocument d) {
     saved: d.viewer.saved ?? false,
     canEdit: d.viewer.canEdit,
     published: d.status == api.RecipeStatus.published,
+    commentCount: d.stats.comments,
+    cookedCount: d.stats.cooked,
+    ratingAverage: d.stats.ratingAvg == null ? null : double.tryParse(d.stats.ratingAvg!),
+    ratingCount: d.stats.ratingCount,
+    myRating: d.viewer.rating,
   );
 }
 

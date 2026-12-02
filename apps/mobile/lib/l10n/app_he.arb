@@ -219,5 +219,80 @@
   "cancel": "ביטול",
   "delete": "מחיקה",
   "editorOffline": "אין חיבור לרשת, ואין עותק של המתכון במכשיר.",
-  "offlineCopy": "אין חיבור לרשת. מוצג העותק השמור במכשיר."
+  "offlineCopy": "אין חיבור לרשת. מוצג העותק השמור במכשיר.",
+  "comments": "תגובות",
+  "commentsWithCount": "תגובות ({count})",
+  "@commentsWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cookedThis": "בישלו את זה",
+  "cookedWithCount": "בישלו את זה ({count})",
+  "@cookedWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addToCollection": "הוספה לאוסף",
+  "newCollection": "אוסף חדש",
+  "newCollectionHint": "שם האוסף",
+  "create": "יצירה",
+  "commentHint": "כתבו תגובה…",
+  "replyingTo": "תשובה ל{name}",
+  "@replyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reply": "תשובה",
+  "send": "שליחה",
+  "deleteComment": "מחיקת התגובה",
+  "deleteCommentConfirm": "למחוק את התגובה?",
+  "recipeAuthorBadge": "כותב/ת המתכון",
+  "pinned": "נעוץ",
+  "edited": "נערך",
+  "noComments": "אין תגובות עדיין. אפשר להיות הראשונים.",
+  "cookedNoteHint": "איך יצא? (לא חובה)",
+  "cookedPost": "בישלתי!",
+  "noCooked": "עוד אף אחד לא סיפר שבישל את המתכון.",
+  "rating": "דירוג",
+  "rateStars": "{stars} כוכבים",
+  "@rateStars": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingSummary": "{average} מתוך 5 ({count} דירוגים)",
+  "@ratingSummary": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noRatings": "עוד אין דירוגים",
+  "clearRating": "הסרת הדירוג שלי",
+  "follow": "מעקב",
+  "followingState": "במעקב",
+  "followingCount": "{count} במעקב",
+  "@followingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "verifiedCreator": "יוצר/ת מאומת/ת"
 }
