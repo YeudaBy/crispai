@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_icon.dart';
 
 import '../../app/layout.dart';
+import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../editor/draft_actions.dart';
@@ -244,7 +245,28 @@ class _Header extends StatelessWidget {
         if (recipe.coverUrl != null)
           AspectRatio(
             aspectRatio: 16 / 9,
-            child: Image.network(recipe.coverUrl!, fit: BoxFit.cover, semanticLabel: recipe.title),
+            child: RecipeImage(recipe.coverUrl!, semanticLabel: recipe.title),
+          ),
+        if (recipe.fromDevice)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: Row(
+                children: [
+                  AppIcon(TablerIcon.offline, size: 18, color: theme.colorScheme.onSurfaceVariant),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      t.offlineCopy,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         Padding(
           padding: const EdgeInsets.all(16),

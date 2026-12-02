@@ -88,6 +88,7 @@ class RecipeDetail {
     this.saved = false,
     this.canEdit = false,
     this.published = true,
+    this.fromDevice = false,
   });
 
   final String id;
@@ -109,6 +110,9 @@ class RecipeDetail {
   final bool canEdit;
   final bool published;
 
+  /// Shown from the copy saved on this device (the network was unavailable).
+  final bool fromDevice;
+
   bool get isRtl => language == 'he' || language == 'ar';
 
   Map<String, Ingredient> get ingredientsById => {
@@ -116,25 +120,141 @@ class RecipeDetail {
       for (final item in group.items) item.id: item,
   };
 
-  RecipeDetail copyWith({bool? liked, int? likes, bool? saved, int? saves}) => RecipeDetail(
+  RecipeDetail copyWith({bool? liked, int? likes, bool? saved, int? saves, bool? fromDevice}) =>
+      RecipeDetail(
+        id: id,
+        title: title,
+        language: language,
+        description: description,
+        coverUrl: coverUrl,
+        author: author,
+        servings: servings,
+        servingsUnit: servingsUnit,
+        totalMinutes: totalMinutes,
+        ingredients: ingredients,
+        steps: steps,
+        tips: tips,
+        likes: likes ?? this.likes,
+        saves: saves ?? this.saves,
+        liked: liked ?? this.liked,
+        saved: saved ?? this.saved,
+        canEdit: canEdit,
+        published: published,
+        fromDevice: fromDevice ?? this.fromDevice,
+      );
+
+  /// The on-device storage format of the offline library (not an API shape).
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'title': title,
+    'language': language,
+    'description': description,
+    'cover_url': coverUrl,
+    'author': {'id': author.id, 'handle': author.handle, 'display_name': author.displayName},
+    'servings': servings,
+    'servings_unit': servingsUnit,
+    'total_minutes': totalMinutes,
+    'tips': tips,
+    'likes': likes,
+    'saves': saves,
+    'liked': liked,
+    'saved': saved,
+    'can_edit': canEdit,
+    'published': published,
+    'ingredients': [
+      for (final g in ingredients)
+        {
+          'title': g.title,
+          'items': [
+            for (final i in g.items) {'id': i.id, 'display': i.display, 'optional': i.optional},
+          ],
+        },
+    ],
+    'steps': [
+      for (final s in steps)
+        {
+          'id': s.id,
+          'number': s.number,
+          'text': s.text,
+          'section': s.section,
+          'ingredient_ids': s.ingredientIds,
+          'timers': [
+            for (final t in s.timers) {'id': t.id, 'seconds': t.seconds, 'label': t.label},
+          ],
+        },
+    ],
+  };
+
+  factory RecipeDetail.fromJson(Map<String, Object?> json) {
+    List<Map<String, Object?>> list(Object? value) => [
+      for (final item in (value as List?) ?? const []) (item as Map).cast<String, Object?>(),
+    ];
+    final author = (json['author']! as Map).cast<String, Object?>();
+    return RecipeDetail(
+      id: json['id']! as String,
+      title: json['title']! as String,
+      language: json['language']! as String,
+      description: json['description'] as String?,
+      coverUrl: json['cover_url'] as String?,
+      author: Author(
+        id: author['id']! as String,
+        handle: author['handle']! as String,
+        displayName: author['display_name']! as String,
+      ),
+      servings: (json['servings']! as num).toDouble(),
+      servingsUnit: json['servings_unit']! as String,
+      totalMinutes: json['total_minutes'] as int?,
+      tips: json['tips'] as String?,
+      likes: json['likes'] as int? ?? 0,
+      saves: json['saves'] as int? ?? 0,
+      liked: json['liked'] as bool? ?? false,
+      saved: json['saved'] as bool? ?? false,
+      canEdit: json['can_edit'] as bool? ?? false,
+      published: json['published'] as bool? ?? true,
+      ingredients: [
+        for (final g in list(json['ingredients']))
+          IngredientGroup(
+            title: g['title'] as String?,
+            items: [
+              for (final i in list(g['items']))
+                Ingredient(
+                  id: i['id']! as String,
+                  display: i['display']! as String,
+                  optional: i['optional'] as bool? ?? false,
+                ),
+            ],
+          ),
+      ],
+      steps: [
+        for (final s in list(json['steps']))
+          RecipeStep(
+            id: s['id']! as String,
+            number: s['number']! as int,
+            text: s['text']! as String,
+            section: s['section'] as String?,
+            ingredientIds: [
+              for (final id in (s['ingredient_ids'] as List?) ?? const []) id as String,
+            ],
+            timers: [
+              for (final t in list(s['timers']))
+                TimerSpec(
+                  id: t['id']! as String,
+                  seconds: t['seconds']! as int,
+                  label: t['label'] as String?,
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  RecipeCardData toCard() => RecipeCardData(
     id: id,
     title: title,
-    language: language,
-    description: description,
-    coverUrl: coverUrl,
     author: author,
-    servings: servings,
-    servingsUnit: servingsUnit,
+    coverUrl: coverUrl,
     totalMinutes: totalMinutes,
-    ingredients: ingredients,
-    steps: steps,
-    tips: tips,
-    likes: likes ?? this.likes,
-    saves: saves ?? this.saves,
-    liked: liked ?? this.liked,
-    saved: saved ?? this.saved,
-    canEdit: canEdit,
-    published: published,
+    likes: likes,
   );
 }
 

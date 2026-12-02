@@ -3,13 +3,25 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
+import '../auth/session.dart';
+import '../library/offline_library.dart';
 import '../search/search_filters.dart';
 import 'domain.dart';
 
 enum Feed { trending, newest, following }
 
-final recipeRepositoryProvider = Provider<RecipeRepository>(
+/// The API alone. Most code wants [recipeRepositoryProvider].
+final apiRecipeRepositoryProvider = Provider<RecipeRepository>(
   (ref) => ApiRecipeRepository(ref.watch(apiProvider)),
+);
+
+/// The API with the offline library as a fallback for saved recipes.
+final recipeRepositoryProvider = Provider<RecipeRepository>(
+  (ref) => OfflineFirstRecipeRepository(
+    ref.watch(apiRecipeRepositoryProvider),
+    ref.watch(offlineLibraryProvider),
+    () => ref.read(sessionProvider).value?.id,
+  ),
 );
 
 abstract class RecipeRepository {

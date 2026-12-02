@@ -45,12 +45,32 @@ class SyncOps extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
-@DriftDatabase(tables: [Drafts, SyncOps])
+/// A saved recipe kept for offline reading and cooking. `detail` is JSON
+/// (`RecipeDetail.toJson`); its cover image is cached as a file by `ImageFiles`.
+@DataClassName('OfflineRecipeRow')
+class OfflineRecipes extends Table {
+  TextColumn get ownerId => text()();
+  TextColumn get recipeId => text()();
+  TextColumn get detail => text()();
+  DateTimeColumn get storedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {ownerId, recipeId};
+}
+
+@DriftDatabase(tables: [Drafts, SyncOps, OfflineRecipes])
 class LocalDatabase extends _$LocalDatabase {
   LocalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(offlineRecipes);
+    },
+  );
 }
 
 final localDatabaseProvider = Provider<LocalDatabase>((ref) {
