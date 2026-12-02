@@ -7,6 +7,8 @@ import 'floating_nav.dart';
 
 import '../features/auth/auth_screens.dart';
 import '../features/cooking/cooking_screen.dart';
+import '../features/editor/drafts_screen.dart';
+import '../features/editor/editor_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/recipes/recipe_screen.dart';
@@ -46,6 +48,16 @@ final routerProvider = Provider<GoRouter>((ref) {
               recipeId: state.pathParameters['id']!,
               servings: double.tryParse(state.uri.queryParameters['servings'] ?? ''),
             ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/drafts',
+        builder: (_, _) => const DraftsScreen(),
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (_, state) => EditorScreen(localId: state.pathParameters['id']!),
           ),
         ],
       ),

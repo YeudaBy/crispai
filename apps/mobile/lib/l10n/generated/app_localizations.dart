@@ -643,6 +643,204 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'הטיימר נוסף גם לשעון של הטלפון, ויצלצל גם אם האפליקציה סגורה.'**
   String get timerInClock;
+
+  /// No description provided for @drafts.
+  ///
+  /// In he, this message translates to:
+  /// **'טיוטות'**
+  String get drafts;
+
+  /// No description provided for @draftsEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'אין טיוטות. מתכון חדש נשמר כאן גם בלי חיבור לרשת.'**
+  String get draftsEmpty;
+
+  /// No description provided for @draftUntitled.
+  ///
+  /// In he, this message translates to:
+  /// **'מתכון בלי שם'**
+  String get draftUntitled;
+
+  /// No description provided for @newRecipe.
+  ///
+  /// In he, this message translates to:
+  /// **'מתכון חדש'**
+  String get newRecipe;
+
+  /// No description provided for @editRecipe.
+  ///
+  /// In he, this message translates to:
+  /// **'עריכה'**
+  String get editRecipe;
+
+  /// No description provided for @editorTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'שם המתכון'**
+  String get editorTitle;
+
+  /// No description provided for @editorDescription.
+  ///
+  /// In he, this message translates to:
+  /// **'תיאור קצר'**
+  String get editorDescription;
+
+  /// No description provided for @editorLanguage.
+  ///
+  /// In he, this message translates to:
+  /// **'שפת המתכון'**
+  String get editorLanguage;
+
+  /// No description provided for @languageHe.
+  ///
+  /// In he, this message translates to:
+  /// **'עברית'**
+  String get languageHe;
+
+  /// No description provided for @languageEn.
+  ///
+  /// In he, this message translates to:
+  /// **'English'**
+  String get languageEn;
+
+  /// No description provided for @editorServings.
+  ///
+  /// In he, this message translates to:
+  /// **'כמות'**
+  String get editorServings;
+
+  /// No description provided for @editorServingsUnit.
+  ///
+  /// In he, this message translates to:
+  /// **'יחידה (מנות, עוגיות…)'**
+  String get editorServingsUnit;
+
+  /// No description provided for @editorPrep.
+  ///
+  /// In he, this message translates to:
+  /// **'הכנה (דק׳)'**
+  String get editorPrep;
+
+  /// No description provided for @editorCook.
+  ///
+  /// In he, this message translates to:
+  /// **'בישול (דק׳)'**
+  String get editorCook;
+
+  /// No description provided for @editorRest.
+  ///
+  /// In he, this message translates to:
+  /// **'המתנה (דק׳)'**
+  String get editorRest;
+
+  /// No description provided for @editorIngredientsHint.
+  ///
+  /// In he, this message translates to:
+  /// **'מצרך בכל שורה. שורה שמסתיימת בנקודתיים פותחת חלק, למשל ״לרוטב:״'**
+  String get editorIngredientsHint;
+
+  /// No description provided for @editorStepsHint.
+  ///
+  /// In he, this message translates to:
+  /// **'שלב בכל שורה. שורה שמסתיימת בנקודתיים פותחת חלק.'**
+  String get editorStepsHint;
+
+  /// No description provided for @syncSynced.
+  ///
+  /// In he, this message translates to:
+  /// **'נשמר'**
+  String get syncSynced;
+
+  /// No description provided for @syncPending.
+  ///
+  /// In he, this message translates to:
+  /// **'נשמר במכשיר, ממתין לשליחה'**
+  String get syncPending;
+
+  /// No description provided for @syncConflict.
+  ///
+  /// In he, this message translates to:
+  /// **'המתכון השתנה במכשיר אחר. איזו גרסה לשמור?'**
+  String get syncConflict;
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'השרת לא קיבל את השינויים. עריכה נוספת תנסה שוב.'**
+  String get syncFailed;
+
+  /// No description provided for @syncNotReady.
+  ///
+  /// In he, this message translates to:
+  /// **'חסרים פרטים לפרסום: שם, מצרכים ושלבים.'**
+  String get syncNotReady;
+
+  /// No description provided for @syncEmailNotVerified.
+  ///
+  /// In he, this message translates to:
+  /// **'צריך לאמת את כתובת המייל לפני פרסום.'**
+  String get syncEmailNotVerified;
+
+  /// No description provided for @keepMine.
+  ///
+  /// In he, this message translates to:
+  /// **'להשאיר את שלי'**
+  String get keepMine;
+
+  /// No description provided for @loadTheirs.
+  ///
+  /// In he, this message translates to:
+  /// **'לטעון מהשרת'**
+  String get loadTheirs;
+
+  /// No description provided for @publish.
+  ///
+  /// In he, this message translates to:
+  /// **'פרסום'**
+  String get publish;
+
+  /// No description provided for @publishQueued.
+  ///
+  /// In he, this message translates to:
+  /// **'הפרסום יישלח כשהרשת תחזור.'**
+  String get publishQueued;
+
+  /// No description provided for @published.
+  ///
+  /// In he, this message translates to:
+  /// **'פורסם'**
+  String get published;
+
+  /// No description provided for @deleteDraft.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקת הטיוטה'**
+  String get deleteDraft;
+
+  /// No description provided for @deleteDraftConfirm.
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את הטיוטה? אי אפשר לבטל את זה.'**
+  String get deleteDraftConfirm;
+
+  /// No description provided for @cancel.
+  ///
+  /// In he, this message translates to:
+  /// **'ביטול'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקה'**
+  String get delete;
+
+  /// No description provided for @editorOffline.
+  ///
+  /// In he, this message translates to:
+  /// **'אין חיבור לרשת, ואין עותק של המתכון במכשיר.'**
+  String get editorOffline;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

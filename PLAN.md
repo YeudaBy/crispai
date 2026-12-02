@@ -349,7 +349,7 @@ Also done: cross-device `cooking-sessions` API (`GET/PUT/DELETE /cooking-session
 | 4.1 | Auth (email, Google, Apple), secure token storage, refresh interceptor | ✅ Email + password. Google/Apple pending |
 | 4.2 | Feed, search, recipe viewer (scaler, units, checklist) | ✅ Adaptive: phones (bottom bar) and tablets (rail, multi-column, two-pane recipe) |
 | 4.3 | **Cooking mode (mobile):** `wakelock_plus`, immersive full-screen, landscape layout, large type, swipe pager, background-safe timers with local notifications, haptics, resume | ✅ v1 without local notifications and resume (timers alert in-app with sound and haptics) |
-| 4.4 | Editor (mobile-optimized) with offline drafts in Drift and a sync queue | Pending |
+| 4.4 | Editor (mobile-optimized) with offline drafts in Drift and a sync queue | ✅ v1: new recipe from the profile, edit from the recipe page (owner), drafts list at `/drafts`. Drafts live in Drift (`lib/core/local_db.dart`); every edit is saved on the device and queued. The queue sends a full-document `PUT` with `If-Match`, coalesces edits, retries with backoff when offline, and builds the body the same way as the web editor (text with `Title:` sections, unchanged lines keep their ids). 412 → keep mine / load from server; publish waits in the queue when offline. Ingredients and steps are edited as text (no per-row mode yet); cover upload and the tags/categories/equipment fields are not on mobile yet (kept unchanged on save) |
 | 4.5 | Offline library: save recipes for offline use, including images | Pending |
 | 4.6 | Social: follow, like, save, comment, cooked posts with camera | Pending |
 | 4.7 | Push notifications (FCM/APNs), deep links and universal links | Pending |

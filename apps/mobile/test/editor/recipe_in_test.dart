@@ -1,0 +1,133 @@
+import 'package:crispai/features/editor/draft.dart';
+import 'package:crispai/features/editor/recipe_in.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+List<ParsedLine> parsedFrom(List<String> lines, [String? section]) => [
+  for (final raw in lines) ParsedLine(rawText: raw, name: raw, section: section),
+];
+
+const base = DraftBase(
+  version: 3,
+  visibility: 'unlisted',
+  extra: {
+    'tags': ['eggs'],
+    'cover_media_id': 'm1',
+  },
+  ingredientSections: [
+    BaseSection(
+      id: 'is1',
+      items: [BaseIngredient('i1', '2 כפות שמן זית'), BaseIngredient('i2', '6 ביצים')],
+    ),
+  ],
+  stepSections: [
+    BaseSection(
+      id: 'ss1',
+      items: [
+        BaseStep(
+          id: 'st1',
+          text: 'מחממים שמן ומבשלים 10 דקות.',
+          timers: [BaseTimer(id: 't1', seconds: 600)],
+          ingredientIds: ['i1', 'i2'],
+        ),
+      ],
+    ),
+    BaseSection(
+      id: 'ss2',
+      title: 'להגשה',
+      items: [BaseStep(id: 'st2', text: 'מפזרים פטרוזיליה.')],
+    ),
+  ],
+);
+
+void main() {
+  test('section headers in Hebrew and English', () {
+    expect(sectionHeader('לרוטב:'), 'לרוטב');
+    expect(sectionHeader('# Glaze:'), 'Glaze');
+    expect(sectionHeader('2 cups flour'), isNull);
+  });
+
+  test('steps split into sections with numbering removed', () {
+    final groups = splitSteps('1. Mix\n2) Bake\n\nלהגשה:\n- לפזר');
+    expect(groups.map((g) => g.title), [null, 'להגשה']);
+    expect(groups.map((g) => g.steps), [
+      ['Mix', 'Bake'],
+      ['לפזר'],
+    ]);
+  });
+
+  test('the base renders as editable text with section headers', () {
+    expect(ingredientsText(base), '2 כפות שמן זית\n6 ביצים');
+    expect(stepsText(base), 'מחממים שמן ומבשלים 10 דקות.\n\nלהגשה:\nמפזרים פטרוזיליה.');
+  });
+
+  test('only new or changed steps need timer detection', () {
+    final form = DraftForm(steps: '${stepsText(base)}\nאוכלים חם.');
+    expect(stepsNeedingTimers(form, base), ['אוכלים חם.']);
+    expect(stepsNeedingTimers(form, null), hasLength(3));
+  });
+
+  test('unchanged lines keep ids, timers and links; new lines get tmp ids', () {
+    var n = 0;
+    final form = DraftForm(
+      title: '  שקשוקה ',
+      ingredients: '2 כפות שמן זית\n4 עגבניות',
+      steps: 'מחממים שמן ומבשלים 10 דקות.\nשוברים ביצים ומבשלים 6 דקות.',
+      servings: 'abc',
+      prepMinutes: '15',
+    );
+    final body = buildRecipeIn(
+      form: form,
+      base: base,
+      parsed: parsedFrom(['2 כפות שמן זית', '4 עגבניות']),
+      detected: {
+        'שוברים ביצים ומבשלים 6 דקות.': [360],
+      },
+      tmpId: () => 'tmp_${n++}',
+    );
+
+    expect(body['title'], 'שקשוקה');
+    expect(body['visibility'], 'unlisted');
+    expect(body['tags'], ['eggs']); // fields the mobile editor does not show are kept
+    expect(body['cover_media_id'], 'm1');
+    expect(body['servings'], {'amount': '4', 'unit': 'servings'});
+    expect((body['times']! as Map)['prep_minutes'], 15);
+
+    final ingredientSections = body['ingredient_sections']! as List;
+    final items = (ingredientSections.single as Map)['items'] as List;
+    expect((ingredientSections.single as Map)['id'], 'is1');
+    expect(items.map((i) => (i as Map)['id']), ['i1', 'tmp_0']);
+
+    final steps = ((body['step_sections']! as List).single as Map)['steps'] as List;
+    final kept = steps[0] as Map;
+    expect(kept['id'], 'st1');
+    expect(kept['ingredient_ids'], ['i1']); // i2 was removed
+    expect((kept['timers'] as List).single, {'id': 't1', 'label': null, 'duration_seconds': 600});
+    final added = steps[1] as Map;
+    expect(added.containsKey('id'), isFalse);
+    expect(added['timers'], [
+      {'label': null, 'duration_seconds': 360},
+    ]);
+  });
+
+  test('a brand-new draft builds a valid create body', () {
+    final body = buildRecipeIn(
+      form: const DraftForm(language: 'en'),
+      base: null,
+      parsed: const [],
+      detected: const {},
+      tmpId: () => 'tmp_x',
+    );
+    expect(body['title'], '—');
+    expect(body['language'], 'en');
+    expect(body['visibility'], 'public');
+    expect(body['ingredient_sections'], isEmpty);
+    expect(body['step_sections'], isEmpty);
+  });
+
+  test('draft JSON round-trips', () {
+    final again = DraftBase.fromJson(base.toJson());
+    expect(again.toJson(), base.toJson());
+    const form = DraftForm(title: 'x', steps: 'a\nb');
+    expect(DraftForm.fromJson(form.toJson()), form);
+  });
+}

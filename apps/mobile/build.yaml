@@ -1,0 +1,13 @@
+# Code generation (`dart run build_runner build`). Only the Drift database needs it.
+targets:
+  $default:
+    builders:
+      drift_dev:
+        generate_for:
+          - lib/core/local_db.dart
+        options:
+          # ISO-8601 text keeps milliseconds (the default integer format keeps seconds).
+          store_date_time_values_as_text: true
+      source_gen:combining_builder:
+        generate_for:
+          - lib/core/local_db.dart

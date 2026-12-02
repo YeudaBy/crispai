@@ -316,4 +316,104 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get timerInClock => 'הטיימר נוסף גם לשעון של הטלפון, ויצלצל גם אם האפליקציה סגורה.';
+
+  @override
+  String get drafts => 'טיוטות';
+
+  @override
+  String get draftsEmpty => 'אין טיוטות. מתכון חדש נשמר כאן גם בלי חיבור לרשת.';
+
+  @override
+  String get draftUntitled => 'מתכון בלי שם';
+
+  @override
+  String get newRecipe => 'מתכון חדש';
+
+  @override
+  String get editRecipe => 'עריכה';
+
+  @override
+  String get editorTitle => 'שם המתכון';
+
+  @override
+  String get editorDescription => 'תיאור קצר';
+
+  @override
+  String get editorLanguage => 'שפת המתכון';
+
+  @override
+  String get languageHe => 'עברית';
+
+  @override
+  String get languageEn => 'English';
+
+  @override
+  String get editorServings => 'כמות';
+
+  @override
+  String get editorServingsUnit => 'יחידה (מנות, עוגיות…)';
+
+  @override
+  String get editorPrep => 'הכנה (דק׳)';
+
+  @override
+  String get editorCook => 'בישול (דק׳)';
+
+  @override
+  String get editorRest => 'המתנה (דק׳)';
+
+  @override
+  String get editorIngredientsHint =>
+      'מצרך בכל שורה. שורה שמסתיימת בנקודתיים פותחת חלק, למשל ״לרוטב:״';
+
+  @override
+  String get editorStepsHint => 'שלב בכל שורה. שורה שמסתיימת בנקודתיים פותחת חלק.';
+
+  @override
+  String get syncSynced => 'נשמר';
+
+  @override
+  String get syncPending => 'נשמר במכשיר, ממתין לשליחה';
+
+  @override
+  String get syncConflict => 'המתכון השתנה במכשיר אחר. איזו גרסה לשמור?';
+
+  @override
+  String get syncFailed => 'השרת לא קיבל את השינויים. עריכה נוספת תנסה שוב.';
+
+  @override
+  String get syncNotReady => 'חסרים פרטים לפרסום: שם, מצרכים ושלבים.';
+
+  @override
+  String get syncEmailNotVerified => 'צריך לאמת את כתובת המייל לפני פרסום.';
+
+  @override
+  String get keepMine => 'להשאיר את שלי';
+
+  @override
+  String get loadTheirs => 'לטעון מהשרת';
+
+  @override
+  String get publish => 'פרסום';
+
+  @override
+  String get publishQueued => 'הפרסום יישלח כשהרשת תחזור.';
+
+  @override
+  String get published => 'פורסם';
+
+  @override
+  String get deleteDraft => 'מחיקת הטיוטה';
+
+  @override
+  String get deleteDraftConfirm => 'למחוק את הטיוטה? אי אפשר לבטל את זה.';
+
+  @override
+  String get cancel => 'ביטול';
+
+  @override
+  String get delete => 'מחיקה';
+
+  @override
+  String get editorOffline => 'אין חיבור לרשת, ואין עותק של המתכון במכשיר.';
 }
