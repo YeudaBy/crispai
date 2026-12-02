@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /**
  * Sign-up, sign-in, settings and session handling through the BFF (ADR-0008).
@@ -25,7 +25,29 @@ async function signIn(page: Page, email: string, password = DEMO_PASSWORD) {
   await page.getByRole("button", { name: "התחברות", exact: true }).click();
 }
 
-const header = (page: Page) => page.getByRole("navigation", { name: "החשבון שלי" });
+/**
+ * An item among the account links: in the header on desktop, in the menu on phones and tablets.
+ * On phones the menu is opened (again, if a navigation re-mounted it closed) until the item shows.
+ */
+async function accountItem(page: Page, pick: (nav: Locator) => Locator): Promise<Locator> {
+  if (test.info().project.name !== "phone") {
+    return pick(page.getByRole("navigation", { name: "החשבון שלי" }));
+  }
+  // Scoped to the menu: the bottom tab bar is also named "ניווט ראשי".
+  const menu = page.locator("details").filter({ has: page.locator('summary[aria-label="תפריט"]') });
+  const item = pick(menu.getByRole("navigation"));
+  await expect(async () => {
+    if ((await menu.getAttribute("open")) === null) await menu.locator("summary").click();
+    await expect(item).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+  return item;
+}
+
+const accountLink = (page: Page, name: string) =>
+  accountItem(page, (nav) => nav.getByRole("link", { name }));
+
+/** The profile link (its accessible name differs between the header and the menu). */
+const profileLink = (page: Page) => accountItem(page, (nav) => nav.locator('a[href^="/@"]'));
 
 test("sign up, switch to imperial units, and see recipes converted", async ({ page }, info) => {
   const email = `e2e-${Date.now()}-${info.project.name}@example.com`;
@@ -34,16 +56,16 @@ test("sign up, switch to imperial units, and see recipes converted", async ({ pa
   await page.goto(shakshuka);
   await expect(page.getByText("800 גרם עגבניות מרוסקות")).toBeVisible(); // anonymous: as written
 
-  await header(page).getByRole("link", { name: "הרשמה" }).click();
+  await (await accountLink(page, "הרשמה")).click();
   await page.getByLabel("שם לתצוגה").fill("טסטר אוטומטי");
   await page.getByLabel("אימייל").fill(email);
   await page.getByLabel("סיסמה", { exact: true }).fill("a fresh kitchen passphrase 42");
   await page.getByRole("button", { name: "יצירת חשבון" }).click();
 
-  await expect(header(page).getByRole("link", { name: "הפרופיל שלי" })).toHaveText("טסטר אוטומטי");
+  await expect(await profileLink(page)).toHaveText("טסטר אוטומטי");
   await expect(page.getByText("אמתו את כתובת המייל")).toBeVisible();
 
-  await header(page).getByRole("link", { name: "הגדרות" }).click();
+  await (await accountLink(page, "הגדרות")).click();
   await page.getByLabel(/אמריקאי/).check();
   await page.getByRole("button", { name: "שמירה" }).click();
   await expect(page.getByRole("status").filter({ hasText: "נשמר." })).toBeVisible();
@@ -58,8 +80,11 @@ test("sign up, switch to imperial units, and see recipes converted", async ({ pa
   );
   await expect(page.getByText("800 גרם")).toHaveCount(0);
 
-  await header(page).getByRole("button", { name: "התנתקות" }).click();
-  await expect(header(page).getByRole("link", { name: "התחברות" })).toBeVisible();
+  await (await accountItem(page, (nav) => nav.getByRole("button", { name: "התנתקות" }))).click();
+  // Signed out: a sign-in link shows in the header on every screen size.
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "התחברות", exact: true }),
+  ).toBeVisible();
   await page.goto(shakshuka);
   await expect(page.getByText("800 גרם עגבניות מרוסקות")).toBeVisible();
 });
@@ -82,13 +107,13 @@ test("sign in returns to the page you came from; wrong password says so", async 
 test("the session survives an expired access token", async ({ page, context }) => {
   await page.goto("/login");
   await signIn(page, "sam@demo.crispai.app");
-  await expect(header(page).getByRole("link", { name: "הגדרות" })).toBeVisible();
+  await expect(await accountLink(page, "הגדרות")).toBeVisible();
 
   const before = (await context.cookies()).find((c) => c.name === "crispai_rt")?.value;
   await context.clearCookies({ name: "crispai_at" });
   await page.reload();
 
-  await expect(header(page).getByRole("link", { name: "הגדרות" })).toBeVisible();
+  await expect(await accountLink(page, "הגדרות")).toBeVisible();
   const cookies = await context.cookies();
   expect(cookies.find((c) => c.name === "crispai_at")?.httpOnly).toBe(true);
   expect(cookies.find((c) => c.name === "crispai_rt")?.value).not.toBe(before); // rotated
@@ -100,7 +125,7 @@ test("tokens never reach the page, and the API proxy refuses cross-site writes",
 }) => {
   await page.goto("/login");
   await signIn(page, "noa@demo.crispai.app");
-  await expect(header(page).getByRole("link", { name: "הגדרות" })).toBeVisible();
+  await expect(await accountLink(page, "הגדרות")).toBeVisible();
   expect(await page.evaluate(() => document.cookie)).not.toMatch(/crispai_(at|rt)/);
 
   const crossSite = await request.patch("/api/v1/me", {

@@ -320,7 +320,7 @@ Rough estimates assume 1–2 developers working with AI agents. Within a phase, 
 | 2.5 | Search page with filters, category pages | ✅ `GET /recipes?q=&category=&cuisine=&diet=&difficulty=&max_minutes=&sort=` (pg_trgm over `recipes.search_text`), `/search` page; categories link to filtered search |
 | 2.6 | PWA: manifest, service worker, offline read for saved recipes | Manifest ✅. Service worker and offline reading pending |
 | 2.7 | Accessibility and RTL audit (axe in CI, manual screen-reader pass) | Axe checks in E2E ✅, RTL lint rule ✅. CI E2E job and manual pass are pending |
-| 2.8 | Playwright E2E: sign up → create recipe → publish → open cooking mode → finish | Read path ✅ (profile → recipe → scale → cook → done, resume, axe). The write path comes with 2.1/2.3 |
+| 2.8 | Playwright E2E: sign up → create recipe → publish → open cooking mode → finish | ✅ Read path (profile → recipe → scale → cook → done, resume, axe) and write path (`e2e/create-and-publish.spec.ts`: sign up → verify through Mailpit → create → publish → visible to visitors → cook to the end), on desktop and phone. Needs the worker running locally. The CI E2E job is still pending (2.7) |
 
 **Exit:** a user can create, publish and cook a recipe on the web (Hebrew UI; recipes in any language), on desktop and mobile browsers.
 
