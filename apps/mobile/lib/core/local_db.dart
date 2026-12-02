@@ -58,17 +58,31 @@ class OfflineRecipes extends Table {
   Set<Column> get primaryKey => {ownerId, recipeId};
 }
 
-@DriftDatabase(tables: [Drafts, SyncOps, OfflineRecipes])
+/// Where the user is in cooking mode for a recipe (JSON, see `CookingProgress`). Resumes on
+/// this device without a network; the server copy (`/v1/cooking-sessions`) resumes elsewhere.
+@DataClassName('CookingProgressRow')
+class CookingProgressEntries extends Table {
+  TextColumn get ownerId => text()();
+  TextColumn get recipeId => text()();
+  TextColumn get progress => text()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {ownerId, recipeId};
+}
+
+@DriftDatabase(tables: [Drafts, SyncOps, OfflineRecipes, CookingProgressEntries])
 class LocalDatabase extends _$LocalDatabase {
   LocalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(offlineRecipes);
+      if (from < 3) await m.createTable(cookingProgressEntries);
     },
   );
 }

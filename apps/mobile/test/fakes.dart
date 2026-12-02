@@ -10,6 +10,7 @@ import 'package:crispai/core/image_files.dart';
 import 'package:crispai/core/local_db.dart';
 import 'package:crispai/core/token_store.dart';
 import 'package:crispai/features/auth/session.dart';
+import 'package:crispai/features/cooking/cooking_progress.dart';
 import 'package:crispai/features/editor/recipe_remote.dart';
 import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/recipes/recipe_repository.dart';
@@ -133,10 +134,11 @@ List<Override> fakeOverrides(
   LocalDatabase? db,
   RecipeRemote? remote,
   SocialRepository? social,
+  CookingSessionRemote? cooking,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-  // Signing in syncs drafts and the offline library: never let tests open the on-disk database.
-  final database = db ?? (viewer == null ? null : LocalDatabase(NativeDatabase.memory()));
+  // Never let tests open the on-disk database (sign-in sync, cooking progress…).
+  final database = db ?? LocalDatabase(NativeDatabase.memory());
   return [
     clockTimersProvider.overrideWithValue(clock ?? FakeClockTimers()),
     recipeRepositoryProvider.overrideWithValue(repo),
@@ -144,7 +146,8 @@ List<Override> fakeOverrides(
     imageFilesProvider.overrideWithValue(FakeImageFiles()),
     tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
     if (viewer != null) sessionProvider.overrideWith(() => FakeSession(viewer)),
-    if (database != null) localDatabaseProvider.overrideWithValue(database),
+    localDatabaseProvider.overrideWithValue(database),
+    cookingSessionRemoteProvider.overrideWithValue(cooking ?? FakeCookingSessionRemote()),
     if (remote != null) recipeRemoteProvider.overrideWithValue(remote),
     socialRepositoryProvider.overrideWithValue(social ?? FakeSocialRepository()),
   ];
@@ -279,4 +282,28 @@ class FakeSocialRepository implements SocialRepository {
   @override
   Future<void> setInCollection(String collectionId, String recipeId, bool add) async =>
       add ? inCollection.add(collectionId) : inCollection.remove(collectionId);
+}
+
+/// Server-side cooking progress in memory.
+class FakeCookingSessionRemote implements CookingSessionRemote {
+  final sessions = <String, CookingProgress>{};
+  bool offline = false;
+
+  @override
+  Future<CookingProgress?> get(String recipeId) async {
+    if (offline) throw StateError('offline');
+    return sessions[recipeId];
+  }
+
+  @override
+  Future<void> put(String recipeId, CookingProgress progress) async {
+    if (offline) throw StateError('offline');
+    sessions[recipeId] = progress;
+  }
+
+  @override
+  Future<void> delete(String recipeId) async {
+    if (offline) throw StateError('offline');
+    sessions.remove(recipeId);
+  }
 }

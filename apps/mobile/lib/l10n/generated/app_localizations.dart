@@ -1027,6 +1027,18 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'יוצר/ת מאומת/ת'**
   String get verifiedCreator;
+
+  /// No description provided for @cookResumed.
+  ///
+  /// In he, this message translates to:
+  /// **'ממשיכים מהמקום שבו עצרתם.'**
+  String get cookResumed;
+
+  /// No description provided for @cookStartOver.
+  ///
+  /// In he, this message translates to:
+  /// **'מההתחלה'**
+  String get cookStartOver;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
