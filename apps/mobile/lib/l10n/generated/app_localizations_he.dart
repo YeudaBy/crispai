@@ -521,4 +521,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get verifiedCreator => 'יוצר/ת מאומת/ת';
+
+  @override
+  String get cookResumed => 'ממשיכים מהמקום שבו עצרתם.';
+
+  @override
+  String get cookStartOver => 'מההתחלה';
 }

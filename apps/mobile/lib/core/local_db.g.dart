@@ -1276,17 +1276,326 @@ class OfflineRecipesCompanion extends UpdateCompanion<OfflineRecipeRow> {
   }
 }
 
+class $CookingProgressEntriesTable extends CookingProgressEntries
+    with TableInfo<$CookingProgressEntriesTable, CookingProgressRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CookingProgressEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta('ownerId');
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recipeIdMeta = const VerificationMeta('recipeId');
+  @override
+  late final GeneratedColumn<String> recipeId = GeneratedColumn<String>(
+    'recipe_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _progressMeta = const VerificationMeta('progress');
+  @override
+  late final GeneratedColumn<String> progress = GeneratedColumn<String>(
+    'progress',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [ownerId, recipeId, progress, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cooking_progress_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CookingProgressRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_id')) {
+      context.handle(_ownerIdMeta, ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta));
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('recipe_id')) {
+      context.handle(
+        _recipeIdMeta,
+        recipeId.isAcceptableOrUnknown(data['recipe_id']!, _recipeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_recipeIdMeta);
+    }
+    if (data.containsKey('progress')) {
+      context.handle(
+        _progressMeta,
+        progress.isAcceptableOrUnknown(data['progress']!, _progressMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_progressMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerId, recipeId};
+  @override
+  CookingProgressRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CookingProgressRow(
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      recipeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recipe_id'],
+      )!,
+      progress: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}progress'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CookingProgressEntriesTable createAlias(String alias) {
+    return $CookingProgressEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class CookingProgressRow extends DataClass implements Insertable<CookingProgressRow> {
+  final String ownerId;
+  final String recipeId;
+  final String progress;
+  final DateTime updatedAt;
+  const CookingProgressRow({
+    required this.ownerId,
+    required this.recipeId,
+    required this.progress,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_id'] = Variable<String>(ownerId);
+    map['recipe_id'] = Variable<String>(recipeId);
+    map['progress'] = Variable<String>(progress);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  CookingProgressEntriesCompanion toCompanion(bool nullToAbsent) {
+    return CookingProgressEntriesCompanion(
+      ownerId: Value(ownerId),
+      recipeId: Value(recipeId),
+      progress: Value(progress),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory CookingProgressRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CookingProgressRow(
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      recipeId: serializer.fromJson<String>(json['recipeId']),
+      progress: serializer.fromJson<String>(json['progress']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ownerId': serializer.toJson<String>(ownerId),
+      'recipeId': serializer.toJson<String>(recipeId),
+      'progress': serializer.toJson<String>(progress),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  CookingProgressRow copyWith({
+    String? ownerId,
+    String? recipeId,
+    String? progress,
+    DateTime? updatedAt,
+  }) => CookingProgressRow(
+    ownerId: ownerId ?? this.ownerId,
+    recipeId: recipeId ?? this.recipeId,
+    progress: progress ?? this.progress,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  CookingProgressRow copyWithCompanion(CookingProgressEntriesCompanion data) {
+    return CookingProgressRow(
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      recipeId: data.recipeId.present ? data.recipeId.value : this.recipeId,
+      progress: data.progress.present ? data.progress.value : this.progress,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CookingProgressRow(')
+          ..write('ownerId: $ownerId, ')
+          ..write('recipeId: $recipeId, ')
+          ..write('progress: $progress, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ownerId, recipeId, progress, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CookingProgressRow &&
+          other.ownerId == this.ownerId &&
+          other.recipeId == this.recipeId &&
+          other.progress == this.progress &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CookingProgressEntriesCompanion extends UpdateCompanion<CookingProgressRow> {
+  final Value<String> ownerId;
+  final Value<String> recipeId;
+  final Value<String> progress;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const CookingProgressEntriesCompanion({
+    this.ownerId = const Value.absent(),
+    this.recipeId = const Value.absent(),
+    this.progress = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CookingProgressEntriesCompanion.insert({
+    required String ownerId,
+    required String recipeId,
+    required String progress,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       recipeId = Value(recipeId),
+       progress = Value(progress),
+       updatedAt = Value(updatedAt);
+  static Insertable<CookingProgressRow> custom({
+    Expression<String>? ownerId,
+    Expression<String>? recipeId,
+    Expression<String>? progress,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerId != null) 'owner_id': ownerId,
+      if (recipeId != null) 'recipe_id': recipeId,
+      if (progress != null) 'progress': progress,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CookingProgressEntriesCompanion copyWith({
+    Value<String>? ownerId,
+    Value<String>? recipeId,
+    Value<String>? progress,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return CookingProgressEntriesCompanion(
+      ownerId: ownerId ?? this.ownerId,
+      recipeId: recipeId ?? this.recipeId,
+      progress: progress ?? this.progress,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (recipeId.present) {
+      map['recipe_id'] = Variable<String>(recipeId.value);
+    }
+    if (progress.present) {
+      map['progress'] = Variable<String>(progress.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CookingProgressEntriesCompanion(')
+          ..write('ownerId: $ownerId, ')
+          ..write('recipeId: $recipeId, ')
+          ..write('progress: $progress, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$LocalDatabase extends GeneratedDatabase {
   _$LocalDatabase(QueryExecutor e) : super(e);
   $LocalDatabaseManager get managers => $LocalDatabaseManager(this);
   late final $DraftsTable drafts = $DraftsTable(this);
   late final $SyncOpsTable syncOps = $SyncOpsTable(this);
   late final $OfflineRecipesTable offlineRecipes = $OfflineRecipesTable(this);
+  late final $CookingProgressEntriesTable cookingProgressEntries = $CookingProgressEntriesTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [drafts, syncOps, offlineRecipes];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    drafts,
+    syncOps,
+    offlineRecipes,
+    cookingProgressEntries,
+  ];
   @override
   DriftDatabaseOptions get options => const DriftDatabaseOptions(storeDateTimeAsText: true);
 }
@@ -1915,6 +2224,180 @@ typedef $$OfflineRecipesTableProcessedTableManager =
       OfflineRecipeRow,
       PrefetchHooks Function()
     >;
+typedef $$CookingProgressEntriesTableCreateCompanionBuilder =
+    CookingProgressEntriesCompanion Function({
+      required String ownerId,
+      required String recipeId,
+      required String progress,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$CookingProgressEntriesTableUpdateCompanionBuilder =
+    CookingProgressEntriesCompanion Function({
+      Value<String> ownerId,
+      Value<String> recipeId,
+      Value<String> progress,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$CookingProgressEntriesTableFilterComposer
+    extends Composer<_$LocalDatabase, $CookingProgressEntriesTable> {
+  $$CookingProgressEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get recipeId =>
+      $composableBuilder(column: $table.recipeId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get progress =>
+      $composableBuilder(column: $table.progress, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$CookingProgressEntriesTableOrderingComposer
+    extends Composer<_$LocalDatabase, $CookingProgressEntriesTable> {
+  $$CookingProgressEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get recipeId =>
+      $composableBuilder(column: $table.recipeId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get progress =>
+      $composableBuilder(column: $table.progress, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$CookingProgressEntriesTableAnnotationComposer
+    extends Composer<_$LocalDatabase, $CookingProgressEntriesTable> {
+  $$CookingProgressEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get recipeId =>
+      $composableBuilder(column: $table.recipeId, builder: (column) => column);
+
+  GeneratedColumn<String> get progress =>
+      $composableBuilder(column: $table.progress, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$CookingProgressEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$LocalDatabase,
+          $CookingProgressEntriesTable,
+          CookingProgressRow,
+          $$CookingProgressEntriesTableFilterComposer,
+          $$CookingProgressEntriesTableOrderingComposer,
+          $$CookingProgressEntriesTableAnnotationComposer,
+          $$CookingProgressEntriesTableCreateCompanionBuilder,
+          $$CookingProgressEntriesTableUpdateCompanionBuilder,
+          (
+            CookingProgressRow,
+            BaseReferences<_$LocalDatabase, $CookingProgressEntriesTable, CookingProgressRow>,
+          ),
+          CookingProgressRow,
+          PrefetchHooks Function()
+        > {
+  $$CookingProgressEntriesTableTableManager(_$LocalDatabase db, $CookingProgressEntriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CookingProgressEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CookingProgressEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CookingProgressEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerId = const Value.absent(),
+                Value<String> recipeId = const Value.absent(),
+                Value<String> progress = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CookingProgressEntriesCompanion(
+                ownerId: ownerId,
+                recipeId: recipeId,
+                progress: progress,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerId,
+                required String recipeId,
+                required String progress,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CookingProgressEntriesCompanion.insert(
+                ownerId: ownerId,
+                recipeId: recipeId,
+                progress: progress,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CookingProgressEntriesTable, CookingProgressRow>(table),
+                  BaseReferences<_$LocalDatabase, $CookingProgressEntriesTable, CookingProgressRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CookingProgressEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalDatabase,
+      $CookingProgressEntriesTable,
+      CookingProgressRow,
+      $$CookingProgressEntriesTableFilterComposer,
+      $$CookingProgressEntriesTableOrderingComposer,
+      $$CookingProgressEntriesTableAnnotationComposer,
+      $$CookingProgressEntriesTableCreateCompanionBuilder,
+      $$CookingProgressEntriesTableUpdateCompanionBuilder,
+      (
+        CookingProgressRow,
+        BaseReferences<_$LocalDatabase, $CookingProgressEntriesTable, CookingProgressRow>,
+      ),
+      CookingProgressRow,
+      PrefetchHooks Function()
+    >;
 
 class $LocalDatabaseManager {
   final _$LocalDatabase _db;
@@ -1923,4 +2406,6 @@ class $LocalDatabaseManager {
   $$SyncOpsTableTableManager get syncOps => $$SyncOpsTableTableManager(_db, _db.syncOps);
   $$OfflineRecipesTableTableManager get offlineRecipes =>
       $$OfflineRecipesTableTableManager(_db, _db.offlineRecipes);
+  $$CookingProgressEntriesTableTableManager get cookingProgressEntries =>
+      $$CookingProgressEntriesTableTableManager(_db, _db.cookingProgressEntries);
 }

@@ -294,5 +294,7 @@
       }
     }
   },
-  "verifiedCreator": "יוצר/ת מאומת/ת"
+  "verifiedCreator": "יוצר/ת מאומת/ת",
+  "cookResumed": "ממשיכים מהמקום שבו עצרתם.",
+  "cookStartOver": "מההתחלה"
 }

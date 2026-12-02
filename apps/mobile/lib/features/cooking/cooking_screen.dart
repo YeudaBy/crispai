@@ -14,6 +14,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../core/clock_timers.dart';
 import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
+import 'cooking_progress.dart';
 import 'timers.dart';
 
 final _cookRecipeProvider = FutureProvider.autoDispose.family<RecipeDetail, (String, double?)>(
@@ -38,6 +39,12 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
   Timer? _ticker;
   int _page = 0;
 
+  /// The loaded recipe, once there is one; progress is saved against its steps.
+  RecipeDetail? _recipe;
+  bool _restoreStarted = false;
+  Timer? _saveSoon;
+  late final CookingProgressStore _progress = ref.read(cookingProgressStoreProvider);
+
   @override
   void initState() {
     super.initState();
@@ -48,6 +55,8 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
 
   @override
   void dispose() {
+    if (_saveSoon?.isActive ?? false) unawaited(_saveNow());
+    _saveSoon?.cancel();
     _ticker?.cancel();
     _pages.dispose();
     WakelockPlus.disable();
@@ -81,6 +90,7 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
       _alerted.remove(id);
       _timers.add(CookingTimer.start(id, label, duration, DateTime.now()));
     });
+    _changed();
     // Also set the timer in the phone's Clock app: it rings even if CrispAI is closed.
     final inClock = await ref.read(clockTimersProvider).start(duration, '${t.appName}: $label');
     if (inClock && mounted) {
@@ -88,6 +98,90 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
       _alerted.add(id);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.timerInClock)));
     }
+  }
+
+  /// Resumes where the cook left off (on this device, or on another one when signed in).
+  Future<void> _restore(RecipeDetail recipe) async {
+    final saved = await _progress.load(recipe.id);
+    if (!mounted || saved == null || saved.isEmpty) return;
+    final t = AppLocalizations.of(context);
+    final now = DateTime.now();
+    final restored = <CookingTimer>[];
+    for (final s in saved.timers) {
+      for (final step in recipe.steps) {
+        for (final spec in step.timers.where((spec) => spec.id == s.timerId)) {
+          restored.add(
+            CookingTimer(
+              id: '${step.id}:${spec.id}',
+              label: spec.label ?? t.stepNumber(step.number),
+              duration: Duration(seconds: spec.seconds),
+              startedAt: s.startedAt?.toLocal(),
+              pausedRemaining: s.pausedRemaining == null
+                  ? null
+                  : Duration(seconds: s.pausedRemaining!),
+            ),
+          );
+        }
+      }
+    }
+    final page = recipe.steps.indexWhere((step) => step.id == saved.currentStepId);
+    if (page <= 0 && restored.isEmpty) return;
+    setState(() {
+      _timers
+        ..clear()
+        ..addAll(restored);
+      // Timers that ran out while the app was closed have already rung (or were missed).
+      _alerted.addAll(restored.where((timer) => timer.isDone(now)).map((timer) => timer.id));
+    });
+    if (page > 0) _pages.jumpToPage(page);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(t.cookResumed),
+        action: SnackBarAction(label: t.cookStartOver, onPressed: _startOver),
+      ),
+    );
+  }
+
+  void _startOver() {
+    setState(() {
+      _timers.clear();
+      _alerted.clear();
+    });
+    _pages.jumpToPage(0);
+    _saveSoon?.cancel();
+    final recipe = _recipe;
+    if (recipe != null) unawaited(_progress.clear(recipe.id));
+  }
+
+  /// Saves progress shortly after a change (page turns and timer taps come in bursts).
+  void _changed() {
+    _saveSoon?.cancel();
+    _saveSoon = Timer(const Duration(seconds: 1), () => unawaited(_saveNow()));
+  }
+
+  Future<void> _saveNow() async {
+    _saveSoon?.cancel();
+    final recipe = _recipe;
+    if (recipe == null) return;
+    if (_page >= recipe.steps.length) {
+      await _progress.clear(recipe.id); // finished: nothing to resume
+      return;
+    }
+    await _progress.save(
+      recipe.id,
+      CookingProgress(
+        currentStepId: recipe.steps[_page].id,
+        timers: [
+          for (final timer in _timers)
+            SavedTimer(
+              timerId: timer.id.split(':').last,
+              startedAt: timer.startedAt,
+              pausedRemaining: timer.pausedRemaining?.inSeconds,
+            ),
+        ],
+        updatedAt: DateTime.now(),
+      ),
+    );
   }
 
   void _go(int delta, int total) {
@@ -107,6 +201,11 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
         ),
       );
     }
+    _recipe = recipe;
+    if (!_restoreStarted) {
+      _restoreStarted = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _restore(recipe));
+    }
     final steps = recipe.steps;
     final total = steps.length; // the last page is "done"
     final byId = recipe.ingredientsById;
@@ -122,7 +221,10 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     final pager = PageView.builder(
       controller: _pages,
       itemCount: total + 1,
-      onPageChanged: (i) => setState(() => _page = i),
+      onPageChanged: (i) {
+        setState(() => _page = i);
+        _changed();
+      },
       itemBuilder: (context, index) => index == total
           ? _DonePage(onBack: () => context.pop())
           : _StepPage(
@@ -191,15 +293,18 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     );
   }
 
-  void _replaceTimer(CookingTimer? updated, String id) => setState(() {
-    final i = _timers.indexWhere((t) => t.id == id);
-    if (i < 0) return;
-    if (updated == null) {
-      _timers.removeAt(i);
-    } else {
-      _timers[i] = updated;
-    }
-  });
+  void _replaceTimer(CookingTimer? updated, String id) {
+    setState(() {
+      final i = _timers.indexWhere((t) => t.id == id);
+      if (i < 0) return;
+      if (updated == null) {
+        _timers.removeAt(i);
+      } else {
+        _timers[i] = updated;
+      }
+    });
+    _changed();
+  }
 }
 
 class _StepPage extends StatelessWidget {
