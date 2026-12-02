@@ -1,5 +1,9 @@
 import 'package:crispai/core/api.dart';
+
+import 'dart:io';
+
 import 'package:crispai/core/clock_timers.dart';
+import 'package:crispai/core/image_files.dart';
 import 'package:crispai/core/local_db.dart';
 import 'package:crispai/core/token_store.dart';
 import 'package:crispai/features/auth/session.dart';
@@ -124,8 +128,23 @@ List<Override> fakeOverrides(
 }) => [
   clockTimersProvider.overrideWithValue(clock ?? FakeClockTimers()),
   recipeRepositoryProvider.overrideWithValue(repo),
+  apiRecipeRepositoryProvider.overrideWithValue(repo),
+  imageFilesProvider.overrideWithValue(FakeImageFiles()),
   tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
   if (viewer != null) sessionProvider.overrideWith(() => FakeSession(viewer)),
   if (db != null) localDatabaseProvider.overrideWithValue(db),
   if (remote != null) recipeRemoteProvider.overrideWithValue(remote),
 ];
+
+/// Records image downloads without touching the network or the disk.
+class FakeImageFiles implements ImageFiles {
+  final stored = <String>{};
+  @override
+  Future<void> init() async {}
+  @override
+  File? localFile(String url) => stored.contains(url) ? File('/tmp/$url') : null;
+  @override
+  Future<void> download(String url) async => stored.add(url);
+  @override
+  Future<void> remove(String url) async => stored.remove(url);
+}

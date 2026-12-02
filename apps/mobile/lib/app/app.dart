@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/auth/session.dart';
 import '../features/editor/draft_actions.dart';
+import '../features/library/offline_library.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -14,9 +15,12 @@ class CrispApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Send drafts edited offline once a signed-in session is available.
+    // Once signed in: send drafts edited offline and update the offline library.
     ref.listen(sessionProvider, (_, next) {
-      if (next.value != null) ref.read(draftActionsProvider).resume();
+      final viewer = next.value;
+      if (viewer == null) return;
+      ref.read(draftActionsProvider).resume();
+      refreshOfflineLibrary(ref, viewer.id);
     });
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_icon.dart';
 
 import '../../app/layout.dart';
+import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'domain.dart';
 
@@ -157,12 +158,7 @@ class RecipeCard extends StatelessWidget {
                         ),
                       ),
                     )
-                  : Image.network(
-                      recipe.coverUrl!,
-                      fit: BoxFit.cover,
-                      semanticLabel: '',
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
+                  : RecipeImage(recipe.coverUrl!, semanticLabel: ''),
             ),
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 12),

@@ -841,6 +841,12 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'אין חיבור לרשת, ואין עותק של המתכון במכשיר.'**
   String get editorOffline;
+
+  /// No description provided for @offlineCopy.
+  ///
+  /// In he, this message translates to:
+  /// **'אין חיבור לרשת. מוצג העותק השמור במכשיר.'**
+  String get offlineCopy;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

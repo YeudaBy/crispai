@@ -416,4 +416,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get editorOffline => 'אין חיבור לרשת, ואין עותק של המתכון במכשיר.';
+
+  @override
+  String get offlineCopy => 'אין חיבור לרשת. מוצג העותק השמור במכשיר.';
 }

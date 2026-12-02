@@ -978,16 +978,315 @@ class SyncOpsCompanion extends UpdateCompanion<SyncOpRow> {
   }
 }
 
+class $OfflineRecipesTable extends OfflineRecipes
+    with TableInfo<$OfflineRecipesTable, OfflineRecipeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OfflineRecipesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta('ownerId');
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recipeIdMeta = const VerificationMeta('recipeId');
+  @override
+  late final GeneratedColumn<String> recipeId = GeneratedColumn<String>(
+    'recipe_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _detailMeta = const VerificationMeta('detail');
+  @override
+  late final GeneratedColumn<String> detail = GeneratedColumn<String>(
+    'detail',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _storedAtMeta = const VerificationMeta('storedAt');
+  @override
+  late final GeneratedColumn<DateTime> storedAt = GeneratedColumn<DateTime>(
+    'stored_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [ownerId, recipeId, detail, storedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'offline_recipes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OfflineRecipeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_id')) {
+      context.handle(_ownerIdMeta, ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta));
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('recipe_id')) {
+      context.handle(
+        _recipeIdMeta,
+        recipeId.isAcceptableOrUnknown(data['recipe_id']!, _recipeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_recipeIdMeta);
+    }
+    if (data.containsKey('detail')) {
+      context.handle(_detailMeta, detail.isAcceptableOrUnknown(data['detail']!, _detailMeta));
+    } else if (isInserting) {
+      context.missing(_detailMeta);
+    }
+    if (data.containsKey('stored_at')) {
+      context.handle(
+        _storedAtMeta,
+        storedAt.isAcceptableOrUnknown(data['stored_at']!, _storedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_storedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerId, recipeId};
+  @override
+  OfflineRecipeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OfflineRecipeRow(
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      recipeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recipe_id'],
+      )!,
+      detail: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}detail'],
+      )!,
+      storedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}stored_at'],
+      )!,
+    );
+  }
+
+  @override
+  $OfflineRecipesTable createAlias(String alias) {
+    return $OfflineRecipesTable(attachedDatabase, alias);
+  }
+}
+
+class OfflineRecipeRow extends DataClass implements Insertable<OfflineRecipeRow> {
+  final String ownerId;
+  final String recipeId;
+  final String detail;
+  final DateTime storedAt;
+  const OfflineRecipeRow({
+    required this.ownerId,
+    required this.recipeId,
+    required this.detail,
+    required this.storedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_id'] = Variable<String>(ownerId);
+    map['recipe_id'] = Variable<String>(recipeId);
+    map['detail'] = Variable<String>(detail);
+    map['stored_at'] = Variable<DateTime>(storedAt);
+    return map;
+  }
+
+  OfflineRecipesCompanion toCompanion(bool nullToAbsent) {
+    return OfflineRecipesCompanion(
+      ownerId: Value(ownerId),
+      recipeId: Value(recipeId),
+      detail: Value(detail),
+      storedAt: Value(storedAt),
+    );
+  }
+
+  factory OfflineRecipeRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OfflineRecipeRow(
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      recipeId: serializer.fromJson<String>(json['recipeId']),
+      detail: serializer.fromJson<String>(json['detail']),
+      storedAt: serializer.fromJson<DateTime>(json['storedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ownerId': serializer.toJson<String>(ownerId),
+      'recipeId': serializer.toJson<String>(recipeId),
+      'detail': serializer.toJson<String>(detail),
+      'storedAt': serializer.toJson<DateTime>(storedAt),
+    };
+  }
+
+  OfflineRecipeRow copyWith({
+    String? ownerId,
+    String? recipeId,
+    String? detail,
+    DateTime? storedAt,
+  }) => OfflineRecipeRow(
+    ownerId: ownerId ?? this.ownerId,
+    recipeId: recipeId ?? this.recipeId,
+    detail: detail ?? this.detail,
+    storedAt: storedAt ?? this.storedAt,
+  );
+  OfflineRecipeRow copyWithCompanion(OfflineRecipesCompanion data) {
+    return OfflineRecipeRow(
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      recipeId: data.recipeId.present ? data.recipeId.value : this.recipeId,
+      detail: data.detail.present ? data.detail.value : this.detail,
+      storedAt: data.storedAt.present ? data.storedAt.value : this.storedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OfflineRecipeRow(')
+          ..write('ownerId: $ownerId, ')
+          ..write('recipeId: $recipeId, ')
+          ..write('detail: $detail, ')
+          ..write('storedAt: $storedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ownerId, recipeId, detail, storedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OfflineRecipeRow &&
+          other.ownerId == this.ownerId &&
+          other.recipeId == this.recipeId &&
+          other.detail == this.detail &&
+          other.storedAt == this.storedAt);
+}
+
+class OfflineRecipesCompanion extends UpdateCompanion<OfflineRecipeRow> {
+  final Value<String> ownerId;
+  final Value<String> recipeId;
+  final Value<String> detail;
+  final Value<DateTime> storedAt;
+  final Value<int> rowid;
+  const OfflineRecipesCompanion({
+    this.ownerId = const Value.absent(),
+    this.recipeId = const Value.absent(),
+    this.detail = const Value.absent(),
+    this.storedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OfflineRecipesCompanion.insert({
+    required String ownerId,
+    required String recipeId,
+    required String detail,
+    required DateTime storedAt,
+    this.rowid = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       recipeId = Value(recipeId),
+       detail = Value(detail),
+       storedAt = Value(storedAt);
+  static Insertable<OfflineRecipeRow> custom({
+    Expression<String>? ownerId,
+    Expression<String>? recipeId,
+    Expression<String>? detail,
+    Expression<DateTime>? storedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerId != null) 'owner_id': ownerId,
+      if (recipeId != null) 'recipe_id': recipeId,
+      if (detail != null) 'detail': detail,
+      if (storedAt != null) 'stored_at': storedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OfflineRecipesCompanion copyWith({
+    Value<String>? ownerId,
+    Value<String>? recipeId,
+    Value<String>? detail,
+    Value<DateTime>? storedAt,
+    Value<int>? rowid,
+  }) {
+    return OfflineRecipesCompanion(
+      ownerId: ownerId ?? this.ownerId,
+      recipeId: recipeId ?? this.recipeId,
+      detail: detail ?? this.detail,
+      storedAt: storedAt ?? this.storedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (recipeId.present) {
+      map['recipe_id'] = Variable<String>(recipeId.value);
+    }
+    if (detail.present) {
+      map['detail'] = Variable<String>(detail.value);
+    }
+    if (storedAt.present) {
+      map['stored_at'] = Variable<DateTime>(storedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OfflineRecipesCompanion(')
+          ..write('ownerId: $ownerId, ')
+          ..write('recipeId: $recipeId, ')
+          ..write('detail: $detail, ')
+          ..write('storedAt: $storedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$LocalDatabase extends GeneratedDatabase {
   _$LocalDatabase(QueryExecutor e) : super(e);
   $LocalDatabaseManager get managers => $LocalDatabaseManager(this);
   late final $DraftsTable drafts = $DraftsTable(this);
   late final $SyncOpsTable syncOps = $SyncOpsTable(this);
+  late final $OfflineRecipesTable offlineRecipes = $OfflineRecipesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [drafts, syncOps];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [drafts, syncOps, offlineRecipes];
   @override
   DriftDatabaseOptions get options => const DriftDatabaseOptions(storeDateTimeAsText: true);
 }
@@ -1448,10 +1747,180 @@ typedef $$SyncOpsTableProcessedTableManager =
       SyncOpRow,
       PrefetchHooks Function()
     >;
+typedef $$OfflineRecipesTableCreateCompanionBuilder = OfflineRecipesCompanion Function({
+  required String ownerId,
+  required String recipeId,
+  required String detail,
+  required DateTime storedAt,
+  Value<int> rowid,
+});
+typedef $$OfflineRecipesTableUpdateCompanionBuilder = OfflineRecipesCompanion Function({
+  Value<String> ownerId,
+  Value<String> recipeId,
+  Value<String> detail,
+  Value<DateTime> storedAt,
+  Value<int> rowid,
+});
+
+class $$OfflineRecipesTableFilterComposer extends Composer<_$LocalDatabase, $OfflineRecipesTable> {
+  $$OfflineRecipesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get recipeId =>
+      $composableBuilder(column: $table.recipeId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get detail =>
+      $composableBuilder(column: $table.detail, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get storedAt =>
+      $composableBuilder(column: $table.storedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$OfflineRecipesTableOrderingComposer
+    extends Composer<_$LocalDatabase, $OfflineRecipesTable> {
+  $$OfflineRecipesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get recipeId =>
+      $composableBuilder(column: $table.recipeId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get detail =>
+      $composableBuilder(column: $table.detail, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get storedAt =>
+      $composableBuilder(column: $table.storedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$OfflineRecipesTableAnnotationComposer
+    extends Composer<_$LocalDatabase, $OfflineRecipesTable> {
+  $$OfflineRecipesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get recipeId =>
+      $composableBuilder(column: $table.recipeId, builder: (column) => column);
+
+  GeneratedColumn<String> get detail =>
+      $composableBuilder(column: $table.detail, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get storedAt =>
+      $composableBuilder(column: $table.storedAt, builder: (column) => column);
+}
+
+class $$OfflineRecipesTableTableManager
+    extends
+        RootTableManager<
+          _$LocalDatabase,
+          $OfflineRecipesTable,
+          OfflineRecipeRow,
+          $$OfflineRecipesTableFilterComposer,
+          $$OfflineRecipesTableOrderingComposer,
+          $$OfflineRecipesTableAnnotationComposer,
+          $$OfflineRecipesTableCreateCompanionBuilder,
+          $$OfflineRecipesTableUpdateCompanionBuilder,
+          (
+            OfflineRecipeRow,
+            BaseReferences<_$LocalDatabase, $OfflineRecipesTable, OfflineRecipeRow>,
+          ),
+          OfflineRecipeRow,
+          PrefetchHooks Function()
+        > {
+  $$OfflineRecipesTableTableManager(_$LocalDatabase db, $OfflineRecipesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OfflineRecipesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OfflineRecipesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OfflineRecipesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerId = const Value.absent(),
+                Value<String> recipeId = const Value.absent(),
+                Value<String> detail = const Value.absent(),
+                Value<DateTime> storedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OfflineRecipesCompanion(
+                ownerId: ownerId,
+                recipeId: recipeId,
+                detail: detail,
+                storedAt: storedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerId,
+                required String recipeId,
+                required String detail,
+                required DateTime storedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => OfflineRecipesCompanion.insert(
+                ownerId: ownerId,
+                recipeId: recipeId,
+                detail: detail,
+                storedAt: storedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$OfflineRecipesTable, OfflineRecipeRow>(table),
+                  BaseReferences<_$LocalDatabase, $OfflineRecipesTable, OfflineRecipeRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$OfflineRecipesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalDatabase,
+      $OfflineRecipesTable,
+      OfflineRecipeRow,
+      $$OfflineRecipesTableFilterComposer,
+      $$OfflineRecipesTableOrderingComposer,
+      $$OfflineRecipesTableAnnotationComposer,
+      $$OfflineRecipesTableCreateCompanionBuilder,
+      $$OfflineRecipesTableUpdateCompanionBuilder,
+      (OfflineRecipeRow, BaseReferences<_$LocalDatabase, $OfflineRecipesTable, OfflineRecipeRow>),
+      OfflineRecipeRow,
+      PrefetchHooks Function()
+    >;
 
 class $LocalDatabaseManager {
   final _$LocalDatabase _db;
   $LocalDatabaseManager(this._db);
   $$DraftsTableTableManager get drafts => $$DraftsTableTableManager(_db, _db.drafts);
   $$SyncOpsTableTableManager get syncOps => $$SyncOpsTableTableManager(_db, _db.syncOps);
+  $$OfflineRecipesTableTableManager get offlineRecipes =>
+      $$OfflineRecipesTableTableManager(_db, _db.offlineRecipes);
 }
