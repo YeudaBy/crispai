@@ -98,6 +98,8 @@ Class | Method | HTTP request | Description
 [*MediaApi*](doc/MediaApi.md) | [**mediaGet**](doc/MediaApi.md#mediaget) | **GET** /v1/media/{media_id} | Get an uploaded image&#39;s status and URLs
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsList**](doc/NotificationsApi.md#notificationslist) | **GET** /v1/notifications | Your notifications, newest first
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsMarkRead**](doc/NotificationsApi.md#notificationsmarkread) | **POST** /v1/notifications/read | Mark notifications as read
+[*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsSettingsGet**](doc/NotificationsApi.md#notificationssettingsget) | **GET** /v1/notifications/settings | Which notifications you get
+[*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsSettingsPut**](doc/NotificationsApi.md#notificationssettingsput) | **PUT** /v1/notifications/settings | Choose which notifications you get
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsUnreadCount**](doc/NotificationsApi.md#notificationsunreadcount) | **GET** /v1/notifications/unread-count | How many notifications you have not read
 [*OpsApi*](doc/OpsApi.md) | [**healthLiveness**](doc/OpsApi.md#healthliveness) | **GET** /healthz | Liveness probe
 [*OpsApi*](doc/OpsApi.md) | [**healthReadiness**](doc/OpsApi.md#healthreadiness) | **GET** /readyz | Readiness probe
@@ -186,6 +188,7 @@ Class | Method | HTTP request | Description
  - [FieldErrorLocInner](doc/FieldErrorLocInner.md)
  - [ForgotPasswordRequest](doc/ForgotPasswordRequest.md)
  - [HTTPValidationError](doc/HTTPValidationError.md)
+ - [InAppNotificationSettings](doc/InAppNotificationSettings.md)
  - [IngredientLine](doc/IngredientLine.md)
  - [IngredientLineIn](doc/IngredientLineIn.md)
  - [IngredientLineInId](doc/IngredientLineInId.md)
@@ -206,6 +209,7 @@ Class | Method | HTTP request | Description
  - [Min](doc/Min.md)
  - [ModelSource](doc/ModelSource.md)
  - [NotificationOut](doc/NotificationOut.md)
+ - [NotificationSettings](doc/NotificationSettings.md)
  - [NotificationType](doc/NotificationType.md)
  - [NotificationsReadIn](doc/NotificationsReadIn.md)
  - [OAuthLoginRequest](doc/OAuthLoginRequest.md)

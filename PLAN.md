@@ -334,7 +334,7 @@ Rough estimates assume 1–2 developers working with AI agents. Within a phase, 
 | 3.4 | Ratings and "I cooked this" posts | ✅ |
 | 3.5 | Fork (remix) with attribution and a link back | ✅ |
 | 3.6 | Feeds: following (fan-out on read at first, cached), discover and trending (scored by a periodic job) | ✅ Fan-out on read; trending is scored in the query (no job yet) |
-| 3.7 | Notifications: in-app list, worker fan-out, preferences | ✅ In-app list, written in the same transaction. Preferences pending |
+| 3.7 | Notifications: in-app list, worker fan-out, preferences | ✅ In-app list, written in the same transaction. Preferences ✅ for the in-app channel: `GET/PUT /v1/notifications/settings` (per type; stored in `user_preferences.notification_settings`), toggles on the web settings page. Push and email channels and quiet hours come with push (4.7) |
 | 3.8 | Reports endpoint, spam heuristics, rate limits on social writes | ✅ Rate limits, per-hour comment cap for new accounts, deduplicated reports |
 | 3.9 | Web UI for all of the above | ✅ v1 (functional; visual polish comes with the UI pass) |
 

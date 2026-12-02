@@ -9,6 +9,7 @@ import { type FormState, text, toFormState } from "@/features/auth/form-state";
 import { clearSession } from "@/lib/session/cookies";
 import { accessToken, userApi } from "@/lib/session/server";
 
+import { settingsFromForm } from "./notifications-form";
 import { NETWORKS, socialUrl } from "./social";
 
 const SYSTEMS = new Set(["metric", "imperial"]);
@@ -41,4 +42,20 @@ export async function signOutEverywhere(): Promise<void> {
     .catch(() => undefined);
   clearSession(await cookies());
   redirect("/");
+}
+
+export async function saveNotificationSettings(
+  _previous: FormState,
+  form: FormData,
+): Promise<FormState> {
+  try {
+    unwrap(
+      await userApi(await accessToken()).PUT("/v1/notifications/settings", {
+        body: settingsFromForm(form),
+      }),
+    );
+  } catch (error) {
+    return toFormState(error);
+  }
+  return { status: "done" };
 }

@@ -24,6 +24,7 @@ from app.modules.social.schemas import (
     CookingSessionOut,
     LikeState,
     NotificationOut,
+    NotificationSettings,
     NotificationsReadIn,
     RatingIn,
     RatingState,
@@ -561,6 +562,33 @@ async def list_notifications(
 )
 async def unread_count(user: AuthUser, service: Service) -> UnreadCount:
     return await service.unread_count(user)
+
+
+@notifications_router.get(
+    "/settings",
+    operation_id="notifications_settings_get",
+    summary="Which notifications you get",
+    response_model=NotificationSettings,
+    responses=problem_responses(401),
+)
+async def get_notification_settings(user: AuthUser, service: Service) -> NotificationSettings:
+    return await service.notification_settings(user)
+
+
+@notifications_router.put(
+    "/settings",
+    operation_id="notifications_settings_put",
+    summary="Choose which notifications you get",
+    description="Replaces your settings. A type you turn off is no longer added to your list; "
+    "notifications you already have stay.",
+    response_model=NotificationSettings,
+    responses=problem_responses(401, 422, 429),
+    dependencies=[WriteLimit],
+)
+async def put_notification_settings(
+    body: NotificationSettings, user: AuthUser, service: Service
+) -> NotificationSettings:
+    return await service.update_notification_settings(user, body)
 
 
 @notifications_router.post(

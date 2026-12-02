@@ -45,6 +45,7 @@ import 'package:crispai_api/src/model/field_error.dart';
 import 'package:crispai_api/src/model/field_error_loc_inner.dart';
 import 'package:crispai_api/src/model/forgot_password_request.dart';
 import 'package:crispai_api/src/model/http_validation_error.dart';
+import 'package:crispai_api/src/model/in_app_notification_settings.dart';
 import 'package:crispai_api/src/model/ingredient_line.dart';
 import 'package:crispai_api/src/model/ingredient_line_in.dart';
 import 'package:crispai_api/src/model/ingredient_line_in_id.dart';
@@ -65,6 +66,7 @@ import 'package:crispai_api/src/model/media_status.dart';
 import 'package:crispai_api/src/model/min.dart';
 import 'package:crispai_api/src/model/model_source.dart';
 import 'package:crispai_api/src/model/notification_out.dart';
+import 'package:crispai_api/src/model/notification_settings.dart';
 import 'package:crispai_api/src/model/notification_type.dart';
 import 'package:crispai_api/src/model/notifications_read_in.dart';
 import 'package:crispai_api/src/model/o_auth_login_request.dart';
@@ -176,6 +178,7 @@ part 'serializers.g.dart';
   FieldErrorLocInner,
   ForgotPasswordRequest,
   HTTPValidationError,
+  InAppNotificationSettings,
   IngredientLine,
   IngredientLineIn,
   IngredientLineInId,
@@ -196,6 +199,7 @@ part 'serializers.g.dart';
   Min,
   ModelSource,
   NotificationOut,
+  NotificationSettings,
   NotificationType,
   NotificationsReadIn,
   OAuthLoginRequest,

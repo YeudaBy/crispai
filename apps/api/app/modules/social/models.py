@@ -222,6 +222,26 @@ class Notification(UUIDPrimaryKeyMixin, Base):
     created_at: Mapped[datetime] = _created_at()
 
 
+class UserPreferences(Base):
+    """Per-user settings (docs/data-model.md `user_preferences`). One row per user, created on the
+    first change; a missing row means the defaults."""
+
+    __tablename__ = "user_preferences"
+
+    user_id: Mapped[uuid.UUID] = _user_fk(primary_key=True)
+    # {"in_app": {"<notification type>": bool}}. Types not listed are on.
+    notification_settings: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, default=dict, server_default="{}"
+    )
+    cooking_mode_settings: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, default=dict, server_default="{}"
+    )
+    feed_settings: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), default=now, onupdate=now
+    )
+
+
 class ReportTarget(StrEnum):
     RECIPE = "recipe"
     COMMENT = "comment"

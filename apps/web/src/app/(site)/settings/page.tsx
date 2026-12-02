@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { ALL_ON, NotificationsForm } from "@/features/settings/notifications-form";
 import { SettingsForm } from "@/features/settings/settings-form";
-import { signOutEverywhere } from "@/features/settings/actions";
-import { getViewer } from "@/lib/session/server";
+import { saveNotificationSettings, signOutEverywhere } from "@/features/settings/actions";
+import { accessToken, getViewer, userApi } from "@/lib/session/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("settings");
@@ -15,6 +16,10 @@ export default async function SettingsPage() {
   const me = await getViewer();
   if (!me) redirect("/login?next=/settings");
   const t = await getTranslations("settings");
+  // Falls back to the defaults (everything on) if the settings cannot be read.
+  const { data: notifications = ALL_ON } = await userApi(await accessToken())
+    .GET("/v1/notifications/settings")
+    .catch(() => ({ data: undefined }));
   return (
     <div className="mx-auto flex max-w-md flex-col gap-8">
       <h1 className="text-2xl font-bold">{t("title")}</h1>
@@ -26,6 +31,15 @@ export default async function SettingsPage() {
           {t("profile")}
         </h2>
         <SettingsForm me={me} />
+      </section>
+      <section
+        aria-labelledby="settings-notifications"
+        className="rounded-card border border-line bg-surface p-6"
+      >
+        <h2 id="settings-notifications" className="sr-only">
+          {t("notifications")}
+        </h2>
+        <NotificationsForm settings={notifications} action={saveNotificationSettings} />
       </section>
       <section aria-labelledby="settings-account" className="flex flex-col gap-3">
         <h2 id="settings-account" className="text-lg font-semibold">

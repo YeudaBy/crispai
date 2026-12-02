@@ -6548,6 +6548,111 @@
         ]
       }
     },
+    "/v1/notifications/settings": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Which notifications you get",
+        "operationId": "notifications_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Choose which notifications you get",
+        "description": "Replaces your settings. A type you turn off is no longer added to your list; notifications you already have stay.",
+        "operationId": "notifications_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/v1/notifications/read": {
       "post": {
         "tags": [
@@ -7632,6 +7737,49 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "InAppNotificationSettings": {
+        "properties": {
+          "follow": {
+            "type": "boolean",
+            "title": "Follow",
+            "default": true
+          },
+          "like": {
+            "type": "boolean",
+            "title": "Like",
+            "default": true
+          },
+          "comment": {
+            "type": "boolean",
+            "title": "Comment",
+            "default": true
+          },
+          "reply": {
+            "type": "boolean",
+            "title": "Reply",
+            "default": true
+          },
+          "mention": {
+            "type": "boolean",
+            "title": "Mention",
+            "default": true
+          },
+          "fork": {
+            "type": "boolean",
+            "title": "Fork",
+            "default": true
+          },
+          "cooked": {
+            "type": "boolean",
+            "title": "Cooked",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "InAppNotificationSettings",
+        "description": "Which notification types appear in the in-app list. System messages always do."
+      },
       "IngredientLine": {
         "properties": {
           "id": {
@@ -8496,6 +8644,23 @@
           "created_at"
         ],
         "title": "NotificationOut"
+      },
+      "NotificationSettings": {
+        "properties": {
+          "in_app": {
+            "$ref": "#/components/schemas/InAppNotificationSettings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "NotificationSettings",
+        "examples": [
+          {
+            "in_app": {
+              "like": false
+            }
+          }
+        ]
       },
       "NotificationType": {
         "type": "string",
