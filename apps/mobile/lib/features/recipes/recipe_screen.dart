@@ -291,7 +291,7 @@ class _Header extends StatelessWidget {
                 child: InkWell(
                   onTap: () => context.push('/u/${recipe.author.handle}'),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44),
+                    constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       widthFactor: 1,

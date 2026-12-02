@@ -99,8 +99,8 @@ class StarRating extends StatelessWidget {
               onTap: onRate == null ? null : () => onRate!(mine == star ? null : star),
               radius: 24,
               child: SizedBox(
-                width: 44,
-                height: 44,
+                width: 48,
+                height: 48,
                 child: Center(
                   child: AppIcon(
                     star <= shown ? TablerIcon.starFilled : TablerIcon.star,

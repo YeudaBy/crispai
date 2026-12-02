@@ -96,10 +96,15 @@ class _NavItem extends StatelessWidget {
               AppIcon(selected ? item.selectedIcon : item.icon, size: 24, color: color),
               if (selected) ...[
                 const SizedBox(width: 8),
-                Text(
-                  item.label,
-                  style: Theme.of(context).textTheme.labelLarge
-                      ?.copyWith(color: color, fontWeight: FontWeight.w600),
+                // The pill must fit four tabs on a phone at any text size. The icon and the
+                // semantics label carry the meaning, so this visible label scales at most 1.3×.
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.3,
+                  child: Text(
+                    item.label,
+                    style: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(color: color, fontWeight: FontWeight.w600),
+                  ),
                 ),
               ],
             ],
