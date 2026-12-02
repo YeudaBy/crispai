@@ -50,10 +50,13 @@ class AuthInterceptor extends QueuedInterceptor {
       return handler.next(err);
     }
     try {
-      final refreshed = await _dio.post<Map<String, dynamic>>(
+      // A separate client without interceptors: a failed refresh going through this queued
+      // interceptor would wait behind the very error handler waiting for it (a deadlock), and
+      // the app would hang instead of signing out.
+      final refresher = Dio(_dio.options.copyWith())..httpClientAdapter = _dio.httpClientAdapter;
+      final refreshed = await refresher.post<Map<String, dynamic>>(
         '/v1/auth/refresh',
         data: {'refresh_token': tokens.refresh},
-        options: Options(extra: {_retried: true}),
       );
       final body = refreshed.data!;
       await _store.write(
@@ -78,3 +81,11 @@ String? problemCode(Object error) {
   }
   return null;
 }
+
+/// True when the request never got an answer (no connection or a timeout), as opposed to the
+/// server saying no. Callers fall back to what is stored on the device.
+bool isOffline(Object error) =>
+    error is DioException &&
+    (error.response == null ||
+        error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.receiveTimeout);
