@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_icon.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
+import '../editor/drafts_screen.dart';
 import '../recipes/recipe_grid.dart';
 import '../recipes/recipe_repository.dart';
 import '../saved/saved_screen.dart';
@@ -26,12 +29,18 @@ class ProfileScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(viewer.displayName),
         actions: [
+          IconButton(
+            tooltip: t.drafts,
+            onPressed: () => context.push('/drafts'),
+            icon: AppIcon(TablerIcon.notes, semanticLabel: t.drafts),
+          ),
           TextButton(
             onPressed: () => ref.read(sessionProvider.notifier).signOut(),
             child: Text(t.signOut),
           ),
         ],
       ),
+      floatingActionButton: NewRecipeButton(ownerId: viewer.id),
       body: PagedRecipeGrid(
         key: ValueKey(viewer.id),
         header: Padding(

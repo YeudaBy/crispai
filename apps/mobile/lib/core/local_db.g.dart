@@ -1,0 +1,1457 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'local_db.dart';
+
+// ignore_for_file: type=lint
+class $DraftsTable extends Drafts with TableInfo<$DraftsTable, DraftRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DraftsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _localIdMeta = const VerificationMeta('localId');
+  @override
+  late final GeneratedColumn<String> localId = GeneratedColumn<String>(
+    'local_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta('ownerId');
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta('serverId');
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _formMeta = const VerificationMeta('form');
+  @override
+  late final GeneratedColumn<String> form = GeneratedColumn<String>(
+    'form',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _baseMeta = const VerificationMeta('base');
+  @override
+  late final GeneratedColumn<String> base = GeneratedColumn<String>(
+    'base',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _localRevisionMeta = const VerificationMeta('localRevision');
+  @override
+  late final GeneratedColumn<int> localRevision = GeneratedColumn<int>(
+    'local_revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _syncedRevisionMeta = const VerificationMeta('syncedRevision');
+  @override
+  late final GeneratedColumn<int> syncedRevision = GeneratedColumn<int>(
+    'synced_revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _conflictVersionMeta = const VerificationMeta('conflictVersion');
+  @override
+  late final GeneratedColumn<int> conflictVersion = GeneratedColumn<int>(
+    'conflict_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta('syncError');
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _publishRequestedMeta = const VerificationMeta('publishRequested');
+  @override
+  late final GeneratedColumn<bool> publishRequested = GeneratedColumn<bool>(
+    'publish_requested',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("publish_requested" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    localId,
+    ownerId,
+    serverId,
+    form,
+    base,
+    localRevision,
+    syncedRevision,
+    conflictVersion,
+    syncError,
+    publishRequested,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'drafts';
+  @override
+  VerificationContext validateIntegrity(Insertable<DraftRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('local_id')) {
+      context.handle(_localIdMeta, localId.isAcceptableOrUnknown(data['local_id']!, _localIdMeta));
+    } else if (isInserting) {
+      context.missing(_localIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(_ownerIdMeta, ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta));
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('form')) {
+      context.handle(_formMeta, form.isAcceptableOrUnknown(data['form']!, _formMeta));
+    } else if (isInserting) {
+      context.missing(_formMeta);
+    }
+    if (data.containsKey('base')) {
+      context.handle(_baseMeta, base.isAcceptableOrUnknown(data['base']!, _baseMeta));
+    }
+    if (data.containsKey('local_revision')) {
+      context.handle(
+        _localRevisionMeta,
+        localRevision.isAcceptableOrUnknown(data['local_revision']!, _localRevisionMeta),
+      );
+    }
+    if (data.containsKey('synced_revision')) {
+      context.handle(
+        _syncedRevisionMeta,
+        syncedRevision.isAcceptableOrUnknown(data['synced_revision']!, _syncedRevisionMeta),
+      );
+    }
+    if (data.containsKey('conflict_version')) {
+      context.handle(
+        _conflictVersionMeta,
+        conflictVersion.isAcceptableOrUnknown(data['conflict_version']!, _conflictVersionMeta),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
+      );
+    }
+    if (data.containsKey('publish_requested')) {
+      context.handle(
+        _publishRequestedMeta,
+        publishRequested.isAcceptableOrUnknown(data['publish_requested']!, _publishRequestedMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {localId};
+  @override
+  DraftRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DraftRow(
+      localId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      form: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}form'])!,
+      base: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}base']),
+      localRevision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}local_revision'],
+      )!,
+      syncedRevision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}synced_revision'],
+      )!,
+      conflictVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}conflict_version'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
+      publishRequested: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}publish_requested'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DraftsTable createAlias(String alias) {
+    return $DraftsTable(attachedDatabase, alias);
+  }
+}
+
+class DraftRow extends DataClass implements Insertable<DraftRow> {
+  final String localId;
+  final String ownerId;
+  final String? serverId;
+  final String form;
+  final String? base;
+  final int localRevision;
+  final int syncedRevision;
+  final int? conflictVersion;
+  final String? syncError;
+  final bool publishRequested;
+  final DateTime updatedAt;
+  const DraftRow({
+    required this.localId,
+    required this.ownerId,
+    this.serverId,
+    required this.form,
+    this.base,
+    required this.localRevision,
+    required this.syncedRevision,
+    this.conflictVersion,
+    this.syncError,
+    required this.publishRequested,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['local_id'] = Variable<String>(localId);
+    map['owner_id'] = Variable<String>(ownerId);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    map['form'] = Variable<String>(form);
+    if (!nullToAbsent || base != null) {
+      map['base'] = Variable<String>(base);
+    }
+    map['local_revision'] = Variable<int>(localRevision);
+    map['synced_revision'] = Variable<int>(syncedRevision);
+    if (!nullToAbsent || conflictVersion != null) {
+      map['conflict_version'] = Variable<int>(conflictVersion);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
+    map['publish_requested'] = Variable<bool>(publishRequested);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  DraftsCompanion toCompanion(bool nullToAbsent) {
+    return DraftsCompanion(
+      localId: Value(localId),
+      ownerId: Value(ownerId),
+      serverId: serverId == null && nullToAbsent ? const Value.absent() : Value(serverId),
+      form: Value(form),
+      base: base == null && nullToAbsent ? const Value.absent() : Value(base),
+      localRevision: Value(localRevision),
+      syncedRevision: Value(syncedRevision),
+      conflictVersion: conflictVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictVersion),
+      syncError: syncError == null && nullToAbsent ? const Value.absent() : Value(syncError),
+      publishRequested: Value(publishRequested),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory DraftRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DraftRow(
+      localId: serializer.fromJson<String>(json['localId']),
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      form: serializer.fromJson<String>(json['form']),
+      base: serializer.fromJson<String?>(json['base']),
+      localRevision: serializer.fromJson<int>(json['localRevision']),
+      syncedRevision: serializer.fromJson<int>(json['syncedRevision']),
+      conflictVersion: serializer.fromJson<int?>(json['conflictVersion']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
+      publishRequested: serializer.fromJson<bool>(json['publishRequested']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'localId': serializer.toJson<String>(localId),
+      'ownerId': serializer.toJson<String>(ownerId),
+      'serverId': serializer.toJson<String?>(serverId),
+      'form': serializer.toJson<String>(form),
+      'base': serializer.toJson<String?>(base),
+      'localRevision': serializer.toJson<int>(localRevision),
+      'syncedRevision': serializer.toJson<int>(syncedRevision),
+      'conflictVersion': serializer.toJson<int?>(conflictVersion),
+      'syncError': serializer.toJson<String?>(syncError),
+      'publishRequested': serializer.toJson<bool>(publishRequested),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  DraftRow copyWith({
+    String? localId,
+    String? ownerId,
+    Value<String?> serverId = const Value.absent(),
+    String? form,
+    Value<String?> base = const Value.absent(),
+    int? localRevision,
+    int? syncedRevision,
+    Value<int?> conflictVersion = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
+    bool? publishRequested,
+    DateTime? updatedAt,
+  }) => DraftRow(
+    localId: localId ?? this.localId,
+    ownerId: ownerId ?? this.ownerId,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    form: form ?? this.form,
+    base: base.present ? base.value : this.base,
+    localRevision: localRevision ?? this.localRevision,
+    syncedRevision: syncedRevision ?? this.syncedRevision,
+    conflictVersion: conflictVersion.present ? conflictVersion.value : this.conflictVersion,
+    syncError: syncError.present ? syncError.value : this.syncError,
+    publishRequested: publishRequested ?? this.publishRequested,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  DraftRow copyWithCompanion(DraftsCompanion data) {
+    return DraftRow(
+      localId: data.localId.present ? data.localId.value : this.localId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      form: data.form.present ? data.form.value : this.form,
+      base: data.base.present ? data.base.value : this.base,
+      localRevision: data.localRevision.present ? data.localRevision.value : this.localRevision,
+      syncedRevision: data.syncedRevision.present ? data.syncedRevision.value : this.syncedRevision,
+      conflictVersion: data.conflictVersion.present
+          ? data.conflictVersion.value
+          : this.conflictVersion,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
+      publishRequested: data.publishRequested.present
+          ? data.publishRequested.value
+          : this.publishRequested,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DraftRow(')
+          ..write('localId: $localId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('serverId: $serverId, ')
+          ..write('form: $form, ')
+          ..write('base: $base, ')
+          ..write('localRevision: $localRevision, ')
+          ..write('syncedRevision: $syncedRevision, ')
+          ..write('conflictVersion: $conflictVersion, ')
+          ..write('syncError: $syncError, ')
+          ..write('publishRequested: $publishRequested, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    localId,
+    ownerId,
+    serverId,
+    form,
+    base,
+    localRevision,
+    syncedRevision,
+    conflictVersion,
+    syncError,
+    publishRequested,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DraftRow &&
+          other.localId == this.localId &&
+          other.ownerId == this.ownerId &&
+          other.serverId == this.serverId &&
+          other.form == this.form &&
+          other.base == this.base &&
+          other.localRevision == this.localRevision &&
+          other.syncedRevision == this.syncedRevision &&
+          other.conflictVersion == this.conflictVersion &&
+          other.syncError == this.syncError &&
+          other.publishRequested == this.publishRequested &&
+          other.updatedAt == this.updatedAt);
+}
+
+class DraftsCompanion extends UpdateCompanion<DraftRow> {
+  final Value<String> localId;
+  final Value<String> ownerId;
+  final Value<String?> serverId;
+  final Value<String> form;
+  final Value<String?> base;
+  final Value<int> localRevision;
+  final Value<int> syncedRevision;
+  final Value<int?> conflictVersion;
+  final Value<String?> syncError;
+  final Value<bool> publishRequested;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const DraftsCompanion({
+    this.localId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.form = const Value.absent(),
+    this.base = const Value.absent(),
+    this.localRevision = const Value.absent(),
+    this.syncedRevision = const Value.absent(),
+    this.conflictVersion = const Value.absent(),
+    this.syncError = const Value.absent(),
+    this.publishRequested = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DraftsCompanion.insert({
+    required String localId,
+    required String ownerId,
+    this.serverId = const Value.absent(),
+    required String form,
+    this.base = const Value.absent(),
+    this.localRevision = const Value.absent(),
+    this.syncedRevision = const Value.absent(),
+    this.conflictVersion = const Value.absent(),
+    this.syncError = const Value.absent(),
+    this.publishRequested = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : localId = Value(localId),
+       ownerId = Value(ownerId),
+       form = Value(form),
+       updatedAt = Value(updatedAt);
+  static Insertable<DraftRow> custom({
+    Expression<String>? localId,
+    Expression<String>? ownerId,
+    Expression<String>? serverId,
+    Expression<String>? form,
+    Expression<String>? base,
+    Expression<int>? localRevision,
+    Expression<int>? syncedRevision,
+    Expression<int>? conflictVersion,
+    Expression<String>? syncError,
+    Expression<bool>? publishRequested,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (localId != null) 'local_id': localId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (serverId != null) 'server_id': serverId,
+      if (form != null) 'form': form,
+      if (base != null) 'base': base,
+      if (localRevision != null) 'local_revision': localRevision,
+      if (syncedRevision != null) 'synced_revision': syncedRevision,
+      if (conflictVersion != null) 'conflict_version': conflictVersion,
+      if (syncError != null) 'sync_error': syncError,
+      if (publishRequested != null) 'publish_requested': publishRequested,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DraftsCompanion copyWith({
+    Value<String>? localId,
+    Value<String>? ownerId,
+    Value<String?>? serverId,
+    Value<String>? form,
+    Value<String?>? base,
+    Value<int>? localRevision,
+    Value<int>? syncedRevision,
+    Value<int?>? conflictVersion,
+    Value<String?>? syncError,
+    Value<bool>? publishRequested,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return DraftsCompanion(
+      localId: localId ?? this.localId,
+      ownerId: ownerId ?? this.ownerId,
+      serverId: serverId ?? this.serverId,
+      form: form ?? this.form,
+      base: base ?? this.base,
+      localRevision: localRevision ?? this.localRevision,
+      syncedRevision: syncedRevision ?? this.syncedRevision,
+      conflictVersion: conflictVersion ?? this.conflictVersion,
+      syncError: syncError ?? this.syncError,
+      publishRequested: publishRequested ?? this.publishRequested,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (localId.present) {
+      map['local_id'] = Variable<String>(localId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (form.present) {
+      map['form'] = Variable<String>(form.value);
+    }
+    if (base.present) {
+      map['base'] = Variable<String>(base.value);
+    }
+    if (localRevision.present) {
+      map['local_revision'] = Variable<int>(localRevision.value);
+    }
+    if (syncedRevision.present) {
+      map['synced_revision'] = Variable<int>(syncedRevision.value);
+    }
+    if (conflictVersion.present) {
+      map['conflict_version'] = Variable<int>(conflictVersion.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
+    }
+    if (publishRequested.present) {
+      map['publish_requested'] = Variable<bool>(publishRequested.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DraftsCompanion(')
+          ..write('localId: $localId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('serverId: $serverId, ')
+          ..write('form: $form, ')
+          ..write('base: $base, ')
+          ..write('localRevision: $localRevision, ')
+          ..write('syncedRevision: $syncedRevision, ')
+          ..write('conflictVersion: $conflictVersion, ')
+          ..write('syncError: $syncError, ')
+          ..write('publishRequested: $publishRequested, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncOpsTable extends SyncOps with TableInfo<$SyncOpsTable, SyncOpRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncOpsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _draftIdMeta = const VerificationMeta('draftId');
+  @override
+  late final GeneratedColumn<String> draftId = GeneratedColumn<String>(
+    'draft_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<SyncKind, String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<SyncKind>($SyncOpsTable.$converterkind);
+  static const VerificationMeta _serverIdMeta = const VerificationMeta('serverId');
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta('attempts');
+  @override
+  late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
+    'attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, draftId, kind, serverId, attempts, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_ops';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncOpRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('draft_id')) {
+      context.handle(_draftIdMeta, draftId.isAcceptableOrUnknown(data['draft_id']!, _draftIdMeta));
+    } else if (isInserting) {
+      context.missing(_draftIdMeta);
+    }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('attempts')) {
+      context.handle(
+        _attemptsMeta,
+        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SyncOpRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncOpRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      draftId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}draft_id'],
+      )!,
+      kind: $SyncOpsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      ),
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      attempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempts'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncOpsTable createAlias(String alias) {
+    return $SyncOpsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SyncKind, String, String> $converterkind =
+      const EnumNameConverter<SyncKind>(SyncKind.values);
+}
+
+class SyncOpRow extends DataClass implements Insertable<SyncOpRow> {
+  final int id;
+  final String draftId;
+  final SyncKind kind;
+
+  /// For `delete`: the recipe to delete (its draft row is already gone).
+  final String? serverId;
+  final int attempts;
+  final DateTime createdAt;
+  const SyncOpRow({
+    required this.id,
+    required this.draftId,
+    required this.kind,
+    this.serverId,
+    required this.attempts,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['draft_id'] = Variable<String>(draftId);
+    {
+      map['kind'] = Variable<String>($SyncOpsTable.$converterkind.toSql(kind));
+    }
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    map['attempts'] = Variable<int>(attempts);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SyncOpsCompanion toCompanion(bool nullToAbsent) {
+    return SyncOpsCompanion(
+      id: Value(id),
+      draftId: Value(draftId),
+      kind: Value(kind),
+      serverId: serverId == null && nullToAbsent ? const Value.absent() : Value(serverId),
+      attempts: Value(attempts),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SyncOpRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncOpRow(
+      id: serializer.fromJson<int>(json['id']),
+      draftId: serializer.fromJson<String>(json['draftId']),
+      kind: $SyncOpsTable.$converterkind.fromJson(serializer.fromJson<String>(json['kind'])),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      attempts: serializer.fromJson<int>(json['attempts']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'draftId': serializer.toJson<String>(draftId),
+      'kind': serializer.toJson<String>($SyncOpsTable.$converterkind.toJson(kind)),
+      'serverId': serializer.toJson<String?>(serverId),
+      'attempts': serializer.toJson<int>(attempts),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SyncOpRow copyWith({
+    int? id,
+    String? draftId,
+    SyncKind? kind,
+    Value<String?> serverId = const Value.absent(),
+    int? attempts,
+    DateTime? createdAt,
+  }) => SyncOpRow(
+    id: id ?? this.id,
+    draftId: draftId ?? this.draftId,
+    kind: kind ?? this.kind,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    attempts: attempts ?? this.attempts,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SyncOpRow copyWithCompanion(SyncOpsCompanion data) {
+    return SyncOpRow(
+      id: data.id.present ? data.id.value : this.id,
+      draftId: data.draftId.present ? data.draftId.value : this.draftId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncOpRow(')
+          ..write('id: $id, ')
+          ..write('draftId: $draftId, ')
+          ..write('kind: $kind, ')
+          ..write('serverId: $serverId, ')
+          ..write('attempts: $attempts, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, draftId, kind, serverId, attempts, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncOpRow &&
+          other.id == this.id &&
+          other.draftId == this.draftId &&
+          other.kind == this.kind &&
+          other.serverId == this.serverId &&
+          other.attempts == this.attempts &&
+          other.createdAt == this.createdAt);
+}
+
+class SyncOpsCompanion extends UpdateCompanion<SyncOpRow> {
+  final Value<int> id;
+  final Value<String> draftId;
+  final Value<SyncKind> kind;
+  final Value<String?> serverId;
+  final Value<int> attempts;
+  final Value<DateTime> createdAt;
+  const SyncOpsCompanion({
+    this.id = const Value.absent(),
+    this.draftId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  SyncOpsCompanion.insert({
+    this.id = const Value.absent(),
+    required String draftId,
+    required SyncKind kind,
+    this.serverId = const Value.absent(),
+    this.attempts = const Value.absent(),
+    required DateTime createdAt,
+  }) : draftId = Value(draftId),
+       kind = Value(kind),
+       createdAt = Value(createdAt);
+  static Insertable<SyncOpRow> custom({
+    Expression<int>? id,
+    Expression<String>? draftId,
+    Expression<String>? kind,
+    Expression<String>? serverId,
+    Expression<int>? attempts,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (draftId != null) 'draft_id': draftId,
+      if (kind != null) 'kind': kind,
+      if (serverId != null) 'server_id': serverId,
+      if (attempts != null) 'attempts': attempts,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  SyncOpsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? draftId,
+    Value<SyncKind>? kind,
+    Value<String?>? serverId,
+    Value<int>? attempts,
+    Value<DateTime>? createdAt,
+  }) {
+    return SyncOpsCompanion(
+      id: id ?? this.id,
+      draftId: draftId ?? this.draftId,
+      kind: kind ?? this.kind,
+      serverId: serverId ?? this.serverId,
+      attempts: attempts ?? this.attempts,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (draftId.present) {
+      map['draft_id'] = Variable<String>(draftId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>($SyncOpsTable.$converterkind.toSql(kind.value));
+    }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (attempts.present) {
+      map['attempts'] = Variable<int>(attempts.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncOpsCompanion(')
+          ..write('id: $id, ')
+          ..write('draftId: $draftId, ')
+          ..write('kind: $kind, ')
+          ..write('serverId: $serverId, ')
+          ..write('attempts: $attempts, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$LocalDatabase extends GeneratedDatabase {
+  _$LocalDatabase(QueryExecutor e) : super(e);
+  $LocalDatabaseManager get managers => $LocalDatabaseManager(this);
+  late final $DraftsTable drafts = $DraftsTable(this);
+  late final $SyncOpsTable syncOps = $SyncOpsTable(this);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [drafts, syncOps];
+  @override
+  DriftDatabaseOptions get options => const DriftDatabaseOptions(storeDateTimeAsText: true);
+}
+
+typedef $$DraftsTableCreateCompanionBuilder = DraftsCompanion Function({
+  required String localId,
+  required String ownerId,
+  Value<String?> serverId,
+  required String form,
+  Value<String?> base,
+  Value<int> localRevision,
+  Value<int> syncedRevision,
+  Value<int?> conflictVersion,
+  Value<String?> syncError,
+  Value<bool> publishRequested,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$DraftsTableUpdateCompanionBuilder = DraftsCompanion Function({
+  Value<String> localId,
+  Value<String> ownerId,
+  Value<String?> serverId,
+  Value<String> form,
+  Value<String?> base,
+  Value<int> localRevision,
+  Value<int> syncedRevision,
+  Value<int?> conflictVersion,
+  Value<String?> syncError,
+  Value<bool> publishRequested,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$DraftsTableFilterComposer extends Composer<_$LocalDatabase, $DraftsTable> {
+  $$DraftsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get localId =>
+      $composableBuilder(column: $table.localId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get form =>
+      $composableBuilder(column: $table.form, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get base =>
+      $composableBuilder(column: $table.base, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get localRevision =>
+      $composableBuilder(column: $table.localRevision, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get syncedRevision =>
+      $composableBuilder(column: $table.syncedRevision, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get conflictVersion => $composableBuilder(
+    column: $table.conflictVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get publishRequested => $composableBuilder(
+    column: $table.publishRequested,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$DraftsTableOrderingComposer extends Composer<_$LocalDatabase, $DraftsTable> {
+  $$DraftsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get localId =>
+      $composableBuilder(column: $table.localId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get form =>
+      $composableBuilder(column: $table.form, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get base =>
+      $composableBuilder(column: $table.base, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get localRevision => $composableBuilder(
+    column: $table.localRevision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncedRevision => $composableBuilder(
+    column: $table.syncedRevision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get conflictVersion => $composableBuilder(
+    column: $table.conflictVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get publishRequested => $composableBuilder(
+    column: $table.publishRequested,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$DraftsTableAnnotationComposer extends Composer<_$LocalDatabase, $DraftsTable> {
+  $$DraftsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get localId =>
+      $composableBuilder(column: $table.localId, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get form =>
+      $composableBuilder(column: $table.form, builder: (column) => column);
+
+  GeneratedColumn<String> get base =>
+      $composableBuilder(column: $table.base, builder: (column) => column);
+
+  GeneratedColumn<int> get localRevision =>
+      $composableBuilder(column: $table.localRevision, builder: (column) => column);
+
+  GeneratedColumn<int> get syncedRevision =>
+      $composableBuilder(column: $table.syncedRevision, builder: (column) => column);
+
+  GeneratedColumn<int> get conflictVersion =>
+      $composableBuilder(column: $table.conflictVersion, builder: (column) => column);
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
+
+  GeneratedColumn<bool> get publishRequested =>
+      $composableBuilder(column: $table.publishRequested, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$DraftsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalDatabase,
+          $DraftsTable,
+          DraftRow,
+          $$DraftsTableFilterComposer,
+          $$DraftsTableOrderingComposer,
+          $$DraftsTableAnnotationComposer,
+          $$DraftsTableCreateCompanionBuilder,
+          $$DraftsTableUpdateCompanionBuilder,
+          (DraftRow, BaseReferences<_$LocalDatabase, $DraftsTable, DraftRow>),
+          DraftRow,
+          PrefetchHooks Function()
+        > {
+  $$DraftsTableTableManager(_$LocalDatabase db, $DraftsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$DraftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$DraftsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DraftsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> localId = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String> form = const Value.absent(),
+                Value<String?> base = const Value.absent(),
+                Value<int> localRevision = const Value.absent(),
+                Value<int> syncedRevision = const Value.absent(),
+                Value<int?> conflictVersion = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
+                Value<bool> publishRequested = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DraftsCompanion(
+                localId: localId,
+                ownerId: ownerId,
+                serverId: serverId,
+                form: form,
+                base: base,
+                localRevision: localRevision,
+                syncedRevision: syncedRevision,
+                conflictVersion: conflictVersion,
+                syncError: syncError,
+                publishRequested: publishRequested,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String localId,
+                required String ownerId,
+                Value<String?> serverId = const Value.absent(),
+                required String form,
+                Value<String?> base = const Value.absent(),
+                Value<int> localRevision = const Value.absent(),
+                Value<int> syncedRevision = const Value.absent(),
+                Value<int?> conflictVersion = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
+                Value<bool> publishRequested = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => DraftsCompanion.insert(
+                localId: localId,
+                ownerId: ownerId,
+                serverId: serverId,
+                form: form,
+                base: base,
+                localRevision: localRevision,
+                syncedRevision: syncedRevision,
+                conflictVersion: conflictVersion,
+                syncError: syncError,
+                publishRequested: publishRequested,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DraftsTable, DraftRow>(table),
+                  BaseReferences<_$LocalDatabase, $DraftsTable, DraftRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DraftsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalDatabase,
+      $DraftsTable,
+      DraftRow,
+      $$DraftsTableFilterComposer,
+      $$DraftsTableOrderingComposer,
+      $$DraftsTableAnnotationComposer,
+      $$DraftsTableCreateCompanionBuilder,
+      $$DraftsTableUpdateCompanionBuilder,
+      (DraftRow, BaseReferences<_$LocalDatabase, $DraftsTable, DraftRow>),
+      DraftRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SyncOpsTableCreateCompanionBuilder = SyncOpsCompanion Function({
+  Value<int> id,
+  required String draftId,
+  required SyncKind kind,
+  Value<String?> serverId,
+  Value<int> attempts,
+  required DateTime createdAt,
+});
+typedef $$SyncOpsTableUpdateCompanionBuilder = SyncOpsCompanion Function({
+  Value<int> id,
+  Value<String> draftId,
+  Value<SyncKind> kind,
+  Value<String?> serverId,
+  Value<int> attempts,
+  Value<DateTime> createdAt,
+});
+
+class $$SyncOpsTableFilterComposer extends Composer<_$LocalDatabase, $SyncOpsTable> {
+  $$SyncOpsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get draftId =>
+      $composableBuilder(column: $table.draftId, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<SyncKind, SyncKind, String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$SyncOpsTableOrderingComposer extends Composer<_$LocalDatabase, $SyncOpsTable> {
+  $$SyncOpsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get draftId =>
+      $composableBuilder(column: $table.draftId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$SyncOpsTableAnnotationComposer extends Composer<_$LocalDatabase, $SyncOpsTable> {
+  $$SyncOpsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get draftId =>
+      $composableBuilder(column: $table.draftId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<SyncKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$SyncOpsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalDatabase,
+          $SyncOpsTable,
+          SyncOpRow,
+          $$SyncOpsTableFilterComposer,
+          $$SyncOpsTableOrderingComposer,
+          $$SyncOpsTableAnnotationComposer,
+          $$SyncOpsTableCreateCompanionBuilder,
+          $$SyncOpsTableUpdateCompanionBuilder,
+          (SyncOpRow, BaseReferences<_$LocalDatabase, $SyncOpsTable, SyncOpRow>),
+          SyncOpRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncOpsTableTableManager(_$LocalDatabase db, $SyncOpsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$SyncOpsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$SyncOpsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncOpsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> draftId = const Value.absent(),
+                Value<SyncKind> kind = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => SyncOpsCompanion(
+                id: id,
+                draftId: draftId,
+                kind: kind,
+                serverId: serverId,
+                attempts: attempts,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String draftId,
+                required SyncKind kind,
+                Value<String?> serverId = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                required DateTime createdAt,
+              }) => SyncOpsCompanion.insert(
+                id: id,
+                draftId: draftId,
+                kind: kind,
+                serverId: serverId,
+                attempts: attempts,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncOpsTable, SyncOpRow>(table),
+                  BaseReferences<_$LocalDatabase, $SyncOpsTable, SyncOpRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncOpsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalDatabase,
+      $SyncOpsTable,
+      SyncOpRow,
+      $$SyncOpsTableFilterComposer,
+      $$SyncOpsTableOrderingComposer,
+      $$SyncOpsTableAnnotationComposer,
+      $$SyncOpsTableCreateCompanionBuilder,
+      $$SyncOpsTableUpdateCompanionBuilder,
+      (SyncOpRow, BaseReferences<_$LocalDatabase, $SyncOpsTable, SyncOpRow>),
+      SyncOpRow,
+      PrefetchHooks Function()
+    >;
+
+class $LocalDatabaseManager {
+  final _$LocalDatabase _db;
+  $LocalDatabaseManager(this._db);
+  $$DraftsTableTableManager get drafts => $$DraftsTableTableManager(_db, _db.drafts);
+  $$SyncOpsTableTableManager get syncOps => $$SyncOpsTableTableManager(_db, _db.syncOps);
+}

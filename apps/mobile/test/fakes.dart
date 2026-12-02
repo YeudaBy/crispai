@@ -1,6 +1,9 @@
 import 'package:crispai/core/api.dart';
 import 'package:crispai/core/clock_timers.dart';
+import 'package:crispai/core/local_db.dart';
 import 'package:crispai/core/token_store.dart';
+import 'package:crispai/features/auth/session.dart';
+import 'package:crispai/features/editor/recipe_remote.dart';
 import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/recipes/recipe_repository.dart';
 import 'package:crispai/features/search/search_filters.dart';
@@ -96,8 +99,33 @@ class FakeClockTimers implements ClockTimers {
   }
 }
 
-List<Override> fakeOverrides(FakeRecipeRepository repo, {ClockTimers? clock}) => [
+const sampleViewer = Viewer(
+  id: 'u1',
+  handle: 'noa_cooks',
+  displayName: 'נועה כהן',
+  emailVerified: true,
+);
+
+/// A session that is already signed in as [viewer].
+class FakeSession extends SessionController {
+  FakeSession(this.viewer);
+  final Viewer? viewer;
+
+  @override
+  Future<Viewer?> build() async => viewer;
+}
+
+List<Override> fakeOverrides(
+  FakeRecipeRepository repo, {
+  ClockTimers? clock,
+  Viewer? viewer,
+  LocalDatabase? db,
+  RecipeRemote? remote,
+}) => [
   clockTimersProvider.overrideWithValue(clock ?? FakeClockTimers()),
   recipeRepositoryProvider.overrideWithValue(repo),
   tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
+  if (viewer != null) sessionProvider.overrideWith(() => FakeSession(viewer)),
+  if (db != null) localDatabaseProvider.overrideWithValue(db),
+  if (remote != null) recipeRemoteProvider.overrideWithValue(remote),
 ];

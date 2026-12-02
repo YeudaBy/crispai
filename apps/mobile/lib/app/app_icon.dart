@@ -37,7 +37,11 @@ enum TablerIcon {
   link('link'),
   check('circle-check'),
   filter('adjustments-horizontal'),
-  pantry('tools-kitchen-2');
+  pantry('tools-kitchen-2'),
+  pencil('pencil'),
+  trash('trash'),
+  notes('notes'),
+  offline('cloud-off');
 
   const TablerIcon(this.file);
   final String file;

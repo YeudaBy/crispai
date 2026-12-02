@@ -7,6 +7,8 @@ import '../../app/app_icon.dart';
 import '../../app/layout.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
+import '../editor/draft_actions.dart';
+import '../editor/recipe_remote.dart';
 import 'domain.dart';
 import 'recipe_repository.dart';
 
@@ -68,6 +70,12 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          if (recipe.canEdit)
+            IconButton(
+              tooltip: t.editRecipe,
+              onPressed: () => _edit(recipe),
+              icon: AppIcon(TablerIcon.pencil, semanticLabel: t.editRecipe),
+            ),
           _ToggleButton(
             on: recipe.liked,
             icon: TablerIcon.heart,
@@ -152,6 +160,20 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
       ),
     );
     return false;
+  }
+
+  /// Opens the recipe in the offline editor (a local draft of it).
+  Future<void> _edit(RecipeDetail recipe) async {
+    final viewer = ref.read(sessionProvider).value;
+    if (viewer == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final t = AppLocalizations.of(context);
+    try {
+      final draft = await ref.read(draftActionsProvider).openServerRecipe(viewer.id, recipe.id);
+      if (mounted) await context.push('/drafts/${draft.localId}');
+    } on SyncFailure {
+      messenger.showSnackBar(SnackBar(content: Text(t.editorOffline)));
+    }
   }
 
   Future<void> _toggleLike(RecipeDetail recipe) async {
