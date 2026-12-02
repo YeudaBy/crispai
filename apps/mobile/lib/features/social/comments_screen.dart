@@ -1,0 +1,512 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show Bidi, DateFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/app_icon.dart';
+import '../../core/image_files.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../auth/session.dart';
+import '../recipes/domain.dart';
+import 'social_repository.dart';
+
+/// Comments and "I cooked this" posts of one recipe, in two tabs.
+class CommentsScreen extends ConsumerWidget {
+  const CommentsScreen({super.key, required this.recipeId, this.cookedTab = false});
+
+  final String recipeId;
+  final bool cookedTab;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    return DefaultTabController(
+      length: 2,
+      initialIndex: cookedTab ? 1 : 0,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(t.comments),
+          bottom: TabBar(
+            tabs: [
+              Tab(text: t.comments),
+              Tab(text: t.cookedThis),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            _CommentsTab(recipeId: recipeId),
+            _CookedTab(recipeId: recipeId),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The direction of user-written text, guessed from its first strong character.
+TextDirection textDirectionOf(String text) =>
+    Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr;
+
+String _when(DateTime time) => DateFormat.yMd('he').add_Hm().format(time.toLocal());
+
+/// Author line: a link to their profile, plus small badges.
+class _Byline extends StatelessWidget {
+  const _Byline({required this.author, required this.time, this.badges = const []});
+  final Author author;
+  final DateTime time;
+  final List<String> badges;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 8,
+      children: [
+        InkWell(
+          onTap: () => context.push('/u/${author.handle}'),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Align(
+              widthFactor: 1,
+              child: Text(
+                author.displayName,
+                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ),
+        for (final badge in badges)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.secondaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              badge,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSecondaryContainer,
+              ),
+            ),
+          ),
+        Text(
+          _when(time),
+          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
+      ],
+    );
+  }
+}
+
+class _CommentsTab extends ConsumerStatefulWidget {
+  const _CommentsTab({required this.recipeId});
+  final String recipeId;
+
+  @override
+  ConsumerState<_CommentsTab> createState() => _CommentsTabState();
+}
+
+class _CommentsTabState extends ConsumerState<_CommentsTab> {
+  final _items = <Comment>[];
+  String? _cursor;
+  bool _loading = false;
+  bool _done = false;
+  bool _failed = false;
+  Comment? _replyTo;
+  bool _sending = false;
+  final _text = TextEditingController();
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _more();
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _more({bool reset = false}) async {
+    if (_loading || (_done && !reset)) return;
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final page = await ref
+          .read(socialRepositoryProvider)
+          .comments(widget.recipeId, cursor: reset ? null : _cursor);
+      if (!mounted) return;
+      setState(() {
+        if (reset) _items.clear();
+        _items.addAll(page.items);
+        _cursor = page.nextCursor;
+        _done = page.nextCursor == null;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _send() async {
+    final body = _text.text.trim();
+    if (body.isEmpty || _sending) return;
+    setState(() => _sending = true);
+    try {
+      await ref
+          .read(socialRepositoryProvider)
+          .addComment(widget.recipeId, body, parentId: _replyTo?.id);
+      _text.clear();
+      setState(() => _replyTo = null);
+      await _more(reset: true);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _delete(Comment comment) async {
+    final t = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(t.deleteCommentConfirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.delete)),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await ref.read(socialRepositoryProvider).deleteComment(comment.id);
+      await _more(reset: true);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.errorGeneric)));
+      }
+    }
+  }
+
+  Widget _comment(Comment c, {bool reply = false}) {
+    final t = AppLocalizations.of(context);
+    final signedIn = ref.read(sessionProvider).value != null;
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(reply ? 40 : 16, 4, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Byline(
+            author: c.author,
+            time: c.createdAt,
+            badges: [
+              if (c.byRecipeAuthor) t.recipeAuthorBadge,
+              if (c.pinned) t.pinned,
+              if (c.edited) t.edited,
+            ],
+          ),
+          Text(c.body, textDirection: textDirectionOf(c.body)),
+          Row(
+            children: [
+              if (!reply && signedIn)
+                TextButton(
+                  onPressed: () {
+                    setState(() => _replyTo = c);
+                    _focus.requestFocus();
+                  },
+                  child: Text(t.reply),
+                ),
+              if (c.canDelete)
+                IconButton(
+                  tooltip: t.deleteComment,
+                  onPressed: () => _delete(c),
+                  icon: AppIcon(TablerIcon.trash, size: 20, semanticLabel: t.deleteComment),
+                ),
+            ],
+          ),
+          for (final r in c.replies) _comment(r, reply: true),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final signedIn = ref.watch(sessionProvider).value != null;
+    return Column(
+      children: [
+        Expanded(
+          child: _items.isEmpty && _done
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(t.noComments, textAlign: TextAlign.center),
+                  ),
+                )
+              : ListView(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  children: [
+                    for (final c in _items) _comment(c),
+                    if (_failed)
+                      Center(
+                        child: TextButton(onPressed: _more, child: Text(t.retry)),
+                      )
+                    else if (_loading)
+                      const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else if (!_done)
+                      Center(
+                        child: TextButton(onPressed: _more, child: Text(t.loadMore)),
+                      ),
+                  ],
+                ),
+        ),
+        if (signedIn)
+          _Composer(
+            controller: _text,
+            focusNode: _focus,
+            hint: t.commentHint,
+            busy: _sending,
+            onSend: _send,
+            replyingTo: _replyTo == null ? null : t.replyingTo(_replyTo!.author.displayName),
+            onCancelReply: () => setState(() => _replyTo = null),
+          )
+        else
+          _SignInRow(),
+      ],
+    );
+  }
+}
+
+class _CookedTab extends ConsumerStatefulWidget {
+  const _CookedTab({required this.recipeId});
+  final String recipeId;
+
+  @override
+  ConsumerState<_CookedTab> createState() => _CookedTabState();
+}
+
+class _CookedTabState extends ConsumerState<_CookedTab> {
+  List<CookedPost>? _posts;
+  bool _failed = false;
+  bool _sending = false;
+  final _note = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() => _failed = false);
+    try {
+      final page = await ref.read(socialRepositoryProvider).cooked(widget.recipeId);
+      if (mounted) setState(() => _posts = page.items);
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  Future<void> _post() async {
+    if (_sending) return;
+    setState(() => _sending = true);
+    try {
+      await ref.read(socialRepositoryProvider).addCooked(widget.recipeId, _note.text);
+      _note.clear();
+      await _load();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final signedIn = ref.watch(sessionProvider).value != null;
+    final posts = _posts;
+    return Column(
+      children: [
+        Expanded(
+          child: posts == null
+              ? Center(
+                  child: _failed
+                      ? TextButton(onPressed: _load, child: Text(t.retry))
+                      : const CircularProgressIndicator(),
+                )
+              : posts.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(t.noCooked, textAlign: TextAlign.center),
+                  ),
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: posts.length,
+                  separatorBuilder: (_, _) => const Divider(height: 24),
+                  itemBuilder: (context, i) {
+                    final p = posts[i];
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _Byline(author: p.user, time: p.createdAt),
+                        if (p.photoUrl != null) ...[
+                          const SizedBox(height: 8),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: AspectRatio(
+                              aspectRatio: 4 / 3,
+                              child: RecipeImage(p.photoUrl!, semanticLabel: p.note ?? ''),
+                            ),
+                          ),
+                        ],
+                        if (p.note != null) ...[
+                          const SizedBox(height: 8),
+                          Text(p.note!, textDirection: textDirectionOf(p.note!)),
+                        ],
+                      ],
+                    );
+                  },
+                ),
+        ),
+        if (signedIn)
+          _Composer(
+            controller: _note,
+            hint: t.cookedNoteHint,
+            busy: _sending,
+            onSend: _post,
+            sendLabel: t.cookedPost,
+            allowEmpty: true,
+          )
+        else
+          _SignInRow(),
+      ],
+    );
+  }
+}
+
+class _Composer extends StatelessWidget {
+  const _Composer({
+    required this.controller,
+    required this.hint,
+    required this.busy,
+    required this.onSend,
+    this.focusNode,
+    this.replyingTo,
+    this.onCancelReply,
+    this.sendLabel,
+    this.allowEmpty = false,
+  });
+
+  final TextEditingController controller;
+  final FocusNode? focusNode;
+  final String hint;
+  final bool busy;
+  final VoidCallback onSend;
+  final String? replyingTo;
+  final VoidCallback? onCancelReply;
+  final String? sendLabel;
+  final bool allowEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Material(
+      elevation: 3,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (replyingTo != null)
+                Row(
+                  children: [
+                    Expanded(child: Text(replyingTo!)),
+                    IconButton(
+                      tooltip: t.cancel,
+                      onPressed: onCancelReply,
+                      icon: AppIcon(TablerIcon.close, size: 20, semanticLabel: t.cancel),
+                    ),
+                  ],
+                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: ValueListenableBuilder(
+                      valueListenable: controller,
+                      builder: (context, value, _) => TextField(
+                        controller: controller,
+                        focusNode: focusNode,
+                        minLines: 1,
+                        maxLines: 4,
+                        maxLength: 2000,
+                        textDirection: value.text.isEmpty ? null : textDirectionOf(value.text),
+                        decoration: InputDecoration(hintText: hint, counterText: ''),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ValueListenableBuilder(
+                    valueListenable: controller,
+                    builder: (context, value, _) => FilledButton(
+                      onPressed: busy || (!allowEmpty && value.text.trim().isEmpty) ? null : onSend,
+                      child: Text(sendLabel ?? t.send),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SignInRow extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Row(
+          children: [
+            Expanded(child: Text(t.signInToAct)),
+            TextButton(onPressed: () => context.push('/login'), child: Text(t.signIn)),
+          ],
+        ),
+      ),
+    );
+  }
+}

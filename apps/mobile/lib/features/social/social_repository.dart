@@ -1,0 +1,250 @@
+import 'package:crispai_api/crispai_api.dart' as api;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/api.dart';
+import '../recipes/domain.dart';
+
+/// Comments, cooked posts, ratings, follows and collections. Widgets use the entities below,
+/// never the generated API models.
+
+class Comment {
+  const Comment({
+    required this.id,
+    required this.author,
+    required this.body,
+    required this.createdAt,
+    this.parentId,
+    this.pinned = false,
+    this.byRecipeAuthor = false,
+    this.canDelete = false,
+    this.edited = false,
+    this.replies = const [],
+  });
+
+  final String id;
+  final String? parentId;
+  final Author author;
+  final String body;
+  final DateTime createdAt;
+  final bool pinned;
+  final bool byRecipeAuthor;
+  final bool canDelete;
+  final bool edited;
+  final List<Comment> replies;
+}
+
+class CookedPost {
+  const CookedPost({
+    required this.id,
+    required this.user,
+    required this.createdAt,
+    this.note,
+    this.photoUrl,
+  });
+
+  final String id;
+  final Author user;
+  final DateTime createdAt;
+  final String? note;
+  final String? photoUrl;
+}
+
+class Profile {
+  const Profile({
+    required this.author,
+    this.bio,
+    this.recipeCount = 0,
+    this.followerCount = 0,
+    this.followingCount = 0,
+    this.verifiedCreator = false,
+  });
+
+  final Author author;
+  final String? bio;
+  final int recipeCount;
+  final int followerCount;
+  final int followingCount;
+  final bool verifiedCreator;
+}
+
+class CollectionEntry {
+  const CollectionEntry({
+    required this.id,
+    required this.name,
+    required this.itemCount,
+    this.isDefault = false,
+    this.containsRecipe = false,
+  });
+
+  final String id;
+  final String name;
+  final int itemCount;
+  final bool isDefault;
+  final bool containsRecipe;
+}
+
+typedef RatingSummary = ({int? mine, double? average, int count});
+
+final socialRepositoryProvider = Provider<SocialRepository>(
+  (ref) => ApiSocialRepository(ref.watch(apiProvider)),
+);
+
+abstract class SocialRepository {
+  Future<Paged<Comment>> comments(String recipeId, {String? cursor});
+  Future<Comment> addComment(String recipeId, String body, {String? parentId});
+  Future<void> deleteComment(String commentId);
+
+  Future<Paged<CookedPost>> cooked(String recipeId, {String? cursor});
+  Future<CookedPost> addCooked(String recipeId, String note);
+
+  /// [stars] 1–5, or null to clear the viewer's rating.
+  Future<RatingSummary> rate(String recipeId, int? stars);
+
+  Future<Profile> profile(String handle);
+
+  /// Whether the viewer follows [userId].
+  Future<bool> following(String userId);
+  Future<bool> setFollowing(String userId, bool follow);
+
+  /// The viewer's collections, each marked with whether it holds [recipeId].
+  Future<List<CollectionEntry>> collections(String recipeId);
+  Future<CollectionEntry> createCollection(String name);
+  Future<void> setInCollection(String collectionId, String recipeId, bool inCollection);
+}
+
+class ApiSocialRepository implements SocialRepository {
+  ApiSocialRepository(this._api);
+  final api.CrispaiApi _api;
+
+  api.SocialApi get _social => _api.getSocialApi();
+
+  @override
+  Future<Paged<Comment>> comments(String recipeId, {String? cursor}) async {
+    final page = (await _social.commentsList(recipeId: recipeId, cursor: cursor)).data!;
+    return Paged(page.items.map(_comment).toList(), page.nextCursor);
+  }
+
+  @override
+  Future<Comment> addComment(String recipeId, String body, {String? parentId}) async {
+    final response = await _social.commentsCreate(
+      recipeId: recipeId,
+      commentIn: api.CommentIn(
+        (b) => b
+          ..body = body
+          ..parentId = parentId,
+      ),
+    );
+    return _comment(response.data!);
+  }
+
+  @override
+  Future<void> deleteComment(String commentId) => _social.commentsDelete(commentId: commentId);
+
+  @override
+  Future<Paged<CookedPost>> cooked(String recipeId, {String? cursor}) async {
+    final page = (await _social.cookedList(recipeId: recipeId, cursor: cursor)).data!;
+    return Paged(page.items.map(_cooked).toList(), page.nextCursor);
+  }
+
+  @override
+  Future<CookedPost> addCooked(String recipeId, String note) async {
+    final response = await _social.cookedCreate(
+      recipeId: recipeId,
+      cookedIn: api.CookedIn((b) => b.note = note.trim().isEmpty ? null : note.trim()),
+    );
+    return _cooked(response.data!);
+  }
+
+  @override
+  Future<RatingSummary> rate(String recipeId, int? stars) async {
+    final state = stars == null
+        ? (await _social.recipesUnrate(recipeId: recipeId)).data!
+        : (await _social.recipesRate(
+            recipeId: recipeId,
+            ratingIn: api.RatingIn((b) => b.stars = stars),
+          )).data!;
+    return (
+      mine: state.rating,
+      average: state.ratingAvg == null ? null : double.tryParse(state.ratingAvg!),
+      count: state.ratingCount,
+    );
+  }
+
+  @override
+  Future<Profile> profile(String handle) async {
+    final p = (await _api.getUsersApi().usersGet(handle: handle)).data!;
+    return Profile(
+      author: Author(id: p.id, handle: p.handle, displayName: p.displayName),
+      bio: p.bio,
+      recipeCount: p.recipeCount,
+      followerCount: p.followerCount,
+      followingCount: p.followingCount,
+      verifiedCreator: p.isVerifiedCreator,
+    );
+  }
+
+  @override
+  Future<bool> following(String userId) async =>
+      (await _social.usersRelationship(userId: userId)).data!.following;
+
+  @override
+  Future<bool> setFollowing(String userId, bool follow) async {
+    final r = follow
+        ? await _social.usersFollow(userId: userId)
+        : await _social.usersUnfollow(userId: userId);
+    return r.data!.following;
+  }
+
+  @override
+  Future<List<CollectionEntry>> collections(String recipeId) async {
+    final list = (await _api.getCollectionsApi().collectionsListMine(recipeId: recipeId)).data;
+    return [for (final c in list ?? <api.CollectionOut>[]) _collection(c)];
+  }
+
+  @override
+  Future<CollectionEntry> createCollection(String name) async {
+    final response = await _api.getCollectionsApi().collectionsCreate(
+      collectionIn: api.CollectionIn((b) => b.name = name.trim()),
+    );
+    return _collection(response.data!);
+  }
+
+  @override
+  Future<void> setInCollection(String collectionId, String recipeId, bool inCollection) async {
+    final c = _api.getCollectionsApi();
+    if (inCollection) {
+      await c.collectionsAddItem(collectionId: collectionId, recipeId: recipeId);
+    } else {
+      await c.collectionsRemoveItem(collectionId: collectionId, recipeId: recipeId);
+    }
+  }
+
+  Comment _comment(api.CommentOut c) => Comment(
+    id: c.id,
+    parentId: c.parentId,
+    author: authorFrom(c.author),
+    body: c.body,
+    createdAt: c.createdAt,
+    pinned: c.isPinned,
+    byRecipeAuthor: c.isRecipeAuthor,
+    canDelete: c.canDelete,
+    edited: c.editedAt != null,
+    replies: [for (final r in c.replies ?? <api.CommentOut>[]) _comment(r)],
+  );
+
+  CookedPost _cooked(api.CookedOut c) => CookedPost(
+    id: c.id,
+    user: authorFrom(c.user),
+    createdAt: c.createdAt,
+    note: c.note,
+    photoUrl: c.photo?.url,
+  );
+
+  CollectionEntry _collection(api.CollectionOut c) => CollectionEntry(
+    id: c.id,
+    name: c.name,
+    itemCount: c.itemCount,
+    isDefault: c.isDefault,
+    containsRecipe: c.containsRecipe ?? false,
+  );
+}

@@ -14,6 +14,8 @@ import '../features/profile/profile_screen.dart';
 import '../features/recipes/recipe_screen.dart';
 import '../features/saved/saved_screen.dart';
 import '../features/search/search_screen.dart';
+import '../features/social/comments_screen.dart';
+import '../features/social/user_screen.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'layout.dart';
 
@@ -43,6 +45,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => RecipeScreen(recipeId: state.pathParameters['id']!),
         routes: [
           GoRoute(
+            path: 'comments',
+            builder: (_, state) => CommentsScreen(
+              recipeId: state.pathParameters['id']!,
+              cookedTab: state.uri.queryParameters['tab'] == 'cooked',
+            ),
+          ),
+          GoRoute(
             path: 'cook',
             builder: (_, state) => CookingScreen(
               recipeId: state.pathParameters['id']!,
@@ -50,6 +59,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
         ],
+      ),
+      GoRoute(
+        path: '/u/:handle',
+        builder: (_, state) => UserScreen(handle: state.pathParameters['handle']!),
       ),
       GoRoute(
         path: '/drafts',

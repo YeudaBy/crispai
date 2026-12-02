@@ -419,4 +419,106 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get offlineCopy => 'אין חיבור לרשת. מוצג העותק השמור במכשיר.';
+
+  @override
+  String get comments => 'תגובות';
+
+  @override
+  String commentsWithCount(int count) {
+    return 'תגובות ($count)';
+  }
+
+  @override
+  String get cookedThis => 'בישלו את זה';
+
+  @override
+  String cookedWithCount(int count) {
+    return 'בישלו את זה ($count)';
+  }
+
+  @override
+  String get addToCollection => 'הוספה לאוסף';
+
+  @override
+  String get newCollection => 'אוסף חדש';
+
+  @override
+  String get newCollectionHint => 'שם האוסף';
+
+  @override
+  String get create => 'יצירה';
+
+  @override
+  String get commentHint => 'כתבו תגובה…';
+
+  @override
+  String replyingTo(String name) {
+    return 'תשובה ל$name';
+  }
+
+  @override
+  String get reply => 'תשובה';
+
+  @override
+  String get send => 'שליחה';
+
+  @override
+  String get deleteComment => 'מחיקת התגובה';
+
+  @override
+  String get deleteCommentConfirm => 'למחוק את התגובה?';
+
+  @override
+  String get recipeAuthorBadge => 'כותב/ת המתכון';
+
+  @override
+  String get pinned => 'נעוץ';
+
+  @override
+  String get edited => 'נערך';
+
+  @override
+  String get noComments => 'אין תגובות עדיין. אפשר להיות הראשונים.';
+
+  @override
+  String get cookedNoteHint => 'איך יצא? (לא חובה)';
+
+  @override
+  String get cookedPost => 'בישלתי!';
+
+  @override
+  String get noCooked => 'עוד אף אחד לא סיפר שבישל את המתכון.';
+
+  @override
+  String get rating => 'דירוג';
+
+  @override
+  String rateStars(int stars) {
+    return '$stars כוכבים';
+  }
+
+  @override
+  String ratingSummary(String average, int count) {
+    return '$average מתוך 5 ($count דירוגים)';
+  }
+
+  @override
+  String get noRatings => 'עוד אין דירוגים';
+
+  @override
+  String get clearRating => 'הסרת הדירוג שלי';
+
+  @override
+  String get follow => 'מעקב';
+
+  @override
+  String get followingState => 'במעקב';
+
+  @override
+  String followingCount(int count) {
+    return '$count במעקב';
+  }
+
+  @override
+  String get verifiedCreator => 'יוצר/ת מאומת/ת';
 }

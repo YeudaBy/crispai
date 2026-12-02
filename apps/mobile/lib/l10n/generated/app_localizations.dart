@@ -847,6 +847,186 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'אין חיבור לרשת. מוצג העותק השמור במכשיר.'**
   String get offlineCopy;
+
+  /// No description provided for @comments.
+  ///
+  /// In he, this message translates to:
+  /// **'תגובות'**
+  String get comments;
+
+  /// No description provided for @commentsWithCount.
+  ///
+  /// In he, this message translates to:
+  /// **'תגובות ({count})'**
+  String commentsWithCount(int count);
+
+  /// No description provided for @cookedThis.
+  ///
+  /// In he, this message translates to:
+  /// **'בישלו את זה'**
+  String get cookedThis;
+
+  /// No description provided for @cookedWithCount.
+  ///
+  /// In he, this message translates to:
+  /// **'בישלו את זה ({count})'**
+  String cookedWithCount(int count);
+
+  /// No description provided for @addToCollection.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספה לאוסף'**
+  String get addToCollection;
+
+  /// No description provided for @newCollection.
+  ///
+  /// In he, this message translates to:
+  /// **'אוסף חדש'**
+  String get newCollection;
+
+  /// No description provided for @newCollectionHint.
+  ///
+  /// In he, this message translates to:
+  /// **'שם האוסף'**
+  String get newCollectionHint;
+
+  /// No description provided for @create.
+  ///
+  /// In he, this message translates to:
+  /// **'יצירה'**
+  String get create;
+
+  /// No description provided for @commentHint.
+  ///
+  /// In he, this message translates to:
+  /// **'כתבו תגובה…'**
+  String get commentHint;
+
+  /// No description provided for @replyingTo.
+  ///
+  /// In he, this message translates to:
+  /// **'תשובה ל{name}'**
+  String replyingTo(String name);
+
+  /// No description provided for @reply.
+  ///
+  /// In he, this message translates to:
+  /// **'תשובה'**
+  String get reply;
+
+  /// No description provided for @send.
+  ///
+  /// In he, this message translates to:
+  /// **'שליחה'**
+  String get send;
+
+  /// No description provided for @deleteComment.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקת התגובה'**
+  String get deleteComment;
+
+  /// No description provided for @deleteCommentConfirm.
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את התגובה?'**
+  String get deleteCommentConfirm;
+
+  /// No description provided for @recipeAuthorBadge.
+  ///
+  /// In he, this message translates to:
+  /// **'כותב/ת המתכון'**
+  String get recipeAuthorBadge;
+
+  /// No description provided for @pinned.
+  ///
+  /// In he, this message translates to:
+  /// **'נעוץ'**
+  String get pinned;
+
+  /// No description provided for @edited.
+  ///
+  /// In he, this message translates to:
+  /// **'נערך'**
+  String get edited;
+
+  /// No description provided for @noComments.
+  ///
+  /// In he, this message translates to:
+  /// **'אין תגובות עדיין. אפשר להיות הראשונים.'**
+  String get noComments;
+
+  /// No description provided for @cookedNoteHint.
+  ///
+  /// In he, this message translates to:
+  /// **'איך יצא? (לא חובה)'**
+  String get cookedNoteHint;
+
+  /// No description provided for @cookedPost.
+  ///
+  /// In he, this message translates to:
+  /// **'בישלתי!'**
+  String get cookedPost;
+
+  /// No description provided for @noCooked.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד אף אחד לא סיפר שבישל את המתכון.'**
+  String get noCooked;
+
+  /// No description provided for @rating.
+  ///
+  /// In he, this message translates to:
+  /// **'דירוג'**
+  String get rating;
+
+  /// No description provided for @rateStars.
+  ///
+  /// In he, this message translates to:
+  /// **'{stars} כוכבים'**
+  String rateStars(int stars);
+
+  /// No description provided for @ratingSummary.
+  ///
+  /// In he, this message translates to:
+  /// **'{average} מתוך 5 ({count} דירוגים)'**
+  String ratingSummary(String average, int count);
+
+  /// No description provided for @noRatings.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד אין דירוגים'**
+  String get noRatings;
+
+  /// No description provided for @clearRating.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת הדירוג שלי'**
+  String get clearRating;
+
+  /// No description provided for @follow.
+  ///
+  /// In he, this message translates to:
+  /// **'מעקב'**
+  String get follow;
+
+  /// No description provided for @followingState.
+  ///
+  /// In he, this message translates to:
+  /// **'במעקב'**
+  String get followingState;
+
+  /// No description provided for @followingCount.
+  ///
+  /// In he, this message translates to:
+  /// **'{count} במעקב'**
+  String followingCount(int count);
+
+  /// No description provided for @verifiedCreator.
+  ///
+  /// In he, this message translates to:
+  /// **'יוצר/ת מאומת/ת'**
+  String get verifiedCreator;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
