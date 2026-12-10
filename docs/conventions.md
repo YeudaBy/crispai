@@ -83,3 +83,11 @@
 | E2E | Playwright / integration_test | Critical journeys only (sign up, create, publish, cook, moderate) |
 | Contract | OpenAPI drift check | Always |
 API domain code must keep at least 80 % coverage. Coverage targets are not enforced for UI code; the review checks UI tests instead.
+
+## Dependencies
+
+- Dependabot opens at most one PR per ecosystem a month, with every minor and patch update in
+  it, plus grouped security updates whenever an advisory is published. Merge it once CI is green.
+- Major versions are not proposed automatically. Take them by hand, one per PR, with the
+  migration notes read and the affected app's tests run. Known holds: `@types/node` follows the
+  Node 24 runtime; TypeScript 7 waits for openapi-typescript support.
