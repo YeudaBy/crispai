@@ -121,3 +121,75 @@ jobs:
       - run: dart format --line-length 100 --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
+
+  # Playwright against a real, seeded stack (PLAN 2.7 / 2.8). Also saves screenshots of the main
+  # screens (light and dark, desktop and phone) as a build artifact for design review.
+  e2e:
+    needs: detect
+    if: needs.detect.outputs.ts == 'true' || needs.detect.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env: { POSTGRES_USER: crispai, POSTGRES_PASSWORD: crispai, POSTGRES_DB: crispai }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U crispai" --health-interval 5s --health-timeout 3s --health-retries 10
+      valkey:
+        image: valkey/valkey:8-alpine
+        ports: ["6379:6379"]
+      mailpit:
+        image: axllent/mailpit:v1.21
+        ports: ["1025:1025", "8025:8025"]
+    env:
+      APP_ENV: local
+      DATABASE_URL: postgresql+asyncpg://crispai:crispai@localhost:5432/crispai
+      REDIS_URL: redis://localhost:6379/0
+      CORS_ORIGINS: http://localhost:3000
+      WEB_BASE_URL: http://localhost:3000
+      MEDIA_PUBLIC_BASE_URL: http://localhost:8000/media
+      SMTP_HOST: localhost
+      SMTP_PORT: "1025"
+      RATE_LIMIT_ENABLED: "false"
+      PASSWORD_BREACH_CHECK: "false"
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      SCREENSHOTS: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with: { enable-cache: true }
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Database extensions
+        run: |
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          PGPASSWORD=crispai psql -h localhost -U crispai -d crispai \
+            -c "CREATE EXTENSION IF NOT EXISTS citext; CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent;"
+      - name: "API: migrate, seed, start API and worker"
+        working-directory: apps/api
+        run: |
+          uv sync --locked
+          uv run alembic upgrade head
+          uv run python -m app.cli sync-reference-data
+          uv run python -m app.cli seed
+          nohup uv run uvicorn app.asgi:app --port 8000 > /tmp/api.log 2>&1 &
+          nohup uv run python -m app.worker > /tmp/worker.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs localhost:8000/healthz && break; sleep 1; done
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - name: Playwright
+        run: pnpm --filter web e2e
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: apps/web/test-results/screens/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Server logs
+        if: failure()
+        run: tail -n 200 /tmp/api.log /tmp/worker.log
