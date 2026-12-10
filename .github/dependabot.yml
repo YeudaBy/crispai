@@ -1,28 +1,78 @@
+# Kept quiet on purpose: one PR per ecosystem per month with every minor and patch update in
+# it, at most one open PR each. Major versions are left out here and taken by hand, because
+# they need a migration and a test pass (see docs/conventions.md#dependencies).
+# Security updates still arrive as soon as GitHub publishes an advisory, grouped the same way.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
-    groups: { actions: { patterns: ["*"] } }
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: uv
     directory: /apps/api
-    schedule: { interval: weekly }
-    groups: { python-minor: { update-types: ["minor", "patch"] } }
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 1
+    groups:
+      python:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      python-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /
-    schedule: { interval: weekly }
-    groups: { npm-minor: { update-types: ["minor", "patch"] } }
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 1
+    groups:
+      npm:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
     ignore:
-      # @types/node follows the Node runtime (24 LTS in CI and the Docker image), not the newest Node.
-      - dependency-name: "@types/node"
-        update-types: ["version-update:semver-major"]
-      # TypeScript 7 (native compiler) has no JS compiler API yet, which openapi-typescript needs
-      # to generate the client. Revisit when openapi-typescript supports it.
-      - dependency-name: "typescript"
+      # Also covers @types/node (follows the Node 24 runtime) and TypeScript 7 (no JS compiler
+      # API yet, which openapi-typescript needs).
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: pub
     directory: /apps/mobile
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 1
+    groups:
+      pub:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      pub-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directory: /
     schedule: { interval: monthly }
+    open-pull-requests-limit: 1
+    groups:
+      docker:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
