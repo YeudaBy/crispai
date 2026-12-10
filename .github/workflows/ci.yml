@@ -184,7 +184,7 @@ jobs:
         run: pnpm --filter web e2e
       - name: Upload screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: screens
           path: apps/web/test-results/screens/
