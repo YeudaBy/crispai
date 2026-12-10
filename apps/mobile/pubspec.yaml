@@ -12,7 +12,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   material_ui: ^1.1.0
-  cupertino_ui: ^1.1.7
+  cupertino_ui: ^1.1.8
   crispai_api:
     path: packages/crispai_api
   built_collection: ^5.1.1
