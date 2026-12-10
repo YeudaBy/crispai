@@ -267,6 +267,21 @@ Full feature specs are in **[docs/product-spec.md](docs/product-spec.md)**.
 
 Rough estimates assume 1–2 developers working with AI agents. Within a phase, steps can run in parallel unless they are marked ⛓ (depends on an earlier step).
 
+### Launch track (from Dec 2026)
+
+Phases 0–4 are largely done. What stands between today and a public launch, in order:
+
+| # | Workstream | Status |
+|---|---|---|
+| L1 | **Design system v2 ("cookbook"):** warm paper, ink and one paprika accent; Frank Ruhl Libre for display, IBM Plex Sans Hebrew for UI, both self-hosted; hairline rules instead of card borders; light, dark and the three cooking themes. Web tokens first, then the Flutter `ThemeData` mirror. Direction: [design canvas](https://claude.ai/artifact/VoJQMwaMtNDWZCWohDVAd2) (owner-only) | In progress |
+| L2 | Web redesign, screen by screen on the new tokens: shell and navigation, home, recipe card, recipe page, cooking mode, search, profiles, editor, auth, settings, social widgets | Pending |
+| L3 | Admin console MVP (phase 5): staff sign-in with TOTP, moderation queue, users, content, audit log viewer. Needed before opening sign-ups to the public | Pending |
+| L4 | CI: E2E job (2.7), Dependabot policy (`@types/node` follows the Node runtime; TypeScript 7 waits for openapi-typescript) | In progress |
+| L5 | Hardening (6.1–6.3): load test, security review, backups with a restore drill, alerting, error reporting | Pending |
+| L6 | Legal (6.4): terms of service and content policy next to the existing privacy policy | Pending |
+| L7 | Production environment (6.6): **owner decisions** on hosting (D1), the production domain on port 443, and a paid email plan (D5) | Waiting for the owner |
+| L8 | Mobile release (4.7–4.9, 6.8): push, TestFlight and Play | After web launch |
+
 ### Phase 0: Foundation (week 1–2)
 
 | # | Step | Output |
