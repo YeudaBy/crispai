@@ -12,6 +12,14 @@ updates:
     directory: /
     schedule: { interval: weekly }
     groups: { npm-minor: { update-types: ["minor", "patch"] } }
+    ignore:
+      # @types/node follows the Node runtime (24 LTS in CI and the Docker image), not the newest Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 (native compiler) has no JS compiler API yet, which openapi-typescript needs
+      # to generate the client. Revisit when openapi-typescript supports it.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: pub
     directory: /apps/mobile
     schedule: { interval: weekly }
