@@ -1,0 +1,49 @@
+# Design system v2: "cookbook"
+
+Launch track L1 in [PLAN.md](../PLAN.md). The look of a well-made printed cookbook, not an app
+template: paper, ink and one warm accent, an editorial serif for display, generous white space,
+and hairline rules instead of cards, borders and shadows.
+
+The visual reference is the design canvas (home, recipe, cooking mode and foundations boards):
+<https://claude.ai/artifact/VoJQMwaMtNDWZCWohDVAd2>. The code is the source of truth:
+`apps/web/src/app/globals.css` for tokens, `apps/web/src/app/layout.tsx` for fonts.
+
+## Colour
+
+Components use semantic tokens only (`bg-bg`, `text-ink-muted`, `border-line`…).
+
+| Token         | Light             | Dark            | Use                                  |
+| ------------- | ----------------- | --------------- | ------------------------------------ |
+| `bg`          | `#F6F1E7` paper   | `#15130F` night | page                                 |
+| `surface`     | `#FFFDF8`         | `#1E1B16`       | fields, sheets, menus                |
+| `surface-2`   | `#EFE7D8`         | `#27231C`       | wells, image placeholders            |
+| `ink`         | `#1F1B16`         | `#F2EBDD`       | text                                 |
+| `ink-soft`    | `#4A4238`         | `#D8CFBD`       | long body text                       |
+| `ink-muted`   | `#6A6157`         | `#B3A893`       | meta, captions                       |
+| `line`        | `#E2D8C6`         | `#3A342B`       | hairline rules (decorative)          |
+| `line-strong` | `#8C8070`         | `#766C5B`       | field and control borders (≥ 3:1)    |
+| `accent`      | `#B5381F` paprika | `#E8704F` ember | links, primary buttons, step numbers |
+| `fresh`       | `#4E5B31` olive   | `#A9B97A`       | success, "cooked", diet tags         |
+| `danger`      | `#A11B2B`         | `#FF8A80`       | destructive actions, errors          |
+
+Contrast promises are enforced by `apps/web/src/app/tokens.test.ts`. Cooking mode keeps its
+three themes (light, dark, high contrast), all AAA for step text.
+
+## Type
+
+- **Display:** Frank Ruhl Libre (variable), for `h1`/`h2`, recipe titles and step numerals.
+- **UI and body:** IBM Plex Sans Hebrew 400/500/600/700.
+- Both are OFL-1.1 and self-hosted at build time by `next/font`; the browser never calls Google.
+- Quantities use `tabular-nums`. Recipe content keeps its own `lang`/`dir`.
+
+## Shape and depth
+
+- Radius: `rounded-tile` (6 px) for photos, `rounded-card` (10 px) for fields, buttons and
+  panels. `rounded-full` only for chips, timers and avatars.
+- No shadows, except a single soft one on floating layers (menus, the floating nav, sheets).
+- Separate content with space and 1 px `line` rules, not boxes.
+
+## Motion
+
+Short (150–200 ms) colour and opacity transitions only. Nothing changes shape on hover or press.
+Everything stops under `prefers-reduced-motion`.
