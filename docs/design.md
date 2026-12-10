@@ -47,3 +47,17 @@ three themes (light, dark, high contrast), all AAA for step text.
 
 Short (150–200 ms) colour and opacity transitions only. Nothing changes shape on hover or press.
 Everything stops under `prefers-reduced-motion`.
+
+## Writing
+
+Product text (UI strings in `messages/he.json` and `app_he.arb`, empty states, emails, the
+landing page) is reviewed with the humanizer skill (`npx skills add blader/humanizer`). In
+short:
+
+- Say the fact. No "not just X, but Y", no one-line closers that repeat the line before, no
+  "here's the thing" run-ups.
+- No sales words ("smart", "seamless", "powerful", "magic") and no inflated claims. Name what
+  the feature does: "שינוי מספר המנות מעדכן את הכמויות", not "התאמת כמויות חכמה".
+- Lists of three only when there are three things. Dashes and bold only where they carry
+  meaning.
+- Buttons are verbs ("שמירה", "פרסום"). Errors say what happened and what to do next.
