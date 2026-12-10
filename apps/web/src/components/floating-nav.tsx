@@ -17,8 +17,8 @@ import {
 type Item = { href: string; label: string; icon: typeof HomeIcon };
 
 /**
- * Phones and tablets: a floating, centered pill of the main destinations with a raised
- * "new recipe" button in the middle. The active destination sits in a soft indicator pill.
+ * Phones and tablets: a bottom bar of the main destinations, docked above the safe area, with
+ * the "new recipe" button in the middle. The active destination is drawn in the accent colour.
  * Hidden on desktop (the header holds every link there) and where a screen has its own bottom
  * bar (the editor).
  */
@@ -49,9 +49,9 @@ export function FloatingNav({ signedIn }: { signedIn: boolean }) {
         <Link
           href={item.href}
           aria-current={active ? "page" : undefined}
-          className="group flex min-w-14 flex-col items-center gap-0.5 px-1 py-1 whitespace-nowrap text-[0.7rem] font-semibold text-ink-muted aria-[current=page]:text-ink"
+          className="group flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 px-1 text-[0.7rem] font-medium whitespace-nowrap text-ink-muted transition-colors hover:text-ink aria-[current=page]:text-accent"
         >
-          <span className="flex h-8 w-14 items-center justify-center rounded-full transition-colors group-aria-[current=page]:bg-accent-soft group-aria-[current=page]:text-accent">
+          <span className="flex h-7 items-center justify-center">
             <item.icon size={22} />
           </span>
           {item.label}
@@ -63,9 +63,9 @@ export function FloatingNav({ signedIn }: { signedIn: boolean }) {
   return (
     <nav
       aria-label={t("main")}
-      className="fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex justify-center px-3 lg:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden"
     >
-      <ul className="flex items-center gap-1 rounded-full border border-line bg-surface/95 px-2 py-1.5 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.35)] backdrop-blur">
+      <ul className="mx-auto flex max-w-md items-center justify-around px-2 py-1">
         {start.map(cell)}
         {signedIn && (
           <li>
@@ -73,7 +73,7 @@ export function FloatingNav({ signedIn }: { signedIn: boolean }) {
               href="/new"
               aria-label={t("newRecipe")}
               aria-current={path === "/new" ? "page" : undefined}
-              className="mx-1 flex size-14 items-center justify-center rounded-[1.25rem] bg-accent text-accent-ink shadow-sm transition-[border-radius] duration-200 hover:rounded-[1.6rem] active:rounded-full"
+              className="mx-1 flex size-12 items-center justify-center rounded-card bg-accent text-accent-ink transition-colors hover:bg-accent/90"
             >
               <PlusIcon size={26} />
             </Link>

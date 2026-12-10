@@ -23,11 +23,11 @@ import {
 } from "@/components/icons";
 
 const navLink =
-  "inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-full px-3 font-semibold hover:bg-surface-2";
+  "inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-card px-3 font-medium text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink";
 const menuLink =
-  "flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-start font-semibold hover:bg-surface-2";
+  "flex min-h-11 w-full items-center gap-2 rounded-card px-3 text-start font-medium text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink";
 const primary =
-  "inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-full bg-accent px-4 font-semibold text-accent-ink hover:opacity-90";
+  "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-card bg-accent px-4 font-semibold text-accent-ink transition-colors hover:bg-accent/90";
 
 /**
  * Phones and tablets (< lg): logo, new-recipe and notification buttons, and a menu for everything else.
@@ -72,13 +72,16 @@ export async function SiteHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur print:hidden">
+    <header className="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur print:hidden">
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2 sm:px-4">
         <Link
           href="/"
-          className="me-auto shrink-0 text-xl font-bold tracking-tight text-accent lg:me-2"
+          className="me-auto shrink-0 font-display text-2xl font-black tracking-tight text-ink lg:me-4"
         >
           {t("meta.siteName")}
+          <span aria-hidden className="text-accent">
+            .
+          </span>
         </Link>
 
         {/* Tablet and desktop */}
