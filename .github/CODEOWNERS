@@ -1,10 +1,4 @@
-# Default owner
-*                         @YeudaBy
-
-# Security-sensitive areas always need owner review
-/apps/api/app/core/       @YeudaBy
-/apps/api/app/modules/auth/ @YeudaBy
-/apps/api/migrations/     @YeudaBy
-/infra/                   @YeudaBy
-/.github/                 @YeudaBy
-/docs/security.md         @YeudaBy
+# No automatic review requests. The project owner has handed day-to-day PR review and merging
+# to the maintainer agent (Dec 2026); production deploys and anything that costs money still go
+# to the owner first. To bring requests back, list owners here, for example:
+#   /apps/api/app/modules/auth/  @YeudaBy
