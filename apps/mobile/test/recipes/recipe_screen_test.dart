@@ -2,6 +2,7 @@ import 'package:crispai/app/app.dart';
 import 'package:crispai/app/router.dart';
 import 'package:crispai/features/auth/session.dart';
 import 'package:crispai/features/recipes/domain.dart';
+import 'package:crispai/features/recipes/step_media.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -114,5 +115,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(copied, endsWith('/r/r1'));
     expect(find.text('הקישור הועתק'), findsOneWidget);
+  });
+
+  testWidgets('a step shows its video as a poster with a labelled play button', (tester) async {
+    final json = sampleRecipe.toJson();
+    final steps = [
+      for (final step in json['steps']! as List) Map<String, Object?>.from(step as Map),
+    ];
+    steps[1]['media'] = const StepMedia(
+      imageUrl: 'https://cdn.example/s2.webp',
+      videoUrl: 'https://cdn.example/s2.mp4',
+      durationMs: 24000,
+      width: 720,
+      height: 1280,
+    ).toJson();
+    final repo = FakeRecipeRepository()..detail = RecipeDetail.fromJson({...json, 'steps': steps});
+    await _pump(tester, repo: repo);
+    await tester.tap(find.text('שלבים · 2'));
+    await tester.pumpAndSettle();
+
+    final play = find.bySemanticsLabel('הפעלת הסרטון של שלב 2');
+    await tester.ensureVisible(play);
+    expect(play, findsOneWidget);
+    expect(find.text('סרטון · 0:24'), findsOneWidget);
+    expect(find.byType(StepMediaView), findsOneWidget);
   });
 }

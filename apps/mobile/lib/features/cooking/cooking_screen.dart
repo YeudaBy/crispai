@@ -17,6 +17,7 @@ import '../../core/clock_timers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
+import '../recipes/step_media.dart';
 import 'cooking_progress.dart';
 import 'timers.dart';
 
@@ -341,6 +342,10 @@ class _StepPage extends StatelessWidget {
           if (step.section != null) Text(step.section!, style: theme.textTheme.titleSmall),
           const SizedBox(height: 16),
           Text(step.text, style: theme.textTheme.headlineSmall?.copyWith(height: 1.5)),
+          if (step.media != null) ...[
+            const SizedBox(height: 16),
+            StepMediaView(media: step.media!, stepLabel: t.stepNumber(step.number)),
+          ],
           const SizedBox(height: 24),
           Wrap(
             spacing: 12,
