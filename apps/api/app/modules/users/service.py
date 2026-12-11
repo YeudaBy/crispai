@@ -67,7 +67,28 @@ async def avatar_url(session: AsyncSession, settings: Settings, user: User) -> s
     return (await avatar_urls(session, settings, [user])).get(user.id)
 
 
+# Handles nobody can pick, so no one can pass as the service or its staff.
+RESERVED_HANDLES = frozenset(
+    {
+        "admin",
+        "administrator",
+        "crispai",
+        "help",
+        "mod",
+        "moderator",
+        "official",
+        "root",
+        "staff",
+        "support",
+        "system",
+        "team",
+    }
+)
+
+
 async def handle_taken(session: AsyncSession, handle: str) -> bool:
+    if handle in RESERVED_HANDLES:
+        return True
     return bool(await session.scalar(select(exists().where(User.handle == handle))))
 
 

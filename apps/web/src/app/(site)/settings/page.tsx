@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { ALL_ON, NotificationsForm } from "@/features/settings/notifications-form";
+import { ALL_ON } from "@/features/settings/notification-settings";
+import { NotificationsForm } from "@/features/settings/notifications-form";
 import { SettingsForm } from "@/features/settings/settings-form";
 import { saveNotificationSettings, signOutEverywhere } from "@/features/settings/actions";
 import { DeleteAccount } from "@/features/settings/delete-account";

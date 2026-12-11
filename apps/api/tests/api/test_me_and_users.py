@@ -53,6 +53,24 @@ async def test_handle_conflict(client: AsyncClient) -> None:
     assert response.json()["code"] == "handle_taken"
 
 
+async def test_reserved_handles_cannot_be_taken(client: AsyncClient) -> None:
+    body = await register(client)
+    response = await client.patch(
+        "/v1/me", json={"handle": "@Support"}, headers=bearer(body["access_token"])
+    )
+    assert response.status_code == 409
+    assert response.json()["code"] == "handle_taken"
+
+
+async def test_handle_format_is_validated(client: AsyncClient) -> None:
+    body = await register(client)
+    for bad in ("ab", "דנה_כהן", "dana-levi", "x" * 31):
+        response = await client.patch(
+            "/v1/me", json={"handle": bad}, headers=bearer(body["access_token"])
+        )
+        assert response.status_code == 422, bad
+
+
 async def test_profile_links_are_validated(client: AsyncClient) -> None:
     headers = bearer((await register(client))["access_token"])
     bad_scheme = await client.patch(

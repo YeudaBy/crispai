@@ -17,7 +17,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 ## 1. Accounts and profiles
 
 - Sign up with email and password (minimum 10 characters, checked against a list of breached passwords), Google, or Apple.
-- On sign-up, the user picks a handle. One is suggested from their name. Handles are unique and case-insensitive.
+- On sign-up, the user picks a handle. One is suggested from their name. Handles are unique and case-insensitive: 3–30 of a–z, 0–9 and _, and a few names (admin, support, crispai…) are reserved. The handle doubles as the username: people sign in with their email or their username, and can change the username in settings.
 - Until the email is verified, the user can create drafts but cannot publish or comment.
 - A profile shows the avatar, display name, handle, bio, links, counts (recipes, followers, following), and tabs: *Recipes*, *Cooked*, *Collections* (public ones only).
 - Settings: measurement system (metric/imperial: it decides how every recipe's units are shown), cooking-mode defaults, notification preferences, connected logins, active sessions (with "sign out everywhere"), export data, delete account.

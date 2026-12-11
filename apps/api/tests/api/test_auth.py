@@ -17,7 +17,7 @@ from tests.helpers import DEFAULT_PASSWORD, bearer, register, token_from_last_em
 async def _login(
     client: AsyncClient, email: str, password: str = DEFAULT_PASSWORD
 ) -> httpx.Response:
-    return await client.post("/v1/auth/login", json={"email": email, "password": password})
+    return await client.post("/v1/auth/login", json={"login": email, "password": password})
 
 
 # ── Registration ───────────────────────────────────────────────────────────
@@ -164,7 +164,44 @@ async def test_login_success_and_uniform_failures(client: AsyncClient) -> None:
     for response in (wrong_password, unknown_email):
         assert response.status_code == 401
         assert response.json()["code"] == "invalid_credentials"
-        assert response.json()["detail"] == "Email or password is incorrect."
+        assert response.json()["detail"] == "Email, username or password is incorrect."
+
+
+async def test_login_with_username(client: AsyncClient) -> None:
+    await register(client, handle="dana_cooks")
+    for login in ("dana_cooks", "@Dana_Cooks", "  dana_cooks "):
+        response = await _login(client, login)
+        assert response.status_code == 200, login
+
+    wrong_password = await _login(client, "dana_cooks", "wrong password!!")
+    unknown = await _login(client, "nobody_here")
+    not_a_handle = await _login(client, "דנה")
+    for response in (wrong_password, unknown, not_a_handle):
+        assert response.status_code == 401
+        assert response.json()["code"] == "invalid_credentials"
+
+
+async def test_login_after_changing_username(client: AsyncClient) -> None:
+    body = await register(client)
+    changed = await client.patch(
+        "/v1/me", json={"handle": "chef_dana"}, headers=bearer(body["access_token"])
+    )
+    assert changed.status_code == 200
+    assert (await _login(client, "chef_dana")).status_code == 200
+    assert (await _login(client, body["user"]["handle"])).status_code == 401
+
+
+async def test_login_still_accepts_the_email_field(client: AsyncClient) -> None:
+    await register(client)
+    response = await client.post(
+        "/v1/auth/login", json={"email": "dana@example.com", "password": DEFAULT_PASSWORD}
+    )
+    assert response.status_code == 200
+
+
+async def test_login_needs_an_identifier(client: AsyncClient) -> None:
+    response = await client.post("/v1/auth/login", json={"password": DEFAULT_PASSWORD})
+    assert response.status_code == 422
 
 
 async def test_suspended_user_cannot_sign_in_or_use_tokens(

@@ -15,6 +15,8 @@ import 'package:crispai_api/src/date_serializer.dart';
 import 'package:crispai_api/src/model/date.dart';
 
 import 'package:crispai_api/src/model/accepted.dart';
+import 'package:crispai_api/src/model/admin_report.dart';
+import 'package:crispai_api/src/model/admin_report_page.dart';
 import 'package:crispai_api/src/model/amount.dart';
 import 'package:crispai_api/src/model/auth_provider.dart';
 import 'package:crispai_api/src/model/auth_result.dart';
@@ -39,6 +41,7 @@ import 'package:crispai_api/src/model/detected_timer.dart';
 import 'package:crispai_api/src/model/dietary_flag_out.dart';
 import 'package:crispai_api/src/model/difficulty.dart';
 import 'package:crispai_api/src/model/dimension.dart';
+import 'package:crispai_api/src/model/dismiss_report_in.dart';
 import 'package:crispai_api/src/model/equipment.dart';
 import 'package:crispai_api/src/model/equipment_in.dart';
 import 'package:crispai_api/src/model/field_error.dart';
@@ -63,8 +66,11 @@ import 'package:crispai_api/src/model/measurement_system.dart';
 import 'package:crispai_api/src/model/media_out.dart';
 import 'package:crispai_api/src/model/media_ref.dart';
 import 'package:crispai_api/src/model/media_status.dart';
+import 'package:crispai_api/src/model/mfa_code.dart';
+import 'package:crispai_api/src/model/mfa_status.dart';
 import 'package:crispai_api/src/model/min.dart';
 import 'package:crispai_api/src/model/model_source.dart';
+import 'package:crispai_api/src/model/moderation_state.dart';
 import 'package:crispai_api/src/model/notification_out.dart';
 import 'package:crispai_api/src/model/notification_settings.dart';
 import 'package:crispai_api/src/model/notification_type.dart';
@@ -98,9 +104,15 @@ import 'package:crispai_api/src/model/register_request.dart';
 import 'package:crispai_api/src/model/relationship.dart';
 import 'package:crispai_api/src/model/report_in.dart';
 import 'package:crispai_api/src/model/report_out.dart';
+import 'package:crispai_api/src/model/report_queue.dart';
 import 'package:crispai_api/src/model/report_reason.dart';
+import 'package:crispai_api/src/model/report_status.dart';
 import 'package:crispai_api/src/model/report_target.dart';
+import 'package:crispai_api/src/model/reported_content.dart';
 import 'package:crispai_api/src/model/reset_password_request.dart';
+import 'package:crispai_api/src/model/resolve_action.dart';
+import 'package:crispai_api/src/model/resolve_report_in.dart';
+import 'package:crispai_api/src/model/restore_in.dart';
 import 'package:crispai_api/src/model/revision.dart';
 import 'package:crispai_api/src/model/revision_detail.dart';
 import 'package:crispai_api/src/model/role.dart';
@@ -130,6 +142,7 @@ import 'package:crispai_api/src/model/timer_in.dart';
 import 'package:crispai_api/src/model/timer_state.dart';
 import 'package:crispai_api/src/model/times.dart';
 import 'package:crispai_api/src/model/times_in.dart';
+import 'package:crispai_api/src/model/totp_setup.dart';
 import 'package:crispai_api/src/model/unit_out.dart';
 import 'package:crispai_api/src/model/unit_ref.dart';
 import 'package:crispai_api/src/model/unit_system.dart';
@@ -148,6 +161,8 @@ part 'serializers.g.dart';
 
 @SerializersFor([
   Accepted,
+  AdminReport,
+  AdminReportPage,
   Amount,
   AuthProvider,
   AuthResult,
@@ -172,6 +187,7 @@ part 'serializers.g.dart';
   DietaryFlagOut,
   Difficulty,
   Dimension,
+  DismissReportIn,
   Equipment,
   EquipmentIn,
   FieldError,
@@ -196,8 +212,11 @@ part 'serializers.g.dart';
   MediaOut,
   MediaRef,
   MediaStatus,
+  MfaCode,
+  MfaStatus,
   Min,
   ModelSource,
+  ModerationState,
   NotificationOut,
   NotificationSettings,
   NotificationType,
@@ -231,9 +250,15 @@ part 'serializers.g.dart';
   Relationship,
   ReportIn,
   ReportOut,
+  ReportQueue,
   ReportReason,
+  ReportStatus,
   ReportTarget,
+  ReportedContent,
   ResetPasswordRequest,
+  ResolveAction,
+  ResolveReportIn,
+  RestoreIn,
   Revision,
   RevisionDetail,
   Role,
@@ -263,6 +288,7 @@ part 'serializers.g.dart';
   TimerState,
   Times,
   TimesIn,
+  TotpSetup,
   UnitOut,
   UnitRef,
   UnitSystem,

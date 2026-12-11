@@ -3,13 +3,16 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../app/controls.dart';
 import '../../app/app_icon.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'draft.dart';
 import 'draft_actions.dart';
 import 'draft_store.dart';
 import 'recipe_remote.dart';
+import '../../app/toasts.dart';
 
 final draftProvider = StreamProvider.autoDispose.family<Draft?, String>(
   (ref, localId) => ref.watch(draftStoreProvider).watch(localId),
@@ -123,28 +126,24 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   Future<void> _publish() async {
     final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
+    final toaster = AppToaster.of(context);
     await _flush();
     await _actions.publish(widget.localId);
     final draft = await ref.read(draftStoreProvider).get(widget.localId);
     if (draft != null && draft.publishRequested && draft.state == SyncState.pending) {
-      messenger.showSnackBar(SnackBar(content: Text(t.publishQueued)));
+      toaster.message(t.publishQueued);
     }
   }
 
   Future<void> _delete() async {
     final t = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(t.deleteDraftConfirm),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.delete)),
-        ],
-      ),
+    final confirmed = await confirmAction(
+      context,
+      message: t.deleteDraftConfirm,
+      confirm: t.delete,
+      destructive: true,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     _debounce?.cancel();
     _leaving = true;
     await _actions.delete(widget.localId);
@@ -158,8 +157,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       if (form != null && mounted) setState(() => _fill(form));
     } on SyncFailure {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+        AppToaster.of(context).error(AppLocalizations.of(context).errorGeneric);
       }
     }
   }
@@ -218,7 +216,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
           ),
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 8),
-            child: FilledButton(
+            child: ShadButton(
               onPressed: draft == null || conflict ? null : _publish,
               child: Text(t.publish),
             ),
@@ -239,14 +237,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                     const SizedBox(height: 16),
                     Text(t.editorLanguage, style: Theme.of(context).textTheme.labelLarge),
                     const SizedBox(height: 8),
-                    SegmentedButton<String>(
-                      segments: [
-                        ButtonSegment(value: 'he', label: Text(t.languageHe)),
-                        ButtonSegment(value: 'en', label: Text(t.languageEn)),
-                      ],
-                      selected: {_language},
-                      onSelectionChanged: (value) {
-                        setState(() => _language = value.first);
+                    AppSegmented<String>(
+                      value: _language,
+                      options: [('he', t.languageHe, null), ('en', t.languageEn, null)],
+                      onChanged: (value) {
+                        setState(() => _language = value);
                         _changed();
                       },
                     ),
@@ -320,11 +315,11 @@ class _SyncStatus extends ConsumerWidget {
                 Wrap(
                   spacing: 8,
                   children: [
-                    FilledButton(
+                    ShadButton(
                       onPressed: () => ref.read(draftActionsProvider).keepMine(draft.localId),
                       child: Text(t.keepMine),
                     ),
-                    OutlinedButton(onPressed: onLoadTheirs, child: Text(t.loadTheirs)),
+                    ShadButton.outline(onPressed: onLoadTheirs, child: Text(t.loadTheirs)),
                   ],
                 ),
               ],

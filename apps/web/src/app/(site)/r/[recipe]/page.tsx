@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 
 import { getRecipe } from "@/features/recipe/data";
 import { DietBadges } from "@/features/recipe/diet-badges";
-import { recipeJsonLd, serializeJsonLd } from "@/features/recipe/jsonld";
+import { recipeBreadcrumbJsonLd, recipeJsonLd, serializeJsonLd } from "@/features/recipe/jsonld";
 import { MetaRow } from "@/features/recipe/meta-row";
 import { parseRecipeParam, recipePath } from "@/features/recipe/params";
 import { RecipeBody } from "@/features/recipe/recipe-body";
@@ -17,7 +17,14 @@ import Link from "next/link";
 import { getViewer } from "@/lib/session/server";
 
 import { textDirection } from "@/lib/direction";
-import { SITE_URL } from "@/lib/env";
+import {
+  absoluteUrl,
+  baseOpenGraph,
+  DEFAULT_OG_IMAGE,
+  isIndexableRecipe,
+  robotsFor,
+  snippet,
+} from "@/lib/seo";
 import { ForkIcon } from "@/components/icons";
 
 type Props = { params: Promise<{ recipe: string }> };
@@ -33,15 +40,40 @@ async function load(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { recipe } = await load(params);
+  const path = recipePath(recipe);
+  const description = recipe.description
+    ? snippet(recipe.description)
+    : snippet(recipe.ingredient_sections.flatMap((s) => s.items.map((i) => i.name)).join(", "));
+  const cover = recipe.cover?.url
+    ? {
+        url: recipe.cover.url,
+        ...(recipe.cover.width ? { width: recipe.cover.width } : {}),
+        ...(recipe.cover.height ? { height: recipe.cover.height } : {}),
+        alt: recipe.cover.alt ?? recipe.title,
+      }
+    : DEFAULT_OG_IMAGE;
   return {
     title: recipe.title,
-    ...(recipe.description ? { description: recipe.description } : {}),
-    alternates: { canonical: recipePath(recipe) },
+    ...(description ? { description } : {}),
+    alternates: { canonical: path },
+    robots: robotsFor(isIndexableRecipe(recipe)),
     openGraph: {
+      ...baseOpenGraph(),
       type: "article",
+      url: path,
       title: recipe.title,
-      ...(recipe.description ? { description: recipe.description } : {}),
-      ...(recipe.cover?.url ? { images: [{ url: recipe.cover.url }] } : {}),
+      ...(description ? { description } : {}),
+      images: [cover],
+      ...(recipe.published_at ? { publishedTime: recipe.published_at } : {}),
+      ...(recipe.updated_at ? { modifiedTime: recipe.updated_at } : {}),
+      authors: [absoluteUrl(`/@${recipe.author.handle}`)],
+      ...(recipe.tags.length ? { tags: recipe.tags } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: recipe.title,
+      ...(description ? { description } : {}),
+      images: [cover.url],
     },
   };
 }
@@ -49,14 +81,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function RecipePage({ params }: Props) {
   const { recipe, slug } = await load(params);
   if (slug !== recipe.slug) permanentRedirect(recipePath(recipe));
-  const [t, ts, viewer] = await Promise.all([
+  const [t, ts, tm, viewer] = await Promise.all([
     getTranslations("recipe"),
     getTranslations("social"),
+    getTranslations("meta"),
     getViewer(),
   ]);
   const signedIn = viewer !== null;
   const isPublished = recipe.status === "published";
-  const url = `${SITE_URL}${recipePath(recipe)}`;
+  const url = absoluteUrl(recipePath(recipe));
 
   // The page UI is Hebrew; the recipe itself keeps its own language and direction.
   return (
@@ -64,7 +97,12 @@ export default async function RecipePage({ params }: Props) {
       <script
         type="application/ld+json"
         // Serialized safely: serializeJsonLd escapes "<" so the data cannot close the tag.
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(recipeJsonLd(recipe, url)) }}
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd([
+            recipeJsonLd(recipe, url),
+            recipeBreadcrumbJsonLd(recipe, tm("siteName")),
+          ]),
+        }}
       />
       <header className="flex flex-col gap-4">
         <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-5xl">

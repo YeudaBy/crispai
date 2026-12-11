@@ -1,8 +1,9 @@
 # Design system v2: "cookbook"
 
 Launch track L1 in [PLAN.md](../PLAN.md). The look of a well-made printed cookbook, not an app
-template: paper, ink and one warm accent, an editorial serif for display, generous white space,
-and hairline rules instead of cards, borders and shadows.
+template: near-white or near-black pages, ink and one warm accent, generous white space, and
+hairline rules instead of heavy cards and shadows. Controls come from shadcn/ui (web) and
+shadcn_ui (Flutter), themed with the tokens below.
 
 The visual reference is the design canvas (home, recipe, cooking mode and foundations boards):
 <https://claude.ai/artifact/VoJQMwaMtNDWZCWohDVAd2>. The code is the source of truth:
@@ -14,19 +15,25 @@ Components use semantic tokens only (`bg-bg`, `text-ink-muted`, `border-line`…
 
 | Token         | Light             | Dark            | Use                                  |
 | ------------- | ----------------- | --------------- | ------------------------------------ |
-| `bg`          | `#F6F1E7` paper   | `#15130F` night | page                                 |
-| `surface`     | `#FFFDF8`         | `#1E1B16`       | fields, sheets, menus                |
-| `surface-2`   | `#EFE7D8`         | `#27231C`       | wells, image placeholders            |
-| `ink`         | `#1F1B16`         | `#F2EBDD`       | text                                 |
-| `ink-soft`    | `#4A4238`         | `#D8CFBD`       | long body text                       |
-| `ink-muted`   | `#6A6157`         | `#B3A893`       | meta, captions                       |
-| `line`        | `#E2D8C6`         | `#3A342B`       | hairline rules (decorative)          |
-| `line-strong` | `#8C8070`         | `#766C5B`       | field and control borders (≥ 3:1)    |
+| `bg`          | `#FBFBFA`         | `#0A0A0A`       | page                                 |
+| `surface`     | `#FFFFFF`         | `#141414`       | fields, sheets, menus                |
+| `surface-2`   | `#F2F1EF`         | `#1F1F1F`       | wells, image placeholders, hover     |
+| `ink`         | `#171615`         | `#F4F4F3`       | text                                 |
+| `ink-soft`    | `#3F3C39`         | `#D6D4D1`       | long body text                       |
+| `ink-muted`   | `#68645F`         | `#A8A49F`       | meta, captions                       |
+| `line`        | `#E6E4E1`         | `#2B2B2A`       | hairline rules (decorative)          |
+| `line-strong` | `#8A8580`         | `#77736E`       | field and control borders (≥ 3:1)    |
 | `accent`      | `#B5381F` paprika | `#E8704F` ember | links, primary buttons, step numbers |
 | `fresh`       | `#4E5B31` olive   | `#A9B97A`       | success, "cooked", diet tags         |
 | `danger`      | `#A11B2B`         | `#FF8A80`       | destructive actions, errors          |
 
-Contrast promises are enforced by `apps/web/src/app/tokens.test.ts`. Cooking mode keeps its
+People pick light, dark or the device's setting with a small segmented picker: in the header's
+menu on phones and tablets, in the footer on desktop. It is a `theme` cookie kept for a year, so
+the server renders the right one with no flash; it is per browser, not synced to the account. The
+Android app has the same three choices in Settings (gear icon on the profile), kept on the
+device; its palette lives in `apps/mobile/lib/app/palette.dart`. shadcn's token names (`primary`, `muted-foreground`, `border`, `input`,
+`ring`…) are mapped onto these in `globals.css`. Contrast promises are enforced by
+`apps/web/src/app/tokens.test.ts`. Cooking mode keeps its
 three themes (light, dark, high contrast), all AAA for step text.
 
 ## Type
@@ -44,15 +51,33 @@ three themes (light, dark, high contrast), all AAA for step text.
 ## Shape and depth
 
 - Radius: `rounded-tile` (6 px) for photos, `rounded-card` (10 px) for fields, buttons and
-  panels. `rounded-full` only for chips, timers and avatars.
+  panels. `rounded-full` only for chips, timers, avatars and the floating
+  nav.
 - Buttons and fields are 44 px tall (48 dp on Android), with medium weight text.
-- No browser-default form controls. Text fields, text areas and selects use the `field` utility
-  (hairline `line-strong` border, `surface` fill, focus ring, red when `aria-invalid`; selects get
-  a chevron at the line's end). Checkboxes and radios are drawn in the base layer and fill with
-  the accent when chosen; the file picker's button matches the secondary buttons. All of it lives
-  in `apps/web/src/app/globals.css`, with no extra library.
+- No browser-default controls. Buttons, fields, selects, checkboxes, radios, switches, menus,
+  dialogs and toasts come from shadcn/ui in `apps/web/src/components/ui` (Radix underneath),
+  and from shadcn_ui in the Flutter app.
+- Form-level errors and confirmations show as a toast (Sonner) that can be swiped away; a
+  field's own error stays under the field.
 - No shadows, except a single soft one on floating layers (menus, the floating nav, sheets).
 - Separate content with space and 1 px `line` rules, not boxes.
+- Phones and tablets get the same floating nav on the web and in the Android app: a centered
+  pill above the safe area. Inactive destinations show only their outline icon; the active one
+  fills its icon and grows an `accent-soft` pill with its label.
+- On phones and tablets the header's menu is a Sheet that slides in from the inline end and
+  closes when a link is followed.
+- The site footer is compact: one centered row of small muted links (one line with the
+  copyright from `sm`), underlined only on hover or focus. Short pages push it to the bottom of
+  the screen, and it leaves just enough room for the floating nav.
+- Multi-select filters and tags are toggle chips (`ChipSelect`): pills with `aria-pressed`, a
+  check and the `accent-soft` fill when picked. No checkboxes inside chips.
+- Search picks a category from a sideways-scrolling row of monochrome icon tiles (a radio
+  group, like a food-ordering app's category row) and difficulty from a four-stop slider.
+- Password fields show or hide with an eye icon button inside the field, at the inline end.
+- Destructive or irreversible actions confirm in an AlertDialog (`useConfirm()`), never
+  `window.confirm`.
+- Fields with `dir="auto"` follow the page (RTL) while the placeholder shows, then the text's
+  own direction once someone types.
 
 ## Logo
 

@@ -4,6 +4,7 @@ README.md
 analysis_options.yaml
 lib/crispai_api.dart
 lib/src/api.dart
+lib/src/api/admin_api.dart
 lib/src/api/auth_api.dart
 lib/src/api/collections_api.dart
 lib/src/api/cooking_api.dart
@@ -27,6 +28,8 @@ lib/src/auth/bearer_auth.dart
 lib/src/auth/oauth.dart
 lib/src/date_serializer.dart
 lib/src/model/accepted.dart
+lib/src/model/admin_report.dart
+lib/src/model/admin_report_page.dart
 lib/src/model/amount.dart
 lib/src/model/auth_provider.dart
 lib/src/model/auth_result.dart
@@ -52,6 +55,7 @@ lib/src/model/detected_timer.dart
 lib/src/model/dietary_flag_out.dart
 lib/src/model/difficulty.dart
 lib/src/model/dimension.dart
+lib/src/model/dismiss_report_in.dart
 lib/src/model/equipment.dart
 lib/src/model/equipment_in.dart
 lib/src/model/field_error.dart
@@ -76,8 +80,11 @@ lib/src/model/measurement_system.dart
 lib/src/model/media_out.dart
 lib/src/model/media_ref.dart
 lib/src/model/media_status.dart
+lib/src/model/mfa_code.dart
+lib/src/model/mfa_status.dart
 lib/src/model/min.dart
 lib/src/model/model_source.dart
+lib/src/model/moderation_state.dart
 lib/src/model/notification_out.dart
 lib/src/model/notification_settings.dart
 lib/src/model/notification_type.dart
@@ -111,9 +118,15 @@ lib/src/model/register_request.dart
 lib/src/model/relationship.dart
 lib/src/model/report_in.dart
 lib/src/model/report_out.dart
+lib/src/model/report_queue.dart
 lib/src/model/report_reason.dart
+lib/src/model/report_status.dart
 lib/src/model/report_target.dart
+lib/src/model/reported_content.dart
 lib/src/model/reset_password_request.dart
+lib/src/model/resolve_action.dart
+lib/src/model/resolve_report_in.dart
+lib/src/model/restore_in.dart
 lib/src/model/revision.dart
 lib/src/model/revision_detail.dart
 lib/src/model/role.dart
@@ -143,6 +156,7 @@ lib/src/model/timer_in.dart
 lib/src/model/timer_state.dart
 lib/src/model/times.dart
 lib/src/model/times_in.dart
+lib/src/model/totp_setup.dart
 lib/src/model/unit_out.dart
 lib/src/model/unit_ref.dart
 lib/src/model/unit_system.dart

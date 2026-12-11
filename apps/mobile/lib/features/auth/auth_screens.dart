@@ -1,13 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/api.dart';
 import '../../core/web_links.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'google_auth.dart';
 import 'session.dart';
+import '../../app/app_icon.dart';
+import '../../app/controls.dart';
+import '../../app/toasts.dart';
 
 class SignInScreen extends StatelessWidget {
   const SignInScreen({super.key});
@@ -37,8 +40,8 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
   final _password = TextEditingController();
   final _name = TextEditingController();
   bool _busy = false;
+  bool _showPassword = false;
   bool _googleBusy = false;
-  String? _error;
 
   @override
   void dispose() {
@@ -51,10 +54,8 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     final t = AppLocalizations.of(context);
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
+    final toaster = AppToaster.of(context);
+    setState(() => _busy = true);
     final session = ref.read(sessionProvider.notifier);
     try {
       if (widget.register) {
@@ -64,12 +65,10 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
       }
       if (mounted) context.go('/');
     } catch (error) {
-      setState(() {
-        _error = switch (problemCode(error)) {
-          'invalid_credentials' => t.invalidCredentials,
-          'email_taken' => t.emailTaken,
-          _ => t.errorGeneric,
-        };
+      toaster.error(switch (problemCode(error)) {
+        'invalid_credentials' => t.invalidCredentials,
+        'email_taken' => t.emailTaken,
+        _ => t.errorGeneric,
       });
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -78,25 +77,20 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
 
   Future<void> _continueWithGoogle() async {
     final t = AppLocalizations.of(context);
-    setState(() {
-      _googleBusy = true;
-      _error = null;
-    });
+    final toaster = AppToaster.of(context);
+    setState(() => _googleBusy = true);
     try {
       final signedIn = await ref.read(sessionProvider.notifier).signInWithGoogle();
       if (signedIn && mounted) context.go('/');
     } on GoogleAuthUnavailable {
-      if (mounted) setState(() => _error = t.googleUnavailable);
+      toaster.error(t.googleUnavailable);
     } on GoogleSignInIncomplete {
-      if (mounted) setState(() => _error = t.googleSignInIncomplete);
+      toaster.error(t.googleSignInIncomplete);
     } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = switch (problemCode(error)) {
-          'oauth_invalid' => t.googleSignInFailed,
-          'oauth_email_required' => t.googleEmailRequired,
-          _ => t.errorGeneric,
-        };
+      toaster.error(switch (problemCode(error)) {
+        'oauth_invalid' => t.googleSignInFailed,
+        'oauth_email_required' => t.googleEmailRequired,
+        _ => t.errorGeneric,
       });
     } finally {
       if (mounted) setState(() => _googleBusy = false);
@@ -147,10 +141,16 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
                     ],
                     TextFormField(
                       controller: _email,
-                      decoration: InputDecoration(labelText: t.email),
+                      // Signing in takes the username too; signing up needs the email.
+                      decoration: InputDecoration(
+                        labelText: widget.register ? t.email : t.emailOrUsername,
+                      ),
                       keyboardType: TextInputType.emailAddress,
                       textDirection: TextDirection.ltr,
-                      autofillHints: const [AutofillHints.email],
+                      autocorrect: false,
+                      autofillHints: widget.register
+                          ? const [AutofillHints.email]
+                          : const [AutofillHints.username, AutofillHints.email],
                       validator: required,
                     ),
                     const SizedBox(height: 12),
@@ -159,8 +159,17 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
                       decoration: InputDecoration(
                         labelText: t.password,
                         helperText: widget.register ? t.passwordHint : null,
+                        suffixIcon: IconButton(
+                          tooltip: _showPassword ? t.hidePassword : t.showPassword,
+                          onPressed: () => setState(() => _showPassword = !_showPassword),
+                          icon: AppIcon(
+                            _showPassword ? TablerIcon.eyeOff : TablerIcon.eye,
+                            size: 20,
+                            semanticLabel: _showPassword ? t.hidePassword : t.showPassword,
+                          ),
+                        ),
                       ),
-                      obscureText: true,
+                      obscureText: !_showPassword,
                       textDirection: TextDirection.ltr,
                       autofillHints: [
                         widget.register ? AutofillHints.newPassword : AutofillHints.password,
@@ -169,31 +178,18 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
                           (v == null || v.length < (widget.register ? 10 : 1)) ? '' : null,
                       onFieldSubmitted: (_) => _submit(),
                     ),
-                    if (_error != null) ...[
-                      const SizedBox(height: 12),
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          _error!,
-                          style: TextStyle(color: Theme.of(context).colorScheme.error),
-                        ),
-                      ),
-                    ],
                     const SizedBox(height: 24),
-                    FilledButton(
+                    ShadButton(
+                      width: double.infinity,
                       onPressed: busy ? null : _submit,
-                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                      child: _busy
-                          ? const SizedBox.square(
-                              dimension: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(widget.register ? t.signUp : t.signIn),
+                      leading: _busy ? const ButtonSpinner() : null,
+                      child: Text(widget.register ? t.signUp : t.signIn),
                     ),
-                    TextButton(
-                      onPressed: () =>
+                    const SizedBox(height: 4),
+                    AppLink(
+                      onTap: () =>
                           context.pushReplacement(widget.register ? '/login' : '/register'),
-                      child: Text(widget.register ? t.haveAccount : t.noAccount),
+                      label: widget.register ? t.haveAccount : t.noAccount,
                     ),
                     // Google sign-in on the login screen can create an account too.
                     const SizedBox(height: 16),
@@ -219,30 +215,19 @@ class _GoogleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return OutlinedButton(
+    return ShadButton.outline(
+      width: double.infinity,
       onPressed: onPressed,
-      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-      child: busy
-          ? SizedBox.square(
-              dimension: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                semanticsLabel: t.continueWithGoogle,
-              ),
-            )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SvgPicture.asset(
-                  'assets/brand/google-g.svg',
-                  width: 20,
-                  height: 20,
-                  excludeFromSemantics: true,
-                ),
-                const SizedBox(width: 12),
-                Text(t.continueWithGoogle),
-              ],
+      gap: 12,
+      leading: busy
+          ? const ButtonSpinner()
+          : SvgPicture.asset(
+              'assets/brand/google-g.svg',
+              width: 20,
+              height: 20,
+              excludeFromSemantics: true,
             ),
+      child: Text(t.continueWithGoogle),
     );
   }
 }
@@ -256,9 +241,9 @@ class _LegalNote extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
     Future<void> open(String path) async {
-      final messenger = ScaffoldMessenger.of(context);
+      final toaster = AppToaster.of(context);
       if (!await ref.read(webLinksProvider).open(path)) {
-        messenger.showSnackBar(SnackBar(content: Text(t.linkOpenFailed)));
+        toaster.error(t.linkOpenFailed);
       }
     }
 
@@ -272,8 +257,8 @@ class _LegalNote extends ConsumerWidget {
         Wrap(
           alignment: WrapAlignment.center,
           children: [
-            TextButton(onPressed: () => open('/terms'), child: Text(t.termsOfUse)),
-            TextButton(onPressed: () => open('/privacy'), child: Text(t.privacyPolicy)),
+            AppLink(onTap: () => open('/terms'), label: t.termsOfUse),
+            AppLink(onTap: () => open('/privacy'), label: t.privacyPolicy),
           ],
         ),
       ],

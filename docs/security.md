@@ -8,6 +8,9 @@ Target: **OWASP ASVS 4.0 Level 2**. Changes to anything in this document need re
 - **Refresh tokens:** 256-bit random opaque values. Only their SHA-256 hash is stored. They are **rotated on every use**. If a token that was already used is presented again, the whole family is revoked (reuse detection). Lifetime is 30 days sliding, or 12 h for admin.
 - **OAuth:** Google and Apple ID tokens are verified server-side against the provider's JWKS, checking `aud`, `iss`, expiry and `nonce`. Accounts are linked by verified email only.
 - **MFA:** TOTP is required for all staff roles and optional for members (later). Admin routes require `amr` to contain `mfa`.
+  - Enrolling (`/v1/auth/mfa/totp/setup` then `/confirm`) is open to staff roles only. The 160-bit secret is stored AES-256-GCM encrypted with `MFA_ENCRYPTION_KEY` (bound to the user id), and shown once.
+  - Passing the second step (`/v1/auth/mfa/verify`, or `confirm`) ends the current session and starts a new one whose refresh tokens carry `amr = [pwd, mfa]` and last `ADMIN_REFRESH_TTL_HOURS` (12 h). Codes allow ±1 step of drift, and each code (and any older one) works once. Both endpoints are rate limited per IP and per account.
+  - Lost phone: an operator runs `python -m app.cli reset-mfa --email …` on the server, which also signs the account out everywhere. Staff roles are granted the same way (`set-role`). Both write to the audit log as `operator`.
 - **Account enumeration:** login and password reset return the same response whether or not the account exists, and login always runs one Argon2 verification so timing matches. Registration necessarily reveals that an email is taken (`409 email_taken`). This is mitigated by per-IP rate limits.
 - **Email tokens** are single-use, hashed, and expire after 1 h (reset) or 24 h (verify).
 

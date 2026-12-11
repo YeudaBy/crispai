@@ -32,6 +32,12 @@ class Viewer {
   );
 }
 
+/// Usernames are typed with or without the @ and in any case; the API keeps them lower case.
+String normalizeHandle(String value) => value.trim().replaceFirst(RegExp('^@+'), '').toLowerCase();
+
+/// The API's rule for usernames: 3–30 of a–z, 0–9 and _.
+bool isValidHandle(String handle) => RegExp(r'^[a-z0-9_]{3,30}$').hasMatch(handle);
+
 api.ClientKind get _clientKind =>
     defaultTargetPlatform == TargetPlatform.iOS ? api.ClientKind.ios : api.ClientKind.android;
 
@@ -61,20 +67,32 @@ class SessionController extends AsyncNotifier<Viewer?> {
     state = AsyncData(Viewer.fromMe(result.user));
   }
 
-  /// Throws on failure; read the reason with `problemCode(error)`.
-  Future<void> signIn(String email, String password) async {
+  /// [login] is an email address or a username. Throws on failure; read the reason with
+  /// `problemCode(error)`.
+  Future<void> signIn(String login, String password) async {
     final response = await ref
         .read(apiProvider)
         .getAuthApi()
         .authLogin(
           loginRequest: api.LoginRequest(
             (b) => b
-              ..email = email.trim()
+              ..login = login.trim()
               ..password = password
               ..client = _clientKind,
           ),
         );
     await _remember(response.data);
+  }
+
+  /// Changes the username (handle). Throws on failure: `problemCode` is `handle_taken`, or
+  /// `validation_error` for one the API rejects.
+  Future<void> changeHandle(String handle) async {
+    final response = await ref
+        .read(apiProvider)
+        .getMeApi()
+        .meUpdate(meUpdate: api.MeUpdate((b) => b.handle = normalizeHandle(handle)));
+    final me = response.data;
+    if (me != null) state = AsyncData(Viewer.fromMe(me));
   }
 
   Future<void> signUp(String email, String password, String displayName) async {

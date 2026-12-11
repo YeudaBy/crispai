@@ -10,6 +10,7 @@ import 'package:crispai_api/crispai_api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fakes.dart';
@@ -174,7 +175,7 @@ void main() {
   testWidgets('the Google button is a large enough target', (tester) async {
     await _pumpLogin(tester, google: FakeGoogleAuth(token: _token));
     final button = tester.getSize(
-      find.ancestor(of: find.text('המשך עם Google'), matching: find.byType(OutlinedButton)),
+      find.ancestor(of: find.text('המשך עם Google'), matching: find.byType(ShadButton)),
     );
     expect(button.height, greaterThanOrEqualTo(48));
   });

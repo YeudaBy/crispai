@@ -93,11 +93,15 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > android/key.properties
 
-      # versionName comes from pubspec.yaml; versionCode is the run number + 10, which only goes up
-      # (1-10 are reserved for bundles built by hand, such as the first upload).
+      # versionCode is the run number + 10, which only goes up (1-10 are reserved for bundles built
+      # by hand, such as the first upload). versionName follows it: major.minor from pubspec.yaml,
+      # then the versionCode, so build 52 is 0.1.52.
       - name: Build app bundle
         run: |
-          args=(--release --build-number="$((GITHUB_RUN_NUMBER + 10))")
+          code=$((GITHUB_RUN_NUMBER + 10))
+          base=$(sed -n 's/^version: *\([0-9]*\.[0-9]*\).*/\1/p' pubspec.yaml)
+          echo "Version $base.$code ($code)"
+          args=(--release --build-number="$code" --build-name="$base.$code")
           [ -n "$API_BASE_URL" ] && args+=(--dart-define=API_BASE_URL="$API_BASE_URL")
           [ -n "$WEB_BASE_URL" ] && args+=(--dart-define=WEB_BASE_URL="$WEB_BASE_URL")
           flutter build appbundle "${args[@]}"

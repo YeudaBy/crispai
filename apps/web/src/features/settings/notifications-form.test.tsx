@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { FormState } from "@/features/auth/form-state";
 import { renderWithProviders } from "@/test/render";
 
-import { ALL_ON, NotificationsForm, settingsFromForm } from "./notifications-form";
+import { ALL_ON, settingsFromForm } from "./notification-settings";
+import { NotificationsForm } from "./notifications-form";
 
 describe("NotificationsForm", () => {
   it("shows every type on unless turned off", () => {

@@ -8,7 +8,9 @@ part of 'login_request.dart';
 
 class _$LoginRequest extends LoginRequest {
   @override
-  final String email;
+  final String? login;
+  @override
+  final String? email;
   @override
   final String password;
   @override
@@ -17,7 +19,8 @@ class _$LoginRequest extends LoginRequest {
   factory _$LoginRequest([void Function(LoginRequestBuilder)? updates]) =>
       (LoginRequestBuilder()..update(updates))._build();
 
-  _$LoginRequest._({required this.email, required this.password, this.client})
+  _$LoginRequest._(
+      {this.login, this.email, required this.password, this.client})
       : super._();
   @override
   LoginRequest rebuild(void Function(LoginRequestBuilder) updates) =>
@@ -30,6 +33,7 @@ class _$LoginRequest extends LoginRequest {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is LoginRequest &&
+        login == other.login &&
         email == other.email &&
         password == other.password &&
         client == other.client;
@@ -38,6 +42,7 @@ class _$LoginRequest extends LoginRequest {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, login.hashCode);
     _$hash = $jc(_$hash, email.hashCode);
     _$hash = $jc(_$hash, password.hashCode);
     _$hash = $jc(_$hash, client.hashCode);
@@ -48,6 +53,7 @@ class _$LoginRequest extends LoginRequest {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'LoginRequest')
+          ..add('login', login)
           ..add('email', email)
           ..add('password', password)
           ..add('client', client))
@@ -58,6 +64,10 @@ class _$LoginRequest extends LoginRequest {
 class LoginRequestBuilder
     implements Builder<LoginRequest, LoginRequestBuilder> {
   _$LoginRequest? _$v;
+
+  String? _login;
+  String? get login => _$this._login;
+  set login(String? login) => _$this._login = login;
 
   String? _email;
   String? get email => _$this._email;
@@ -78,6 +88,7 @@ class LoginRequestBuilder
   LoginRequestBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _login = $v.login;
       _email = $v.email;
       _password = $v.password;
       _client = $v.client;
@@ -102,8 +113,8 @@ class LoginRequestBuilder
   _$LoginRequest _build() {
     final _$result = _$v ??
         _$LoginRequest._(
-          email: BuiltValueNullFieldError.checkNotNull(
-              email, r'LoginRequest', 'email'),
+          login: login,
+          email: email,
           password: BuiltValueNullFieldError.checkNotNull(
               password, r'LoginRequest', 'password'),
           client: client,

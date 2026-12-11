@@ -73,7 +73,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Sign in with email and password */
+    /** Sign in with email or username and password */
     post: operations["auth_login"];
     delete?: never;
     options?: never;
@@ -206,6 +206,83 @@ export interface paths {
      * @description Signs the user out on every device.
      */
     post: operations["auth_reset_password"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/auth/mfa": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Whether two-step sign-in is set up, required and passed in this session */
+    get: operations["auth_mfa_status"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/auth/mfa/totp/setup": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start setting up an authenticator app
+     * @description Staff only for now. Returns a new key; calling it again replaces an unconfirmed key. Nothing changes until `confirm` succeeds.
+     */
+    post: operations["auth_mfa_totp_setup"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/auth/mfa/totp/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Finish the setup with the first code from the app
+     * @description Turns two-step sign-in on and returns a new token pair for this session, with the second step passed. The old refresh token stops working.
+     */
+    post: operations["auth_mfa_totp_confirm"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/auth/mfa/verify": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pass the second step with a code from the authenticator app
+     * @description Returns a new token pair whose session carries `mfa` in `amr` and lasts up to ADMIN_REFRESH_TTL_HOURS. The old refresh token stops working. Each code works once.
+     */
+    post: operations["auth_mfa_verify"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1226,6 +1303,114 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/admin/reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The moderation queue
+     * @description `active` (the default) lists open and in-review reports, oldest first. Closed queues list newest first.
+     */
+    get: operations["admin_reports_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/reports/{report_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One report with the reported content */
+    get: operations["admin_reports_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/reports/{report_id}/claim": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Take a report: marks it in review and assigns it to you */
+    post: operations["admin_reports_claim"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/reports/{report_id}/resolve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Act on a report
+     * @description Closes this report and every other waiting report on the same content with the same note. `hide` also hides the content.
+     */
+    post: operations["admin_reports_resolve"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/reports/{report_id}/dismiss": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Close a report without acting on it */
+    post: operations["admin_reports_dismiss"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/moderation/restore": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Show hidden content again */
+    post: operations["admin_moderation_restore"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1238,6 +1423,46 @@ export interface components {
        * @constant
        */
       status: "accepted";
+    };
+    /** AdminReport */
+    AdminReport: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      target: components["schemas"]["ReportedContent"];
+      reason: components["schemas"]["ReportReason"];
+      /** Details */
+      details: string | null;
+      status: components["schemas"]["ReportStatus"];
+      reporter: components["schemas"]["UserSummary"] | null;
+      assignee: components["schemas"]["UserSummary"] | null;
+      /** Resolution Note */
+      resolution_note: string | null;
+      /** Resolved At */
+      resolved_at: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Open Reports On Target
+       * @description Open or in-review reports on the same content, this one included.
+       */
+      open_reports_on_target: number;
+    };
+    /** AdminReportPage */
+    AdminReportPage: {
+      /** Items */
+      items: components["schemas"]["AdminReport"][];
+      /** Total */
+      total: number;
+      /** Page */
+      page: number;
+      /** Page Size */
+      page_size: number;
     };
     /**
      * AuthProvider
@@ -1549,6 +1774,11 @@ export interface components {
      * @enum {string}
      */
     Dimension: "mass" | "volume" | "count" | "other";
+    /** DismissReportIn */
+    DismissReportIn: {
+      /** Note */
+      note?: string | null;
+    };
     /** Equipment */
     Equipment: {
       /** Name */
@@ -1765,10 +1995,16 @@ export interface components {
     /** LoginRequest */
     LoginRequest: {
       /**
-       * Email
-       * Format: email
+       * Login
+       * @description Email address or username (the handle, with or without a leading @).
+       * @example yeuda_cooks
        */
-      email: string;
+      login?: string | null;
+      /**
+       * Email
+       * @description Deprecated: send `login` instead. Kept for older apps.
+       */
+      email?: string | null;
       /** Password */
       password: string;
       /** @default web */
@@ -1893,6 +2129,38 @@ export interface components {
      * @enum {string}
      */
     MediaStatus: "pending" | "processing" | "ready" | "failed" | "rejected";
+    /** MfaCode */
+    MfaCode: {
+      /**
+       * Code
+       * @description The 6-digit code from the authenticator app.
+       * @example 492039
+       */
+      code: string;
+    };
+    /** MfaStatus */
+    MfaStatus: {
+      /**
+       * Enrolled
+       * @description An authenticator app is set up for this account.
+       */
+      enrolled: boolean;
+      /**
+       * Required
+       * @description This account must use two-step sign-in for staff tools.
+       */
+      required: boolean;
+      /**
+       * Verified
+       * @description This session passed the second step.
+       */
+      verified: boolean;
+    };
+    /**
+     * ModerationState
+     * @enum {string}
+     */
+    ModerationState: "ok" | "hidden" | "under_review";
     /** NotificationOut */
     NotificationOut: {
       /**
@@ -2516,15 +2784,61 @@ export interface components {
       created_at: string;
     };
     /**
+     * ReportQueue
+     * @description Which reports to list. `active` is open and in-review reports, oldest first.
+     * @enum {string}
+     */
+    ReportQueue: "active" | "open" | "in_review" | "actioned" | "dismissed";
+    /**
      * ReportReason
      * @enum {string}
      */
     ReportReason: "spam" | "abuse" | "copyright" | "dangerous" | "nsfw" | "other";
     /**
+     * ReportStatus
+     * @enum {string}
+     */
+    ReportStatus: "open" | "in_review" | "actioned" | "dismissed";
+    /**
      * ReportTarget
      * @enum {string}
      */
     ReportTarget: "recipe" | "comment" | "user" | "cooked_post";
+    /** ReportedContent */
+    ReportedContent: {
+      type: components["schemas"]["ReportTarget"];
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Available
+       * @description False when the content or account was deleted.
+       */
+      available: boolean;
+      /**
+       * Title
+       * @description Recipe title, or the reported user's display name.
+       */
+      title: string | null;
+      /**
+       * Excerpt
+       * @description Comment text, post note or profile bio, shortened.
+       */
+      excerpt: string | null;
+      /** @description Who wrote it (the user, for user reports). */
+      author: components["schemas"]["UserSummary"] | null;
+      /**
+       * Recipe Id
+       * @description The recipe it belongs to, for links.
+       */
+      recipe_id: string | null;
+      /** Recipe Slug */
+      recipe_slug: string | null;
+      /** @description Null for users, which are suspended rather than hidden. */
+      moderation_state: components["schemas"]["ModerationState"] | null;
+    };
     /** ResetPasswordRequest */
     ResetPasswordRequest: {
       /** Token */
@@ -2534,6 +2848,32 @@ export interface components {
        * @description At least 10 characters; must not appear in known breaches.
        */
       password: string;
+    };
+    /**
+     * ResolveAction
+     * @enum {string}
+     */
+    ResolveAction: "hide" | "none";
+    /** ResolveReportIn */
+    ResolveReportIn: {
+      /** @description `hide` hides the content from everyone but its author and staff. Users cannot be hidden. */
+      action: components["schemas"]["ResolveAction"];
+      /**
+       * Note
+       * @description Why. Kept with the report and in the audit log.
+       */
+      note: string;
+    };
+    /** RestoreIn */
+    RestoreIn: {
+      target_type: components["schemas"]["ReportTarget"];
+      /**
+       * Target Id
+       * Format: uuid
+       */
+      target_id: string;
+      /** Reason */
+      reason: string;
     };
     /** Revision */
     Revision: {
@@ -2825,6 +3165,19 @@ export interface components {
       cook_minutes?: number | null;
       /** Rest Minutes */
       rest_minutes?: number | null;
+    };
+    /** TotpSetup */
+    TotpSetup: {
+      /**
+       * Secret
+       * @description Base32 key to type into the app. Shown only now.
+       */
+      secret: string;
+      /**
+       * Otpauth Uri
+       * @description otpauth:// link for a QR code or a tap on the phone.
+       */
+      otpauth_uri: string;
     };
     /** UnitOut */
     UnitOut: {
@@ -3487,6 +3840,254 @@ export interface operations {
       };
       /** @description Unauthorized */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  auth_mfa_status: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MfaStatus"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  auth_mfa_totp_setup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TotpSetup"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  auth_mfa_totp_confirm: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MfaCode"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuthResult"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  auth_mfa_verify: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MfaCode"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuthResult"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Conflict */
+      409: {
         headers: {
           [name: string]: unknown;
         };
@@ -7754,6 +8355,407 @@ export interface operations {
       };
       /** @description Too Many Requests */
       429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  admin_reports_list: {
+    parameters: {
+      query?: {
+        queue?: components["schemas"]["ReportQueue"];
+        target_type?: components["schemas"]["ReportTarget"] | null;
+        page?: number;
+        page_size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminReportPage"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  admin_reports_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        report_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminReport"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  admin_reports_claim: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        report_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminReport"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  admin_reports_resolve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        report_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ResolveReportIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminReport"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  admin_reports_dismiss: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        report_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DismissReportIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminReport"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  admin_moderation_restore: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RestoreIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
         headers: {
           [name: string]: unknown;
         };

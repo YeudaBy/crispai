@@ -87,6 +87,10 @@ class TokenSigner:
             raise ValueError("JWT private key must be Ed25519")
         return key
 
+    @property
+    def signing_key(self) -> Ed25519PrivateKey:
+        return self._private_key
+
     @cached_property
     def kid(self) -> str:
         return self._kid

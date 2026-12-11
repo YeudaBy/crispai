@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
+import '../../app/controls.dart';
 
 import '../../app/layout.dart';
 import '../../core/image_files.dart';
@@ -15,6 +17,7 @@ import '../social/social_bar.dart';
 import '../social/social_repository.dart' show ReportTarget;
 import 'domain.dart';
 import 'recipe_repository.dart';
+import '../../app/toasts.dart';
 
 final _recipeProvider = FutureProvider.autoDispose.family<RecipeDetail, (String, double?)>(
   (ref, key) => ref.watch(recipeRepositoryProvider).recipe(key.$1, servings: key.$2),
@@ -47,7 +50,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(t.errorGeneric),
-                    TextButton(
+                    const SizedBox(height: 12),
+                    ShadButton.outline(
                       onPressed: () => ref.invalidate(_recipeProvider),
                       child: Text(t.retry),
                     ),
@@ -176,15 +180,9 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
 
   bool _requireSignIn() {
     if (ref.read(sessionProvider).value != null) return true;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context).signInToAct),
-        action: SnackBarAction(
-          label: AppLocalizations.of(context).signIn,
-          onPressed: () => context.push('/login'),
-        ),
-      ),
-    );
+    final t = AppLocalizations.of(context);
+    AppToaster.of(context)
+        .message(t.signInToAct, action: t.signIn, onAction: () => context.push('/login'));
     return false;
   }
 
@@ -192,13 +190,13 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
   Future<void> _edit(RecipeDetail recipe) async {
     final viewer = ref.read(sessionProvider).value;
     if (viewer == null) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final toaster = AppToaster.of(context);
     final t = AppLocalizations.of(context);
     try {
       final draft = await ref.read(draftActionsProvider).openServerRecipe(viewer.id, recipe.id);
       if (mounted) await context.push('/drafts/${draft.localId}');
     } on SyncFailure {
-      messenger.showSnackBar(SnackBar(content: Text(t.editorOffline)));
+      toaster.error(t.editorOffline);
     }
   }
 
@@ -245,14 +243,16 @@ class _ToggleButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => TextButton.icon(
+  Widget build(BuildContext context) => ShadButton.ghost(
     onPressed: onPressed,
-    icon: AppIcon(
+    padding: const EdgeInsets.symmetric(horizontal: 10),
+    gap: 6,
+    leading: AppIcon(
       on ? onIcon : icon,
       semanticLabel: label,
       color: on ? Theme.of(context).colorScheme.primary : null,
     ),
-    label: Text('$count'),
+    child: Text('$count'),
   );
 }
 
@@ -397,17 +397,11 @@ class _IngredientList extends StatelessWidget {
                 child: Text(group.title!, style: theme.textTheme.titleMedium),
               ),
             for (final item in group.items)
-              CheckboxListTile(
+              AppCheckRow(
                 value: checked.contains(item.id),
                 onChanged: (_) => onToggle(item.id),
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  item.optional ? '${item.display} (${t.optional})' : item.display,
-                  style: checked.contains(item.id)
-                      ? const TextStyle(decoration: TextDecoration.lineThrough)
-                      : null,
-                ),
+                strikeWhenChecked: true,
+                label: item.optional ? '${item.display} (${t.optional})' : item.display,
               ),
           ],
         ],

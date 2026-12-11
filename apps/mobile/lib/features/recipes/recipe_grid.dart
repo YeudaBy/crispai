@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 
@@ -108,8 +109,14 @@ class _PagedRecipeGridState extends State<PagedRecipeGrid> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  // Clear the floating navigation bar.
-                  padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
+                  // Clear the floating navigation bar, and the page's floating button if it
+                  // has one, so the last card can scroll out from under both.
+                  padding: EdgeInsets.only(
+                    bottom:
+                        24 +
+                        MediaQuery.paddingOf(context).bottom +
+                        ((Scaffold.maybeOf(context)?.hasFloatingActionButton ?? false) ? 72 : 0),
+                  ),
                   child: Center(
                     child: _loading
                         ? const CircularProgressIndicator()
@@ -117,7 +124,7 @@ class _PagedRecipeGridState extends State<PagedRecipeGrid> {
                         ? Column(
                             children: [
                               Text(t.errorGeneric),
-                              TextButton(onPressed: _more, child: Text(t.retry)),
+                              ShadButton.ghost(onPressed: _more, child: Text(t.retry)),
                             ],
                           )
                         : const SizedBox.shrink(),

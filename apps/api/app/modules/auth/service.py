@@ -1,5 +1,6 @@
 """Account lifecycle and token management. Security-sensitive: see docs/security.md."""
 
+import re
 import uuid
 from dataclasses import dataclass
 from datetime import timedelta
@@ -33,7 +34,7 @@ from app.modules.auth.oauth import OAuthIdentity, OAuthVerificationError, OAuthV
 from app.modules.auth.schemas import AuthResult, RegisterRequest
 from app.modules.emails.jobs import SEND_EMAIL
 from app.modules.jobs.outbox import enqueue
-from app.modules.users.models import User, UserStatus
+from app.modules.users.models import HANDLE_PATTERN, User, UserStatus
 from app.modules.users.service import avatar_url, generate_handle, handle_taken, to_me
 
 log = get_logger(__name__)
@@ -88,9 +89,10 @@ class AuthService:
             await self._send_email_token(user, EmailTokenPurpose.VERIFY)
             return await self._issue(user, client, is_new_user=True)
 
-    async def login(self, email: str, password: str, client: ClientInfo) -> AuthResult:
+    async def login(self, identifier: str, password: str, client: ClientInfo) -> AuthResult:
+        """Sign in with an email address or a username (handle)."""
         async with self.session.begin():
-            user = await self._user_by_email(email)
+            user = await self._user_by_login(identifier)
             identity = (
                 await self.session.scalar(
                     select(AuthIdentity).where(
@@ -105,7 +107,7 @@ class AuthService:
             valid = verify_password(identity.password_hash if identity else None, password)
             if user is None or identity is None or not valid:
                 raise UnauthorizedError(
-                    "Email or password is incorrect.", code="invalid_credentials"
+                    "Email, username or password is incorrect.", code="invalid_credentials"
                 )
             self._ensure_can_sign_in(user)
             if identity.password_hash and needs_rehash(identity.password_hash):
@@ -207,7 +209,9 @@ class AuthService:
         if user is None:
             raise UnauthorizedError("Invalid refresh token.", code="invalid_refresh_token")
         self._ensure_can_sign_in(user)
-        return await self._issue(user, client, family_id=token.family_id)
+        return await self._issue(
+            user, client, family_id=token.family_id, amr=tuple(token.amr or ("pwd",))
+        )
 
     async def logout(self, refresh_token: str) -> None:
         async with self.session.begin():
@@ -269,6 +273,18 @@ class AuthService:
 
     # ── Internals ──────────────────────────────────────────────────────────
 
+    async def _user_by_login(self, identifier: str) -> User | None:
+        """An email address when it has an @ past the first character, otherwise a handle."""
+        value = identifier.strip()
+        if "@" in value.lstrip("@"):
+            return await self._user_by_email(value)
+        handle = value.lstrip("@").lower()
+        if not re.fullmatch(HANDLE_PATTERN, handle):
+            return None
+        return await self.session.scalar(
+            select(User).where(User.handle == handle, User.deleted_at.is_(None))
+        )
+
     async def _user_by_email(self, email: str) -> User | None:
         return await self.session.scalar(
             select(User).where(User.email == email, User.deleted_at.is_(None))
@@ -302,12 +318,14 @@ class AuthService:
         *,
         family_id: uuid.UUID | None = None,
         is_new_user: bool = False,
+        amr: tuple[str, ...] = ("pwd",),
     ) -> AuthResult:
         family = family_id or new_id()
         raw = new_opaque_token()
+        # Sessions that passed two-step sign-in reach staff tools, so they are kept short.
         lifetime = (
             timedelta(hours=self.settings.admin_refresh_ttl_hours)
-            if client.kind is ClientKind.ADMIN
+            if client.kind is ClientKind.ADMIN or "mfa" in amr
             else timedelta(days=self.settings.refresh_ttl_days)
         )
         token = RefreshToken(
@@ -318,12 +336,13 @@ class AuthService:
             user_agent=(client.user_agent or "")[:512] or None,
             ip=client.ip,
             expires_at=now() + lifetime,
+            amr=list(amr),
         )
         self.session.add(token)
         user.last_seen_at = now()
         await self.session.flush()
         access, _ = self.signer.issue_access_token(
-            user_id=user.id, role=user.role.value, session_id=family, amr=("pwd",)
+            user_id=user.id, role=user.role.value, session_id=family, amr=amr
         )
         return AuthResult(
             access_token=access,

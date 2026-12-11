@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, model_validator
 
 from app.core.security.passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH
 from app.modules.auth.models import ClientKind
@@ -34,9 +34,30 @@ class RegisterRequest(_Input):
 
 
 class LoginRequest(_Input):
-    email: EmailStr
+    login: (
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=320)]
+        | None
+    ) = Field(
+        default=None,
+        description="Email address or username (the handle, with or without a leading @).",
+        examples=["yeuda_cooks"],
+    )
+    email: EmailStr | None = Field(
+        default=None, description="Deprecated: send `login` instead. Kept for older apps."
+    )
     password: Annotated[str, Field(min_length=1, max_length=MAX_PASSWORD_LENGTH)]
     client: ClientKind = ClientKind.WEB
+
+    @model_validator(mode="after")
+    def _one_identifier(self) -> "LoginRequest":
+        if self.login is None and self.email is None:
+            raise ValueError("Send `login` (email or username).")
+        return self
+
+    @property
+    def identifier(self) -> str:
+        """What the person typed to sign in: `login`, or the older `email` field."""
+        return self.login if self.login is not None else str(self.email)
 
 
 class OAuthLoginRequest(_Input):
@@ -94,3 +115,27 @@ class Accepted(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     status: Literal["accepted"] = "accepted"
+
+
+# ── Two-step sign-in ───────────────────────────────────────────────────────
+
+
+class MfaCode(_Input):
+    code: Annotated[str, StringConstraints(strip_whitespace=True, min_length=6, max_length=12)] = (
+        Field(description="The 6-digit code from the authenticator app.", examples=["492039"])
+    )
+
+
+class MfaStatus(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    enrolled: bool = Field(description="An authenticator app is set up for this account.")
+    required: bool = Field(description="This account must use two-step sign-in for staff tools.")
+    verified: bool = Field(description="This session passed the second step.")
+
+
+class TotpSetup(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    secret: str = Field(description="Base32 key to type into the app. Shown only now.")
+    otpauth_uri: str = Field(description="otpauth:// link for a QR code or a tap on the phone.")

@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../recipes/recipe_repository.dart';
 import 'social_repository.dart';
+import '../../app/controls.dart';
+import '../../app/toasts.dart';
 
 /// Lets the viewer put [recipeId] in their collections or start a new one.
 Future<void> showCollectionsSheet(BuildContext context, String recipeId) =>
@@ -61,8 +64,7 @@ class _CollectionsSheetState extends ConsumerState<CollectionsSheet> {
       await _load();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+        AppToaster.of(context).error(AppLocalizations.of(context).errorGeneric);
       }
     } finally {
       if (mounted) setState(() => _busy.remove(entry.id));
@@ -80,8 +82,7 @@ class _CollectionsSheetState extends ConsumerState<CollectionsSheet> {
       await _load();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+        AppToaster.of(context).error(AppLocalizations.of(context).errorGeneric);
       }
     }
   }
@@ -115,11 +116,13 @@ class _CollectionsSheetState extends ConsumerState<CollectionsSheet> {
                   shrinkWrap: true,
                   children: [
                     for (final c in collections)
-                      CheckboxListTile(
-                        value: c.containsRecipe,
-                        onChanged: _busy.contains(c.id) ? null : (v) => _toggle(c, v ?? false),
-                        title: Text(c.isDefault ? t.tabSaved : c.name),
-                        controlAffinity: ListTileControlAffinity.leading,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: AppCheckRow(
+                          value: c.containsRecipe,
+                          onChanged: _busy.contains(c.id) ? null : (v) => _toggle(c, v),
+                          label: c.isDefault ? t.tabSaved : c.name,
+                        ),
                       ),
                   ],
                 ),
@@ -142,7 +145,7 @@ class _CollectionsSheetState extends ConsumerState<CollectionsSheet> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  FilledButton(onPressed: _create, child: Text(t.create)),
+                  ShadButton(onPressed: _create, child: Text(t.create)),
                 ],
               ),
             ),

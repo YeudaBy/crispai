@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -8,6 +9,7 @@ import '../auth/session.dart';
 import '../recipes/domain.dart';
 import 'collections_sheet.dart';
 import 'social_repository.dart';
+import '../../app/toasts.dart';
 
 /// Rating, comments, "cooked this" and collections for a published recipe.
 class RecipeSocialBar extends ConsumerWidget {
@@ -38,19 +40,26 @@ class RecipeSocialBar extends ConsumerWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                OutlinedButton(
+                ShadButton.outline(
                   onPressed: () => context.push('/r/${recipe.id}/comments'),
-                  child: Text(t.commentsWithCount(recipe.commentCount)),
+                  child: Flexible(
+                    child: Text(
+                      t.commentsWithCount(recipe.commentCount),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ),
-                OutlinedButton(
+                ShadButton.outline(
                   onPressed: () => context.push('/r/${recipe.id}/comments?tab=cooked'),
-                  child: Text(t.cookedWithCount(recipe.cookedCount)),
+                  child: Flexible(
+                    child: Text(t.cookedWithCount(recipe.cookedCount), textAlign: TextAlign.center),
+                  ),
                 ),
                 if (signedIn)
-                  OutlinedButton.icon(
+                  ShadButton.outline(
                     onPressed: () => showCollectionsSheet(context, recipe.id),
-                    icon: const AppIcon(TablerIcon.bookmark, size: 18),
-                    label: Text(t.addToCollection),
+                    leading: const AppIcon(TablerIcon.bookmark, size: 18),
+                    child: Flexible(child: Text(t.addToCollection, textAlign: TextAlign.center)),
                   ),
               ],
             ),
@@ -61,13 +70,13 @@ class RecipeSocialBar extends ConsumerWidget {
   }
 
   Future<void> _rate(BuildContext context, WidgetRef ref, int? stars) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final toaster = AppToaster.of(context);
     final t = AppLocalizations.of(context);
     try {
       final rating = await ref.read(socialRepositoryProvider).rate(recipe.id, stars);
       onChanged(recipe.copyWith(rating: rating));
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(t.errorGeneric)));
+      toaster.error(t.errorGeneric);
     }
   }
 }

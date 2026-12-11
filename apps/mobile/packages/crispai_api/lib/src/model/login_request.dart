@@ -12,13 +12,17 @@ part 'login_request.g.dart';
 /// LoginRequest
 ///
 /// Properties:
+/// * [login] 
 /// * [email] 
 /// * [password] 
 /// * [client] 
 @BuiltValue()
 abstract class LoginRequest implements Built<LoginRequest, LoginRequestBuilder> {
+  @BuiltValueField(wireName: r'login')
+  String? get login;
+
   @BuiltValueField(wireName: r'email')
-  String get email;
+  String? get email;
 
   @BuiltValueField(wireName: r'password')
   String get password;
@@ -51,11 +55,20 @@ class _$LoginRequestSerializer implements PrimitiveSerializer<LoginRequest> {
     LoginRequest object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
-    yield r'email';
-    yield serializers.serialize(
-      object.email,
-      specifiedType: const FullType(String),
-    );
+    if (object.login != null) {
+      yield r'login';
+      yield serializers.serialize(
+        object.login,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.email != null) {
+      yield r'email';
+      yield serializers.serialize(
+        object.email,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'password';
     yield serializers.serialize(
       object.password,
@@ -91,11 +104,20 @@ class _$LoginRequestSerializer implements PrimitiveSerializer<LoginRequest> {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'login':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.login = valueDes;
+          break;
         case r'email':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(String),
-          ) as String;
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
           result.email = valueDes;
           break;
         case r'password':

@@ -6,6 +6,11 @@ import { useTranslations } from "next-intl";
 
 import { browserApi } from "@/lib/api/browser";
 
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
 import { Dialog } from "./dialog";
 
 type Collection = Schemas["CollectionOut"];
@@ -77,19 +82,17 @@ export function CollectionPicker({
         <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto">
           {items.map((c) => (
             <li key={c.id}>
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-surface-2">
-                <input
-                  type="checkbox"
+              <Label className="min-h-11 cursor-pointer gap-3 rounded-card px-2 hover:bg-secondary">
+                <Checkbox
                   checked={Boolean(c.contains_recipe)}
                   disabled={busy === c.id}
-                  onChange={() => toggle(c)}
-                  className="size-5"
+                  onCheckedChange={() => toggle(c)}
                 />
-                <span className="flex-1 font-medium">{c.is_default ? t("default") : c.name}</span>
-                <span className="text-sm text-ink-muted">
+                <span className="flex-1">{c.is_default ? t("default") : c.name}</span>
+                <span className="text-sm font-normal text-muted-foreground">
                   {t("items", { count: c.item_count })}
                 </span>
-              </label>
+              </Label>
             </li>
           ))}
         </ul>
@@ -98,25 +101,21 @@ export function CollectionPicker({
         <label htmlFor="new-collection" className="sr-only">
           {t("name")}
         </label>
-        <input
+        <Input
           id="new-collection"
           name="name"
           maxLength={80}
           required
           placeholder={t("new")}
-          className="field min-h-11 flex-1 px-3"
+          className="flex-1 px-3"
         />
-        <button type="submit" className="min-h-11 rounded-card border border-line px-4 font-medium">
+        <Button type="submit" variant="outline">
           {t("create")}
-        </button>
+        </Button>
       </form>
-      <button
-        type="button"
-        onClick={close}
-        className="min-h-11 self-start rounded-card bg-accent px-5 font-medium text-accent-ink"
-      >
+      <Button type="button" onClick={close} className="justify-self-start">
         {t("close")}
-      </button>
+      </Button>
     </Dialog>
   );
 }

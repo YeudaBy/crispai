@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show Bidi, DateFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../app/controls.dart';
+import '../../app/palette.dart';
 import '../../app/app_icon.dart';
 import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -10,6 +12,7 @@ import '../auth/session.dart';
 import '../recipes/domain.dart';
 import 'report_sheet.dart';
 import 'social_repository.dart';
+import '../../app/toasts.dart';
 
 /// Comments and "I cooked this" posts of one recipe, in two tabs.
 class CommentsScreen extends ConsumerWidget {
@@ -170,8 +173,7 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
       await _more(reset: true);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+        AppToaster.of(context).error(AppLocalizations.of(context).errorGeneric);
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -180,23 +182,19 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
 
   Future<void> _delete(Comment comment) async {
     final t = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(t.deleteCommentConfirm),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.delete)),
-        ],
-      ),
+    final confirmed = await confirmAction(
+      context,
+      message: t.deleteCommentConfirm,
+      confirm: t.delete,
+      destructive: true,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     try {
       await ref.read(socialRepositoryProvider).deleteComment(comment.id);
       await _more(reset: true);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.errorGeneric)));
+        AppToaster.of(context).error(t.errorGeneric);
       }
     }
   }
@@ -223,7 +221,8 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
           Row(
             children: [
               if (!reply && signedIn)
-                TextButton(
+                ShadButton.ghost(
+                  size: ShadButtonSize.sm,
                   onPressed: () {
                     setState(() => _replyTo = c);
                     _focus.requestFocus();
@@ -266,7 +265,7 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
                     for (final c in _items) _comment(c),
                     if (_failed)
                       Center(
-                        child: TextButton(onPressed: _more, child: Text(t.retry)),
+                        child: ShadButton.ghost(onPressed: _more, child: Text(t.retry)),
                       )
                     else if (_loading)
                       const Padding(
@@ -275,7 +274,7 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
                       )
                     else if (!_done)
                       Center(
-                        child: TextButton(onPressed: _more, child: Text(t.loadMore)),
+                        child: ShadButton.ghost(onPressed: _more, child: Text(t.loadMore)),
                       ),
                   ],
                 ),
@@ -342,8 +341,7 @@ class _CookedTabState extends ConsumerState<_CookedTab> {
       await _load();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+        AppToaster.of(context).error(AppLocalizations.of(context).errorGeneric);
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -362,7 +360,7 @@ class _CookedTabState extends ConsumerState<_CookedTab> {
           child: posts == null
               ? Center(
                   child: _failed
-                      ? TextButton(onPressed: _load, child: Text(t.retry))
+                      ? ShadButton.ghost(onPressed: _load, child: Text(t.retry))
                       : const CircularProgressIndicator(),
                 )
               : posts.isEmpty
@@ -451,8 +449,11 @@ class _Composer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    // A hairline over the composer, like the app bar's, rather than a shadow.
     return Material(
-      elevation: 3,
+      color: p.bg,
+      shape: Border(top: BorderSide(color: p.line)),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -490,7 +491,7 @@ class _Composer extends StatelessWidget {
                   const SizedBox(width: 8),
                   ValueListenableBuilder(
                     valueListenable: controller,
-                    builder: (context, value, _) => FilledButton(
+                    builder: (context, value, _) => ShadButton(
                       onPressed: busy || (!allowEmpty && value.text.trim().isEmpty) ? null : onSend,
                       child: Text(sendLabel ?? t.send),
                     ),
@@ -516,7 +517,7 @@ class _SignInRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(child: Text(t.signInToAct)),
-            TextButton(onPressed: () => context.push('/login'), child: Text(t.signIn)),
+            ShadButton.ghost(onPressed: () => context.push('/login'), child: Text(t.signIn)),
           ],
         ),
       ),

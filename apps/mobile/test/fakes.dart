@@ -1,3 +1,4 @@
+import 'package:crispai/app/appearance.dart';
 import 'package:crispai/core/api.dart';
 
 import 'dart:io';
@@ -167,6 +168,7 @@ List<Override> fakeOverrides(
     socialRepositoryProvider.overrideWithValue(social ?? FakeSocialRepository()),
     googleAuthProvider.overrideWithValue(google ?? FakeGoogleAuth()),
     webLinksProvider.overrideWithValue(links ?? FakeWebLinks()),
+    appearanceStoreProvider.overrideWithValue(MemoryAppearanceStore()),
   ];
 }
 

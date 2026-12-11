@@ -31,10 +31,12 @@ function contrast(a: string, b: string): number {
 
 const light = block(":root");
 const dark = block(':root[data-theme="dark"]');
+const print = block(":root:is(:root, [data-theme])");
 
 describe.each([
   ["light", light],
   ["dark", dark],
+  ["print", print],
 ])("%s theme", (_name, t) => {
   it.each(["bg", "surface"])("ink and ink-soft are AAA on %s", (bg) => {
     expect(contrast(t.ink!, t[bg]!)).toBeGreaterThanOrEqual(7);

@@ -13,8 +13,9 @@ GitHub → **Actions** → **Mobile release (Android)** → **Run workflow**.
 | `update_priority` | In-app update priority, `0` (default) to `5`. `4`–`5` show the app's full-screen update; see [In-app updates](#in-app-updates) |
 
 Each run runs `flutter analyze` and `flutter test`, builds a signed app bundle and uploads it.
-`versionName` comes from `version:` in `apps/mobile/pubspec.yaml` (bump it for user-visible
-releases). `versionCode` is the workflow run number + 10 (1–10 are left for bundles built by hand), so it always goes up.
+`versionCode` is the workflow run number + 10 (1–10 are left for bundles built by hand), so it always goes up.
+`versionName` follows it: the major.minor of `version:` in `apps/mobile/pubspec.yaml`, then the
+`versionCode`, so build 52 is `0.1.52`. Bump major.minor in pubspec.yaml for big releases.
 
 ## One-time setup
 

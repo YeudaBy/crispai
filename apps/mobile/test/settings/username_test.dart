@@ -1,0 +1,123 @@
+import 'package:crispai/app/app.dart';
+import 'package:crispai/app/router.dart';
+import 'package:crispai/core/api.dart';
+import 'package:crispai/features/auth/session.dart';
+import 'package:crispai_api/crispai_api.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
+
+import '../fake_http.dart';
+import '../fakes.dart';
+
+Future<ProviderContainer> _pump(
+  WidgetTester tester,
+  FakeHttp http, {
+  String path = '/settings',
+  Viewer? viewer = sampleViewer,
+}) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))..httpClientAdapter = http;
+  final container = ProviderContainer(
+    overrides: [
+      ...fakeOverrides(FakeRecipeRepository(), viewer: viewer),
+      apiProvider.overrideWithValue(CrispaiApi(dio: dio)),
+    ],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const CrispApp()));
+  container.read(routerProvider).go(path);
+  await tester.pumpAndSettle();
+  return container;
+}
+
+Finder get _usernameField => find.widgetWithText(TextField, 'שם משתמש');
+
+ShadButton _saveButton(WidgetTester tester) =>
+    tester.widget<ShadButton>(find.widgetWithText(ShadButton, 'שמירה'));
+
+void main() {
+  testWidgets('settings saves a new username, typed with an @ and capitals', (tester) async {
+    final http = FakeHttp([(200, meJson(handle: 'noa_bakes'))]);
+    final container = await _pump(tester, http);
+
+    expect(find.text('noa_cooks'), findsOneWidget);
+    expect(_saveButton(tester).onPressed, isNull); // nothing changed yet
+
+    await tester.enterText(_usernameField, '@Noa_Bakes');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(ShadButton, 'שמירה'));
+    await tester.pumpAndSettle();
+
+    final (method, path, sent) = http.requests.single;
+    expect((method, path), ('PATCH', '/v1/me'));
+    expect(sent, {'handle': 'noa_bakes'});
+    expect(container.read(sessionProvider).value?.handle, 'noa_bakes');
+    expect(find.text('שם המשתמש עודכן.'), findsOneWidget);
+    expect(_saveButton(tester).onPressed, isNull);
+  });
+
+  testWidgets('an invalid username is caught before sending', (tester) async {
+    final http = FakeHttp([(200, meJson())]);
+    await _pump(tester, http);
+
+    await tester.enterText(_usernameField, 'נועה');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(ShadButton, 'שמירה'));
+    await tester.pumpAndSettle();
+
+    expect(http.requests, isEmpty);
+    expect(
+      find.text('אפשר להשתמש רק באותיות באנגלית, ספרות וקו תחתון, 3 עד 30 תווים.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a taken username says so under the field', (tester) async {
+    final http = FakeHttp([
+      (409, {'code': 'handle_taken', 'status': 409, 'title': 'Conflict'}),
+    ]);
+    final container = await _pump(tester, http);
+
+    await tester.enterText(_usernameField, 'dana');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(ShadButton, 'שמירה'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('שם המשתמש הזה תפוס. נסו שם אחר.'), findsOneWidget);
+    expect(container.read(sessionProvider).value?.handle, 'noa_cooks');
+  });
+
+  testWidgets('sign-in takes a username and sends it as login', (tester) async {
+    final http = FakeHttp([
+      (
+        200,
+        {
+          'token_type': 'bearer',
+          'access_token': 'access-1',
+          'expires_in': 900,
+          'refresh_token': 'refresh-1',
+          'refresh_expires_at': '2027-01-01T00:00:00Z',
+          'is_new_user': false,
+          'user': meJson(),
+        },
+      ),
+    ]);
+    final container = await _pump(tester, http, path: '/login', viewer: null);
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'אימייל או שם משתמש'), ' noa_cooks ');
+    await tester.enterText(find.widgetWithText(TextFormField, 'סיסמה'), 'correct horse');
+    await tester.tap(find.widgetWithText(ShadButton, 'התחברות'));
+    await tester.pumpAndSettle();
+
+    final (_, path, sent) = http.requests.single;
+    expect(path, '/v1/auth/login');
+    expect(sent['login'], 'noa_cooks');
+    expect(sent.containsKey('email'), isFalse);
+    expect(container.read(sessionProvider).value?.handle, 'noa_cooks');
+  });
+}

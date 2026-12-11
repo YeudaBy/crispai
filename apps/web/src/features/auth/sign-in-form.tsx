@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
-import { FormAlert, PasswordField, SubmitButton, TextField } from "@/components/form";
+import { ActionToast, PasswordField, SubmitButton, TextField } from "@/components/form";
 
 import { signIn } from "./actions";
 import { IDLE } from "./form-state";
@@ -14,17 +14,20 @@ export function SignInForm({ next }: { next: string }) {
   const [state, action] = useActionState(signIn, IDLE);
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
-      {state.error ? <FormAlert tone="error">{t(`errors.${state.error}`)}</FormAlert> : null}
+      <ActionToast state={state} error={state.error ? t(`errors.${state.error}`) : null} />
       <input type="hidden" name="next" value={next} />
       <TextField
-        name="email"
-        type="email"
-        label={t("email")}
-        autoComplete="email"
+        name="login"
+        type="text"
+        label={t("emailOrUsername")}
+        autoComplete="username"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
         dir="ltr"
         required
-        defaultValue={state.values?.email}
-        error={state.fields?.email}
+        defaultValue={state.values?.login}
+        error={state.fields?.login}
       />
       <PasswordField
         name="password"

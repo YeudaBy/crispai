@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -119,16 +119,17 @@ describe("CookingMode", () => {
     expect(progress()).toBe("שלב 3 מתוך 3");
   });
 
-  it("asks before leaving while a timer runs", () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  it("asks before leaving while a timer runs", async () => {
+    const user = userEvent.setup();
     renderWithProviders(<CookingMode recipe={recipe} backHref="/r/x" />);
-    fireEvent.click(screen.getByRole("button", { name: "יאללה מבשלים" }));
-    fireEvent.click(screen.getByRole("button", { name: /הפעלת טיימר/ }));
-    fireEvent.click(screen.getByRole("button", { name: "יציאה ממצב בישול" }));
-    expect(confirm).toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "יאללה מבשלים" }));
+    await user.click(screen.getByRole("button", { name: /הפעלת טיימר/ }));
+    await user.click(screen.getByRole("button", { name: "יציאה ממצב בישול" }));
+    const dialog = await screen.findByRole("alertdialog", { name: /יש טיימרים פעילים/ });
+    await user.click(within(dialog).getByRole("button", { name: "ביטול" }));
     expect(push).not.toHaveBeenCalled();
-    confirm.mockReturnValue(true);
-    fireEvent.click(screen.getByRole("button", { name: "יציאה ממצב בישול" }));
+    await user.click(screen.getByRole("button", { name: "יציאה ממצב בישול" }));
+    await user.click(await screen.findByRole("button", { name: "אישור" }));
     expect(push).toHaveBeenCalledWith("/r/x");
   });
 });
