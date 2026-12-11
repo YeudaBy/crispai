@@ -11,6 +11,9 @@ class Viewer {
     required this.handle,
     required this.displayName,
     required this.emailVerified,
+    this.email,
+    this.bio,
+    this.avatarUrl,
     this.recipeCount = 0,
     this.followerCount = 0,
   });
@@ -19,6 +22,9 @@ class Viewer {
   final String handle;
   final String displayName;
   final bool emailVerified;
+  final String? email;
+  final String? bio;
+  final String? avatarUrl;
   final int recipeCount;
   final int followerCount;
 
@@ -27,6 +33,9 @@ class Viewer {
     handle: me.handle,
     displayName: me.displayName,
     emailVerified: me.emailVerified,
+    email: me.email,
+    bio: me.bio,
+    avatarUrl: me.avatarUrl,
     recipeCount: me.recipeCount,
     followerCount: me.followerCount,
   );
@@ -84,13 +93,19 @@ class SessionController extends AsyncNotifier<Viewer?> {
     await _remember(response.data);
   }
 
-  /// Changes the username (handle). Throws on failure: `problemCode` is `handle_taken`, or
-  /// `validation_error` for one the API rejects.
-  Future<void> changeHandle(String handle) async {
+  /// Saves the public profile. Only the fields given are sent. Throws on failure:
+  /// `problemCode` is `handle_taken`, or `validation_error` for a value the API rejects.
+  Future<void> updateProfile({String? displayName, String? handle, String? bio}) async {
     final response = await ref
         .read(apiProvider)
         .getMeApi()
-        .meUpdate(meUpdate: api.MeUpdate((b) => b.handle = normalizeHandle(handle)));
+        .meUpdate(
+          meUpdate: api.MeUpdate((b) {
+            if (displayName != null) b.displayName = displayName.trim();
+            if (handle != null) b.handle = normalizeHandle(handle);
+            if (bio != null) b.bio = bio.trim();
+          }),
+        );
     final me = response.data;
     if (me != null) state = AsyncData(Viewer.fromMe(me));
   }

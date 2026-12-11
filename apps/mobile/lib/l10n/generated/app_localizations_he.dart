@@ -141,9 +141,6 @@ class AppLocalizationsHe extends AppLocalizations {
       '3 עד 30 תווים: אותיות באנגלית, ספרות וקו תחתון. אפשר להתחבר איתו, והוא גם הכתובת של הפרופיל שלכם.';
 
   @override
-  String get usernameSaved => 'שם המשתמש עודכן.';
-
-  @override
   String get handleTaken => 'שם המשתמש הזה תפוס. נסו שם אחר.';
 
   @override
@@ -648,7 +645,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get blockedNotice => 'המשתמש חסום. אפשר לבטל את החסימה מהתפריט.';
 
   @override
-  String get settings => 'הגדרות';
+  String get settings => 'הגדרות חשבון';
 
   @override
   String get appearance => 'מראה';
@@ -676,4 +673,31 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get hidePassword => 'הסתרת הסיסמה';
+
+  @override
+  String get editProfile => 'עריכת פרופיל';
+
+  @override
+  String get profileIntro => 'מה שאחרים רואים בעמוד שלכם ולצד המתכונים שאתם משתפים.';
+
+  @override
+  String get viewProfile => 'לעמוד הפרופיל';
+
+  @override
+  String get avatarHint => 'כשאין תמונה, מופיעה האות הראשונה של השם.';
+
+  @override
+  String get bio => 'כמה מילים עליכם';
+
+  @override
+  String get bioHint => 'מופיע בעמוד הפרופיל. עד 500 תווים.';
+
+  @override
+  String get profileSaved => 'הפרופיל עודכן.';
+
+  @override
+  String get displayNameRequired => 'צריך שם לתצוגה.';
+
+  @override
+  String get signedInAs => 'מחובר/ת בתור';
 }

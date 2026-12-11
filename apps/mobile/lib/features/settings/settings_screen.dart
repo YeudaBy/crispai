@@ -8,12 +8,12 @@ import '../../app/appearance.dart';
 import '../../app/controls.dart';
 import '../../app/palette.dart';
 import '../../app/toasts.dart';
-import '../../core/api.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../profile/account_deletion.dart';
 
-/// App settings: appearance for everyone, account actions when signed in.
+/// Account settings, for everyone: the email the account signs in with, appearance, signing
+/// out and deleting the account. The public profile is edited on its own screen.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -30,6 +30,23 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
+          if (viewer != null && viewer.email != null) ...[
+            _SectionTitle(t.account),
+            Text(
+              t.signedInAs,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.inkMuted),
+            ),
+            const SizedBox(height: 2),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                viewer.email!,
+                textDirection: TextDirection.ltr,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
+            const SizedBox(height: 32),
+          ],
           _SectionTitle(t.appearance),
           AppSegmented<ThemeMode>(
             value: mode,
@@ -50,15 +67,7 @@ class SettingsScreen extends ConsumerWidget {
             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.inkMuted),
           ),
           if (viewer != null) ...[
-            const SizedBox(height: 32),
-            _SectionTitle(t.account),
-            Text(
-              viewer.displayName,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: palette.inkSoft),
-            ),
-            const SizedBox(height: 16),
-            _UsernameField(current: viewer.handle),
-            const SizedBox(height: 24),
+            const SizedBox(height: 40),
             SizedBox(
               width: double.infinity,
               child: ShadButton.outline(
@@ -115,107 +124,6 @@ class _SectionTitle extends StatelessWidget {
         header: true,
         child: Text(text, style: Theme.of(context).textTheme.titleMedium),
       ),
-    );
-  }
-}
-
-/// The username: shown, editable and saved on its own. Its errors sit under the field.
-class _UsernameField extends ConsumerStatefulWidget {
-  const _UsernameField({required this.current});
-  final String current;
-
-  @override
-  ConsumerState<_UsernameField> createState() => _UsernameFieldState();
-}
-
-class _UsernameFieldState extends ConsumerState<_UsernameField> {
-  late final _controller = TextEditingController(text: widget.current);
-  String? _error;
-  bool _busy = false;
-
-  @override
-  void didUpdateWidget(_UsernameField old) {
-    super.didUpdateWidget(old);
-    if (old.current != widget.current && normalizeHandle(_controller.text) == old.current) {
-      _controller.text = widget.current;
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  bool get _changed => normalizeHandle(_controller.text) != widget.current;
-
-  Future<void> _save() async {
-    final t = AppLocalizations.of(context);
-    final toaster = AppToaster.of(context);
-    final handle = normalizeHandle(_controller.text);
-    if (!isValidHandle(handle)) {
-      setState(() => _error = t.invalidHandle);
-      return;
-    }
-    FocusScope.of(context).unfocus();
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await ref.read(sessionProvider.notifier).changeHandle(handle);
-      _controller.text = handle;
-      toaster.message(t.usernameSaved);
-    } catch (error) {
-      switch (problemCode(error)) {
-        case 'handle_taken':
-          setState(() => _error = t.handleTaken);
-        case 'validation_error':
-          setState(() => _error = t.invalidHandle);
-        default:
-          toaster.error(t.errorGeneric);
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TextField(
-          controller: _controller,
-          // Latin only, so it reads left to right with the @ in front.
-          textDirection: TextDirection.ltr,
-          keyboardType: TextInputType.text,
-          autocorrect: false,
-          enableSuggestions: false,
-          autofillHints: const [AutofillHints.newUsername],
-          textInputAction: TextInputAction.done,
-          onChanged: (_) => setState(() => _error = null),
-          onSubmitted: (_) => _changed && !_busy ? _save() : null,
-          decoration: InputDecoration(
-            labelText: t.username,
-            prefixText: '@',
-            helperText: _error == null ? t.usernameHint : null,
-            helperMaxLines: 3,
-            errorText: _error,
-            errorMaxLines: 3,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: ShadButton.outline(
-            onPressed: _changed && !_busy ? _save : null,
-            leading: _busy ? const ButtonSpinner() : null,
-            child: Text(t.save),
-          ),
-        ),
-      ],
     );
   }
 }
