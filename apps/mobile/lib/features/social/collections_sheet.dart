@@ -2,11 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../app/controls.dart';
+import '../../app/steam_loader.dart';
+import '../../app/toasts.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../recipes/recipe_repository.dart';
 import 'social_repository.dart';
-import '../../app/controls.dart';
-import '../../app/toasts.dart';
 
 /// Lets the viewer put [recipeId] in their collections or start a new one.
 Future<void> showCollectionsSheet(BuildContext context, String recipeId) =>
@@ -106,9 +107,7 @@ class _CollectionsSheetState extends ConsumerState<CollectionsSheet> {
             if (collections == null)
               Padding(
                 padding: const EdgeInsets.all(24),
-                child: Center(
-                  child: _failed ? Text(t.errorGeneric) : const CircularProgressIndicator(),
-                ),
+                child: Center(child: _failed ? Text(t.errorGeneric) : const SteamLoader()),
               )
             else
               Flexible(

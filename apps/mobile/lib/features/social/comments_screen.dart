@@ -3,16 +3,17 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../app/app_icon.dart';
 import '../../app/controls.dart';
 import '../../app/palette.dart';
-import '../../app/app_icon.dart';
+import '../../app/steam_loader.dart';
+import '../../app/toasts.dart';
 import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../recipes/domain.dart';
 import 'report_sheet.dart';
 import 'social_repository.dart';
-import '../../app/toasts.dart';
 
 /// Comments and "I cooked this" posts of one recipe, in two tabs.
 class CommentsScreen extends ConsumerWidget {
@@ -268,10 +269,7 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
                         child: ShadButton.ghost(onPressed: _more, child: Text(t.retry)),
                       )
                     else if (_loading)
-                      const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Center(child: CircularProgressIndicator()),
-                      )
+                      const Padding(padding: EdgeInsets.all(16), child: CenteredLoader())
                     else if (!_done)
                       Center(
                         child: ShadButton.ghost(onPressed: _more, child: Text(t.loadMore)),
@@ -361,7 +359,7 @@ class _CookedTabState extends ConsumerState<_CookedTab> {
               ? Center(
                   child: _failed
                       ? ShadButton.ghost(onPressed: _load, child: Text(t.retry))
-                      : const CircularProgressIndicator(),
+                      : const SteamLoader(),
                 )
               : posts.isEmpty
               ? Center(

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_icon.dart';
+import 'feedback.dart';
 import 'palette.dart';
 
 enum ToastKind { info, error }
@@ -63,7 +63,7 @@ class AppToasterState extends State<AppToaster> {
       _toast = toast;
       _serial++;
     });
-    if (toast.kind == ToastKind.error) HapticFeedback.mediumImpact();
+    if (toast.kind == ToastKind.error) AppFeedback.error();
     if (!toast.persist) _timer = Timer(toast.duration, hide);
   }
 
