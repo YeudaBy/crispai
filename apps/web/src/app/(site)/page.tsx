@@ -34,6 +34,12 @@ export default async function HomePage() {
         </h1>
         <p className="max-w-xl text-pretty text-lg text-ink-soft">{t("subtitle")}</p>
         <SearchBox placeholder={t("searchPlaceholder")} />
+        <Link
+          href="/beta"
+          className="inline-flex min-h-11 items-center self-start text-accent underline underline-offset-4 hover:text-ink"
+        >
+          {t("betaLink")}
+        </Link>
         {taxonomy && (
           <nav
             aria-label={t("browseCategories")}
