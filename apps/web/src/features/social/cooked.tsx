@@ -11,7 +11,7 @@ import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 
 import { useSignIn } from "./use-sign-in";
 import { ChefHatIcon } from "@/components/icons";
-import { UserAvatar } from "@/components/kitchen-avatar";
+import { UserAvatar } from "@/components/user-avatar";
 
 type Post = Schemas["CookedOut"];
 

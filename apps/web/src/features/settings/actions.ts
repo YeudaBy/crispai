@@ -5,9 +5,9 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { type FormState, text, toFormState } from "@/features/auth/form-state";
-import { clearSession } from "@/lib/session/cookies";
+import { type FormState, secret, text, toFormState } from "@/features/auth/form-state";
 import { DEFAULT_AVATAR_KEYS, type DefaultAvatarKey } from "@/generated/default-avatars";
+import { clearSession } from "@/lib/session/cookies";
 import { accessToken, userApi } from "@/lib/session/server";
 
 import { settingsFromForm } from "./notification-settings";
@@ -16,11 +16,11 @@ import { NETWORKS, socialUrl } from "./social";
 const SYSTEMS = new Set(["metric", "imperial"]);
 const AVATARS: ReadonlySet<string> = new Set(DEFAULT_AVATAR_KEYS);
 
-export async function saveSettings(_previous: FormState, form: FormData): Promise<FormState> {
+/** The public profile: name, username, bio and links. */
+export async function saveProfile(_previous: FormState, form: FormData): Promise<FormState> {
   const display_name = text(form, "display_name");
   const handle = text(form, "handle").replace(/^@+/, "").toLowerCase();
-  const system = text(form, "measurement_system");
-  const measurement_system = SYSTEMS.has(system) ? (system as "metric" | "imperial") : undefined;
+  const bio = text(form, "bio");
   // Only send the drawing when it changed, so people who never picked keep the assigned one.
   const avatar = text(form, "default_avatar");
   const default_avatar =
@@ -37,17 +37,55 @@ export async function saveSettings(_previous: FormState, form: FormData): Promis
         body: {
           display_name,
           ...(handle ? { handle } : {}),
+          bio,
           links,
-          ...(measurement_system ? { measurement_system } : {}),
           ...(default_avatar ? { default_avatar } : {}),
         },
       }),
     );
   } catch (error) {
-    return toFormState(error, { display_name, handle });
+    return toFormState(error, { display_name, handle, bio });
   }
-  // Names and units appear on every page.
+  // Names appear on every page.
   revalidatePath("/", "layout");
+  return { status: "done" };
+}
+
+/** Metric or imperial quantities in recipes. */
+export async function saveUnits(_previous: FormState, form: FormData): Promise<FormState> {
+  const system = text(form, "measurement_system");
+  if (!SYSTEMS.has(system)) return { status: "error", error: "generic" };
+  try {
+    unwrap(
+      await userApi(await accessToken()).PATCH("/v1/me", {
+        body: { measurement_system: system as "metric" | "imperial" },
+      }),
+    );
+  } catch (error) {
+    return toFormState(error);
+  }
+  revalidatePath("/", "layout");
+  return { status: "done" };
+}
+
+/** Change the password; other sessions stay signed in (there is a button for that). */
+export async function changePassword(_previous: FormState, form: FormData): Promise<FormState> {
+  const current_password = secret(form, "current_password");
+  const new_password = secret(form, "new_password");
+  if (!current_password) return { status: "error", fields: { current_password: "required" } };
+  try {
+    unwrap(
+      await userApi(await accessToken()).POST("/v1/me/password", {
+        body: { current_password, new_password },
+      }),
+    );
+  } catch (error) {
+    const state = toFormState(error);
+    // A wrong current password is about that field, not the whole form.
+    if (state.error === "invalid_password")
+      return { status: "error", fields: { current_password: "invalid_password" } };
+    return state;
+  }
   return { status: "done" };
 }
 

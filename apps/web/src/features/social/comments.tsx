@@ -12,7 +12,7 @@ import { browserApi } from "@/lib/api/browser";
 import { ReportButton } from "./report-dialog";
 import { useSignIn } from "./use-sign-in";
 import { PinIcon } from "@/components/icons";
-import { UserAvatar } from "@/components/kitchen-avatar";
+import { UserAvatar } from "@/components/user-avatar";
 
 type Comment = Schemas["CommentOut"];
 

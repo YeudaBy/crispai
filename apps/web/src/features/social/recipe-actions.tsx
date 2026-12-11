@@ -6,29 +6,42 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { toast } from "sonner";
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { browserApi } from "@/lib/api/browser";
+import { haptic } from "@/lib/haptics";
+import { cn } from "@/lib/utils";
 
 import { CollectionPicker } from "./collection-picker";
-import { ReportButton } from "./report-dialog";
+import { ReportDialog } from "./report-dialog";
 import { StarRating } from "./star-rating";
 import { useSignIn } from "./use-sign-in";
 import {
   BookmarkFilledIcon,
   BookmarkIcon,
+  DotsIcon,
   EditIcon,
+  FlagIcon,
   FolderIcon,
   ForkIcon,
   HeartFilledIcon,
   HeartIcon,
+  PrinterIcon,
   ShareIcon,
 } from "@/components/icons";
 
-// Phones show icon + count only (the label stays for screen readers); sm and up show labels.
-const pill =
-  "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-3 font-medium hover:border-accent disabled:opacity-60 aria-pressed:border-accent aria-pressed:bg-accent-soft sm:gap-2 sm:px-4";
-const label = "sr-only sm:not-sr-only";
-
-/** Like, save, rate, fork, share, report and edit for one recipe. */
+/**
+ * The recipe's actions: one main button (save for readers, edit for the author), like with its
+ * count, and a menu for the rest (add to a collection, your own version, share, print, report).
+ * See docs/motion.md#recipe-actions.
+ */
 export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; signedIn: boolean }) {
   const t = useTranslations("social");
   const router = useRouter();
@@ -39,21 +52,29 @@ export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; si
   const [saves, setSaves] = useState(recipe.stats.saves);
   const [picker, setPicker] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [reporting, setReporting] = useState(false);
+  // The control that just turned on (liked, saved) pops once.
+  const [popped, setPopped] = useState<string | null>(null);
   const path = { params: { path: { recipe_id: recipe.id } } };
   const isPublished = recipe.status === "published";
 
   async function run(key: string, action: () => Promise<void>) {
     if (!signedIn) return signIn();
     setBusy(key);
-    setMessage(null);
     try {
       await action();
     } catch {
-      setMessage(t("error"));
+      haptic("error");
+      toast.error(t("error"));
     } finally {
       setBusy(null);
     }
+  }
+
+  function celebrate(key: string) {
+    haptic("tick");
+    setPopped(key);
+    setTimeout(() => setPopped((current) => (current === key ? null : current)), 400);
   }
 
   const toggleLike = () =>
@@ -65,6 +86,7 @@ export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; si
       );
       setLiked(state.liked);
       setLikes(state.like_count);
+      if (state.liked) celebrate("like");
     });
 
   const toggleSave = () =>
@@ -76,6 +98,7 @@ export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; si
       );
       setSaved(state.saved);
       setSaves(state.save_count);
+      if (state.saved) celebrate("save");
     });
 
   const fork = () =>
@@ -91,77 +114,118 @@ export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; si
       return;
     }
     await navigator.clipboard?.writeText(url).catch(() => undefined);
-    setMessage(t("copied"));
+    toast.success(t("copied"));
   }
+
+  const owner = recipe.viewer.can_edit;
+  // The one labelled action. "Start cooking" below is the page's filled button, so this is outlined.
+  const main =
+    "me-1 inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-5 font-medium transition-[color,background-color,border-color,transform] duration-(--duration-fast) ease-out hover:border-primary active:scale-[0.97] disabled:opacity-60 aria-pressed:border-primary aria-pressed:bg-accent-soft aria-pressed:text-accent data-pop:animate-pop";
+  const quiet =
+    "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 font-medium text-ink-soft transition-[color,background-color,transform] duration-(--duration-fast) ease-out hover:bg-surface-2 active:scale-95 disabled:opacity-60 data-pop:animate-pop";
 
   return (
     <div className="flex flex-col gap-3 print:hidden" dir="rtl" lang="he">
-      <div className="relative -mx-3 flex items-center gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-        {recipe.viewer.can_edit && (
-          <Link href={`/r/${recipe.id}/edit`} className={`${pill} border-accent`}>
-            <EditIcon />
-            <span className={label}>{t("edit")}</span>
+      <div className="flex items-center gap-1">
+        {owner ? (
+          <Link href={`/r/${recipe.id}/edit`} className={main}>
+            <EditIcon /> {t("edit")}
           </Link>
-        )}
-        {isPublished && (
-          <>
+        ) : (
+          isPublished && (
             <button
               type="button"
-              className={pill}
-              aria-pressed={liked}
-              disabled={busy === "like"}
-              onClick={toggleLike}
-            >
-              {liked ? <HeartFilledIcon className="text-accent" /> : <HeartIcon />}
-              <span className={label}>{liked ? t("liked") : t("like")}</span>
-              <span className="text-ink-muted">{likes}</span>
-            </button>
-            <button
-              type="button"
-              className={pill}
               aria-pressed={saved}
               disabled={busy === "save"}
               onClick={toggleSave}
+              data-pop={popped === "save" || undefined}
+              className={main}
             >
-              {saved ? <BookmarkFilledIcon className="text-accent" /> : <BookmarkIcon />}
-              <span className={label}>{saved ? t("saved") : t("save")}</span>
-              <span className="text-ink-muted">{saves}</span>
+              {saved ? <BookmarkFilledIcon /> : <BookmarkIcon />}
+              {saved ? t("saved") : t("save")}
+              {saves > 0 && (
+                <span
+                  className="text-ink-muted tabular-nums"
+                  aria-label={t("savesCount", { count: saves })}
+                >
+                  {saves}
+                </span>
+              )}
             </button>
-            {signedIn && (
-              <button
-                type="button"
-                className={pill}
-                onClick={() => setPicker(true)}
-                aria-label={t("saveTo")}
-              >
-                <FolderIcon />
-                <span className="hidden sm:inline">{t("saveTo")}</span>
-              </button>
+          )
+        )}
+        {isPublished && (
+          <button
+            type="button"
+            className={quiet}
+            aria-pressed={liked}
+            aria-label={liked ? t("liked") : t("like")}
+            disabled={busy === "like"}
+            onClick={toggleLike}
+            data-pop={popped === "like" || undefined}
+          >
+            {liked ? <HeartFilledIcon className="text-accent" /> : <HeartIcon />}
+            <span className="tabular-nums" aria-label={t("likesCount", { count: likes })}>
+              {likes}
+            </span>
+          </button>
+        )}
+        {owner && isPublished && (
+          <button
+            type="button"
+            className={quiet}
+            aria-pressed={saved}
+            aria-label={saved ? t("saved") : t("save")}
+            disabled={busy === "save"}
+            onClick={toggleSave}
+            data-pop={popped === "save" || undefined}
+          >
+            {saved ? <BookmarkFilledIcon className="text-accent" /> : <BookmarkIcon />}
+            <span className="tabular-nums" aria-label={t("savesCount", { count: saves })}>
+              {saves}
+            </span>
+          </button>
+        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button type="button" className={cn(quiet, "ms-auto")} aria-label={t("moreActions")}>
+              <DotsIcon />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-52">
+            {isPublished && signedIn && (
+              <DropdownMenuItem onSelect={() => setPicker(true)}>
+                <FolderIcon /> {t("saveTo")}
+              </DropdownMenuItem>
             )}
-            <button
-              type="button"
-              className={pill}
-              disabled={busy === "fork"}
-              onClick={fork}
-              title={t("forkHint")}
-            >
-              <ForkIcon />
-              <span className={label}>{busy === "fork" ? t("forking") : t("fork")}</span>
-            </button>
-          </>
-        )}
-        <button type="button" className={pill} onClick={share}>
-          <ShareIcon />
-          <span className={label}>{t("share")}</span>
-        </button>
-        {isPublished && !recipe.viewer.can_edit && (
-          <ReportButton
-            targetType="recipe"
-            targetId={recipe.id}
-            signedIn={signedIn}
-            className="inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-card px-3 text-sm text-ink-muted hover:bg-surface-2"
-          />
-        )}
+            {isPublished && (
+              <DropdownMenuItem disabled={busy === "fork"} onSelect={fork}>
+                <ForkIcon />
+                <span className="flex flex-col">
+                  {busy === "fork" ? t("forking") : t("fork")}
+                  <span className="text-xs text-muted-foreground">{t("forkHint")}</span>
+                </span>
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem onSelect={share}>
+              <ShareIcon /> {t("share")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => window.print()}>
+              <PrinterIcon /> {t("print")}
+            </DropdownMenuItem>
+            {isPublished && !owner && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  onSelect={() => (signedIn ? setReporting(true) : signIn())}
+                >
+                  <FlagIcon /> {t("report")}
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
       {isPublished && (
         <StarRating
@@ -170,12 +234,9 @@ export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; si
           avg={recipe.stats.rating_avg ?? null}
           count={recipe.stats.rating_count}
           signedIn={signedIn}
-          canRate={!recipe.viewer.can_edit}
+          canRate={!owner}
         />
       )}
-      <p role="status" aria-live="polite" className="min-h-5 text-sm text-ink-muted">
-        {message}
-      </p>
       {picker && (
         <CollectionPicker
           recipeId={recipe.id}
@@ -183,6 +244,13 @@ export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; si
             setPicker(false);
             if (anySaved !== undefined) setSaved(anySaved);
           }}
+        />
+      )}
+      {reporting && (
+        <ReportDialog
+          targetType="recipe"
+          targetId={recipe.id}
+          onClose={() => setReporting(false)}
         />
       )}
     </div>

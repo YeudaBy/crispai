@@ -35,12 +35,17 @@ export function isIndexableRecipe(recipe: { visibility: string; status: string }
   return recipe.visibility === "public" && recipe.status === "published";
 }
 
-/** `robots` metadata for a page: indexable only when both the page and the site allow it. */
-export function robotsFor(indexable: boolean): Metadata["robots"] {
-  if (indexable && searchIndexingEnabled()) {
+/**
+ * `robots` metadata for a page: indexable only when both the page and the site allow it.
+ * `followWhenHidden` keeps crawlers following the links of a page that is hidden only for
+ * being thin (a browse page with few recipes still leads to recipes worth indexing).
+ */
+export function robotsFor(indexable: boolean, followWhenHidden = false): Metadata["robots"] {
+  if (!searchIndexingEnabled()) return { index: false, follow: false };
+  if (indexable) {
     return { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 };
   }
-  return { index: false, follow: false };
+  return { index: false, follow: followWhenHidden };
 }
 
 /**

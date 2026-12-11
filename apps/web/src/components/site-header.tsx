@@ -18,6 +18,7 @@ import {
   BookIcon,
   BookmarkIcon,
   CartIcon,
+  EditIcon,
   FlagIcon,
   HomeIcon,
   LogoutIcon,
@@ -135,6 +136,11 @@ export async function SiteHeader() {
                 </li>
               ) : null}
               <li>
+                <Link href="/settings/profile" className={navLink}>
+                  {t("nav.editProfile")}
+                </Link>
+              </li>
+              <li>
                 <Link href="/settings" className={navLink}>
                   {t("nav.settings")}
                 </Link>
@@ -203,6 +209,11 @@ export async function SiteHeader() {
                         </Link>
                       </li>
                     ) : null}
+                    <li>
+                      <Link href="/settings/profile" className={menuLink}>
+                        <EditIcon /> {t("nav.editProfile")}
+                      </Link>
+                    </li>
                     <li>
                       <Link href="/settings" className={menuLink}>
                         <SettingsIcon /> {t("nav.settings")}

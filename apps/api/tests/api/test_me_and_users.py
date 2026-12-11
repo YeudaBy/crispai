@@ -31,6 +31,7 @@ async def test_update_profile(client: AsyncClient) -> None:
     assert me["handle"] == "danacooks"
     assert me["links"] == [{"label": "Blog", "url": "https://dana.example.com/"}]
     assert me["measurement_system"] == "imperial"
+    assert me["sign_in_methods"] == ["password"]
 
     profile = await client.get("/v1/users/DanaCooks")
     assert profile.status_code == 200

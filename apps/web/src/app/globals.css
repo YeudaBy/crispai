@@ -404,6 +404,80 @@
   }
 }
 
+/* The loading animation (components/steam-loader.tsx). */
+.steam-loader [data-steam] {
+  animation: steam-rise 2.4s var(--ease-in-out) infinite both;
+}
+.steam-loader [data-steam]:nth-child(2) {
+  animation-delay: 0.8s;
+}
+.steam-loader [data-steam]:nth-child(3) {
+  animation-delay: 1.6s;
+}
+.steam-loader [data-dish] {
+  animation: dish-cycle 8s linear infinite both;
+}
+.steam-loader [data-dish]:nth-of-type(2) {
+  animation-delay: 1.6s;
+}
+.steam-loader [data-dish]:nth-of-type(3) {
+  animation-delay: 3.2s;
+}
+.steam-loader [data-dish]:nth-of-type(4) {
+  animation-delay: 4.8s;
+}
+.steam-loader [data-dish]:nth-of-type(5) {
+  animation-delay: 6.4s;
+}
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+/* Each dish shows for a fifth of the loop, fading in and out over 0.3 s. */
+@keyframes dish-cycle {
+  0% {
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 1;
+  }
+  24% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* A still pot under still steam. */
+  .steam-loader [data-steam],
+  .steam-loader [data-dish] {
+    animation: none !important;
+  }
+  .steam-loader [data-steam] {
+    opacity: 0.6;
+  }
+  .steam-loader [data-dish] {
+    opacity: 0;
+  }
+  .steam-loader [data-dish]:first-of-type {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

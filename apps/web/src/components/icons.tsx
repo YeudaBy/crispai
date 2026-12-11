@@ -42,6 +42,8 @@ import {
   IconHeartFilled,
   IconHome,
   IconLink,
+  IconDots,
+  IconPrinter,
   IconLogout,
   IconMaximize,
   IconMenu2,
@@ -105,6 +107,8 @@ export const CloseIcon = thin(IconX);
 export const ConfettiIcon = thin(IconConfetti);
 export const EditIcon = thin(IconPencil);
 export const FlagIcon = thin(IconFlag);
+export const DotsIcon = thin(IconDots);
+export const PrinterIcon = thin(IconPrinter);
 export const FolderIcon = thin(IconFolder);
 export const GripIcon = thin(IconGripVertical);
 export const ForkIcon = thin(IconGitFork);

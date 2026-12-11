@@ -51,7 +51,7 @@ void main() {
       final ingredients = tester.getTopLeft(find.text('מצרכים'));
       final steps = tester.getTopLeft(find.text('אופן ההכנה'));
       expect((ingredients.dy - steps.dy).abs() < 1, sideBySide, reason: '$size');
-      expect(find.text('מתחילים לבשל'), findsOneWidget);
+      expect(find.text('מתחילים להכין'), findsOneWidget);
     }
   });
 

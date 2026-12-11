@@ -26,7 +26,7 @@ import {
   snippet,
 } from "@/lib/seo";
 import { ForkIcon } from "@/components/icons";
-import { UserAvatar } from "@/components/kitchen-avatar";
+import { UserAvatar } from "@/components/user-avatar";
 
 type Props = { params: Promise<{ recipe: string }> };
 

@@ -257,7 +257,7 @@ abstract class AppLocalizations {
   /// No description provided for @startCooking.
   ///
   /// In he, this message translates to:
-  /// **'מתחילים לבשל'**
+  /// **'מתחילים להכין'**
   String get startCooking;
 
   /// No description provided for @like.
@@ -467,7 +467,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileSignedOut.
   ///
   /// In he, this message translates to:
-  /// **'התחברו כדי לשמור מתכונים ולעקוב אחרי בשלנים.'**
+  /// **'התחברו כדי לשמור מתכונים ולעקוב אחרי מבשלים ואופים.'**
   String get profileSignedOut;
 
   /// No description provided for @savedEmpty.
@@ -689,13 +689,13 @@ abstract class AppLocalizations {
   /// No description provided for @pantryHint.
   ///
   /// In he, this message translates to:
-  /// **'עגבניות, פסטה, אורז'**
+  /// **'עגבניות, קמח, ביצים'**
   String get pantryHint;
 
   /// No description provided for @pantryIntro.
   ///
   /// In he, this message translates to:
-  /// **'כתבו מה יש לכם במטבח, מופרד בפסיקים, ונמצא מה אפשר לבשל.'**
+  /// **'כתבו מה יש לכם במטבח, מופרד בפסיקים, ונמצא מה אפשר לבשל או לאפות.'**
   String get pantryIntro;
 
   /// No description provided for @pantryUses.
@@ -809,7 +809,7 @@ abstract class AppLocalizations {
   /// No description provided for @editorCook.
   ///
   /// In he, this message translates to:
-  /// **'בישול (דק׳)'**
+  /// **'בישול או אפייה (דק׳)'**
   String get editorCook;
 
   /// No description provided for @editorRest.
@@ -947,13 +947,13 @@ abstract class AppLocalizations {
   /// No description provided for @cookedThis.
   ///
   /// In he, this message translates to:
-  /// **'בישלו את זה'**
+  /// **'הכינו את זה'**
   String get cookedThis;
 
   /// No description provided for @cookedWithCount.
   ///
   /// In he, this message translates to:
-  /// **'בישלו את זה ({count})'**
+  /// **'הכינו את זה ({count})'**
   String cookedWithCount(int count);
 
   /// No description provided for @addToCollection.
@@ -1049,13 +1049,13 @@ abstract class AppLocalizations {
   /// No description provided for @cookedPost.
   ///
   /// In he, this message translates to:
-  /// **'בישלתי!'**
+  /// **'הכנתי!'**
   String get cookedPost;
 
   /// No description provided for @noCooked.
   ///
   /// In he, this message translates to:
-  /// **'עוד אף אחד לא סיפר שבישל את המתכון.'**
+  /// **'עוד אף אחד לא סיפר שהכין את המתכון.'**
   String get noCooked;
 
   /// No description provided for @rating.

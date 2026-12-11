@@ -59,6 +59,31 @@ browsers) and does nothing elsewhere. Only meaningful actions vibrate, never eve
 
 ## Loading
 
-Lists keep their skeletons. For a whole page or a long wait there is a loading animation: thin
-lines of steam rise in a loop above a dish that changes every 1.5 s (a pot, a loaf, a cookie, a
-slice of cake, a pan). It is described in its own section once it lands.
+Lists keep their skeletons. A whole page, or a wait longer than a moment, shows the loading
+animation (`components/steam-loader.tsx`, `app/(site)/loading.tsx` for page changes):
+
+- Three thin lines of steam (1.4 px at 64 px, accent colour) rise and fade in a loop, 2.4 s each,
+  starting 0.8 s apart.
+- Under them a dish, drawn in thin lines in the muted text colour, changes every 1.6 s with a
+  0.3 s cross-fade: a pot, a loaf, a cookie, a slice of cake, a pan. Cooking and baking both.
+- Sizes: 40, 64 and 96 px. It has `role="status"` and says "רגע, זה על האש…" to screen readers,
+  or a label that names what is loading; the large size shows the label under it.
+- Reduced motion: a still pot under still steam.
+- Android: the same drawing as vector paths, the same timings, `Semantics(liveRegion: true)`.
+
+## Recipe actions
+
+The row under a recipe's title has one labelled action, and the rest is quiet or in a menu. The
+page's one filled button is "Start cooking" further down, so this row stays outlined.
+
+| Who    | Row, from the start edge                                                                                     | Menu (⋯, at the end edge)                                                                        |
+| ------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Reader | **Save** (outlined pill with label and save count; soft fill when saved) · like (heart and count, no border) | Add to a collection · My own version (with a one-line hint) · Share · Print · _(divider)_ Report |
+| Author | **Edit** (outlined pill with label) · like (heart and count) · save (bookmark and count)                     | Add to a collection · My own version · Share · Print                                             |
+| Draft  | **Edit**                                                                                                     | Share · Print                                                                                    |
+
+- Like and save pop once when they turn on, with a light vibration. Turning them off does not.
+- Each menu item has an icon and a label, 44 px tall (48 dp on Android). Report is last, after a
+  divider, in the danger colour.
+- Errors show as a toast; a copied link shows "הקישור הועתק" as a toast.
+- Android: the same order, with a `PopupMenu` / `DropdownMenu` anchored to a ⋯ icon button.

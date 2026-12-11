@@ -1,11 +1,11 @@
 import { ApiError, unwrap } from "@crispai/api-client";
+import { EmptyState } from "@/components/empty-state";
+import { UserAvatar } from "@/components/user-avatar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { EmptyState } from "@/components/empty-state";
-import { UserAvatar } from "@/components/kitchen-avatar";
 import { RecipeCard, RecipeGrid } from "@/features/discover/recipe-card";
 import { profileJsonLd, serializeJsonLd } from "@/features/recipe/jsonld";
 import { FollowButton } from "@/features/social/follow-button";
@@ -166,7 +166,7 @@ export default async function ProfilePage({ params }: Props) {
         </p>
         {isMe ? (
           <Link
-            href="/settings"
+            href="/settings/profile"
             className="inline-flex min-h-11 items-center self-start rounded-card border border-line px-5 font-medium"
           >
             {t("editProfile")}
