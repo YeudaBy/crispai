@@ -3,6 +3,7 @@ import secrets
 import unicodedata
 import uuid
 from collections.abc import Iterable
+from typing import cast
 
 from sqlalchemy import exists, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,12 +12,19 @@ from app.core.auth_deps import CurrentUser
 from app.core.clock import now
 from app.core.config import Settings
 from app.core.errors import ConflictError, FieldError, NotFoundError, ValidationFailedError
-from app.modules.auth.models import RefreshToken
+from app.modules.auth.models import AuthIdentity, RefreshToken
 from app.modules.media.models import Media, MediaStatus
 from app.modules.media.urls import media_url
 from app.modules.users.models import User
 from app.modules.users.retention import hide_content_of
-from app.modules.users.schemas import Me, MeUpdate, ProfileLink, UserProfile, UserSummary
+from app.modules.users.schemas import (
+    Me,
+    MeUpdate,
+    ProfileLink,
+    SignInMethod,
+    UserProfile,
+    UserSummary,
+)
 
 
 def to_summary(user: User, avatar_url: str | None = None) -> UserSummary:
@@ -41,7 +49,7 @@ def to_profile(user: User, avatar_url: str | None = None) -> UserProfile:
     )
 
 
-def to_me(user: User, avatar_url: str | None = None) -> Me:
+def to_me(user: User, avatar_url: str | None = None, sign_in_methods: Iterable[str] = ()) -> Me:
     return Me(
         **to_profile(user, avatar_url).model_dump(),
         email=user.email,
@@ -49,6 +57,22 @@ def to_me(user: User, avatar_url: str | None = None) -> Me:
         role=user.role,
         locale=user.locale,
         measurement_system=user.measurement_system,
+        sign_in_methods=cast("list[SignInMethod]", sorted(set(sign_in_methods))),
+    )
+
+
+async def sign_in_methods(session: AsyncSession, user_id: uuid.UUID) -> list[str]:
+    """The providers this user has an identity with (password, google, apple)."""
+    rows = await session.scalars(
+        select(AuthIdentity.provider).where(AuthIdentity.user_id == user_id).distinct()
+    )
+    return [str(provider) for provider in rows]
+
+
+async def load_me(session: AsyncSession, settings: Settings, user: User) -> Me:
+    """`Me` with its avatar URL and sign-in methods filled in."""
+    return to_me(
+        user, await avatar_url(session, settings, user), await sign_in_methods(session, user.id)
     )
 
 
@@ -134,7 +158,7 @@ async def get_profile_by_handle(
 
 async def get_me(session: AsyncSession, settings: Settings, viewer: CurrentUser) -> Me:
     user = await get_active_user(session, viewer.id)
-    return to_me(user, await avatar_url(session, settings, user))
+    return await load_me(session, settings, user)
 
 
 async def update_me(
@@ -157,7 +181,7 @@ async def update_me(
         if "links" in data:
             user.links = [link.model_dump(mode="json") for link in changes.links or []]
         await session.flush()
-        return to_me(user, await avatar_url(session, settings, user))
+        return await load_me(session, settings, user)
 
 
 async def _checked_avatar(

@@ -1,4 +1,5 @@
 import { ApiError, unwrap } from "@crispai/api-client";
+import { UserAvatar } from "@/components/user-avatar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -113,17 +114,7 @@ export default async function ProfilePage({ params }: Props) {
       />
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-4">
-          <div
-            aria-hidden
-            className="flex size-24 rounded-full items-center justify-center overflow-hidden bg-accent-soft text-3xl font-medium text-accent"
-          >
-            {profile.avatar_url ? (
-              // eslint-disable-next-line @next/next/no-img-element -- small avatar, already resized
-              <img src={profile.avatar_url} alt="" className="size-full object-cover" />
-            ) : (
-              profile.display_name.slice(0, 1)
-            )}
-          </div>
+          <UserAvatar name={profile.display_name} url={profile.avatar_url} />
           <div className="flex flex-col gap-1">
             <h1 className="text-2xl font-semibold sm:text-3xl">
               {profile.display_name}
@@ -174,7 +165,7 @@ export default async function ProfilePage({ params }: Props) {
         </p>
         {isMe ? (
           <Link
-            href="/settings"
+            href="/settings/profile"
             className="inline-flex min-h-11 items-center self-start rounded-card border border-line px-5 font-medium"
           >
             {t("editProfile")}

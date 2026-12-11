@@ -7,7 +7,7 @@ from httpx import AsyncClient
 
 from app.modules.auth.models import AuthProvider
 from app.modules.auth.oauth import OAuthIdentity, OAuthVerificationError
-from tests.helpers import register
+from tests.helpers import bearer, register
 
 
 @dataclass
@@ -45,6 +45,7 @@ async def test_first_sign_in_creates_verified_account(
     assert body["is_new_user"] is True
     assert body["user"]["email_verified"] is True
     assert body["user"]["handle"] == "noa_cohen"
+    assert body["user"]["sign_in_methods"] == ["google"]
 
     second = await client.post("/v1/auth/oauth/google", json={"id_token": TOKEN})
     assert second.json()["is_new_user"] is False
@@ -58,6 +59,8 @@ async def test_links_to_existing_password_account_by_verified_email(
     google.identities[TOKEN] = _identity("g-2", "NOA@example.com")
     response = await client.post("/v1/auth/oauth/google", json={"id_token": TOKEN})
     assert response.json()["user"]["id"] == existing["user"]["id"]
+    me = await client.get("/v1/me", headers=bearer(response.json()["access_token"]))
+    assert me.json()["sign_in_methods"] == ["google", "password"]
     assert response.json()["user"]["email_verified"] is True
 
 

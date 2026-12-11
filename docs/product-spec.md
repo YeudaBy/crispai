@@ -17,10 +17,10 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 ## 1. Accounts and profiles
 
 - Sign up with email and password (minimum 10 characters, checked against a list of breached passwords), Google, or Apple.
-- On sign-up, the user picks a handle. One is suggested from their name. Handles are unique and case-insensitive: 3–30 of a–z, 0–9 and _, and a few names (admin, support, crispai…) are reserved. The handle doubles as the username: people sign in with their email or their username, and can change the username in settings.
+- On sign-up, the user picks a handle. One is suggested from their name. Handles are unique and case-insensitive: 3–30 of a–z, 0–9 and _, and a few names (admin, support, crispai…) are reserved. The handle doubles as the username: people sign in with their email or their username, and can change the username on the profile page (Settings → Profile).
 - Until the email is verified, the user can create drafts but cannot publish or comment.
 - A profile shows the avatar, display name, handle, bio, links, counts (recipes, followers, following), and tabs: *Recipes*, *Cooked*, *Collections* (public ones only).
-- Settings: measurement system (metric/imperial: it decides how every recipe's units are shown), cooking-mode defaults, notification preferences, connected logins, active sessions (with "sign out everywhere"), export data, delete account.
+- Settings come in two parts. **Profile** (`/settings/profile`) is the public face, for people who share recipes: display name, username, bio, avatar and social links. **Account** (`/settings`) is for everyone: email and sign-in methods, change password (only when the account has one), measurement system (metric/imperial: it decides how every recipe's units are shown), cooking-mode defaults, notification preferences, connected logins, active sessions (with "sign out everywhere"), export data, delete account.
 
 **AC**
 - Deleting an account soft-deletes it immediately. The user's content stops being visible and personal data is purged after 30 days. Recipes that others forked keep the attribution "deleted user".

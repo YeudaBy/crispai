@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AnyHttpUrl, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
 
@@ -50,12 +50,21 @@ class UserProfile(UserSummary):
     created_at: datetime
 
 
+SignInMethod = Literal["password", "google", "apple"]
+
+
 class Me(UserProfile):
     email: str
     email_verified: bool
     role: Role
     locale: str
     measurement_system: MeasurementSystem
+    sign_in_methods: list[SignInMethod] = Field(
+        description=(
+            "How this account can sign in. Without `password` there is no password to change, "
+            "so clients hide that form."
+        ),
+    )
 
 
 class MeUpdate(BaseModel):

@@ -9323,6 +9323,19 @@
           },
           "measurement_system": {
             "$ref": "#/components/schemas/MeasurementSystem"
+          },
+          "sign_in_methods": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "password",
+                "google",
+                "apple"
+              ]
+            },
+            "type": "array",
+            "title": "Sign In Methods",
+            "description": "How this account can sign in. Without `password` there is no password to change, so clients hide that form."
           }
         },
         "type": "object",
@@ -9341,7 +9354,8 @@
           "email_verified",
           "role",
           "locale",
-          "measurement_system"
+          "measurement_system",
+          "sign_in_methods"
         ],
         "title": "Me"
       },

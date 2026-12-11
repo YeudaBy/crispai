@@ -35,7 +35,7 @@ from app.modules.auth.schemas import AuthResult, RegisterRequest
 from app.modules.emails.jobs import SEND_EMAIL
 from app.modules.jobs.outbox import enqueue
 from app.modules.users.models import HANDLE_PATTERN, User, UserStatus
-from app.modules.users.service import avatar_url, generate_handle, handle_taken, to_me
+from app.modules.users.service import generate_handle, handle_taken, load_me
 
 log = get_logger(__name__)
 
@@ -349,7 +349,7 @@ class AuthService:
             expires_in=self.settings.jwt_access_ttl_seconds,
             refresh_token=raw,
             refresh_expires_at=token.expires_at,
-            user=to_me(user, await avatar_url(self.session, self.settings, user)),
+            user=await load_me(self.session, self.settings, user),
             is_new_user=is_new_user,
         )
 

@@ -2053,6 +2053,11 @@ export interface components {
       /** Locale */
       locale: string;
       measurement_system: components["schemas"]["MeasurementSystem"];
+      /**
+       * Sign In Methods
+       * @description How this account can sign in. Without `password` there is no password to change, so clients hide that form.
+       */
+      sign_in_methods: ("password" | "google" | "apple")[];
     };
     /**
      * MeUpdate
