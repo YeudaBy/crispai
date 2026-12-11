@@ -46,8 +46,6 @@ for image in "crispai-api:${IMAGE_TAG}" "crispai-web:${IMAGE_TAG}"; do
   docker image inspect "$image" >/dev/null 2>&1 \
     || { echo "missing image $image: run build-and-ship.sh first" >&2; exit 1; }
 done
-docker network inspect nginx-proxy >/dev/null 2>&1 \
-  || { echo "docker network nginx-proxy not found" >&2; exit 1; }
 
 # ── Up ────────────────────────────────────────────────────────────
 # migrate (alembic + reference data) and media-init run to completion before api/worker start.

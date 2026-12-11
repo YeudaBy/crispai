@@ -5,7 +5,7 @@ import 'package:crispai_api/crispai_api.dart';
 import 'package:dio/dio.dart';
 
 Future<void> main(List<String> args) async {
-  final base = args.isNotEmpty ? args.first : 'https://crispai.yeudaby.com:8443';
+  final base = args.isNotEmpty ? args.first : 'https://crispai.yeudaby.com';
   final api = CrispaiApi(dio: Dio(BaseOptions(baseUrl: base)));
   final trending = (await api.getFeedApi().feedTrending()).data!;
   print('trending: ${trending.items.length} recipes');
