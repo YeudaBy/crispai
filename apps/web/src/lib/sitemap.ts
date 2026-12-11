@@ -23,6 +23,7 @@ export async function publicRecipes(
   fetchPage: (
     cursor: string | null,
   ) => Promise<{ items: RecipeSummary[]; next_cursor: string | null }>,
+  max = MAX_RECIPES,
 ): Promise<RecipeSummary[]> {
   const recipes: RecipeSummary[] = [];
   let cursor: string | null = null;
@@ -30,8 +31,10 @@ export async function publicRecipes(
     const page = await fetchPage(cursor);
     recipes.push(...page.items);
     cursor = page.next_cursor;
-  } while (cursor && recipes.length < MAX_RECIPES);
-  return recipes.filter((r) => r.visibility === "public" && r.status === "published");
+  } while (cursor && recipes.length < max);
+  return recipes
+    .filter((r) => r.visibility === "public" && r.status === "published")
+    .slice(0, max);
 }
 
 /**
