@@ -20,12 +20,24 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       </main>
       <footer className="border-t border-line print:hidden">
         <nav aria-label={t("footer")} className="mx-auto max-w-6xl px-4 pt-2 pb-28 text-sm lg:pb-2">
-          <Link
-            href="/privacy"
-            className="inline-flex min-h-11 items-center text-ink-muted underline hover:text-ink"
-          >
-            {t("privacy")}
-          </Link>
+          <ul className="flex flex-wrap gap-x-6">
+            {(
+              [
+                ["/privacy", "privacy"],
+                ["/terms", "terms"],
+                ["/delete-account", "deleteAccount"],
+              ] as const
+            ).map(([href, key]) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  className="inline-flex min-h-11 items-center text-ink-muted underline hover:text-ink"
+                >
+                  {t(key)}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
       </footer>
       <FloatingNav signedIn={viewer !== null} />

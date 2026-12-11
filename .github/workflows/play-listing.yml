@@ -1,0 +1,40 @@
+name: Play store listing
+
+# Runs only when started by hand: Actions → "Play store listing" → Run workflow.
+# Pushes the text (and any graphics) in apps/mobile/android/play/listing/ to Play Console.
+# Setup: docs/play-store.md
+on:
+  workflow_dispatch:
+    inputs:
+      validate_only:
+        description: Only check the listing with Google, change nothing
+        type: boolean
+        default: false
+
+concurrency:
+  group: play-listing
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: play-store
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Push listing
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_CONTACT_EMAIL: ${{ vars.PLAY_CONTACT_EMAIL }}
+          PLAY_WEBSITE: ${{ vars.PLAY_WEBSITE }}
+          VALIDATE_ONLY: ${{ inputs.validate_only }}
+        run: |
+          args=()
+          [ "$VALIDATE_ONLY" = "true" ] && args+=(--validate)
+          uv run --project apps/api --no-dev python infra/play/play_listing.py "${args[@]}"
