@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { type FormState, secret, text, toFormState } from "@/features/auth/form-state";
+import { DEFAULT_AVATAR_KEYS, type DefaultAvatarKey } from "@/generated/default-avatars";
 import { clearSession } from "@/lib/session/cookies";
 import { accessToken, userApi } from "@/lib/session/server";
 
@@ -13,12 +14,19 @@ import { settingsFromForm } from "./notification-settings";
 import { NETWORKS, socialUrl } from "./social";
 
 const SYSTEMS = new Set(["metric", "imperial"]);
+const AVATARS: ReadonlySet<string> = new Set(DEFAULT_AVATAR_KEYS);
 
 /** The public profile: name, username, bio and links. */
 export async function saveProfile(_previous: FormState, form: FormData): Promise<FormState> {
   const display_name = text(form, "display_name");
   const handle = text(form, "handle").replace(/^@+/, "").toLowerCase();
   const bio = text(form, "bio");
+  // Only send the drawing when it changed, so people who never picked keep the assigned one.
+  const avatar = text(form, "default_avatar");
+  const default_avatar =
+    AVATARS.has(avatar) && avatar !== text(form, "default_avatar_was")
+      ? (avatar as DefaultAvatarKey)
+      : undefined;
   const links = NETWORKS.flatMap((network) => {
     const url = socialUrl(network, text(form, `link_${network}`));
     return url ? [{ label: network, url }] : [];
@@ -26,7 +34,13 @@ export async function saveProfile(_previous: FormState, form: FormData): Promise
   try {
     unwrap(
       await userApi(await accessToken()).PATCH("/v1/me", {
-        body: { display_name, ...(handle ? { handle } : {}), bio, links },
+        body: {
+          display_name,
+          ...(handle ? { handle } : {}),
+          bio,
+          links,
+          ...(default_avatar ? { default_avatar } : {}),
+        },
       }),
     );
   } catch (error) {

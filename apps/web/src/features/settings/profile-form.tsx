@@ -5,12 +5,12 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { ActionToast, SubmitButton, TextareaField, TextField } from "@/components/form";
-import { UserAvatar } from "@/components/user-avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { IDLE } from "@/features/auth/form-state";
 
 import { saveProfile } from "./actions";
+import { AvatarPicker } from "./avatar-picker";
 import { linkFor, NETWORKS } from "./social";
 
 /**
@@ -23,10 +23,7 @@ export function ProfileForm({ me }: { me: Me }) {
   const [state, action] = useActionState(saveProfile, IDLE);
   return (
     <form action={action} className="flex flex-col gap-6" noValidate>
-      <div className="flex items-center gap-4">
-        <UserAvatar name={me.display_name} url={me.avatar_url} className="size-16 text-2xl" />
-        <p className="text-sm text-ink-muted">{t("avatarHint")}</p>
-      </div>
+      <AvatarPicker value={me.default_avatar} />
       <ActionToast
         state={state}
         error={state.error ? tAuth(`errors.${state.error}`) : null}

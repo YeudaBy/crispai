@@ -1,4 +1,5 @@
 import { ApiError, unwrap } from "@crispai/api-client";
+import { EmptyState } from "@/components/empty-state";
 import { UserAvatar } from "@/components/user-avatar";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -146,11 +147,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
       />
       <header className="flex flex-col gap-4">
         <div className="flex items-center gap-5 sm:gap-8">
-          <UserAvatar
-            name={profile.display_name}
-            url={profile.avatar_url}
-            className="size-20 text-2xl sm:size-36 sm:text-5xl"
-          />
+          <UserAvatar user={profile} className="size-20 sm:size-36" />
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <div className="flex flex-col">
               <h1 className="flex items-center gap-1.5 text-xl font-semibold sm:text-3xl">
@@ -277,17 +274,20 @@ export default async function ProfilePage({ params, searchParams }: Props) {
             ))}
           </ul>
         ) : recipes.items.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 py-12 text-center text-ink-muted">
-            <p>{isMe ? t("noRecipesMine") : t("noRecipes")}</p>
-            {isMe && (
-              <Link
-                href="/new"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 font-medium text-primary-foreground"
-              >
-                <NewRecipeIcon /> {t("newRecipe")}
-              </Link>
-            )}
-          </div>
+          <EmptyState
+            art="recipes"
+            title={isMe ? t("noRecipesMine") : t("noRecipes")}
+            action={
+              isMe ? (
+                <Link
+                  href="/new"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 font-medium text-primary-foreground"
+                >
+                  <NewRecipeIcon /> {t("newRecipe")}
+                </Link>
+              ) : undefined
+            }
+          />
         ) : (
           <RecipeGrid>
             {recipes.items.map((recipe) => (

@@ -11,6 +11,7 @@ import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 
 import { useSignIn } from "./use-sign-in";
 import { ChefHatIcon } from "@/components/icons";
+import { UserAvatar } from "@/components/user-avatar";
 
 type Post = Schemas["CookedOut"];
 
@@ -152,7 +153,11 @@ export function Cooked({
                 </div>
               )}
               <div className="flex flex-col gap-1 p-3">
-                <Link href={`/@${p.user.handle}`} className="font-medium hover:underline">
+                <Link
+                  href={`/@${p.user.handle}`}
+                  className="inline-flex items-center gap-2 font-medium hover:underline"
+                >
+                  <UserAvatar user={p.user} className="size-7" />
                   {p.user.display_name}
                 </Link>
                 {p.note && (
