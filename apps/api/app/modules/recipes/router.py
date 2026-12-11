@@ -96,7 +96,17 @@ async def search_recipes(
         list[str] | None, Query(max_length=10, description="Dietary flag codes (all must match).")
     ] = None,
     difficulty: Difficulty | None = None,
-    max_minutes: Annotated[int | None, Query(ge=1, le=10_080)] = None,
+    max_minutes: Annotated[
+        int | None,
+        Query(
+            ge=1,
+            le=10_080,
+            description=(
+                "Hands-on time at most this many minutes: prep time, or cook time when a recipe "
+                "has no prep time. Waiting and resting time don't count."
+            ),
+        ),
+    ] = None,
     sort: Annotated[str, Query(pattern="^(popular|new|trending)$")] = "popular",
     cursor: str | None = None,
     limit: Limit_ = DEFAULT_LIMIT,

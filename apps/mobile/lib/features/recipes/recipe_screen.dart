@@ -5,6 +5,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 import '../../app/controls.dart';
+import '../../app/durations.dart';
 import '../../app/feedback.dart';
 import '../../app/layout.dart';
 import '../../app/motion_widgets.dart';
@@ -342,7 +343,7 @@ class _Header extends StatelessWidget {
                     children: [
                       const AppIcon(TablerIcon.clock, size: 18),
                       const SizedBox(width: 6),
-                      Text(t.minutes(recipe.totalMinutes!)),
+                      Text(formatMinutes(t, recipe.totalMinutes!)),
                     ],
                   ),
                 ),

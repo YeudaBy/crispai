@@ -56,7 +56,7 @@ test("a saved recipe opens and cooks without a network", async ({ page, context 
   await expect(page.getByRole("heading", { level: 1, name: "שקשוקה" })).toBeVisible();
 
   await page.goto(`${path}/cook`);
-  await page.getByRole("button", { name: "יאללה מבשלים" }).click();
+  await page.getByRole("button", { name: "יאללה, מתחילים" }).click();
   await expect(page.getByText(/^שלב 1 מתוך \d+$/)).toBeVisible();
 
   // A page that is not on the device: the offline page lists what is.

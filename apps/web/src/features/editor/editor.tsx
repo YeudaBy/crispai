@@ -9,24 +9,16 @@ import { useTranslations } from "next-intl";
 
 import { ChipSelect } from "@/components/chip-select";
 import { ClockIcon } from "@/components/icons";
-import { humanDuration } from "@/features/recipe/format";
 import { recipePath } from "@/features/recipe/params";
 import { Dialog } from "@/features/social/dialog";
 import { useConfirm } from "@/components/confirm";
 import { browserApi } from "@/lib/api/browser";
-import { UI_LOCALE } from "@/lib/direction";
+import { useDuration } from "@/lib/use-duration";
 import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 
 import { LineList } from "./line-list";
 import type { Line } from "./lines";
-import {
-  buildRecipeIn,
-  type EditorForm,
-  formatHoursMinutes,
-  stepsNeedingTimers,
-  timerMinutes,
-  toForm,
-} from "./model";
+import { buildRecipeIn, type EditorForm, stepsNeedingTimers, timerMinutes, toForm } from "./model";
 
 type Taxonomy = {
   categories: Schemas["CategoryOut"][];
@@ -55,6 +47,7 @@ export function RecipeEditor({
   const t = useTranslations("editor");
   const td = useTranslations("search");
   const tu = useTranslations("ui");
+  const duration = useDuration();
   const confirm = useConfirm();
   const router = useRouter();
   const [form, setForm] = useState<EditorForm>(() => toForm(initial));
@@ -358,7 +351,7 @@ export function RecipeEditor({
         <TimerSummary doc={doc} />
         {timerMinutes(doc) > 0 && (
           <div className="flex flex-wrap items-center gap-3 rounded-xl bg-surface-2 p-3 text-sm">
-            <span>{t("estimatedTime", { time: formatHoursMinutes(timerMinutes(doc)) })}</span>
+            <span>{t("estimatedTime", { time: duration.minutes(timerMinutes(doc)) })}</span>
             {String(timerMinutes(doc)) !== form.cook && (
               <button
                 type="button"
@@ -764,6 +757,7 @@ function IngredientNote({ doc, text }: { doc: RecipeDocument; text: string }) {
 /** Timers detected in a step at the last save. */
 function StepTimers({ doc, text }: { doc: RecipeDocument; text: string }) {
   const t = useTranslations("editor");
+  const duration = useDuration();
   const step = doc.step_sections.flatMap((s) => s.steps).find((s) => s.text === text.trim());
   if (!step?.timers.length) return null;
   return (
@@ -774,7 +768,7 @@ function StepTimers({ doc, text }: { doc: RecipeDocument; text: string }) {
           className="inline-flex items-center gap-1.5 rounded-full bg-fresh-soft px-3 py-1 text-sm font-medium"
         >
           <ClockIcon size={16} />
-          {humanDuration(timer.duration_seconds, UI_LOCALE)}
+          {duration.seconds(timer.duration_seconds)}
         </li>
       ))}
     </ul>

@@ -491,7 +491,7 @@ abstract class AppLocalizations {
   /// No description provided for @cookExit.
   ///
   /// In he, this message translates to:
-  /// **'יציאה ממצב בישול'**
+  /// **'יציאה ממצב שף'**
   String get cookExit;
 
   /// No description provided for @cookNext.
@@ -656,11 +656,29 @@ abstract class AppLocalizations {
   /// **'מאתגר'**
   String get difficultyHard;
 
-  /// No description provided for @upToMinutes.
+  /// No description provided for @upTo.
   ///
   /// In he, this message translates to:
-  /// **'עד {count} דק׳'**
-  String upToMinutes(int count);
+  /// **'עד {duration}'**
+  String upTo(String duration);
+
+  /// No description provided for @hours.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{שעה} =2{שעתיים} other{{count} שעות}}'**
+  String hours(int count);
+
+  /// No description provided for @hoursAndMinutes.
+  ///
+  /// In he, this message translates to:
+  /// **'{hours} ו־{minutes} דק׳'**
+  String hoursAndMinutes(String hours, int minutes);
+
+  /// No description provided for @filterTimeHint.
+  ///
+  /// In he, this message translates to:
+  /// **'רק זמן העבודה עצמה, בלי ההמתנה באמצע.'**
+  String get filterTimeHint;
 
   /// No description provided for @clearFilters.
   ///

@@ -366,7 +366,7 @@ async def test_search_filters_and_feeds(client: AsyncClient, db: AsyncSession) -
         language="he",
         difficulty="medium",
         dietary_flags=["vegan"],
-        times={"prep_minutes": 10, "cook_minutes": 50},
+        times={"prep_minutes": 20, "cook_minutes": 120},
     )
 
     async def ids(url: str, **kw: Any) -> list[str]:
@@ -381,7 +381,9 @@ async def test_search_filters_and_feeds(client: AsyncClient, db: AsyncSession) -
     assert await ids("/v1/recipes?q=EGGS%20shakshuka") == [shakshuka["id"]]
     assert await ids("/v1/recipes?diet=vegan") == [soup["id"]]
     assert await ids("/v1/recipes?difficulty=easy") == [shakshuka["id"]]
-    assert await ids("/v1/recipes?max_minutes=40") == [shakshuka["id"]]
+    # The time filter counts hands-on (prep) time, not the two hours the soup simmers.
+    assert set(await ids("/v1/recipes?max_minutes=30")) == {shakshuka["id"], soup["id"]}
+    assert await ids("/v1/recipes?max_minutes=15") == [shakshuka["id"]]
     assert set(await ids("/v1/recipes?sort=trending")) == {shakshuka["id"], soup["id"]}
     assert await ids("/v1/feed/discover") == [soup["id"], shakshuka["id"]]
     assert set(await ids("/v1/feed/trending")) == {shakshuka["id"], soup["id"]}

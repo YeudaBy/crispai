@@ -10,6 +10,7 @@ import { ClockIcon, SoupIcon } from "@/components/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { recipePath } from "@/features/recipe/params";
 import { browserApi } from "@/lib/api/browser";
+import { useDuration } from "@/lib/use-duration";
 
 type Item = Schemas["ShoppingItemOut"];
 type Recipe = Schemas["RecipeDocument"];
@@ -22,6 +23,7 @@ type Recipe = Schemas["RecipeDocument"];
 export function ItemSource({ item, children }: { item: Item; children: React.ReactNode }) {
   const t = useTranslations("shopping");
   const tc = useTranslations("card");
+  const duration = useDuration();
   const format = useFormatter();
   const [recipe, setRecipe] = useState<Recipe | null | undefined>(undefined);
 
@@ -75,7 +77,7 @@ export function ItemSource({ item, children }: { item: Item; children: React.Rea
                 <span className="truncate">{tc("by", { name: recipe.author.display_name })}</span>
                 {minutes ? (
                   <span className="inline-flex items-center gap-1 tabular-nums">
-                    <ClockIcon size={14} /> {tc("minutes", { count: minutes })}
+                    <ClockIcon size={14} /> {duration.minutes(minutes)}
                   </span>
                 ) : null}
               </p>

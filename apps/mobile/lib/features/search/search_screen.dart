@@ -4,6 +4,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 import '../../app/controls.dart';
+import '../../app/durations.dart';
 import '../../app/feedback.dart';
 import '../../app/palette.dart';
 import '../../app/steam_loader.dart';
@@ -141,7 +142,7 @@ class _ActiveFilters extends ConsumerWidget {
       if (filters.difficulty != null)
         (_difficultyLabel(t, filters.difficulty!), filters.copyWith(difficulty: () => null)),
       if (filters.maxMinutes != null)
-        (t.upToMinutes(filters.maxMinutes!), filters.copyWith(maxMinutes: () => null)),
+        (t.upTo(formatMinutes(t, filters.maxMinutes!)), filters.copyWith(maxMinutes: () => null)),
     ];
     return SizedBox(
       height: 56,
@@ -191,12 +192,21 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final taxonomy = ref.watch(_taxonomyProvider);
-    Widget section(String title, Widget child) => Padding(
+    Widget section(String title, Widget child, {String? hint}) => Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: theme.textTheme.titleMedium),
+          if (hint != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              hint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppPalette.of(theme.brightness).inkMuted,
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           child,
         ],
@@ -271,11 +281,12 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                     ),
                     for (final m in SearchFilters.times)
                       AppChip(
-                        label: t.upToMinutes(m),
+                        label: t.upTo(formatMinutes(t, m)),
                         selected: _f.maxMinutes == m,
                         onSelected: (_) => _set(_f.copyWith(maxMinutes: () => m)),
                       ),
                   ]),
+                  hint: t.filterTimeHint,
                 ),
               ],
             ),
