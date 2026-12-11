@@ -14,12 +14,12 @@ import { buttonVariants } from "./ui/button";
 import { BrandMark } from "./brand-mark";
 import { MobileMenu } from "./mobile-menu";
 import { ThemePicker } from "./theme-picker";
+import { UserAvatar } from "./user-avatar";
 import {
   BellIcon,
   BookIcon,
   BookmarkIcon,
   CartIcon,
-  EditIcon,
   FlagIcon,
   HomeIcon,
   LogoutIcon,
@@ -27,7 +27,6 @@ import {
   PlusIcon,
   SearchIcon,
   SettingsIcon,
-  UserIcon,
   UserPlusIcon,
 } from "@/components/icons";
 
@@ -125,6 +124,7 @@ export async function SiteHeader() {
                   className={cn(navLink, "max-w-40")}
                   aria-label={t("nav.myProfile")}
                 >
+                  <UserAvatar user={viewer} className="size-7" />
                   <span className="truncate">{viewer.display_name}</span>
                 </Link>
               </li>
@@ -136,13 +136,13 @@ export async function SiteHeader() {
                 </li>
               ) : null}
               <li>
-                <Link href="/settings/profile" className={navLink}>
-                  {t("nav.editProfile")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/settings" className={navLink}>
-                  {t("nav.settings")}
+                <Link
+                  href="/settings"
+                  className={cn(navLink, "px-2")}
+                  aria-label={t("nav.settings")}
+                  title={t("nav.settings")}
+                >
+                  <SettingsIcon size={22} />
                 </Link>
               </li>
               <li>
@@ -178,7 +178,37 @@ export async function SiteHeader() {
               {t("nav.signIn")}
             </Link>
           )}
-          <MobileMenu label={t("nav.menu")} title={t("nav.menu")}>
+          <MobileMenu
+            label={t("nav.menu")}
+            title={t("nav.menu")}
+            footer={
+              viewer && (
+                <nav aria-label={t("nav.account")} className="flex items-center gap-1">
+                  <Link
+                    href={`/@${viewer.handle}`}
+                    aria-label={t("nav.myProfile")}
+                    className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-lg px-2 outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <UserAvatar user={viewer} className="size-10" />
+                    <span className="flex min-w-0 flex-col">
+                      <span className="truncate font-medium">{viewer.display_name}</span>
+                      <span className="truncate text-sm text-muted-foreground" dir="ltr">
+                        @{viewer.handle}
+                      </span>
+                    </span>
+                  </Link>
+                  <Link
+                    href="/settings"
+                    aria-label={t("nav.settings")}
+                    title={t("nav.settings")}
+                    className="flex size-12 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <SettingsIcon size={24} />
+                  </Link>
+                </nav>
+              )
+            }
+          >
             <nav aria-label={t("nav.main")}>
               <ul className="flex flex-col">
                 <li>
@@ -196,12 +226,6 @@ export async function SiteHeader() {
                 <li aria-hidden className="my-1 border-t border-line" />
                 {viewer ? (
                   <>
-                    <li>
-                      <Link href={`/@${viewer.handle}`} className={menuLink}>
-                        <UserIcon />
-                        <span className="truncate">{viewer.display_name}</span>
-                      </Link>
-                    </li>
                     {isStaff ? (
                       <li>
                         <Link href="/staff" className={menuLink}>
@@ -209,16 +233,6 @@ export async function SiteHeader() {
                         </Link>
                       </li>
                     ) : null}
-                    <li>
-                      <Link href="/settings/profile" className={menuLink}>
-                        <EditIcon /> {t("nav.editProfile")}
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/settings" className={menuLink}>
-                        <SettingsIcon /> {t("nav.settings")}
-                      </Link>
-                    </li>
                     <li>
                       <form action={signOut}>
                         <button type="submit" className={menuLink}>
