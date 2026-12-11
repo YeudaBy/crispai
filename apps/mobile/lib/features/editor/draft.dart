@@ -9,6 +9,35 @@ import 'dart:math';
 /// editor does not show yet (tags, categories, equipment…), which a full-document `PUT` must
 /// send back unchanged.
 
+/// A photo or short video picked for one step in the editor.
+class DraftStepMedia {
+  const DraftStepMedia({required this.id, this.isVideo = false, this.posterUrl, this.durationMs});
+
+  final String id;
+  final bool isVideo;
+
+  /// The photo, or the video's poster frame, for the editor's thumbnail.
+  final String? posterUrl;
+  final int? durationMs;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'video': isVideo,
+    'poster_url': posterUrl,
+    'duration_ms': durationMs,
+  };
+
+  static DraftStepMedia? fromJson(Object? value) {
+    if (value is! Map || value['id'] is! String) return null;
+    return DraftStepMedia(
+      id: value['id'] as String,
+      isVideo: value['video'] == true,
+      posterUrl: value['poster_url'] as String?,
+      durationMs: value['duration_ms'] as int?,
+    );
+  }
+}
+
 /// The fields the mobile editor shows. Numbers stay as the text the user typed.
 class DraftForm {
   const DraftForm({
@@ -25,6 +54,7 @@ class DraftForm {
     this.tips = '',
     this.coverMediaId,
     this.coverUrl,
+    this.stepMedia = const {},
   });
 
   final String title;
@@ -53,6 +83,10 @@ class DraftForm {
   /// Where to show [coverMediaId] from, for the preview.
   final String? coverUrl;
 
+  /// Photos and videos by step text (as `splitSteps` reads it). A step that is listed with
+  /// null had its media removed; a step that isn't listed keeps whatever the server has.
+  final Map<String, DraftStepMedia?> stepMedia;
+
   bool get isRtl => language == 'he';
 
   DraftForm copyWith({
@@ -67,6 +101,7 @@ class DraftForm {
     String? ingredients,
     String? steps,
     String? tips,
+    Map<String, DraftStepMedia?>? stepMedia,
   }) => DraftForm(
     title: title ?? this.title,
     language: language ?? this.language,
@@ -81,6 +116,7 @@ class DraftForm {
     tips: tips ?? this.tips,
     coverMediaId: coverMediaId,
     coverUrl: coverUrl,
+    stepMedia: stepMedia ?? this.stepMedia,
   );
 
   Map<String, Object?> toJson() => {
@@ -97,6 +133,8 @@ class DraftForm {
     'tips': tips,
     if (coverMediaId != null) 'cover_media_id': coverMediaId,
     if (coverUrl != null) 'cover_url': coverUrl,
+    if (stepMedia.isNotEmpty)
+      'step_media': {for (final e in stepMedia.entries) e.key: e.value?.toJson()},
   };
 
   factory DraftForm.fromJson(Map<String, Object?> json) {
@@ -115,6 +153,10 @@ class DraftForm {
       tips: s('tips', ''),
       coverMediaId: json['cover_media_id'] as String?,
       coverUrl: json['cover_url'] as String?,
+      stepMedia: {
+        for (final e in ((json['step_media'] as Map?) ?? const {}).entries)
+          if (e.key is String) e.key as String: DraftStepMedia.fromJson(e.value),
+      },
     );
   }
 

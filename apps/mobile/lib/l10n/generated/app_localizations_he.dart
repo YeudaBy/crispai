@@ -1059,4 +1059,48 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get stepTimeRest => 'המתנה';
+
+  @override
+  String get stepMediaTitle => 'תמונות וסרטונים לשלבים';
+
+  @override
+  String get stepMediaHint => 'שלב שקשה להסביר במילים? אפשר להוסיף לו תמונה, או סרטון של עד דקה.';
+
+  @override
+  String get stepMediaEmpty => 'כשהשלבים כתובים, אפשר להוסיף כאן תמונה או סרטון לכל אחד מהם.';
+
+  @override
+  String stepMediaAddPhoto(String step) {
+    return 'הוספת תמונה ל$step';
+  }
+
+  @override
+  String stepMediaAddVideo(String step) {
+    return 'הוספת סרטון ל$step';
+  }
+
+  @override
+  String stepMediaRemove(String step) {
+    return 'הסרת התמונה או הסרטון מ$step';
+  }
+
+  @override
+  String get stepMediaUploading => 'מעלים את התמונה…';
+
+  @override
+  String get stepVideoPreparing => 'מעלים ומכינים את הסרטון…';
+
+  @override
+  String get stepVideoTooBig => 'הסרטון גדול מדי. אפשר לבחור סרטון של עד 100MB ועד דקה.';
+
+  @override
+  String get stepVideoUnsupported =>
+      'את הסוג הזה של סרטון אי אפשר להעלות. אפשר לבחור קובץ MP4, MOV או WebM.';
+
+  @override
+  String get stepVideoFailed =>
+      'לא הצלחנו להעלות את הסרטון. אם הוא ארוך מדקה, כדאי לקצר אותו ולנסות שוב.';
+
+  @override
+  String get cropStepPhoto => 'מיקום התמונה בשלב';
 }

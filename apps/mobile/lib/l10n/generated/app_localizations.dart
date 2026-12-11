@@ -2029,6 +2029,78 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'המתנה'**
   String get stepTimeRest;
+
+  /// No description provided for @stepMediaTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונות וסרטונים לשלבים'**
+  String get stepMediaTitle;
+
+  /// No description provided for @stepMediaHint.
+  ///
+  /// In he, this message translates to:
+  /// **'שלב שקשה להסביר במילים? אפשר להוסיף לו תמונה, או סרטון של עד דקה.'**
+  String get stepMediaHint;
+
+  /// No description provided for @stepMediaEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'כשהשלבים כתובים, אפשר להוסיף כאן תמונה או סרטון לכל אחד מהם.'**
+  String get stepMediaEmpty;
+
+  /// No description provided for @stepMediaAddPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת תמונה ל{step}'**
+  String stepMediaAddPhoto(String step);
+
+  /// No description provided for @stepMediaAddVideo.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת סרטון ל{step}'**
+  String stepMediaAddVideo(String step);
+
+  /// No description provided for @stepMediaRemove.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת התמונה או הסרטון מ{step}'**
+  String stepMediaRemove(String step);
+
+  /// No description provided for @stepMediaUploading.
+  ///
+  /// In he, this message translates to:
+  /// **'מעלים את התמונה…'**
+  String get stepMediaUploading;
+
+  /// No description provided for @stepVideoPreparing.
+  ///
+  /// In he, this message translates to:
+  /// **'מעלים ומכינים את הסרטון…'**
+  String get stepVideoPreparing;
+
+  /// No description provided for @stepVideoTooBig.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרטון גדול מדי. אפשר לבחור סרטון של עד 100MB ועד דקה.'**
+  String get stepVideoTooBig;
+
+  /// No description provided for @stepVideoUnsupported.
+  ///
+  /// In he, this message translates to:
+  /// **'את הסוג הזה של סרטון אי אפשר להעלות. אפשר לבחור קובץ MP4, MOV או WebM.'**
+  String get stepVideoUnsupported;
+
+  /// No description provided for @stepVideoFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו להעלות את הסרטון. אם הוא ארוך מדקה, כדאי לקצר אותו ולנסות שוב.'**
+  String get stepVideoFailed;
+
+  /// No description provided for @cropStepPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'מיקום התמונה בשלב'**
+  String get cropStepPhoto;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

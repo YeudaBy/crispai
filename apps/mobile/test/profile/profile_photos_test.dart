@@ -21,6 +21,13 @@ class _Uploader implements MediaUploader {
     uploads.add((bytes.length, contentType));
     return UploadedImage('m${uploads.length}');
   }
+
+  @override
+  Future<UploadedMedia> uploadStepMedia(
+    Stream<List<int>> bytes, {
+    required int size,
+    required String contentType,
+  }) => throw UnimplementedError();
 }
 
 /// Records photo changes and keeps the viewer up to date, as the real session does.

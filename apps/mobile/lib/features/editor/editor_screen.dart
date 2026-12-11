@@ -19,7 +19,9 @@ import '../profile/profile_photos.dart';
 import 'draft.dart';
 import 'draft_actions.dart';
 import 'draft_store.dart';
+import 'recipe_in.dart';
 import 'recipe_remote.dart';
+import 'step_media_editor.dart';
 
 final draftProvider = StreamProvider.autoDispose.family<Draft?, String>(
   (ref, localId) => ref.watch(draftStoreProvider).watch(localId),
@@ -65,6 +67,14 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   String? _coverId;
   String? _coverUrl;
   bool _coverBusy = false;
+
+  /// Each step's photo or video, by step text; see [DraftForm.stepMedia].
+  Map<String, DraftStepMedia?> _stepMedia = const {};
+
+  /// The steps text the media map was last matched to, to follow a step when it is edited.
+  String _stepsText = '';
+  String? _stepBusy;
+  bool _stepBusyVideo = false;
   bool _loaded = false;
   bool _leaving = false;
   String? _serverId;
@@ -98,6 +108,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     _language = form.language;
     _coverId = form.coverMediaId;
     _coverUrl = form.coverUrl;
+    _stepMedia = form.stepMedia;
+    _stepsText = form.steps;
   }
 
   DraftForm get _form => DraftForm(
@@ -114,6 +126,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     tips: _tips.text,
     coverMediaId: _coverId,
     coverUrl: _coverUrl,
+    stepMedia: _stepMedia,
   );
 
   /// Picks a photo, lets the cook frame it at 4:3, and uploads it. The draft keeps only its id.
@@ -147,6 +160,92 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       _coverId = '';
       _coverUrl = null;
     });
+    _changed();
+  }
+
+  /// Keeps each photo or video on its step while the steps text is edited.
+  void _stepsChanged() {
+    final now = _steps.text;
+    setState(() {
+      _stepMedia = moveStepMedia(_stepsText, now, _stepMedia);
+      _stepsText = now;
+    });
+    _changed();
+  }
+
+  Future<void> _stepPhoto(StepEntry step) async {
+    final t = AppLocalizations.of(context);
+    final bytes = await ref.read(photoChooserProvider)(context, CropShape.photo, t.cropStepPhoto);
+    if (bytes == null || !mounted) return;
+    await _uploadStep(
+      step,
+      video: false,
+      upload: (uploader) => uploader.uploadStepMedia(
+        Stream.value(bytes),
+        size: bytes.length,
+        contentType: 'image/png',
+      ),
+    );
+  }
+
+  Future<void> _stepVideo(StepEntry step) async {
+    final picked = await ref.read(stepVideoChooserProvider)();
+    if (picked == null || !mounted) return;
+    await _uploadStep(
+      step,
+      video: true,
+      upload: (uploader) {
+        final type = picked.contentType;
+        if (type == null) throw const UploadFailed('unsupported');
+        if (picked.size > maxStepVideoBytes) throw const UploadFailed('too big');
+        return uploader.uploadStepMedia(picked.open(), size: picked.size, contentType: type);
+      },
+    );
+  }
+
+  Future<void> _uploadStep(
+    StepEntry step, {
+    required bool video,
+    required Future<UploadedMedia> Function(MediaUploader uploader) upload,
+  }) async {
+    final t = AppLocalizations.of(context);
+    final toaster = AppToaster.of(context);
+    setState(() {
+      _stepBusy = step.key;
+      _stepBusyVideo = video;
+    });
+    try {
+      final out = await upload(ref.read(mediaUploaderProvider));
+      if (!mounted) return;
+      // The steps may have been edited while it uploaded: follow the step by its place.
+      final now = stepEntries(_steps.text);
+      final key = now.any((s) => s.key == step.key)
+          ? step.key
+          : (step.number <= now.length ? now[step.number - 1].key : null);
+      if (key == null) return;
+      setState(() {
+        _stepMedia = {
+          ..._stepMedia,
+          key: DraftStepMedia(
+            id: out.id,
+            isVideo: out.isVideo,
+            posterUrl: out.posterUrl,
+            durationMs: out.durationMs,
+          ),
+        };
+      });
+      _changed();
+      AppFeedback.confirm();
+    } catch (error) {
+      AppFeedback.warning();
+      toaster.error(stepUploadError(t, error, video: video));
+    } finally {
+      if (mounted) setState(() => _stepBusy = null);
+    }
+  }
+
+  void _removeStepMedia(StepEntry step) {
+    setState(() => _stepMedia = {..._stepMedia, step.key: null});
     _changed();
   }
 
@@ -234,12 +333,13 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       String label, {
       bool content = true,
       int? minLines,
+      ValueChanged<String>? onChanged,
       String? hint,
       TextInputType? keyboard,
       TextStyle? style,
     }) => TextField(
       controller: controller,
-      onChanged: (_) => _changed(),
+      onChanged: onChanged ?? (_) => _changed(),
       textDirection: content ? contentDirection : null,
       minLines: minLines,
       maxLines: minLines == null ? 1 : null,
@@ -337,7 +437,24 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                     const SizedBox(height: 24),
                     field(_ingredients, t.ingredients, minLines: 6, hint: t.editorIngredientsHint),
                     const SizedBox(height: 24),
-                    field(_steps, t.steps, minLines: 6, hint: t.editorStepsHint),
+                    field(
+                      _steps,
+                      t.steps,
+                      minLines: 6,
+                      hint: t.editorStepsHint,
+                      onChanged: (_) => _stepsChanged(),
+                    ),
+                    const SizedBox(height: 16),
+                    StepMediaEditor(
+                      steps: stepEntries(_steps.text),
+                      media: _stepMedia,
+                      busyKey: _stepBusy,
+                      busyVideo: _stepBusyVideo,
+                      direction: contentDirection,
+                      onPhoto: _stepPhoto,
+                      onVideo: _stepVideo,
+                      onRemove: _removeStepMedia,
+                    ),
                     const SizedBox(height: 24),
                     field(_tips, t.tips, minLines: 2),
                   ],

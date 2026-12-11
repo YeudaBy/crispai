@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:crispai/core/local_db.dart';
 import 'package:crispai/core/media_upload.dart';
 import 'package:crispai/features/editor/draft_store.dart';
+import 'package:crispai/features/editor/step_media_editor.dart';
 import 'package:crispai/features/profile/photo_cropper.dart';
 import 'package:crispai/features/profile/profile_photos.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -147,6 +148,86 @@ void main() {
     expect(find.text('הוספת תמונה'), findsOneWidget);
     await finish(tester);
   });
+  testWidgets('each step can get a photo or a short video, which follows the step', (tester) async {
+    final uploader = _Uploader();
+    final types = <String>[];
+    var videoSize = 2000;
+    await pumpDrafts(
+      tester,
+      extra: [
+        photoChooserProvider.overrideWithValue(
+          (context, shape, title) async => Uint8List.fromList([1, 2, 3]),
+        ),
+        stepVideoChooserProvider.overrideWithValue(
+          () async => PickedVideo(
+            open: () => Stream.value([0, 0]),
+            size: videoSize,
+            contentType: 'video/mp4',
+          ),
+        ),
+        mediaUploaderProvider.overrideWithValue(_TypedUploader(uploader, types)),
+      ],
+    );
+    await tester.tap(find.text('מתכון חדש'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('תמונות וסרטונים לשלבים'));
+    expect(find.textContaining('כשהשלבים כתובים'), findsOneWidget);
+
+    await tester.enterText(field('אופן ההכנה'), '1. משמנים תבנית.\n2. מקפלים את הבצק.');
+    await tester.pump();
+    expect(find.text('שלב 1'), findsOneWidget);
+    expect(find.text('מקפלים את הבצק.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('הוספת תמונה לשלב 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('הוספת סרטון לשלב 2'));
+    await tester.pumpAndSettle();
+    expect(types, ['image/png', 'video/mp4']);
+    expect(find.text('0:24'), findsOneWidget);
+    expect(find.byTooltip('הסרת התמונה או הסרטון משלב 1'), findsOneWidget);
+
+    // Rewording a step keeps its video on it.
+    await tester.enterText(field('אופן ההכנה'), '1. משמנים תבנית.\n2. מקפלים את הבצק פעמיים.');
+    await tester.pump(const Duration(milliseconds: 500)); // editor pause → device
+    var draft = (await container.read(draftStoreProvider).list(sampleViewer.id)).single;
+    expect(draft.form.stepMedia.keys, ['משמנים תבנית.', 'מקפלים את הבצק פעמיים.']);
+    expect(draft.form.stepMedia['מקפלים את הבצק פעמיים.']?.isVideo, isTrue);
+
+    await tester.tap(find.byTooltip('הסרת התמונה או הסרטון משלב 1'));
+    await tester.pump(const Duration(milliseconds: 500));
+    draft = (await container.read(draftStoreProvider).list(sampleViewer.id)).single;
+    expect(draft.form.stepMedia.containsKey('משמנים תבנית.'), isTrue);
+    expect(draft.form.stepMedia['משמנים תבנית.'], isNull);
+
+    // A video over the limit never starts uploading, and the cook hears why.
+    videoSize = 200 * 1024 * 1024;
+    await tester.tap(find.byTooltip('הוספת סרטון לשלב 1'));
+    await tester.pumpAndSettle();
+    expect(types, hasLength(2));
+    expect(find.textContaining('הסרטון גדול מדי'), findsOneWidget);
+    await finish(tester);
+  });
+}
+
+/// Records the type of each step upload, then lets [_Uploader] answer.
+class _TypedUploader implements MediaUploader {
+  _TypedUploader(this.inner, this.types);
+  final _Uploader inner;
+  final List<String> types;
+
+  @override
+  Future<UploadedImage> uploadImage(Uint8List bytes, {required String contentType}) =>
+      inner.uploadImage(bytes, contentType: contentType);
+
+  @override
+  Future<UploadedMedia> uploadStepMedia(
+    Stream<List<int>> bytes, {
+    required int size,
+    required String contentType,
+  }) {
+    types.add(contentType);
+    return inner.uploadStepMedia(bytes, size: size, contentType: contentType);
+  }
 }
 
 class _Uploader implements MediaUploader {
@@ -156,5 +237,20 @@ class _Uploader implements MediaUploader {
   Future<UploadedImage> uploadImage(Uint8List bytes, {required String contentType}) async {
     uploads.add(bytes.length);
     return UploadedImage('c${uploads.length}');
+  }
+
+  @override
+  Future<UploadedMedia> uploadStepMedia(
+    Stream<List<int>> bytes, {
+    required int size,
+    required String contentType,
+  }) async {
+    uploads.add(size);
+    final video = contentType.startsWith('video/');
+    return UploadedMedia(
+      id: 's${uploads.length}',
+      isVideo: video,
+      durationMs: video ? 24000 : null,
+    );
   }
 }
