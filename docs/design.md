@@ -63,7 +63,9 @@ icon always match:
 
 - Web: `apps/web/src/app/icon.svg` (tab, PWA) and `apple-icon.png`.
 - Android: an adaptive icon (`drawable/ic_launcher_foreground.xml` on the paper colour, kept
-  inside the 66 dp safe circle) plus legacy `mipmap-*/ic_launcher.png`.
+  inside the 66 dp safe circle), a one-colour `drawable/ic_launcher_monochrome.xml` for
+  Android 13+ themed icons (the leaf's paper halo becomes a real gap there), plus legacy
+  `mipmap-*/ic_launcher.png`.
 - Play Store: `docs/brand/play-icon-512.png`.
 
 ## Motion
