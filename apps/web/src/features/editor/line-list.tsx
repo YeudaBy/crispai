@@ -236,7 +236,7 @@ export function LineList({
                 {line.kind === "section" ? (
                   <input
                     {...field}
-                    className="min-h-11 w-full rounded-xl border border-line bg-surface-2 px-3 text-base font-medium"
+                    className="field min-h-11 w-full px-3 text-base font-medium"
                     placeholder={t("sectionPlaceholder")}
                     maxLength={60}
                     onChange={(e) => setText(line.id, e.target.value)}
@@ -254,14 +254,14 @@ export function LineList({
                         {...field}
                         rows={1}
                         maxLength={2000}
-                        className="field-sizing-content min-h-11 w-full resize-none rounded-xl border border-line bg-surface px-3 py-2 text-base leading-relaxed"
+                        className="field field-sizing-content min-h-11 w-full resize-none px-3 py-2 text-base leading-relaxed"
                         onChange={(e) => setText(line.id, e.target.value)}
                       />
                     ) : (
                       <input
                         {...field}
                         maxLength={300}
-                        className="min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-base font-medium"
+                        className="field min-h-11 w-full px-3 text-base font-medium"
                         onChange={(e) => setText(line.id, e.target.value)}
                       />
                     )}

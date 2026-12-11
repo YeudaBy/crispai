@@ -104,7 +104,7 @@ export function CollectionPicker({
           maxLength={80}
           required
           placeholder={t("new")}
-          className="min-h-11 flex-1 rounded-xl border border-line bg-bg px-3"
+          className="field min-h-11 flex-1 px-3"
         />
         <button type="submit" className="min-h-11 rounded-card border border-line px-4 font-medium">
           {t("create")}

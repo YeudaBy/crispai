@@ -23,16 +23,12 @@ export function NewRecipeForm() {
           autoFocus
           defaultValue={typeof state.values?.title === "string" ? state.values.title : ""}
           placeholder={t("titlePlaceholder")}
-          className="min-h-11 rounded-xl border border-line bg-surface px-4 text-xl"
+          className="field min-h-11 px-4 text-xl"
         />
       </label>
       <label className="flex flex-col gap-1 font-medium">
         {t("language")}
-        <select
-          name="language"
-          defaultValue="he"
-          className="min-h-11 rounded-xl border border-line bg-surface px-3"
-        >
+        <select name="language" defaultValue="he" className="field min-h-11 ps-3 pe-10">
           <option value="he">{t("languageHe")}</option>
           <option value="en">{t("languageEn")}</option>
         </select>

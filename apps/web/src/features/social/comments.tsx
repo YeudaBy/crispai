@@ -189,7 +189,7 @@ function CommentForm({
         rows={parentId ? 2 : 3}
         dir="auto"
         placeholder={parentId ? t("replyPlaceholder") : t("placeholder")}
-        className="rounded-xl border border-line bg-surface p-3"
+        className="field p-3"
       />
       {error && (
         <p role="alert" className="text-sm text-danger">
@@ -295,7 +295,7 @@ function CommentItem({
             onChange={(e) => setDraft(e.target.value)}
             maxLength={2000}
             dir="auto"
-            className="rounded-xl border border-line bg-bg p-3"
+            className="field p-3"
           />
           <div className="flex gap-2">
             <button type="button" onClick={save} className={`${button} bg-accent text-accent-ink`}>

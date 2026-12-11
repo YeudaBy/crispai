@@ -76,7 +76,7 @@ export function NotificationsForm({
               type="checkbox"
               name={type}
               defaultChecked={inApp?.[type] !== false}
-              className="size-5 accent-[var(--accent)]"
+              className="size-5"
             />
             {t(`notify.${type}`)}
           </label>

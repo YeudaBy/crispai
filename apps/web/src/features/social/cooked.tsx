@@ -109,7 +109,7 @@ export function Cooked({
               maxLength={1000}
               rows={3}
               dir="auto"
-              className="rounded-xl border border-line bg-bg p-3 font-normal"
+              className="field p-3 font-normal"
             />
           </label>
           <label className="flex flex-col gap-1 font-medium">

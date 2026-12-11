@@ -78,6 +78,8 @@
   --fresh-soft: #e6e8d6;
   --danger: #a11b2b;
   --focus: #1d4ed8;
+  /* The tick inside a checked checkbox, drawn in accent-ink. */
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: dark) {
@@ -98,6 +100,7 @@
     --fresh-soft: #2a2e1f;
     --danger: #ff8a80;
     --focus: #93c5fd;
+    --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%2315130f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
 
@@ -118,6 +121,7 @@
   --fresh-soft: #2a2e1f;
   --danger: #ff8a80;
   --focus: #93c5fd;
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%2315130f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 /* Cooking mode themes (product-spec §4): step text meets WCAG AAA (7:1) in all three. */
@@ -147,6 +151,7 @@
   --accent: #e8704f;
   --accent-ink: #0f0d0a;
   --accent-soft: #33201a;
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230f0d0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 [data-cook-theme="contrast"] {
   color-scheme: dark;
@@ -163,6 +168,7 @@
   --accent-soft: #222200;
   --fresh: #7dffb3;
   --focus: #00e5ff;
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23000000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 @layer base {
@@ -200,6 +206,132 @@
   :focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
+  }
+
+  /*
+   * Our own checkboxes and radio buttons instead of the browser's: a hairline box that fills
+   * with the accent when chosen. Size comes from the element (`size-5` and so on).
+   */
+  input[type="checkbox"],
+  input[type="radio"] {
+    appearance: none;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface) center / 80% no-repeat;
+    cursor: pointer;
+    vertical-align: middle;
+    transition:
+      background-color 120ms,
+      border-color 120ms,
+      box-shadow 120ms;
+  }
+  input[type="checkbox"] {
+    border-radius: 0.3125rem;
+  }
+  input[type="radio"] {
+    border-radius: 9999px;
+  }
+  input[type="checkbox"]:hover,
+  input[type="radio"]:hover {
+    border-color: var(--ink-muted);
+  }
+  input[type="checkbox"]:checked {
+    border-color: var(--accent);
+    background-color: var(--accent);
+    background-image: var(--check-mark);
+  }
+  input[type="radio"]:checked {
+    border-color: var(--accent);
+    background-color: var(--accent);
+    box-shadow: inset 0 0 0 0.25em var(--surface);
+  }
+  input[type="checkbox"]:disabled,
+  input[type="radio"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* The file picker's button looks like our secondary buttons. */
+  input[type="file"] {
+    font-size: var(--text-base);
+  }
+  input[type="file"]::file-selector-button {
+    min-height: 2.75rem;
+    margin-inline-end: 0.75rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  input[type="file"]::file-selector-button:hover {
+    background: var(--surface-2);
+  }
+
+  /* Number fields have their own − and + buttons where they appear. */
+  input[type="number"] {
+    appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  input[type="search"]::-webkit-search-decoration {
+    appearance: none;
+  }
+}
+
+/*
+ * Text fields, text areas and selects. One look everywhere: a hairline that darkens on hover,
+ * the focus ring on keyboard focus, red when invalid. Callers add size and padding.
+ */
+@utility field {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background-color: var(--surface);
+  color: var(--ink);
+  transition:
+    border-color 120ms,
+    box-shadow 120ms;
+
+  &::placeholder {
+    color: var(--ink-muted);
+    opacity: 1;
+  }
+  &:hover:not(:disabled) {
+    border-color: var(--ink-muted);
+  }
+  &:focus-visible {
+    border-color: var(--accent);
+    outline: 3px solid var(--focus);
+    outline-offset: 1px;
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  /* A select gets a chevron at the end of the line, whichever way the text runs. */
+  &:is(select) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%238c8070' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 1rem;
+    background-position: right 0.875rem center;
+    cursor: pointer;
+  }
+  &:is(select):dir(rtl) {
+    background-position: left 0.875rem center;
   }
 }
 

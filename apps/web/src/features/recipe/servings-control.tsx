@@ -42,7 +42,7 @@ export function ServingsControl({
             const n = Number(e.target.value);
             if (Number.isFinite(n) && n >= MIN) onChange(clamp(Math.round(n)));
           }}
-          className="h-11 w-16 rounded-lg border border-line bg-surface text-center text-lg font-medium tabular-nums"
+          className="field h-11 w-16 text-center text-lg font-medium tabular-nums"
         />
         <span className="text-ink-muted">{unit}</span>
       </label>

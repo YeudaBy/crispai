@@ -41,7 +41,7 @@ export function SettingsForm({ me }: { me: Me }) {
               name="measurement_system"
               value={system}
               defaultChecked={me.measurement_system === system}
-              className="size-5 accent-[var(--accent)]"
+              className="size-5"
             />
             {t(system)}
           </label>
@@ -60,7 +60,7 @@ export function SettingsForm({ me }: { me: Me }) {
               inputMode="url"
               autoComplete="off"
               placeholder={network === "website" ? "https://" : "@"}
-              className="min-h-11 rounded-xl border border-line bg-surface px-4 text-base font-normal"
+              className="field min-h-11 px-4 text-base font-normal"
             />
           </label>
         ))}

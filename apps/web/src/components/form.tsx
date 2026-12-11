@@ -4,8 +4,7 @@ import { useTranslations } from "next-intl";
 import { type InputHTMLAttributes, type ReactNode, useId, useState } from "react";
 import { useFormStatus } from "react-dom";
 
-const inputClass =
-  "min-h-11 w-full rounded-xl border border-line bg-surface px-4 text-lg text-ink placeholder:text-ink-muted aria-[invalid=true]:border-danger";
+const inputClass = "field min-h-11 w-full px-4 text-lg";
 
 interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "className"> {
   name: string;

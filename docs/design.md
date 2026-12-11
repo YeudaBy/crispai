@@ -46,6 +46,11 @@ three themes (light, dark, high contrast), all AAA for step text.
 - Radius: `rounded-tile` (6 px) for photos, `rounded-card` (10 px) for fields, buttons and
   panels. `rounded-full` only for chips, timers and avatars.
 - Buttons and fields are 44 px tall (48 dp on Android), with medium weight text.
+- No browser-default form controls. Text fields, text areas and selects use the `field` utility
+  (hairline `line-strong` border, `surface` fill, focus ring, red when `aria-invalid`; selects get
+  a chevron at the line's end). Checkboxes and radios are drawn in the base layer and fill with
+  the accent when chosen; the file picker's button matches the secondary buttons. All of it lives
+  in `apps/web/src/app/globals.css`, with no extra library.
 - No shadows, except a single soft one on floating layers (menus, the floating nav, sheets).
 - Separate content with space and 1 px `line` rules, not boxes.
 
