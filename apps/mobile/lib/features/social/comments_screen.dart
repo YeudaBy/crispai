@@ -10,6 +10,7 @@ import '../auth/session.dart';
 import '../recipes/domain.dart';
 import 'report_sheet.dart';
 import 'social_repository.dart';
+import '../../app/toasts.dart';
 
 /// Comments and "I cooked this" posts of one recipe, in two tabs.
 class CommentsScreen extends ConsumerWidget {
@@ -170,8 +171,7 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
       await _more(reset: true);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+        AppToaster.of(context).error(AppLocalizations.of(context).errorGeneric);
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -196,7 +196,7 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
       await _more(reset: true);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.errorGeneric)));
+        AppToaster.of(context).error(t.errorGeneric);
       }
     }
   }
@@ -342,8 +342,7 @@ class _CookedTabState extends ConsumerState<_CookedTab> {
       await _load();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+        AppToaster.of(context).error(AppLocalizations.of(context).errorGeneric);
       }
     } finally {
       if (mounted) setState(() => _sending = false);

@@ -10,6 +10,7 @@ import 'draft.dart';
 import 'draft_actions.dart';
 import 'draft_store.dart';
 import 'recipe_remote.dart';
+import '../../app/toasts.dart';
 
 final draftProvider = StreamProvider.autoDispose.family<Draft?, String>(
   (ref, localId) => ref.watch(draftStoreProvider).watch(localId),
@@ -123,12 +124,12 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   Future<void> _publish() async {
     final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
+    final toaster = AppToaster.of(context);
     await _flush();
     await _actions.publish(widget.localId);
     final draft = await ref.read(draftStoreProvider).get(widget.localId);
     if (draft != null && draft.publishRequested && draft.state == SyncState.pending) {
-      messenger.showSnackBar(SnackBar(content: Text(t.publishQueued)));
+      toaster.message(t.publishQueued);
     }
   }
 
@@ -158,8 +159,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       if (form != null && mounted) setState(() => _fill(form));
     } on SyncFailure {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+        AppToaster.of(context).error(AppLocalizations.of(context).errorGeneric);
       }
     }
   }

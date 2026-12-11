@@ -260,7 +260,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get searchModePantry => 'מה יש לי';
 
   @override
-  String get filters => 'סינון ומיון';
+  String get filters => 'סינון';
 
   @override
   String filtersCount(int count) {
@@ -277,10 +277,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get filterDifficulty => 'רמת קושי';
 
   @override
-  String get filterTime => 'זמן מקסימלי';
-
-  @override
-  String get filterSort => 'מיון';
+  String get filterTime => 'זמן הכנה';
 
   @override
   String get anyOption => 'הכול';
@@ -298,15 +295,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String upToMinutes(int count) {
     return 'עד $count דק׳';
   }
-
-  @override
-  String get sortPopular => 'פופולרי';
-
-  @override
-  String get sortNewest => 'חדש';
-
-  @override
-  String get sortTrending => 'חם עכשיו';
 
   @override
   String get clearFilters => 'ניקוי';
@@ -562,9 +550,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get cookStartOver => 'מההתחלה';
 
   @override
-  String get accountMenu => 'אפשרויות החשבון';
-
-  @override
   String get deleteAccount => 'מחיקת החשבון';
 
   @override
@@ -636,4 +621,34 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get blockedNotice => 'המשתמש חסום. אפשר לבטל את החסימה מהתפריט.';
+
+  @override
+  String get settings => 'הגדרות';
+
+  @override
+  String get appearance => 'מראה';
+
+  @override
+  String get themeLight => 'בהיר';
+
+  @override
+  String get themeDark => 'כהה';
+
+  @override
+  String get themeSystem => 'אוטומטי';
+
+  @override
+  String get themeSystemHint => 'במצב אוטומטי הצבעים מתחלפים לבד לפי הגדרות הטלפון.';
+
+  @override
+  String get account => 'חשבון';
+
+  @override
+  String get close => 'סגירה';
+
+  @override
+  String get showPassword => 'הצגת הסיסמה';
+
+  @override
+  String get hidePassword => 'הסתרת הסיסמה';
 }

@@ -1,0 +1,87 @@
+import 'package:crispai/app/app.dart';
+import 'package:crispai/app/appearance.dart';
+import 'package:crispai/app/palette.dart';
+import 'package:crispai/app/router.dart';
+import 'package:crispai/app/toasts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../fakes.dart';
+
+Future<ProviderContainer> _pump(WidgetTester tester, {Brightness device = Brightness.light}) async {
+  tester.platformDispatcher.platformBrightnessTestValue = device;
+  addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+  final container = ProviderContainer(
+    overrides: fakeOverrides(FakeRecipeRepository(), viewer: sampleViewer),
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const CrispApp()));
+  await tester.pumpAndSettle();
+  return container;
+}
+
+Color _pageColor(WidgetTester tester) =>
+    Theme.of(tester.element(find.byType(Scaffold).last)).scaffoldBackgroundColor;
+
+void main() {
+  testWidgets('the profile opens settings, and dark mode turns the page near-black', (
+    tester,
+  ) async {
+    final container = await _pump(tester);
+    container.read(routerProvider).go('/profile');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('הגדרות'));
+    await tester.pumpAndSettle();
+    expect(find.text('מראה'), findsOneWidget);
+    expect(_pageColor(tester), AppPalette.light.bg);
+
+    await tester.tap(find.text('כהה'));
+    await tester.pumpAndSettle();
+    expect(container.read(themeModeProvider), ThemeMode.dark);
+    expect((container.read(appearanceStoreProvider) as MemoryAppearanceStore).mode, ThemeMode.dark);
+    expect(_pageColor(tester), AppPalette.dark.bg);
+
+    await tester.tap(find.text('אוטומטי'));
+    await tester.pumpAndSettle();
+    expect(container.read(themeModeProvider), ThemeMode.system);
+    expect(_pageColor(tester), AppPalette.light.bg);
+  });
+
+  testWidgets('settings is reachable when signed out, without account actions', (tester) async {
+    final container = ProviderContainer(overrides: fakeOverrides(FakeRecipeRepository()));
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const CrispApp()),
+    );
+    await tester.pumpAndSettle();
+    container.read(routerProvider).go('/profile');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('הגדרות'));
+    await tester.pumpAndSettle();
+    expect(find.text('מראה'), findsOneWidget);
+    expect(find.text('מחיקת החשבון'), findsNothing);
+  });
+
+  testWidgets('an error toast can be swiped aside', (tester) async {
+    await _pump(tester);
+    final toaster = AppToaster.of(tester.element(find.byType(Scaffold).last));
+    toaster.error('משהו השתבש');
+    await tester.pumpAndSettle();
+    expect(find.text('משהו השתבש'), findsOneWidget);
+
+    await tester.drag(find.text('משהו השתבש'), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('משהו השתבש'), findsNothing);
+  });
+
+  testWidgets('a message toast closes by itself', (tester) async {
+    await _pump(tester);
+    AppToaster.of(tester.element(find.byType(Scaffold).last)).message('נשמר');
+    await tester.pumpAndSettle();
+    expect(find.text('נשמר'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.text('נשמר'), findsNothing);
+  });
+}

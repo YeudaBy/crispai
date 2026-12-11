@@ -104,7 +104,7 @@ void main() {
     expect(await container.read(tokenStoreProvider).read(), isNotNull);
     expect(await _owners(container), hasLength(8));
   });
-  testWidgets('the profile asks before deleting the account', (tester) async {
+  testWidgets('settings asks before deleting the account', (tester) async {
     final server = _Server(204);
     final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))..interceptors.add(server);
     final container = ProviderContainer(
@@ -120,7 +120,7 @@ void main() {
     container.read(routerProvider).go('/profile');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('אפשרויות החשבון'));
+    await tester.tap(find.byTooltip('הגדרות'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('מחיקת החשבון'));
     await tester.pumpAndSettle();

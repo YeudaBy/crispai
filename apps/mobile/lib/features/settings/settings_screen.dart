@@ -1,0 +1,117 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
+
+import '../../app/app_icon.dart';
+import '../../app/appearance.dart';
+import '../../app/controls.dart';
+import '../../app/palette.dart';
+import '../../app/toasts.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../auth/session.dart';
+import '../profile/account_deletion.dart';
+
+/// App settings: appearance for everyone, account actions when signed in.
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final mode = ref.watch(themeModeProvider);
+    final viewer = ref.watch(sessionProvider).value;
+    final palette = AppPalette.of(Theme.of(context).brightness);
+    final iconColor = palette.inkSoft;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(t.settings)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+        children: [
+          _SectionTitle(t.appearance),
+          AppSegmented<ThemeMode>(
+            value: mode,
+            onChanged: (value) => ref.read(themeModeProvider.notifier).set(value),
+            options: [
+              (ThemeMode.light, t.themeLight, AppIcon(TablerIcon.sun, size: 18, color: iconColor)),
+              (ThemeMode.dark, t.themeDark, AppIcon(TablerIcon.moon, size: 18, color: iconColor)),
+              (
+                ThemeMode.system,
+                t.themeSystem,
+                AppIcon(TablerIcon.device, size: 18, color: iconColor),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            t.themeSystemHint,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.inkMuted),
+          ),
+          if (viewer != null) ...[
+            const SizedBox(height: 32),
+            _SectionTitle(t.account),
+            Text(
+              // The handle is Latin: isolate it so the @ stays in front in a Hebrew line.
+              '${viewer.displayName} · \u2066@${viewer.handle}\u2069',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: palette.inkSoft),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ShadButton.outline(
+                onPressed: () => ref.read(sessionProvider.notifier).signOut(),
+                child: Text(t.signOut),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: ShadButton.ghost(
+                foregroundColor: palette.danger,
+                hoverForegroundColor: palette.danger,
+                pressedForegroundColor: palette.danger,
+                onPressed: () => _confirmDelete(context, ref, viewer.id),
+                child: Text(t.deleteAccount),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref, String ownerId) async {
+    final t = AppLocalizations.of(context);
+    final toaster = AppToaster.of(context);
+    final confirmed = await confirmAction(
+      context,
+      title: t.deleteAccount,
+      message: t.deleteAccountConfirm,
+      confirm: t.deleteAccount,
+      destructive: true,
+    );
+    if (!confirmed) return;
+    try {
+      await ref.read(accountDeletionProvider).deleteMine(ownerId);
+      toaster.message(t.accountDeleted);
+    } catch (_) {
+      toaster.error(t.errorGeneric);
+    }
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Semantics(
+        header: true,
+        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+      ),
+    );
+  }
+}

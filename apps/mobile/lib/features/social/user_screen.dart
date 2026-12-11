@@ -10,6 +10,7 @@ import '../../app/app_icon.dart';
 import 'comments_screen.dart' show textDirectionOf;
 import 'report_sheet.dart';
 import 'social_repository.dart';
+import '../../app/toasts.dart';
 
 final _profileProvider = FutureProvider.autoDispose.family<Profile, String>(
   (ref, handle) => ref.watch(socialRepositoryProvider).profile(handle),
@@ -112,7 +113,7 @@ class _UserMenu extends ConsumerWidget {
 
   Future<void> _setBlocked(BuildContext context, WidgetRef ref, bool block) async {
     final t = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
+    final toaster = AppToaster.of(context);
     if (block) {
       final sure = await showDialog<bool>(
         context: context,
@@ -130,7 +131,7 @@ class _UserMenu extends ConsumerWidget {
       await ref.read(socialRepositoryProvider).setBlocked(userId, block);
       onBlockChanged();
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(t.errorGeneric)));
+      toaster.error(t.errorGeneric);
     }
   }
 
@@ -193,8 +194,7 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
     } catch (_) {
       if (mounted) {
         setState(() => _following = !want);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+        AppToaster.of(context).error(AppLocalizations.of(context).errorGeneric);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
