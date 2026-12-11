@@ -16,3 +16,4 @@ We record significant decisions here, following [Michael Nygard's format](https:
 | [0006](0006-generated-clients.md) | Generated API clients from OpenAPI | Accepted |
 | [0007](0007-postgres-outbox-worker.md) | Postgres outbox worker before Celery | Proposed |
 | [0008](0008-web-session-bff.md) | Web sessions: both tokens in httpOnly cookies, BFF proxy | Proposed |
+| [0009](0009-vps-monitoring.md) | Monitoring on the VPS with Prometheus, Loki and Grafana | Accepted |

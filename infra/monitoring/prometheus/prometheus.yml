@@ -1,0 +1,77 @@
+# Scrape targets and alert rules for the CrispAI VPS. Rules live in rules/*.yml and have unit
+# tests in tests/ (see README: "Test the rules").
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+  external_labels:
+    env: staging
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs: [{ targets: ["localhost:9090"] }]
+
+  - job_name: node
+    static_configs: [{ targets: ["node-exporter:9100"] }]
+
+  - job_name: cadvisor
+    static_configs: [{ targets: ["cadvisor:8080"] }]
+    metric_relabel_configs:
+      # Keep the per-container series the dashboards and rules use; drop the rest.
+      - source_labels: [__name__]
+        regex: container_(cpu_usage_seconds_total|memory_working_set_bytes|spec_memory_limit_bytes|last_seen|start_time_seconds|oom_events_total|network_(receive|transmit)_bytes_total|fs_(reads|writes)_bytes_total)
+        action: keep
+      - source_labels: [name]
+        regex: ""
+        action: drop
+
+  - job_name: postgres
+    static_configs: [{ targets: ["postgres-exporter:9187"] }]
+
+  # Request metrics from Caddy (every request to the site, web pages included). Caddy serves
+  # them on :9180 inside the app network only; see infra/deploy/Caddyfile.
+  - job_name: caddy
+    static_configs: [{ targets: ["caddy:9180"] }]
+
+  # Metrics Vector derives from logs: API requests by route and status, log lines by level.
+  - job_name: vector
+    static_configs: [{ targets: ["vector:9598"] }]
+
+  - job_name: loki
+    static_configs: [{ targets: ["loki:3100"] }]
+
+  - job_name: grafana
+    static_configs: [{ targets: ["grafana:3000"] }]
+
+  - job_name: blackbox
+    static_configs: [{ targets: ["blackbox:9115"] }]
+
+  # Inside the server: is each app container answering?
+  - job_name: probe-internal
+    metrics_path: /probe
+    params: { module: [http_2xx] }
+    static_configs:
+      - targets: ["http://api:8000/readyz"]
+        labels: { service: api }
+      - targets: ["http://web:3000/"]
+        labels: { service: web }
+    relabel_configs: &probe_relabel
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+
+  # From the public address, through Caddy and TLS: what a visitor sees (and when the
+  # certificate expires).
+  - job_name: probe-public
+    scrape_interval: 60s
+    metrics_path: /probe
+    params: { module: [https_2xx] }
+    static_configs:
+      - targets: ["https://crispai.yeudaby.com/healthz", "https://crispai.yeudaby.com/"]
+        labels: { service: site }
+    relabel_configs: *probe_relabel

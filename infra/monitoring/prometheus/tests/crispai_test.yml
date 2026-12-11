@@ -1,0 +1,143 @@
+# promtool unit tests for rules/crispai.yml. Run: see README, "Test the rules".
+rule_files:
+  - ../rules/crispai.yml
+
+evaluation_interval: 30s
+
+tests:
+  - name: a failing public probe pages after 3 minutes, not before
+    interval: 30s
+    input_series:
+      - series: 'probe_success{job="probe-public", instance="https://crispai.yeudaby.com/healthz", service="site"}'
+        values: "1 1 0 0 0 0 0 0 0 0"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: SiteDown
+        exp_alerts: []
+      - eval_time: 4m30s
+        alertname: SiteDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: probe-public
+              service: site
+              instance: https://crispai.yeudaby.com/healthz
+            exp_annotations:
+              summary: "https://crispai.yeudaby.com/healthz does not answer from the internet"
+              description: "The public probe has failed for 3 minutes (TLS, Caddy, or the app behind it)."
+
+  - name: a container that disappears is reported by name
+    interval: 30s
+    input_series:
+      - series: 'container_last_seen{name="crispai-api-1"}'
+        values: "1+0x20"
+      - series: 'container_last_seen{name="crispai-worker-1"}'
+        values: "1 1 1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      - series: 'container_last_seen{name="crispai-web-1"}'
+        values: "1+0x20"
+      - series: 'container_last_seen{name="crispai-postgres-1"}'
+        values: "1+0x20"
+      - series: 'container_last_seen{name="crispai-valkey-1"}'
+        values: "1+0x20"
+      - series: 'container_last_seen{name="crispai-caddy-1"}'
+        values: "1+0x20"
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: ContainerMissing
+        exp_alerts:
+          - exp_labels: { severity: critical, name: crispai-worker-1 }
+            exp_annotations:
+              summary: "Container crispai-worker-1 is not running"
+              description: "cAdvisor has not seen it for 2 minutes."
+
+  - name: one API 5xx raises a warning naming the route; a high rate is critical
+    interval: 1m
+    input_series:
+      - series: 'crispai_api_requests_total{route="/v1/recipes", method="GET", status_class="2xx"}'
+        values: "0+10x20"
+      - series: 'crispai_api_requests_total{route="/v1/recipes", method="GET", status_class="5xx"}'
+        values: "0+0x5 1+5x14"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: ApiServerErrors
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: ApiServerErrors
+        exp_alerts:
+          - exp_labels: { severity: warning, route: /v1/recipes }
+            exp_annotations:
+              summary: "API route /v1/recipes returned 5xx in the last 15 minutes"
+              description: '6 errors. Find them in Loki: {service="api"} | json | status >= 500'
+      - eval_time: 16m
+        alertname: ApiHighErrorRate
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: "33.33% of API requests fail with 5xx"
+              description: "Over 5% for 5 minutes."
+
+  - name: the first error a service ever logs is caught, though its counter is brand new
+    interval: 1m
+    input_series:
+      - series: 'crispai_log_events_total{project="crispai", service="worker", level="error"}'
+        values: "_ _ _ 1 1 1"
+      - series: 'crispai_log_events_total{project="crispai", service="api", level="info"}'
+        values: "0+50x5"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ErrorLogs
+        exp_alerts:
+          - exp_labels: { severity: warning, service: worker }
+            exp_annotations:
+              summary: "worker logged 1 error lines in 15 minutes"
+              description: 'Find them in Loki: {service="worker", level=~"error|fatal"}'
+
+  - name: the log pipeline alert stays quiet while API lines flow
+    interval: 1m
+    input_series:
+      - series: 'crispai_log_events_total{project="crispai", service="api", level="info"}'
+        values: "0+4x40"
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: LogPipelineStalled
+        exp_alerts: []
+
+  - name: low disk
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{mountpoint="/", fstype="ext4", device="/dev/sda1"}'
+        values: "10+0x20"
+      - series: 'node_filesystem_size_bytes{mountpoint="/", fstype="ext4", device="/dev/sda1"}'
+        values: "100+0x20"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: HostDiskLow
+        exp_alerts:
+          - exp_labels: { severity: warning, mountpoint: /, fstype: ext4, device: /dev/sda1 }
+            exp_annotations:
+              summary: "Disk is 10% free"
+              description: "Postgres, media and logs all live on this disk."
+
+  - name: an error older than 15 minutes no longer alerts
+    interval: 1m
+    input_series:
+      - series: 'crispai_log_events_total{project="crispai", service="api", level="error"}'
+        values: "1+0x30"
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: ErrorLogs
+        exp_alerts: []
+
+  - name: a site 5xx counted at Caddy is reported by status code
+    interval: 1m
+    input_series:
+      - series: 'caddy_http_request_duration_seconds_count{server="site", code="502", handler="subroute", method="GET"}'
+        values: "_ _ 3 3 3"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: EdgeServerErrors
+        exp_alerts:
+          - exp_labels: { severity: warning, code: "502" }
+            exp_annotations:
+              summary: "The site returned HTTP 502 in the last 15 minutes"
+              description: "Counted at Caddy, so it covers web pages as well as the API (3 responses)."

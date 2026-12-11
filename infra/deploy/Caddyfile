@@ -3,7 +3,20 @@
 	servers {
 		protocols h1 h2
 	}
+	# Fixed server names, so the metrics' "server" label is stable.
+	servers :443 {
+		name site
+	}
+	servers :9180 {
+		name metrics
+	}
+	# Request counts and latency by status code, for infra/monitoring (Prometheus).
+	metrics
 }
+
+# Extra sites, such as the monitoring dashboard (infra/monitoring/install.sh writes
+# conf.d/monitor.caddy). The directory may be empty.
+import conf.d/*.caddy
 
 # Caddy owns ports 80 and 443: it gets the certificate and redirects plain HTTP to HTTPS itself.
 {$SITE_HOST} {
@@ -23,4 +36,10 @@
 		output stdout
 		format console
 	}
+}
+
+# Prometheus metrics for infra/monitoring. Plain HTTP on the compose network only: the port is
+# not published, so it is not reachable from the internet.
+:9180 {
+	metrics
 }
