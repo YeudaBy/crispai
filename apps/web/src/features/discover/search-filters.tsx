@@ -8,11 +8,9 @@ import { ChipSelect } from "@/components/chip-select";
 import { Button } from "@/components/ui/button";
 
 import { CategoryRow } from "./category-row";
+import { DIFFICULTIES, TIMES } from "./filters";
 import { DifficultySlider } from "./difficulty-slider";
 import { FilterSelect } from "./filter-select";
-
-export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
-export const TIMES = [15, 30, 45, 60, 120];
 
 export interface SearchFilterValues {
   category: string;

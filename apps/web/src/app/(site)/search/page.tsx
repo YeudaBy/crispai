@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { RecipeList } from "@/features/discover/recipe-list";
-import { DIFFICULTIES, SearchFilters } from "@/features/discover/search-filters";
+import { DIFFICULTIES } from "@/features/discover/filters";
+import { SearchFilters } from "@/features/discover/search-filters";
 import { getTaxonomy } from "@/features/discover/taxonomy";
 import { serverApi } from "@/lib/api/server";
 import { ChevronDownIcon } from "@/components/icons";
