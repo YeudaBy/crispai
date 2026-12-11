@@ -20,7 +20,19 @@ import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 
 import { LineList } from "./line-list";
 import type { Line } from "./lines";
-import { buildRecipeIn, type EditorForm, stepsNeedingTimers, timerMinutes, toForm } from "./model";
+import {
+  buildRecipeIn,
+  type EditorForm,
+  renameStepTime,
+  rollUpStepTimes,
+  stepKey,
+  stepTimeTotals,
+  stepsNeedingTimers,
+  timerMinutes,
+  toForm,
+  withStepTime,
+} from "./model";
+import { StepTimeControl } from "./step-time";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
@@ -69,10 +81,27 @@ export function RecipeEditor({
   const edits = useRef(0);
 
   function update<K extends keyof EditorForm>(key: K, value: EditorForm[K]) {
+    change((f) => ({ ...f, [key]: value }));
+  }
+
+  function change(edit: (form: EditorForm) => EditorForm) {
     edits.current += 1;
-    setForm((f) => ({ ...f, [key]: value }));
+    setForm(edit);
     setState("dirty");
   }
+
+  // A step row edited in place reports its old and new text just before the new steps text, so
+  // its time can move with it in the same change.
+  const renamed = useRef<{ from: string; to: string } | null>(null);
+  function changeSteps(steps: string) {
+    const rename = renamed.current;
+    renamed.current = null;
+    change((f) => {
+      const moved = rename ? renameStepTime(f, rename.from, rename.to) : f;
+      return rollUpStepTimes(f, { ...moved, steps });
+    });
+  }
+  const stepTimesSet = Object.values(stepTimeTotals(form.steps, form.stepTimes)).some(Boolean);
 
   async function buildBody(current: EditorForm, previous: RecipeDocument) {
     const parsed = current.ingredients.trim()
@@ -345,11 +374,23 @@ export function RecipeEditor({
         kind="steps"
         value={form.steps}
         language={form.language}
-        onChange={(v) => update("steps", v)}
-        annotate={(line) => <StepTimers doc={doc} text={line.text} />}
+        onChange={changeSteps}
+        onRename={(from, to) => {
+          renamed.current = { from, to };
+        }}
+        annotate={(line, name) => (
+          <div className="flex flex-wrap items-center gap-2 ps-8">
+            <StepTimeControl
+              name={name}
+              value={form.stepTimes[stepKey(line.text)]}
+              onChange={(time) => change((f) => withStepTime(f, line.text, time))}
+            />
+            <StepTimers doc={doc} text={line.text} />
+          </div>
+        )}
       >
         <TimerSummary doc={doc} />
-        {timerMinutes(doc) > 0 && (
+        {!stepTimesSet && timerMinutes(doc) > 0 && (
           <div className="flex flex-wrap items-center gap-3 rounded-xl bg-surface-2 p-3 text-sm">
             <span>{t("estimatedTime", { time: duration.minutes(timerMinutes(doc)) })}</span>
             {String(timerMinutes(doc)) !== form.cook && (
@@ -674,6 +715,7 @@ function LinesSection({
   value,
   language,
   onChange,
+  onRename,
   annotate,
   children,
 }: {
@@ -681,7 +723,8 @@ function LinesSection({
   value: string;
   language: "he" | "en";
   onChange: (text: string) => void;
-  annotate: (line: Line) => ReactNode;
+  onRename?: (from: string, to: string) => void;
+  annotate: (line: Line, name: string) => ReactNode;
   children: ReactNode;
 }) {
   const t = useTranslations("editor");
@@ -717,6 +760,7 @@ function LinesSection({
           value={value}
           language={language}
           onChange={onChange}
+          onRename={onRename}
           annotate={annotate}
         />
       ) : (
@@ -752,7 +796,7 @@ function StepTimers({ doc, text }: { doc: RecipeDocument; text: string }) {
   const step = doc.step_sections.flatMap((s) => s.steps).find((s) => s.text === text.trim());
   if (!step?.timers.length) return null;
   return (
-    <ul className="flex flex-wrap gap-2 ps-8" aria-label={t("stepTimers")}>
+    <ul className="flex flex-wrap gap-2" aria-label={t("stepTimers")}>
       {step.timers.map((timer) => (
         <li
           key={timer.id}

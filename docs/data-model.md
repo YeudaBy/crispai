@@ -166,6 +166,8 @@ Push notification targets: `id, user_id, platform ('ios','android','web'), token
 | text | text NOT NULL | 1–2,000 chars, limited Markdown (bold, italic, links). No HTML |
 | media_id | uuid FK → media NULL | |
 | temperature_c | numeric(5,1) NULL | Optional oven or pan temperature. Converted for display |
+| minutes | smallint NULL | The author's own time for the step, 1–2,880. Set together with `time_kind` |
+| time_kind | varchar(8) NULL | What `minutes` counts towards: `prep` (hands-on work), `cook` (cooking or baking) or `rest` (waiting). Both NULL or both set |
 
 ### `step_timers`
 `id, step_id FK CASCADE, label text NULL, duration_seconds int CHECK > 0 AND ≤ 172800, position`. One step can have several timers ("simmer 10 min, then rest 5 min").

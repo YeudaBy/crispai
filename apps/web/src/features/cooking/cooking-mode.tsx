@@ -428,6 +428,15 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
                   })}
                 </p>
               )}
+              {current.time && (
+                <p className="inline-flex items-center gap-2 text-xl font-medium text-ink-muted">
+                  <ClockIcon size={24} />
+                  {t("stepTime", {
+                    kind: t(`timeKind_${current.time.kind}`),
+                    time: duration.minutes(current.time.minutes),
+                  })}
+                </p>
+              )}
               {current.timers.length > 0 && (
                 <div className="flex flex-wrap gap-3">
                   {current.timers.map((timer) => {

@@ -12131,6 +12131,33 @@
             ],
             "title": "Temperature F"
           },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "time_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "prep",
+                  "cook",
+                  "rest"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Kind"
+          },
           "timers": {
             "items": {
               "$ref": "#/components/schemas/Timer"
@@ -12154,6 +12181,8 @@
           "media",
           "temperature_c",
           "temperature_f",
+          "minutes",
+          "time_kind",
           "timers",
           "ingredient_ids"
         ],
@@ -12215,6 +12244,37 @@
               }
             ],
             "title": "Temperature C"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2880.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes",
+            "description": "How long the step takes, set by the author."
+          },
+          "time_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "prep",
+                  "cook",
+                  "rest"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Kind",
+            "description": "Which recipe time the step's minutes count towards. Required with minutes."
           },
           "timers": {
             "items": {

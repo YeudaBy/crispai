@@ -245,6 +245,15 @@ export function RecipeBody({
                           })}
                         </p>
                       )}
+                      {step.minutes && step.time_kind && (
+                        <p className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted">
+                          <ClockIcon size={18} />
+                          {tc("stepTime", {
+                            kind: tc(`timeKind_${step.time_kind}`),
+                            time: duration.minutes(step.minutes),
+                          })}
+                        </p>
+                      )}
                       {step.timers.length > 0 && (
                         <div className="flex flex-wrap gap-2 print:hidden">
                           {step.timers.map((timer) => {

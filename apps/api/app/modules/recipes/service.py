@@ -189,6 +189,8 @@ def fork_input(doc: RecipeDocument) -> RecipeIn:
                         {
                             "text": st.text,
                             "temperature_c": st.temperature_c,
+                            "minutes": st.minutes,
+                            "time_kind": st.time_kind,
                             "timers": [
                                 {"label": t.label, "duration_seconds": t.duration_seconds}
                                 for t in st.timers
@@ -436,6 +438,8 @@ class _Builder:
                 step.text = step_in.text
                 step.media_id = step_in.media_id
                 step.temperature_c = step_in.temperature_c
+                step.minutes = step_in.minutes
+                step.time_kind = step_in.time_kind
                 step_timers: list[StepTimer] = []
                 for xi, timer_in in enumerate(step_in.timers):
                     timer = self._take(timer_in.id, timers, [*sloc, "timers", xi, "id"], StepTimer)

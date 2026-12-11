@@ -352,6 +352,18 @@ async def test_fork_copies_recipe_as_private_draft(client: AsyncClient, db: Asyn
     assert r.status_code == 404
 
 
+async def test_fork_keeps_step_times(client: AsyncClient, db: AsyncSession) -> None:
+    author, reader = await _users(client, db)
+    steps = [{"text": "Knead.", "minutes": 10, "time_kind": "prep"}]
+    recipe = await _published(client, author["access_token"], step_sections=[{"steps": steps}])
+    r = await client.post(
+        f"/v1/recipes/{recipe['id']}/fork", headers=bearer(reader["access_token"])
+    )
+    assert r.status_code == 201, r.text
+    step = r.json()["step_sections"][0]["steps"][0]
+    assert (step["minutes"], step["time_kind"]) == (10, "prep")
+
+
 # ── Search and feeds ───────────────────────────────────────────────────────
 
 

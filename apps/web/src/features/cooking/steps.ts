@@ -8,6 +8,8 @@ export interface CookingStep {
   timers: Timer[];
   temperatureC: string | null;
   temperatureF: string | null;
+  /** The author's own time for the step, and what it counts towards. */
+  time: { minutes: number; kind: "prep" | "cook" | "rest" } | null;
   /** Ingredients linked to this step, in recipe order, with scaled display text. */
   ingredients: IngredientLine[];
 }
@@ -28,6 +30,8 @@ export function cookingSteps(recipe: RecipeDocument): CookingStep[] {
         timers: step.timers,
         temperatureC: step.temperature_c,
         temperatureF: step.temperature_f,
+        time:
+          step.minutes && step.time_kind ? { minutes: step.minutes, kind: step.time_kind } : null,
         ingredients: step.ingredient_ids
           .map((id) => byId.get(id))
           .filter((i): i is IngredientLine => i !== undefined),
