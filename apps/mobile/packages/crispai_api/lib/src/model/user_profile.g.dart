@@ -16,6 +16,8 @@ class _$UserProfile extends UserProfile {
   @override
   final String? avatarUrl;
   @override
+  final DefaultAvatar defaultAvatar;
+  @override
   final bool isVerifiedCreator;
   @override
   final String? bio;
@@ -38,6 +40,7 @@ class _$UserProfile extends UserProfile {
       required this.handle,
       required this.displayName,
       this.avatarUrl,
+      required this.defaultAvatar,
       required this.isVerifiedCreator,
       this.bio,
       required this.links,
@@ -61,6 +64,7 @@ class _$UserProfile extends UserProfile {
         handle == other.handle &&
         displayName == other.displayName &&
         avatarUrl == other.avatarUrl &&
+        defaultAvatar == other.defaultAvatar &&
         isVerifiedCreator == other.isVerifiedCreator &&
         bio == other.bio &&
         links == other.links &&
@@ -77,6 +81,7 @@ class _$UserProfile extends UserProfile {
     _$hash = $jc(_$hash, handle.hashCode);
     _$hash = $jc(_$hash, displayName.hashCode);
     _$hash = $jc(_$hash, avatarUrl.hashCode);
+    _$hash = $jc(_$hash, defaultAvatar.hashCode);
     _$hash = $jc(_$hash, isVerifiedCreator.hashCode);
     _$hash = $jc(_$hash, bio.hashCode);
     _$hash = $jc(_$hash, links.hashCode);
@@ -95,6 +100,7 @@ class _$UserProfile extends UserProfile {
           ..add('handle', handle)
           ..add('displayName', displayName)
           ..add('avatarUrl', avatarUrl)
+          ..add('defaultAvatar', defaultAvatar)
           ..add('isVerifiedCreator', isVerifiedCreator)
           ..add('bio', bio)
           ..add('links', links)
@@ -124,6 +130,11 @@ class UserProfileBuilder implements Builder<UserProfile, UserProfileBuilder> {
   String? _avatarUrl;
   String? get avatarUrl => _$this._avatarUrl;
   set avatarUrl(String? avatarUrl) => _$this._avatarUrl = avatarUrl;
+
+  DefaultAvatar? _defaultAvatar;
+  DefaultAvatar? get defaultAvatar => _$this._defaultAvatar;
+  set defaultAvatar(DefaultAvatar? defaultAvatar) =>
+      _$this._defaultAvatar = defaultAvatar;
 
   bool? _isVerifiedCreator;
   bool? get isVerifiedCreator => _$this._isVerifiedCreator;
@@ -168,6 +179,7 @@ class UserProfileBuilder implements Builder<UserProfile, UserProfileBuilder> {
       _handle = $v.handle;
       _displayName = $v.displayName;
       _avatarUrl = $v.avatarUrl;
+      _defaultAvatar = $v.defaultAvatar;
       _isVerifiedCreator = $v.isVerifiedCreator;
       _bio = $v.bio;
       _links = $v.links.toBuilder();
@@ -204,6 +216,8 @@ class UserProfileBuilder implements Builder<UserProfile, UserProfileBuilder> {
             displayName: BuiltValueNullFieldError.checkNotNull(
                 displayName, r'UserProfile', 'displayName'),
             avatarUrl: avatarUrl,
+            defaultAvatar: BuiltValueNullFieldError.checkNotNull(
+                defaultAvatar, r'UserProfile', 'defaultAvatar'),
             isVerifiedCreator: BuiltValueNullFieldError.checkNotNull(
                 isVerifiedCreator, r'UserProfile', 'isVerifiedCreator'),
             bio: bio,

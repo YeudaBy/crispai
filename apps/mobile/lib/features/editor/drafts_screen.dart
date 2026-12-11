@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/drawing.dart';
+import '../../app/empty_state.dart';
 import '../../app/app_icon.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
@@ -36,9 +38,12 @@ class DraftsScreen extends ConsumerWidget {
       floatingActionButton: NewRecipeButton(ownerId: viewer.id),
       body: drafts.isEmpty
           ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(t.draftsEmpty, textAlign: TextAlign.center),
+              child: SingleChildScrollView(
+                child: EmptyState(
+                  art: EmptyArt.recipes,
+                  title: t.draftsEmptyTitle,
+                  body: t.draftsEmpty,
+                ),
               ),
             )
           : ListView.separated(

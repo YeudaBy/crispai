@@ -37,6 +37,13 @@ Future<ProviderContainer> _pump(
 
 Finder get _usernameField => find.widgetWithText(TextField, 'שם משתמש');
 
+Future<void> _tapSave(WidgetTester tester) async {
+  final save = find.widgetWithText(ShadButton, 'שמירה');
+  await tester.ensureVisible(save);
+  await tester.pumpAndSettle();
+  await tester.tap(save);
+}
+
 ShadButton _saveButton(WidgetTester tester) =>
     tester.widget<ShadButton>(find.widgetWithText(ShadButton, 'שמירה'));
 
@@ -50,7 +57,7 @@ void main() {
 
     await tester.enterText(_usernameField, '@Noa_Bakes');
     await tester.pump();
-    await tester.tap(find.widgetWithText(ShadButton, 'שמירה'));
+    await _tapSave(tester);
     await tester.pumpAndSettle();
 
     final (method, path, sent) = http.requests.single;
@@ -67,7 +74,7 @@ void main() {
 
     await tester.enterText(_usernameField, 'נועה');
     await tester.pump();
-    await tester.tap(find.widgetWithText(ShadButton, 'שמירה'));
+    await _tapSave(tester);
     await tester.pumpAndSettle();
 
     expect(http.requests, isEmpty);
@@ -85,7 +92,7 @@ void main() {
 
     await tester.enterText(_usernameField, 'dana');
     await tester.pump();
-    await tester.tap(find.widgetWithText(ShadButton, 'שמירה'));
+    await _tapSave(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('שם המשתמש הזה תפוס. נסו שם אחר.'), findsOneWidget);
@@ -97,14 +104,44 @@ void main() {
     await _pump(tester, http);
 
     await tester.enterText(find.widgetWithText(TextField, 'שם לתצוגה'), ' נועה כ. ');
-    await tester.enterText(find.widgetWithText(TextField, 'כמה מילים עליכם'), 'אופה לחם בשבת');
+    final bio = find.widgetWithText(TextField, 'כמה מילים עליכם');
+    await tester.ensureVisible(bio);
+    await tester.pumpAndSettle();
+    await tester.enterText(bio, 'אופה לחם בשבת');
     await tester.pump();
-    await tester.tap(find.widgetWithText(ShadButton, 'שמירה'));
+    await _tapSave(tester);
     await tester.pumpAndSettle();
 
     final (method, path, sent) = http.requests.single;
     expect((method, path), ('PATCH', '/v1/me'));
     expect(sent, {'display_name': 'נועה כ.', 'bio': 'אופה לחם בשבת'});
+  });
+
+  testWidgets('picking a kitchen drawing saves it as the default avatar', (tester) async {
+    final http = FakeHttp([(200, meJson())]);
+    final container = await _pump(tester, http);
+
+    // The account has the whisk; picking the rolling pin sends only that.
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('מטרפה')),
+      matchesSemantics(
+        label: 'מטרפה',
+        isSelected: true,
+        isButton: true,
+        hasSelectedState: true,
+        isInMutuallyExclusiveGroup: true,
+        hasTapAction: true,
+      ),
+    );
+    await tester.tap(find.bySemanticsLabel('מערוך'));
+    await tester.pump();
+    await _tapSave(tester);
+    await tester.pumpAndSettle();
+
+    final (method, path, sent) = http.requests.single;
+    expect((method, path), ('PATCH', '/v1/me'));
+    expect(sent, {'default_avatar': 'rolling_pin'});
+    expect(container.read(sessionProvider).value?.defaultAvatar, 'whisk'); // what the server said
   });
 
   testWidgets('an empty display name is caught before sending', (tester) async {
@@ -113,7 +150,7 @@ void main() {
 
     await tester.enterText(find.widgetWithText(TextField, 'שם לתצוגה'), '   ');
     await tester.pump();
-    await tester.tap(find.widgetWithText(ShadButton, 'שמירה'));
+    await _tapSave(tester);
     await tester.pumpAndSettle();
 
     expect(http.requests, isEmpty);

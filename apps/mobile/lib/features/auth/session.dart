@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
+import '../recipes/domain.dart' show avatarKey;
 import 'google_auth.dart';
 
 class Viewer {
@@ -14,6 +15,7 @@ class Viewer {
     this.email,
     this.bio,
     this.avatarUrl,
+    this.defaultAvatar,
     this.recipeCount = 0,
     this.followerCount = 0,
     this.signInMethods = const [],
@@ -26,6 +28,9 @@ class Viewer {
   final String? email;
   final String? bio;
   final String? avatarUrl;
+
+  /// The kitchen drawing shown without a photo (`pot`, `whisk`…).
+  final String? defaultAvatar;
   final int recipeCount;
   final int followerCount;
 
@@ -43,6 +48,7 @@ class Viewer {
     email: me.email,
     bio: me.bio,
     avatarUrl: me.avatarUrl,
+    defaultAvatar: avatarKey(me.defaultAvatar),
     recipeCount: me.recipeCount,
     followerCount: me.followerCount,
     signInMethods: [for (final m in me.signInMethods) m.name],
@@ -103,7 +109,12 @@ class SessionController extends AsyncNotifier<Viewer?> {
 
   /// Saves the public profile. Only the fields given are sent. Throws on failure:
   /// `problemCode` is `handle_taken`, or `validation_error` for a value the API rejects.
-  Future<void> updateProfile({String? displayName, String? handle, String? bio}) async {
+  Future<void> updateProfile({
+    String? displayName,
+    String? handle,
+    String? bio,
+    String? defaultAvatar,
+  }) async {
     final response = await ref
         .read(apiProvider)
         .getMeApi()
@@ -112,6 +123,11 @@ class SessionController extends AsyncNotifier<Viewer?> {
             if (displayName != null) b.displayName = displayName.trim();
             if (handle != null) b.handle = normalizeHandle(handle);
             if (bio != null) b.bio = bio.trim();
+            if (defaultAvatar != null) {
+              b.defaultAvatar = api.DefaultAvatar.values.firstWhere(
+                (a) => avatarKey(a) == defaultAvatar,
+              );
+            }
           }),
         );
     final me = response.data;

@@ -143,7 +143,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeFollowingEmpty.
   ///
   /// In he, this message translates to:
-  /// **'עוד לא עקבת אחרי אף אחד.'**
+  /// **'עקבו אחרי בשלנים ואופים, והמתכונים החדשים שלהם יופיעו כאן.'**
   String get homeFollowingEmpty;
 
   /// No description provided for @greetingMorning.
@@ -251,8 +251,14 @@ abstract class AppLocalizations {
   /// No description provided for @emptyRecipes.
   ///
   /// In he, this message translates to:
-  /// **'אין כאן מתכונים עדיין.'**
+  /// **'אין כאן מתכונים עדיין'**
   String get emptyRecipes;
+
+  /// No description provided for @emptyRecipesOwnBody.
+  ///
+  /// In he, this message translates to:
+  /// **'גם מתכון פשוט לארוחת ערב הוא התחלה טובה.'**
+  String get emptyRecipesOwnBody;
 
   /// No description provided for @loadMore.
   ///
@@ -281,8 +287,14 @@ abstract class AppLocalizations {
   /// No description provided for @searchEmpty.
   ///
   /// In he, this message translates to:
-  /// **'לא מצאנו מתכונים שמתאימים.'**
+  /// **'לא מצאנו מתכון כזה'**
   String get searchEmpty;
+
+  /// No description provided for @searchEmptyBody.
+  ///
+  /// In he, this message translates to:
+  /// **'נסו מילים אחרות או פחות סינונים.'**
+  String get searchEmptyBody;
 
   /// No description provided for @minutes.
   ///
@@ -569,8 +581,14 @@ abstract class AppLocalizations {
   /// No description provided for @savedEmpty.
   ///
   /// In he, this message translates to:
-  /// **'עוד לא שמרתם מתכונים.'**
+  /// **'הספר עוד ריק'**
   String get savedEmpty;
+
+  /// No description provided for @savedEmptyBody.
+  ///
+  /// In he, this message translates to:
+  /// **'לחצו על „שמירה” במתכון שאהבתם, והוא יחכה לכם כאן.'**
+  String get savedEmptyBody;
 
   /// No description provided for @savedSignedOut.
   ///
@@ -848,10 +866,16 @@ abstract class AppLocalizations {
   /// **'טיוטות'**
   String get drafts;
 
+  /// No description provided for @draftsEmptyTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד אין טיוטות'**
+  String get draftsEmptyTitle;
+
   /// No description provided for @draftsEmpty.
   ///
   /// In he, this message translates to:
-  /// **'אין טיוטות. מתכון חדש נשמר כאן גם בלי חיבור לרשת.'**
+  /// **'מתכון חדש נשמר כאן גם בלי חיבור לרשת.'**
   String get draftsEmpty;
 
   /// No description provided for @draftUntitled.
@@ -1151,8 +1175,14 @@ abstract class AppLocalizations {
   /// No description provided for @noComments.
   ///
   /// In he, this message translates to:
-  /// **'אין תגובות עדיין. אפשר להיות הראשונים.'**
+  /// **'עוד אין תגובות'**
   String get noComments;
+
+  /// No description provided for @noCommentsBody.
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר לשאול כאן שאלה או לספר איך יצא לכם.'**
+  String get noCommentsBody;
 
   /// No description provided for @cookedNoteHint.
   ///
@@ -1535,8 +1565,80 @@ abstract class AppLocalizations {
   /// No description provided for @avatarHint.
   ///
   /// In he, this message translates to:
-  /// **'כשאין תמונה, מופיעה האות הראשונה של השם.'**
+  /// **'כך תופיעו ליד המתכונים והתגובות שלכם.'**
   String get avatarHint;
+
+  /// No description provided for @avatarDrawing.
+  ///
+  /// In he, this message translates to:
+  /// **'הציור שלכם'**
+  String get avatarDrawing;
+
+  /// No description provided for @avatarDrawingHint.
+  ///
+  /// In he, this message translates to:
+  /// **'הציור מופיע ליד השם שלכם כשאין תמונת פרופיל.'**
+  String get avatarDrawingHint;
+
+  /// No description provided for @avatarPot.
+  ///
+  /// In he, this message translates to:
+  /// **'סיר'**
+  String get avatarPot;
+
+  /// No description provided for @avatarWhisk.
+  ///
+  /// In he, this message translates to:
+  /// **'מטרפה'**
+  String get avatarWhisk;
+
+  /// No description provided for @avatarRollingPin.
+  ///
+  /// In he, this message translates to:
+  /// **'מערוך'**
+  String get avatarRollingPin;
+
+  /// No description provided for @avatarBread.
+  ///
+  /// In he, this message translates to:
+  /// **'לחם'**
+  String get avatarBread;
+
+  /// No description provided for @avatarCookie.
+  ///
+  /// In he, this message translates to:
+  /// **'עוגייה'**
+  String get avatarCookie;
+
+  /// No description provided for @avatarEgg.
+  ///
+  /// In he, this message translates to:
+  /// **'ביצה'**
+  String get avatarEgg;
+
+  /// No description provided for @avatarMug.
+  ///
+  /// In he, this message translates to:
+  /// **'ספל'**
+  String get avatarMug;
+
+  /// No description provided for @avatarSpoon.
+  ///
+  /// In he, this message translates to:
+  /// **'כף'**
+  String get avatarSpoon;
+
+  /// No description provided for @avatarCupcake.
+  ///
+  /// In he, this message translates to:
+  /// **'קאפקייק'**
+  String get avatarCupcake;
+
+  /// No description provided for @avatarPan.
+  ///
+  /// In he, this message translates to:
+  /// **'מחבת'**
+  String get avatarPan;
 
   /// No description provided for @bio.
   ///

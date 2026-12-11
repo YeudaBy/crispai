@@ -187,7 +187,13 @@ class ApiSocialRepository implements SocialRepository {
   Future<Profile> profile(String handle) async {
     final p = (await _api.getUsersApi().usersGet(handle: handle)).data!;
     return Profile(
-      author: Author(id: p.id, handle: p.handle, displayName: p.displayName),
+      author: Author(
+        id: p.id,
+        handle: p.handle,
+        displayName: p.displayName,
+        avatarUrl: p.avatarUrl,
+        defaultAvatar: avatarKey(p.defaultAvatar),
+      ),
       bio: p.bio,
       recipeCount: p.recipeCount,
       followerCount: p.followerCount,

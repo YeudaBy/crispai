@@ -76,6 +76,8 @@ class _$Me extends Me {
   @override
   final String? avatarUrl;
   @override
+  final DefaultAvatar defaultAvatar;
+  @override
   final bool isVerifiedCreator;
   @override
   final String? bio;
@@ -110,6 +112,7 @@ class _$Me extends Me {
       required this.handle,
       required this.displayName,
       this.avatarUrl,
+      required this.defaultAvatar,
       required this.isVerifiedCreator,
       this.bio,
       required this.links,
@@ -139,6 +142,7 @@ class _$Me extends Me {
         handle == other.handle &&
         displayName == other.displayName &&
         avatarUrl == other.avatarUrl &&
+        defaultAvatar == other.defaultAvatar &&
         isVerifiedCreator == other.isVerifiedCreator &&
         bio == other.bio &&
         links == other.links &&
@@ -161,6 +165,7 @@ class _$Me extends Me {
     _$hash = $jc(_$hash, handle.hashCode);
     _$hash = $jc(_$hash, displayName.hashCode);
     _$hash = $jc(_$hash, avatarUrl.hashCode);
+    _$hash = $jc(_$hash, defaultAvatar.hashCode);
     _$hash = $jc(_$hash, isVerifiedCreator.hashCode);
     _$hash = $jc(_$hash, bio.hashCode);
     _$hash = $jc(_$hash, links.hashCode);
@@ -185,6 +190,7 @@ class _$Me extends Me {
           ..add('handle', handle)
           ..add('displayName', displayName)
           ..add('avatarUrl', avatarUrl)
+          ..add('defaultAvatar', defaultAvatar)
           ..add('isVerifiedCreator', isVerifiedCreator)
           ..add('bio', bio)
           ..add('links', links)
@@ -220,6 +226,11 @@ class MeBuilder implements Builder<Me, MeBuilder> {
   String? _avatarUrl;
   String? get avatarUrl => _$this._avatarUrl;
   set avatarUrl(String? avatarUrl) => _$this._avatarUrl = avatarUrl;
+
+  DefaultAvatar? _defaultAvatar;
+  DefaultAvatar? get defaultAvatar => _$this._defaultAvatar;
+  set defaultAvatar(DefaultAvatar? defaultAvatar) =>
+      _$this._defaultAvatar = defaultAvatar;
 
   bool? _isVerifiedCreator;
   bool? get isVerifiedCreator => _$this._isVerifiedCreator;
@@ -292,6 +303,7 @@ class MeBuilder implements Builder<Me, MeBuilder> {
       _handle = $v.handle;
       _displayName = $v.displayName;
       _avatarUrl = $v.avatarUrl;
+      _defaultAvatar = $v.defaultAvatar;
       _isVerifiedCreator = $v.isVerifiedCreator;
       _bio = $v.bio;
       _links = $v.links.toBuilder();
@@ -334,6 +346,8 @@ class MeBuilder implements Builder<Me, MeBuilder> {
             displayName: BuiltValueNullFieldError.checkNotNull(
                 displayName, r'Me', 'displayName'),
             avatarUrl: avatarUrl,
+            defaultAvatar: BuiltValueNullFieldError.checkNotNull(
+                defaultAvatar, r'Me', 'defaultAvatar'),
             isVerifiedCreator: BuiltValueNullFieldError.checkNotNull(
                 isVerifiedCreator, r'Me', 'isVerifiedCreator'),
             bio: bio,

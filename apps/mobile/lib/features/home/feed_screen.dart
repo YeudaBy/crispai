@@ -15,16 +15,17 @@ class FeedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final repo = ref.watch(recipeRepositoryProvider);
-    final (title, empty) = switch (feed) {
-      Feed.trending => (t.homeTrending, t.emptyRecipes),
-      Feed.newest => (t.homeNewest, t.emptyRecipes),
-      Feed.following => (t.homeFollowing, t.homeFollowingEmpty),
+    final (title, empty, body) = switch (feed) {
+      Feed.trending => (t.homeTrending, t.emptyRecipes, null),
+      Feed.newest => (t.homeNewest, t.emptyRecipes, null),
+      Feed.following => (t.homeFollowing, t.emptyRecipes, t.homeFollowingEmpty),
     };
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: PagedRecipeGrid(
         load: (cursor) => repo.feed(feed, cursor: cursor),
         empty: empty,
+        emptyBody: body,
       ),
     );
   }

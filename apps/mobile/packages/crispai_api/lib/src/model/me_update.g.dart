@@ -21,6 +21,8 @@ class _$MeUpdate extends MeUpdate {
   final MeasurementSystem? measurementSystem;
   @override
   final String? avatarMediaId;
+  @override
+  final DefaultAvatar? defaultAvatar;
 
   factory _$MeUpdate([void Function(MeUpdateBuilder)? updates]) =>
       (MeUpdateBuilder()..update(updates))._build();
@@ -32,7 +34,8 @@ class _$MeUpdate extends MeUpdate {
       this.links,
       this.locale,
       this.measurementSystem,
-      this.avatarMediaId})
+      this.avatarMediaId,
+      this.defaultAvatar})
       : super._();
   @override
   MeUpdate rebuild(void Function(MeUpdateBuilder) updates) =>
@@ -51,7 +54,8 @@ class _$MeUpdate extends MeUpdate {
         links == other.links &&
         locale == other.locale &&
         measurementSystem == other.measurementSystem &&
-        avatarMediaId == other.avatarMediaId;
+        avatarMediaId == other.avatarMediaId &&
+        defaultAvatar == other.defaultAvatar;
   }
 
   @override
@@ -64,6 +68,7 @@ class _$MeUpdate extends MeUpdate {
     _$hash = $jc(_$hash, locale.hashCode);
     _$hash = $jc(_$hash, measurementSystem.hashCode);
     _$hash = $jc(_$hash, avatarMediaId.hashCode);
+    _$hash = $jc(_$hash, defaultAvatar.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -77,7 +82,8 @@ class _$MeUpdate extends MeUpdate {
           ..add('links', links)
           ..add('locale', locale)
           ..add('measurementSystem', measurementSystem)
-          ..add('avatarMediaId', avatarMediaId))
+          ..add('avatarMediaId', avatarMediaId)
+          ..add('defaultAvatar', defaultAvatar))
         .toString();
   }
 }
@@ -116,6 +122,11 @@ class MeUpdateBuilder implements Builder<MeUpdate, MeUpdateBuilder> {
   set avatarMediaId(String? avatarMediaId) =>
       _$this._avatarMediaId = avatarMediaId;
 
+  DefaultAvatar? _defaultAvatar;
+  DefaultAvatar? get defaultAvatar => _$this._defaultAvatar;
+  set defaultAvatar(DefaultAvatar? defaultAvatar) =>
+      _$this._defaultAvatar = defaultAvatar;
+
   MeUpdateBuilder() {
     MeUpdate._defaults(this);
   }
@@ -130,6 +141,7 @@ class MeUpdateBuilder implements Builder<MeUpdate, MeUpdateBuilder> {
       _locale = $v.locale;
       _measurementSystem = $v.measurementSystem;
       _avatarMediaId = $v.avatarMediaId;
+      _defaultAvatar = $v.defaultAvatar;
       _$v = null;
     }
     return this;
@@ -160,6 +172,7 @@ class MeUpdateBuilder implements Builder<MeUpdate, MeUpdateBuilder> {
             locale: locale,
             measurementSystem: measurementSystem,
             avatarMediaId: avatarMediaId,
+            defaultAvatar: defaultAvatar,
           );
     } catch (_) {
       late String _$failedField;

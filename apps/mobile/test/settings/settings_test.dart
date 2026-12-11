@@ -88,7 +88,9 @@ void main() {
 
     await tester.tap(find.text('עריכת פרופיל'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(TextField, 'כמה מילים עליכם'), findsOneWidget);
+    final bio = find.widgetWithText(TextField, 'כמה מילים עליכם');
+    await tester.scrollUntilVisible(bio, 200, scrollable: find.byType(Scrollable).first);
+    expect(bio, findsOneWidget);
     expect(find.text('noa@example.com'), findsNothing); // the email is an account thing
 
     container.read(routerProvider).go('/settings');

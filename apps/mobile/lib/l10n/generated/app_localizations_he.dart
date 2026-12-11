@@ -34,7 +34,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get homeFollowing => 'ממי שאתם עוקבים';
 
   @override
-  String get homeFollowingEmpty => 'עוד לא עקבת אחרי אף אחד.';
+  String get homeFollowingEmpty => 'עקבו אחרי בשלנים ואופים, והמתכונים החדשים שלהם יופיעו כאן.';
 
   @override
   String get greetingMorning => 'בוקר טוב';
@@ -92,7 +92,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get moodGlutenFree => 'בלי גלוטן';
 
   @override
-  String get emptyRecipes => 'אין כאן מתכונים עדיין.';
+  String get emptyRecipes => 'אין כאן מתכונים עדיין';
+
+  @override
+  String get emptyRecipesOwnBody => 'גם מתכון פשוט לארוחת ערב הוא התחלה טובה.';
 
   @override
   String get loadMore => 'טעינת עוד';
@@ -107,7 +110,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get searchHint => 'מתכון, מצרך או תגית';
 
   @override
-  String get searchEmpty => 'לא מצאנו מתכונים שמתאימים.';
+  String get searchEmpty => 'לא מצאנו מתכון כזה';
+
+  @override
+  String get searchEmptyBody => 'נסו מילים אחרות או פחות סינונים.';
 
   @override
   String minutes(int count) {
@@ -265,7 +271,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get profileSignedOut => 'התחברו כדי לשמור מתכונים ולעקוב אחרי מבשלים ואופים.';
 
   @override
-  String get savedEmpty => 'עוד לא שמרתם מתכונים.';
+  String get savedEmpty => 'הספר עוד ריק';
+
+  @override
+  String get savedEmptyBody => 'לחצו על „שמירה” במתכון שאהבתם, והוא יחכה לכם כאן.';
 
   @override
   String get savedSignedOut => 'התחברו כדי לראות את המתכונים ששמרתם.';
@@ -439,7 +448,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get drafts => 'טיוטות';
 
   @override
-  String get draftsEmpty => 'אין טיוטות. מתכון חדש נשמר כאן גם בלי חיבור לרשת.';
+  String get draftsEmptyTitle => 'עוד אין טיוטות';
+
+  @override
+  String get draftsEmpty => 'מתכון חדש נשמר כאן גם בלי חיבור לרשת.';
 
   @override
   String get draftUntitled => 'מתכון בלי שם';
@@ -596,7 +608,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get edited => 'נערך';
 
   @override
-  String get noComments => 'אין תגובות עדיין. אפשר להיות הראשונים.';
+  String get noComments => 'עוד אין תגובות';
+
+  @override
+  String get noCommentsBody => 'אפשר לשאול כאן שאלה או לספר איך יצא לכם.';
 
   @override
   String get cookedNoteHint => 'איך יצא? (לא חובה)';
@@ -796,7 +811,43 @@ class AppLocalizationsHe extends AppLocalizations {
   String get viewProfile => 'לעמוד הפרופיל';
 
   @override
-  String get avatarHint => 'כשאין תמונה, מופיעה האות הראשונה של השם.';
+  String get avatarHint => 'כך תופיעו ליד המתכונים והתגובות שלכם.';
+
+  @override
+  String get avatarDrawing => 'הציור שלכם';
+
+  @override
+  String get avatarDrawingHint => 'הציור מופיע ליד השם שלכם כשאין תמונת פרופיל.';
+
+  @override
+  String get avatarPot => 'סיר';
+
+  @override
+  String get avatarWhisk => 'מטרפה';
+
+  @override
+  String get avatarRollingPin => 'מערוך';
+
+  @override
+  String get avatarBread => 'לחם';
+
+  @override
+  String get avatarCookie => 'עוגייה';
+
+  @override
+  String get avatarEgg => 'ביצה';
+
+  @override
+  String get avatarMug => 'ספל';
+
+  @override
+  String get avatarSpoon => 'כף';
+
+  @override
+  String get avatarCupcake => 'קאפקייק';
+
+  @override
+  String get avatarPan => 'מחבת';
 
   @override
   String get bio => 'כמה מילים עליכם';

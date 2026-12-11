@@ -3,7 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../app/user_avatar.dart';
 import '../../app/app_icon.dart';
+import '../../app/drawing.dart';
+import '../../app/empty_state.dart';
 import '../../app/controls.dart';
 import '../../app/palette.dart';
 import '../../app/steam_loader.dart';
@@ -73,12 +76,21 @@ class _Byline extends StatelessWidget {
           onTap: () => context.push('/u/${author.handle}'),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-            child: Align(
-              widthFactor: 1,
-              child: Text(
-                author.displayName,
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500),
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                UserAvatar(
+                  name: author.displayName,
+                  url: author.avatarUrl,
+                  defaultAvatar: author.defaultAvatar,
+                  size: 28,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  author.displayName,
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500),
+                ),
+              ],
             ),
           ),
         ),
@@ -255,9 +267,13 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
         Expanded(
           child: _items.isEmpty && _done
               ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(t.noComments, textAlign: TextAlign.center),
+                  child: SingleChildScrollView(
+                    child: EmptyState(
+                      compact: true,
+                      art: EmptyArt.comments,
+                      title: t.noComments,
+                      body: t.noCommentsBody,
+                    ),
                   ),
                 )
               : ListView(

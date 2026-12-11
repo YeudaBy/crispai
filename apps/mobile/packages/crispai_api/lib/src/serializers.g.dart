@@ -32,6 +32,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(CookingSessionIn.serializer)
       ..add(CookingSessionOut.serializer)
       ..add(CuisineOut.serializer)
+      ..add(DefaultAvatar.serializer)
       ..add(DetectedTimer.serializer)
       ..add(DietaryFlagOut.serializer)
       ..add(Difficulty.serializer)
@@ -342,6 +343,10 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltMap,
               const [const FullType(String), const FullType(CheckStatus)]),
           () => MapBuilder<String, CheckStatus>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltMap, const [const FullType(String), const FullType(String)]),
+          () => MapBuilder<String, String>())
       ..addBuilderFactory(
           const FullType(
               BuiltMap, const [const FullType(String), const FullType(String)]),

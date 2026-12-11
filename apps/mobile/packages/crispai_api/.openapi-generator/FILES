@@ -51,6 +51,7 @@ lib/src/model/cooking_session_in.dart
 lib/src/model/cooking_session_out.dart
 lib/src/model/cuisine_out.dart
 lib/src/model/date.dart
+lib/src/model/default_avatar.dart
 lib/src/model/detected_timer.dart
 lib/src/model/dietary_flag_out.dart
 lib/src/model/difficulty.dart

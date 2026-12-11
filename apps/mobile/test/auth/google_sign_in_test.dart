@@ -29,6 +29,7 @@ final _authResult = {
     'handle': 'yael',
     'display_name': 'יעל',
     'avatar_url': null,
+    'default_avatar': 'whisk',
     'is_verified_creator': false,
     'bio': null,
     'links': <Object>[],

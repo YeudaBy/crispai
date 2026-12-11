@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -13,6 +14,7 @@ part 'media_ref.g.dart';
 /// Properties:
 /// * [mediaId] 
 /// * [url] 
+/// * [urls] - Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg.
 /// * [blurhash] 
 /// * [width] 
 /// * [height] 
@@ -24,6 +26,10 @@ abstract class MediaRef implements Built<MediaRef, MediaRefBuilder> {
 
   @BuiltValueField(wireName: r'url')
   String? get url;
+
+  /// Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg.
+  @BuiltValueField(wireName: r'urls')
+  BuiltMap<String, String>? get urls;
 
   @BuiltValueField(wireName: r'blurhash')
   String? get blurhash;
@@ -70,6 +76,13 @@ class _$MediaRefSerializer implements PrimitiveSerializer<MediaRef> {
       object.url,
       specifiedType: const FullType.nullable(String),
     );
+    if (object.urls != null) {
+      yield r'urls';
+      yield serializers.serialize(
+        object.urls,
+        specifiedType: const FullType(BuiltMap, [FullType(String), FullType(String)]),
+      );
+    }
     if (object.blurhash != null) {
       yield r'blurhash';
       yield serializers.serialize(
@@ -135,6 +148,13 @@ class _$MediaRefSerializer implements PrimitiveSerializer<MediaRef> {
           ) as String?;
           if (valueDes == null) continue;
           result.url = valueDes;
+          break;
+        case r'urls':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltMap, [FullType(String), FullType(String)]),
+          ) as BuiltMap<String, String>;
+          result.urls.replace(valueDes);
           break;
         case r'blurhash':
           final valueDes = serializers.deserialize(
