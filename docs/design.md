@@ -24,7 +24,7 @@ Components use semantic tokens only (`bg-bg`, `text-ink-muted`, `border-line`…
 | `line`        | `#E6E4E1`         | `#2B2B2A`       | hairline rules (decorative)          |
 | `line-strong` | `#8A8580`         | `#77736E`       | field and control borders (≥ 3:1)    |
 | `accent`      | `#B5381F` paprika | `#E8704F` ember | links, primary buttons, step numbers |
-| `fresh`       | `#55702E` leaf    | `#8FAE5E`       | the logo's leaf: success, "cooked", diet tags, timers; small doses only |
+| `fresh`       | `#4E5B31` olive   | `#A9B97A`       | success, "cooked", diet tags         |
 | `danger`      | `#A11B2B`         | `#FF8A80`       | destructive actions, errors          |
 
 People pick light, dark or the device's setting with a small segmented picker: in the header's
