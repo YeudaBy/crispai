@@ -205,9 +205,14 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
     final t = AppLocalizations.of(context);
     final following = _following;
     if (following == true) {
-      return ShadButton.outline(onPressed: _busy ? null : _toggle, child: Text(t.followingState));
+      return ShadButton.outline(
+        enabled: !_busy,
+        onPressed: _busy ? null : _toggle,
+        child: Text(t.followingState),
+      );
     }
     return ShadButton(
+      enabled: !(following == null || _busy),
       onPressed: following == null || _busy ? null : _toggle,
       child: Text(t.follow),
     );

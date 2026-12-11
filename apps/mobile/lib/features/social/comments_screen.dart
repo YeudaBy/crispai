@@ -490,6 +490,7 @@ class _Composer extends StatelessWidget {
                   ValueListenableBuilder(
                     valueListenable: controller,
                     builder: (context, value, _) => ShadButton(
+                      enabled: !(busy || (!allowEmpty && value.text.trim().isEmpty)),
                       onPressed: busy || (!allowEmpty && value.text.trim().isEmpty) ? null : onSend,
                       child: Text(sendLabel ?? t.send),
                     ),
