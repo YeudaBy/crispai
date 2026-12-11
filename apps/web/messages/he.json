@@ -535,6 +535,13 @@
     "forRecipe": "עבור {title}",
     "other": "שונות",
     "view": "לרשימת הקניות",
+    "addFailed": "לא הצלחנו להוסיף לרשימה. נסו שוב.",
+    "nothingMissing": "כל המצרכים כבר מסומנים אצלכם, אין מה להוסיף.",
+    "addedState": "נוסף",
+    "fromRecipe": "מהמתכון",
+    "addedOn": "נוסף לרשימה {date}",
+    "openRecipe": "למתכון",
+    "aboutItem": "מאיזה מתכון הגיע {item}",
     "signIn": "צריך להתחבר כדי לשמור רשימת קניות"
   },
   "pantry": {
