@@ -1,0 +1,12 @@
+[Unit]
+Description=Back up CrispAI every night
+
+[Timer]
+# 03:30 in the server's time zone, a quiet hour for Israeli visitors whatever the region.
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=10min
+# Catch up after the server was off at that time.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -55,6 +55,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # Deploy and backup scripts run on the live server; check them on every change.
+  infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck -x infra/backup/*.sh infra/deploy/remote-deploy.sh
+      - run: python3 -m unittest discover -s infra/backup
+
   api:
     needs: detect
     if: needs.detect.outputs.api == 'true'

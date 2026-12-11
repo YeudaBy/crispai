@@ -55,6 +55,7 @@ to `.env.prod` and pass it through in `x-api-env`; the API refuses to start in p
 | `.env.prod.example` | Settings. `deploy.sh` copies it to `.env.prod` and fills in secrets |
 | `deploy.sh` | Generates secrets on first run, starts or updates the stack, `--seed` loads demo data |
 | `build-and-ship.sh` | Builds `linux/amd64` images on a dev machine and streams them over SSH |
+| `remote-deploy.sh` | Server side of the GitHub deploy workflow: pull, back up, deploy, check, roll back |
 
 Secrets (`.env.prod`, `secrets/jwt_ed25519.pem`) are created on the server and git-ignored.
 
@@ -79,6 +80,49 @@ stops until the `change-me` values are gone).
 Moving from the older setup, where an nginx container held port 80 and Caddy served 8443: stop
 that nginx, set `HTTPS_PORT=443` and `SITE_URL=https://crispai.yeudaby.com` in `.env.prod`, then
 run `deploy.sh`. The web image bakes in `SITE_URL`, so rebuild it with `build-and-ship.sh` first.
+
+## Automatic deploys
+
+[`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) builds the images on GitHub,
+pushes them to `ghcr.io/yeudaby/crispai-api` and `crispai-web`, and runs
+[`remote-deploy.sh`](remote-deploy.sh) on the server: it refuses anything but a commit on main,
+backs up the database (when [backups](../backup/README.md) are installed), checks out the commit,
+runs `deploy.sh`, checks the site through Caddy and rolls back on failure. It is off until the
+setup below is done. Runbook: [docs/runbooks/deploy-and-rollback.md](../../docs/runbooks/deploy-and-rollback.md).
+
+Before turning it on, the server's checkout must be on `main` (or a detached commit from main)
+with no local changes; `remote-deploy.sh` refuses otherwise rather than overwrite work.
+
+### One-time setup
+
+1. **A deploy key, on your own machine** (not on the server, not in a chat):
+   `ssh-keygen -t ed25519 -N '' -C github-deploy -f crispai-deploy`
+2. **On the server**, add the public key to `~/.ssh/authorized_keys` of the user that runs the app,
+   pinned to the deploy script, so the key can't open a shell:
+
+   ```
+   command="/home/ubuntu/crispai/infra/deploy/remote-deploy.sh",restrict ssh-ed25519 AAAA... github-deploy
+   ```
+
+3. **The server's host key**, from your machine: `ssh-keyscan -t ed25519 <server-ip>`.
+4. **In GitHub** → Settings → Environments → `staging` (and later `production`):
+   | Kind | Name | Value |
+   |---|---|---|
+   | Secret | `DEPLOY_HOST` | the server's IP or host name |
+   | Secret | `DEPLOY_USER` | the SSH user (default `ubuntu`) |
+   | Secret | `DEPLOY_SSH_KEY` | the private key file `crispai-deploy`, whole |
+   | Secret | `DEPLOY_KNOWN_HOSTS` | the `ssh-keyscan` line |
+   | Variable | `SITE_URL` | `https://crispai.yeudaby.com` (the web image bakes it in) |
+
+   For `production`, also tick *Required reviewers* and add yourself, so a production deploy waits
+   for your approval.
+5. Run it once by hand: Actions → Deploy → Run workflow → `staging`.
+6. To deploy staging after every green CI on main: Settings → Secrets and variables → Actions →
+   Variables → `AUTO_DEPLOY_STAGING` = `true`. Delete the variable to stop.
+
+The images are pulled with the job's own short-lived token, sent over the SSH connection's input;
+nothing for the registry is stored on the server. The deploy key can be revoked by deleting its
+line in `authorized_keys`.
 
 ## Media on R2
 
