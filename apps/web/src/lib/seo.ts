@@ -62,7 +62,8 @@ export function snippet(text: string, max = 160): string {
 
 /**
  * Crawlers that only collect text to train AI models. They are kept out by default, because
- * the recipes belong to the people who wrote them; this does not affect search. Answer
+ * the recipes belong to the people who wrote them (owner's decision, 2026-12-11); this
+ * does not affect search. Answer
  * engines that link back to the page (OAI-SearchBot, ChatGPT-User, PerplexityBot,
  * Perplexity-User, Claude-SearchBot, Claude-User) and Google's AI Overviews, which uses
  * Googlebot, fall under the `*` rule and may crawl. Google-Extended stays allowed: it also
