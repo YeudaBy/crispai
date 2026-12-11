@@ -31,6 +31,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
             <ul className="flex flex-wrap justify-center">
               {(
                 [
+                  ["/about", "about"],
                   ["/recipes", "recipes"],
                   ["/beta", "beta"],
                   ["/privacy", "privacy"],
