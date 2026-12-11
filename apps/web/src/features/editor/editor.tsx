@@ -8,8 +8,10 @@ import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "rea
 import { useTranslations } from "next-intl";
 
 import { ChipSelect } from "@/components/chip-select";
+import { MinutesSlider } from "@/components/minutes-slider";
 import { ClockIcon } from "@/components/icons";
 import { recipePath } from "@/features/recipe/params";
+import { ServingsControl } from "@/features/recipe/servings-control";
 import { Dialog } from "@/features/social/dialog";
 import { useConfirm } from "@/components/confirm";
 import { browserApi } from "@/lib/api/browser";
@@ -378,15 +380,14 @@ export function RecipeEditor({
 
       <Section title={t("details")}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <label className={label}>
+          <div className={label}>
             {t("servings")}
-            <Input
-              className="px-3 text-base"
-              inputMode="decimal"
-              value={form.servingsAmount}
-              onChange={(e) => update("servingsAmount", e.target.value)}
+            <ServingsControl
+              value={Math.max(1, Math.round(Number(form.servingsAmount) || 1))}
+              unit=""
+              onChange={(n) => update("servingsAmount", String(n))}
             />
-          </label>
+          </div>
           <label className={label}>
             {t("servingsUnit")}
             <Input
@@ -398,28 +399,14 @@ export function RecipeEditor({
               onChange={(e) => update("servingsUnit", e.target.value)}
             />
           </label>
-          <label className={label}>
-            {t("difficulty")}
-            <NativeSelect
-              value={form.difficulty}
-              onChange={(e) => update("difficulty", e.target.value as EditorForm["difficulty"])}
-            >
-              <option value="">{t("noDifficulty")}</option>
-              <option value="easy">{td("easy")}</option>
-              <option value="medium">{td("medium")}</option>
-              <option value="hard">{td("hard")}</option>
-            </NativeSelect>
-          </label>
           {(["prep", "cook", "rest"] as const).map((key) => (
-            <label key={key} className={label}>
-              {t(key)}
-              <Input
-                className="px-3 text-base"
-                inputMode="numeric"
-                value={form[key]}
-                onChange={(e) => update(key, e.target.value.replace(/[^\d]/g, ""))}
-              />
-            </label>
+            <MinutesSlider
+              key={key}
+              label={t(key)}
+              noneLabel={t("noTime")}
+              value={Number(form[key]) || 0}
+              onChange={(minutes) => update(key, minutes ? String(minutes) : "")}
+            />
           ))}
           <label className={label}>
             {t("cuisine")}
@@ -449,6 +436,14 @@ export function RecipeEditor({
             </span>
           </label>
         </div>
+        <ChipSelect
+          legend={t("difficulty")}
+          options={(["easy", "medium", "hard"] as const).map((d) => ({ value: d, label: td(d) }))}
+          withIcons
+          value={form.difficulty ? [form.difficulty] : []}
+          // One pick: a new chip replaces the old one, a second tap clears it.
+          onChange={(v) => update("difficulty", (v.at(-1) ?? "") as EditorForm["difficulty"])}
+        />
         <ChipSelect
           legend={t("categories")}
           options={taxonomy.categories.map((c) => ({ value: c.id, label: c.name }))}
