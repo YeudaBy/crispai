@@ -1,8 +1,13 @@
+import json
+from pathlib import Path
+
 import pytest
+from PIL import Image
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import Environment, Settings
+from app.modules.media.models import Media, MediaStatus
 from app.modules.recipes.models import Recipe, RecipeStatus
 from app.modules.social.models import Comment, CookedPost, Notification, Report
 from app.modules.users.models import User
@@ -67,3 +72,49 @@ async def test_seed_staging_refuses_production(
         await seed_staging(
             test_sessionmaker, settings.model_copy(update={"app_env": Environment.PRODUCTION})
         )
+
+
+async def test_seed_staging_backfills_photos(
+    settings: Settings,
+    test_sessionmaker: async_sessionmaker[AsyncSession],
+    db: AsyncSession,
+    tmp_path: Path,
+) -> None:
+    staging = settings.model_copy(update={"app_env": Environment.STAGING})
+    first = await seed_staging(test_sessionmaker, staging, photos_dir=tmp_path / "none")
+    assert first.photos == 0
+
+    photos = tmp_path / "photos"
+    photos.mkdir()
+    Image.new("RGB", (400, 300), (200, 120, 40)).save(photos / "shakshuka.jpg", "JPEG")
+    listed = {
+        "shakshuka.jpg": {
+            "recipe": "שקשוקה",
+            "source": "https://commons.wikimedia.org/wiki/File:Example.jpg",
+            "author": "Test",
+            "license": "CC0",
+        }
+    }
+    (photos / "credits.json").write_text(json.dumps(listed), "utf-8")
+
+    second = await seed_staging(test_sessionmaker, staging, photos_dir=photos)
+    assert second.photos == 2  # the recipe and the fork made from it
+    covers = (
+        (
+            await db.execute(
+                select(Media)
+                .join(Recipe, Recipe.cover_media_id == Media.id)
+                .where(Recipe.title.like("שקשוקה%"))
+            )
+        )
+        .scalars()
+        .all()
+    )
+    assert len(covers) == 2
+    assert all(
+        m.status is MediaStatus.READY and set(m.variants) == {"thumb", "md", "lg"} for m in covers
+    )
+    assert len({m.owner_id for m in covers}) == 2  # each author owns their own copy
+
+    third = await seed_staging(test_sessionmaker, staging, photos_dir=photos)
+    assert third.photos == 0

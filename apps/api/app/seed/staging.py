@@ -10,6 +10,8 @@ Safe to re-run: people and recipes are matched by email and title, and the activ
 once. It refuses to run in production.
 """
 
+import asyncio
+import json
 import random
 import secrets
 import uuid
@@ -17,6 +19,7 @@ from collections.abc import AsyncIterator, Iterable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import func, select, update
@@ -25,8 +28,13 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.core.auth_deps import CurrentUser
 from app.core.clock import now
 from app.core.config import Environment, Settings
+from app.core.ids import new_id
 from app.core.security.passwords import hash_password
 from app.modules.auth.models import AuthIdentity, AuthProvider, RefreshToken
+from app.modules.media.models import Media, MediaStatus
+from app.modules.media.processing import process_image
+from app.modules.media.service import original_key, variant_key
+from app.modules.media.storage import Storage, build_storage
 from app.modules.recipes.models import Recipe, RecipeRevision, RecipeStatus, Visibility
 from app.modules.recipes.service import RecipeService, fork_input
 from app.modules.social.models import (
@@ -67,6 +75,8 @@ from app.seed.staging_content import (
 )
 
 RANDOM_SEED = 20261211
+PHOTOS_DIR = Path(__file__).parent / "photos"
+"""Freely licensed photos, one per recipe title; sources and licenses are in credits.json."""
 
 
 @dataclass
@@ -83,6 +93,7 @@ class StagingSeedResult:
     replies: int = 0
     cooked_posts: int = 0
     reports: int = 0
+    photos: int = 0
     passwords: dict[str, str] = field(default_factory=dict)
     """email -> password, only for accounts created or reset in this run."""
 
@@ -338,6 +349,71 @@ class _Seeder:
             out.append(_Posted(forked.id, title, key, original_seed, at))
         return out
 
+    # ── photos ─────────────────────────────────────────────────────────────
+
+    async def attach_photos(self, posted: list[_Posted], photos_dir: Path) -> None:
+        """Give every seeded recipe without a cover the photo listed for its dish (re-runnable).
+
+        Forks get their own copy of the original's photo, owned by the person who forked.
+        """
+        credits_file = photos_dir / "credits.json"
+        if not credits_file.is_file():
+            return
+        listed: dict[str, dict[str, str]] = json.loads(credits_file.read_text("utf-8"))
+        by_title = {entry["recipe"]: name for name, entry in listed.items()}
+        async with self.sessionmaker() as session:
+            covered = set(
+                (
+                    await session.execute(
+                        select(Recipe.id).where(
+                            Recipe.id.in_([p.id for p in posted]),
+                            Recipe.cover_media_id.is_not(None),
+                        )
+                    )
+                ).scalars()
+            )
+        storage = build_storage(self.settings)
+        for recipe in posted:
+            name = by_title.get(recipe.seed.title)
+            if recipe.id in covered or name is None or not (photos_dir / name).is_file():
+                continue
+            owner = self.users[recipe.author]
+            media_id = await self._store_photo(storage, owner, photos_dir / name, recipe.title)
+            await self.execute(
+                update(Recipe).where(Recipe.id == recipe.id).values(cover_media_id=media_id)
+            )
+            self.result.photos += 1
+
+    async def _store_photo(
+        self, storage: Storage, owner: User, path: Path, alt_text: str
+    ) -> uuid.UUID:
+        """The same steps as an upload plus the media job: re-encoded variants, no original."""
+        data = await asyncio.to_thread(path.read_bytes)
+        image = await asyncio.to_thread(process_image, data)
+        media_id = new_id()
+        variants: dict[str, Any] = {}
+        for variant in image.variants:
+            key = variant_key(owner.id, media_id, variant.name)
+            await storage.write(key, variant.data, content_type="image/webp")
+            variants[variant.name] = {"key": key, "w": variant.width, "h": variant.height}
+        async with self.sessionmaker() as session, session.begin():
+            session.add(
+                Media(
+                    id=media_id,
+                    owner_id=owner.id,
+                    storage_key=original_key(owner.id, media_id),
+                    mime_type=image.mime_type,
+                    bytes=len(data),
+                    width=image.width,
+                    height=image.height,
+                    blurhash=image.blurhash,
+                    variants=variants,
+                    status=MediaStatus.READY,
+                    alt_text=alt_text,
+                )
+            )
+        return media_id
+
     # ── activity ───────────────────────────────────────────────────────────
 
     async def activity_done(self) -> bool:
@@ -572,6 +648,7 @@ async def seed_staging(
     settings: Settings,
     *,
     reset_passwords: bool = False,
+    photos_dir: Path = PHOTOS_DIR,
 ) -> StagingSeedResult:
     if settings.app_env is Environment.PRODUCTION:
         raise RuntimeError(
@@ -580,6 +657,7 @@ async def seed_staging(
     seeder = _Seeder(sessionmaker, settings)
     await seeder.ensure_users(reset_passwords)
     posted = await seeder.ensure_recipes()
+    await seeder.attach_photos(posted, photos_dir)
     if not await seeder.activity_done():
         await seeder.run_activity(posted)
     return seeder.result
