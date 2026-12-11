@@ -23,7 +23,11 @@ browser ──http :80────► caddy ── 308 to https (and ACME HTTP-0
   Put a Resend API key with sending access in `.env.prod` as `SMTP_PASSWORD=re_...`; `deploy.sh`
   and the stack refuse to start without it. The
   free plan allows 100 emails a day: move to a paid plan before launch. To check delivery,
-  `docker compose ... logs -f worker` while requesting a password reset.
+  send yourself a test (it goes straight to SMTP, no worker involved):
+  `docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm --no-deps api python -m app.cli send-test-email --to you@example.com`.
+  For the real flow, `docker compose ... logs -f worker` while requesting a password reset.
+  To put the key in `.env.prod` without it showing on screen or in shell history:
+  `read -rsp "Resend key: " K && echo && sed -i "s|^SMTP_PASSWORD=.*|SMTP_PASSWORD=$K|" .env.prod && unset K`.
 
 ## Files
 
