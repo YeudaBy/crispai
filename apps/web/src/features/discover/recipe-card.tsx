@@ -7,6 +7,7 @@ import { useDuration } from "@/lib/use-duration";
 
 import { recipePath } from "@/features/recipe/params";
 import { ClockIcon, HeartIcon, SoupIcon, StarIcon } from "@/components/icons";
+import { imageSrc } from "@/lib/media";
 
 export type RecipeSummary = Schemas["RecipeSummary"];
 
@@ -40,7 +41,7 @@ export function RecipeCard({
       <div className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-tile bg-surface-2 sm:aspect-[4/3] sm:w-full">
         {recipe.cover?.url ? (
           <Image
-            src={recipe.cover.url}
+            src={imageSrc(recipe.cover, "md")!}
             alt=""
             fill
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 112px"

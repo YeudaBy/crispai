@@ -20,7 +20,7 @@ from app.core.config import Settings
 from app.core.errors import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from app.core.pagination import Page, decode_cursor, encode_cursor
 from app.modules.media.models import Media, MediaStatus
-from app.modules.media.urls import media_url
+from app.modules.media.urls import media_url, media_urls
 from app.modules.recipes.models import ModerationState, Recipe
 from app.modules.recipes.schemas import MediaRef, ViewerState
 from app.modules.recipes.service import can_view
@@ -157,6 +157,7 @@ class SocialService:
             m.id: MediaRef(
                 media_id=m.id,
                 url=media_url(self.settings, m),
+                urls=media_urls(self.settings, m),
                 blurhash=m.blurhash,
                 width=m.width,
                 height=m.height,

@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
+from pydantic import SecretStr
+
 from app.core.config import Settings
 
 if TYPE_CHECKING:
@@ -97,16 +99,37 @@ class LocalStorage:
 # ── S3 / R2 ────────────────────────────────────────────────────────────────
 
 
+def _secret(value: SecretStr | None) -> str | None:
+    return (value.get_secret_value() or None) if value else None
+
+
+def _s3_client(settings: Settings) -> "S3Client":
+    import boto3
+    from botocore.config import Config
+
+    # R2 speaks SigV4 only and rejects the CRC checksums newer botocore adds to every request,
+    # so checksums are sent only where the operation requires them. Both are harmless on S3.
+    config = Config(
+        signature_version="s3v4",
+        request_checksum_calculation="when_required",
+        response_checksum_validation="when_required",
+    )
+    return boto3.client(
+        "s3",
+        region_name=settings.s3_region or None,
+        endpoint_url=settings.s3_endpoint_url or None,
+        aws_access_key_id=_secret(settings.s3_access_key_id),
+        aws_secret_access_key=_secret(settings.s3_secret_access_key),
+        config=config,
+    )
+
+
 class S3Storage:
     def __init__(self, settings: Settings, client: "S3Client | None" = None) -> None:
         if not settings.s3_bucket:
             raise RuntimeError("S3_BUCKET is required for the s3 storage backend")
-        import boto3
-
         self.bucket = settings.s3_bucket
-        self._client: S3Client = client or boto3.client(
-            "s3", region_name=settings.s3_region, endpoint_url=settings.s3_endpoint_url
-        )
+        self._client: S3Client = client or _s3_client(settings)
 
     def upload_target(
         self, key: str, *, content_type: str, size: int, expires_in: int

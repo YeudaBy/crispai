@@ -13,3 +13,12 @@ def media_url(settings: Settings, media: Media, variant: str = DEFAULT_VARIANT) 
     if not entry:
         return None
     return f"{settings.media_public_base_url.rstrip('/')}/{entry['key']}"
+
+
+def media_urls(settings: Settings, media: Media) -> dict[str, str]:
+    """Every ready variant's URL by name (thumb, md, lg), for picking a size per use."""
+    return {
+        name: url
+        for name in media.variants
+        if (url := media_url(settings, media, name)) is not None
+    }

@@ -80,6 +80,44 @@ Moving from the older setup, where an nginx container held port 80 and Caddy ser
 that nginx, set `HTTPS_PORT=443` and `SITE_URL=https://crispai.yeudaby.com` in `.env.prod`, then
 run `deploy.sh`. The web image bakes in `SITE_URL`, so rebuild it with `build-and-ship.sh` first.
 
+## Media on R2
+
+Photos live on the server's disk (`media` volume, served at `/media`) until R2 is switched on.
+Media URLs are built from storage keys, so moving only means copying the files and changing
+`MEDIA_PUBLIC_BASE_URL`.
+
+1. In Cloudflare: create the bucket (for example `crispai-media`), connect a custom domain to it
+   (for example `media.yeudaby.com`), and create an R2 API token with Object Read & Write on that
+   bucket only.
+2. Add a CORS rule to the bucket so browsers can upload with the presigned URLs:
+
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://crispai.yeudaby.com"],
+       "AllowedMethods": ["PUT"],
+       "AllowedHeaders": ["Content-Type"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+
+3. In `.env.prod` on the server, set `STORAGE_BACKEND=s3`, `S3_BUCKET`, `S3_ENDPOINT_URL`
+   (`https://<account-id>.r2.cloudflarestorage.com`), `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`
+   and `MEDIA_PUBLIC_BASE_URL` (`https://media.yeudaby.com`). The keys stay in that file only.
+4. Copy the existing photos, first as a dry run:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm api \
+     python -m app.cli media-copy-to-storage --from /data/media --dry-run
+   docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm api \
+     python -m app.cli media-copy-to-storage --from /data/media
+   ```
+
+5. Run `deploy.sh`. New uploads go straight to R2. Run the copy once more to pick up anything
+   uploaded in between (files already there are skipped). Keep the `media` volume until the
+   site has run on R2 for a while; the `/media` route keeps serving any old link meanwhile.
+
 ## Operate
 
 ```bash

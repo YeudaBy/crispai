@@ -2139,6 +2139,13 @@ export interface components {
       media_id: string;
       /** Url */
       url: string | null;
+      /**
+       * Urls
+       * @description Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg.
+       */
+      urls?: {
+        [key: string]: string;
+      };
       /** Blurhash */
       blurhash?: string | null;
       /** Width */

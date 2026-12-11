@@ -72,6 +72,9 @@ async def test_attach_processed_image_as_recipe_cover(
     assert cover["media_id"] == ticket["media_id"]
     assert cover["url"].endswith("/lg.webp")
     assert cover["width"] == 640
+    assert set(cover["urls"]) == {"thumb", "md", "lg"}
+    assert cover["urls"]["md"].endswith("/md.webp")
+    assert cover["urls"]["lg"] == cover["url"]
 
 
 async def test_non_images_are_rejected_after_upload(client: AsyncClient, run_jobs: RunJobs) -> None:
