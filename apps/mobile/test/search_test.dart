@@ -11,7 +11,7 @@ import 'fakes.dart';
 void main() {
   test('filters become the same query the web sends', () {
     const f = SearchFilters(
-      category: 'soups',
+      category: 'soup',
       diets: {'vegan'},
       difficulty: Difficulty.easy,
       maxMinutes: 30,
@@ -19,7 +19,7 @@ void main() {
     );
     expect(f.toQuery(' עדשים '), {
       'q': 'עדשים',
-      'category': 'soups',
+      'category': 'soup',
       'diet': ['vegan'],
       'difficulty': 'easy',
       'max_minutes': 30,
@@ -67,7 +67,7 @@ void main() {
     await tester.tap(find.text('הצגת תוצאות'));
     await tester.pumpAndSettle();
 
-    expect(repo.lastFilters?.category, 'soups');
+    expect(repo.lastFilters?.category, 'soup');
     expect(repo.lastFilters?.diets, {'vegan'});
     expect(find.text('מרקים'), findsOneWidget);
     expect(find.bySemanticsLabel('סינון (2)'), findsOneWidget);
