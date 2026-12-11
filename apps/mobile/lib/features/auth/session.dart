@@ -16,6 +16,7 @@ class Viewer {
     this.avatarUrl,
     this.recipeCount = 0,
     this.followerCount = 0,
+    this.signInMethods = const [],
   });
 
   final String id;
@@ -28,6 +29,12 @@ class Viewer {
   final int recipeCount;
   final int followerCount;
 
+  /// How the account signs in: `password`, `google`, `apple`. Without `password` there is no
+  /// password to change.
+  final List<String> signInMethods;
+
+  bool get hasPassword => signInMethods.contains('password');
+
   factory Viewer.fromMe(api.Me me) => Viewer(
     id: me.id,
     handle: me.handle,
@@ -38,6 +45,7 @@ class Viewer {
     avatarUrl: me.avatarUrl,
     recipeCount: me.recipeCount,
     followerCount: me.followerCount,
+    signInMethods: [for (final m in me.signInMethods) m.name],
   );
 }
 
@@ -108,6 +116,20 @@ class SessionController extends AsyncNotifier<Viewer?> {
         );
     final me = response.data;
     if (me != null) state = AsyncData(Viewer.fromMe(me));
+  }
+
+  /// Throws when the current password is wrong (`invalid_password`) or the new one is refused.
+  Future<void> changePassword(String current, String next) async {
+    await ref
+        .read(apiProvider)
+        .getMeApi()
+        .meChangePassword(
+          changePasswordRequest: api.ChangePasswordRequest(
+            (b) => b
+              ..currentPassword = current
+              ..newPassword = next,
+          ),
+        );
   }
 
   Future<void> signUp(String email, String password, String displayName) async {

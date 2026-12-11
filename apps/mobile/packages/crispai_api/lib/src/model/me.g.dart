@@ -6,6 +6,66 @@ part of 'me.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
+const MeSignInMethodsEnum _$meSignInMethodsEnum_password =
+    const MeSignInMethodsEnum._('password');
+const MeSignInMethodsEnum _$meSignInMethodsEnum_google =
+    const MeSignInMethodsEnum._('google');
+const MeSignInMethodsEnum _$meSignInMethodsEnum_apple =
+    const MeSignInMethodsEnum._('apple');
+
+MeSignInMethodsEnum _$meSignInMethodsEnumValueOf(String name) {
+  switch (name) {
+    case 'password':
+      return _$meSignInMethodsEnum_password;
+    case 'google':
+      return _$meSignInMethodsEnum_google;
+    case 'apple':
+      return _$meSignInMethodsEnum_apple;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<MeSignInMethodsEnum> _$meSignInMethodsEnumValues =
+    BuiltSet<MeSignInMethodsEnum>(const <MeSignInMethodsEnum>[
+  _$meSignInMethodsEnum_password,
+  _$meSignInMethodsEnum_google,
+  _$meSignInMethodsEnum_apple,
+]);
+
+Serializer<MeSignInMethodsEnum> _$meSignInMethodsEnumSerializer =
+    _$MeSignInMethodsEnumSerializer();
+
+class _$MeSignInMethodsEnumSerializer
+    implements PrimitiveSerializer<MeSignInMethodsEnum> {
+  static const Map<String, Object> _toWire = const <String, Object>{
+    'password': 'password',
+    'google': 'google',
+    'apple': 'apple',
+  };
+  static const Map<Object, String> _fromWire = const <Object, String>{
+    'password': 'password',
+    'google': 'google',
+    'apple': 'apple',
+  };
+
+  @override
+  final Iterable<Type> types = const <Type>[MeSignInMethodsEnum];
+  @override
+  final String wireName = 'MeSignInMethodsEnum';
+
+  @override
+  Object serialize(Serializers serializers, MeSignInMethodsEnum object,
+          {FullType specifiedType = FullType.unspecified}) =>
+      _toWire[object.name] ?? object.name;
+
+  @override
+  MeSignInMethodsEnum deserialize(Serializers serializers, Object serialized,
+          {FullType specifiedType = FullType.unspecified}) =>
+      MeSignInMethodsEnum.valueOf(
+          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
+}
+
 class _$Me extends Me {
   @override
   final String id;
@@ -39,6 +99,8 @@ class _$Me extends Me {
   final String locale;
   @override
   final MeasurementSystem measurementSystem;
+  @override
+  final BuiltList<MeSignInMethodsEnum> signInMethods;
 
   factory _$Me([void Function(MeBuilder)? updates]) =>
       (MeBuilder()..update(updates))._build();
@@ -59,7 +121,8 @@ class _$Me extends Me {
       required this.emailVerified,
       required this.role,
       required this.locale,
-      required this.measurementSystem})
+      required this.measurementSystem,
+      required this.signInMethods})
       : super._();
   @override
   Me rebuild(void Function(MeBuilder) updates) =>
@@ -87,7 +150,8 @@ class _$Me extends Me {
         emailVerified == other.emailVerified &&
         role == other.role &&
         locale == other.locale &&
-        measurementSystem == other.measurementSystem;
+        measurementSystem == other.measurementSystem &&
+        signInMethods == other.signInMethods;
   }
 
   @override
@@ -109,6 +173,7 @@ class _$Me extends Me {
     _$hash = $jc(_$hash, role.hashCode);
     _$hash = $jc(_$hash, locale.hashCode);
     _$hash = $jc(_$hash, measurementSystem.hashCode);
+    _$hash = $jc(_$hash, signInMethods.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -131,7 +196,8 @@ class _$Me extends Me {
           ..add('emailVerified', emailVerified)
           ..add('role', role)
           ..add('locale', locale)
-          ..add('measurementSystem', measurementSystem))
+          ..add('measurementSystem', measurementSystem)
+          ..add('signInMethods', signInMethods))
         .toString();
   }
 }
@@ -209,6 +275,12 @@ class MeBuilder implements Builder<Me, MeBuilder> {
   set measurementSystem(MeasurementSystem? measurementSystem) =>
       _$this._measurementSystem = measurementSystem;
 
+  ListBuilder<MeSignInMethodsEnum>? _signInMethods;
+  ListBuilder<MeSignInMethodsEnum> get signInMethods =>
+      _$this._signInMethods ??= ListBuilder<MeSignInMethodsEnum>();
+  set signInMethods(ListBuilder<MeSignInMethodsEnum>? signInMethods) =>
+      _$this._signInMethods = signInMethods;
+
   MeBuilder() {
     Me._defaults(this);
   }
@@ -232,6 +304,7 @@ class MeBuilder implements Builder<Me, MeBuilder> {
       _role = $v.role;
       _locale = $v.locale;
       _measurementSystem = $v.measurementSystem;
+      _signInMethods = $v.signInMethods.toBuilder();
       _$v = null;
     }
     return this;
@@ -281,12 +354,16 @@ class MeBuilder implements Builder<Me, MeBuilder> {
                 BuiltValueNullFieldError.checkNotNull(locale, r'Me', 'locale'),
             measurementSystem: BuiltValueNullFieldError.checkNotNull(
                 measurementSystem, r'Me', 'measurementSystem'),
+            signInMethods: signInMethods.build(),
           );
     } catch (_) {
       late String _$failedField;
       try {
         _$failedField = 'links';
         links.build();
+
+        _$failedField = 'signInMethods';
+        signInMethods.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(r'Me', _$failedField, e.toString());
       }
