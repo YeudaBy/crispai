@@ -8517,6 +8517,22 @@
         ],
         "title": "CuisineOut"
       },
+      "DefaultAvatar": {
+        "type": "string",
+        "enum": [
+          "pot",
+          "whisk",
+          "rolling_pin",
+          "bread",
+          "cookie",
+          "egg",
+          "mug",
+          "spoon",
+          "cupcake",
+          "pan"
+        ],
+        "title": "DefaultAvatar"
+      },
       "DetectedTimer": {
         "properties": {
           "duration_seconds": {
@@ -9269,6 +9285,10 @@
             ],
             "title": "Avatar Url"
           },
+          "default_avatar": {
+            "$ref": "#/components/schemas/DefaultAvatar",
+            "description": "The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars."
+          },
           "is_verified_creator": {
             "type": "boolean",
             "title": "Is Verified Creator"
@@ -9345,6 +9365,7 @@
           "id",
           "handle",
           "display_name",
+          "default_avatar",
           "is_verified_creator",
           "bio",
           "links",
@@ -9456,6 +9477,17 @@
             ],
             "title": "Avatar Media Id",
             "description": "A processed image you uploaded; null removes the avatar."
+          },
+          "default_avatar": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DefaultAvatar"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The drawing shown when you have no photo; null goes back to the assigned one."
           }
         },
         "additionalProperties": false,
@@ -12794,6 +12826,10 @@
             ],
             "title": "Avatar Url"
           },
+          "default_avatar": {
+            "$ref": "#/components/schemas/DefaultAvatar",
+            "description": "The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars."
+          },
           "is_verified_creator": {
             "type": "boolean",
             "title": "Is Verified Creator"
@@ -12839,6 +12875,7 @@
           "id",
           "handle",
           "display_name",
+          "default_avatar",
           "is_verified_creator",
           "bio",
           "links",
@@ -12875,6 +12912,10 @@
             ],
             "title": "Avatar Url"
           },
+          "default_avatar": {
+            "$ref": "#/components/schemas/DefaultAvatar",
+            "description": "The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars."
+          },
           "is_verified_creator": {
             "type": "boolean",
             "title": "Is Verified Creator"
@@ -12885,6 +12926,7 @@
           "id",
           "handle",
           "display_name",
+          "default_avatar",
           "is_verified_creator"
         ],
         "title": "UserSummary",

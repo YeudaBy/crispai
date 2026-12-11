@@ -15,6 +15,7 @@ const me: Me = {
   handle: "noa_cooks",
   display_name: "נועה",
   bio: null,
+  default_avatar: "pot",
   links: [],
   is_verified_creator: false,
   recipe_count: 0,
@@ -60,5 +61,18 @@ describe("ProfileForm", () => {
     const form = saveProfile.mock.calls.at(-1)?.[1] as FormData;
     expect(form.get("bio")).toBe("אופה בשבת ובחגים");
     expect(form.get("measurement_system")).toBeNull();
+  });
+
+  it("lets people pick a drawing for their picture", async () => {
+    saveProfile.mockResolvedValue({ status: "done" });
+    renderWithProviders(<ProfileForm me={me} />);
+
+    expect(screen.getByRole("radio", { name: "סיר" })).toBeChecked();
+    await userEvent.click(screen.getByRole("radio", { name: "מטרפה" }));
+    await userEvent.click(screen.getByRole("button", { name: "שמירה" }));
+
+    const form = saveProfile.mock.calls.at(-1)?.[1] as FormData;
+    expect(form.get("default_avatar")).toBe("whisk");
+    expect(form.get("default_avatar_was")).toBe("pot");
   });
 });

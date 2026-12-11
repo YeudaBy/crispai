@@ -71,6 +71,21 @@ class AuthInterceptor extends QueuedInterceptor {
 }
 
 /// A short, stable error code from an RFC 9457 problem response (e.g. `invalid_credentials`).
+/// The codes of a problem's field errors, like `password_breached`.
+Set<String> problemFieldCodes(Object error) {
+  if (error is DioException) {
+    final data = error.response?.data;
+    final errors = data is Map ? data['errors'] : null;
+    if (errors is List) {
+      return {
+        for (final e in errors)
+          if (e is Map && e['code'] is String) e['code'] as String,
+      };
+    }
+  }
+  return const {};
+}
+
 String? problemCode(Object error) {
   if (error is DioException) {
     final data = error.response?.data;

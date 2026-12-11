@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 
 import { CloseIcon, PlusIcon } from "@/components/icons";
 import { useConfirm } from "@/components/confirm";
+import { EmptyState } from "@/components/empty-state";
 import { Checkbox } from "@/components/ui/checkbox";
 import { browserApi } from "@/lib/api/browser";
 import { haptic } from "@/lib/haptics";
@@ -19,6 +20,7 @@ type Item = Schemas["ShoppingItemOut"];
 /** The shopping list, grouped by recipe; ticked items sink to the bottom of each group. */
 export function ShoppingList({ initial }: { initial: Item[] }) {
   const t = useTranslations("shopping");
+  const te = useTranslations("emptyStates.shopping");
   const tu = useTranslations("ui");
   const confirm = useConfirm();
   const [items, setItems] = useState(initial);
@@ -112,7 +114,7 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
       </form>
 
       {items.length === 0 ? (
-        <p className="text-ink-muted">{t("empty")}</p>
+        <EmptyState art="shopping" title={te("title")} body={te("body")} />
       ) : (
         [...groups.values()].map((group) => (
           <section key={group.recipeId ?? "other"} className="flex flex-col gap-1">

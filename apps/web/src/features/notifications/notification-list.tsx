@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
 
+import { EmptyState } from "@/components/empty-state";
 import { browserApi } from "@/lib/api/browser";
 
 type Notification = Schemas["NotificationOut"];
@@ -21,6 +22,7 @@ function href(n: Notification): string {
 
 export function NotificationList({ initial }: { initial: Page }) {
   const t = useTranslations("notifications");
+  const te = useTranslations("emptyStates.notifications");
   const th = useTranslations("home");
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
@@ -43,7 +45,8 @@ export function NotificationList({ initial }: { initial: Page }) {
     setCursor(page.next_cursor);
   }
 
-  if (!items.length) return <p className="text-ink-muted">{t("empty")}</p>;
+  if (!items.length)
+    return <EmptyState art="notifications" title={te("title")} body={te("body")} />;
   const anyUnread = items.some((n) => !n.read);
   return (
     <div className="flex flex-col gap-4">

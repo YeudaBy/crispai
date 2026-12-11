@@ -1,29 +1,32 @@
+import { KitchenDrawing } from "@/components/kitchen-avatar";
+import type { DefaultAvatarKey } from "@/generated/default-avatars";
 import { cn } from "@/lib/utils";
 
-/** A round avatar: the photo when there is one, otherwise the first letter of the name. */
-export function UserAvatar({
-  name,
-  url,
-  className,
-}: {
-  name: string;
-  url?: string | null | undefined;
-  className?: string;
-}) {
+type AvatarUser = {
+  display_name: string;
+  avatar_url?: string | null;
+  default_avatar?: DefaultAvatarKey | null;
+};
+
+/**
+ * A person's picture: their photo if they uploaded one, otherwise their kitchen drawing. Decorative,
+ * because the name always sits next to it.
+ */
+export function UserAvatar({ user, className }: { user: AvatarUser; className?: string }) {
   return (
-    <div
+    <span
       aria-hidden
       className={cn(
-        "flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-soft text-3xl font-medium text-accent",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-2 text-ink",
         className,
       )}
     >
-      {url ? (
-        // eslint-disable-next-line @next/next/no-img-element -- small avatar, already resized
-        <img src={url} alt="" className="size-full object-cover" />
+      {user.avatar_url ? (
+        // eslint-disable-next-line @next/next/no-img-element -- already resized by the API
+        <img src={user.avatar_url} alt="" className="size-full object-cover" />
       ) : (
-        name.slice(0, 1)
+        <KitchenDrawing avatar={user.default_avatar ?? "pot"} />
       )}
-    </div>
+    </span>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { EmptyState } from "@/components/empty-state";
 import { RecipeList } from "@/features/discover/recipe-list";
 import { serverApi } from "@/lib/api/server";
 import { getViewer } from "@/lib/session/server";
@@ -27,7 +28,11 @@ export default async function KitchenPage({
   const status: Filter = (FILTERS as readonly string[]).includes(raw ?? "")
     ? (raw as Filter)
     : "all";
-  const [t, api] = await Promise.all([getTranslations("kitchen"), serverApi()]);
+  const [t, te, api] = await Promise.all([
+    getTranslations("kitchen"),
+    getTranslations("emptyStates.kitchen"),
+    serverApi(),
+  ]);
   const query = status === "all" ? {} : { status };
   const page = unwrap(
     await api.GET("/v1/me/recipes", { params: { query: { ...query, limit: 24 } } }),
@@ -68,7 +73,7 @@ export default async function KitchenPage({
         key={status}
         initial={page}
         source={status === "all" ? { kind: "mine" } : { kind: "mine", status }}
-        empty={t("empty")}
+        empty={<EmptyState art="recipes" title={te("title")} body={te("body")} />}
         showStatus
         editLinks
       />

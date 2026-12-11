@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { EmptyState } from "@/components/empty-state";
 import { CollectionAdmin } from "@/features/collections/collection-admin";
 import { RecipeList } from "@/features/discover/recipe-list";
 import { serverApi } from "@/lib/api/server";
@@ -39,10 +40,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CollectionPage({ params }: Props) {
-  const [{ collection, recipes }, viewer, t] = await Promise.all([
+  const [{ collection, recipes }, viewer, t, te] = await Promise.all([
     load(params),
     getViewer(),
     getTranslations("collections"),
+    getTranslations("emptyStates.collection"),
   ]);
   const mine = viewer?.id === collection.owner.id;
   return (
@@ -64,7 +66,9 @@ export default async function CollectionPage({ params }: Props) {
       <RecipeList
         initial={recipes}
         source={{ kind: "collection", id: collection.id }}
-        empty={t("emptyCollection")}
+        empty={
+          <EmptyState art="collection" title={te("title")} body={mine ? te("body") : undefined} />
+        }
       />
     </div>
   );

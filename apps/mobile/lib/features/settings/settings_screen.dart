@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -12,8 +13,8 @@ import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../profile/account_deletion.dart';
 
-/// Account settings, for everyone: the email the account signs in with, appearance, signing
-/// out and deleting the account. The public profile is edited on its own screen.
+/// Account settings, for everyone: the email the account signs in with, how it signs in and its
+/// password, appearance, signing out and deleting the account. The public profile is edited on its own screen.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -45,6 +46,32 @@ class SettingsScreen extends ConsumerWidget {
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
             ),
+            if (viewer.signInMethods.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text(
+                t.signInWith,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.inkMuted),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                [for (final m in viewer.signInMethods) _methodName(t, m)].join(' · '),
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              const SizedBox(height: 12),
+              if (viewer.hasPassword)
+                SizedBox(
+                  width: double.infinity,
+                  child: ShadButton.outline(
+                    onPressed: () => context.push('/settings/password'),
+                    child: Text(t.changePassword),
+                  ),
+                )
+              else
+                Text(
+                  t.noPassword,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.inkMuted),
+                ),
+            ],
             const SizedBox(height: 32),
           ],
           _SectionTitle(t.appearance),
@@ -91,6 +118,13 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+
+  String _methodName(AppLocalizations t, String method) => switch (method) {
+    'password' => t.methodPassword,
+    'google' => t.methodGoogle,
+    'apple' => t.methodApple,
+    _ => method,
+  };
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref, String ownerId) async {
     final t = AppLocalizations.of(context);

@@ -7,6 +7,7 @@ import { DIFFICULTIES } from "@/features/discover/filters";
 import { SearchFilters } from "@/features/discover/search-filters";
 import { getTaxonomy } from "@/features/discover/taxonomy";
 import { serverApi } from "@/lib/api/server";
+import { EmptyState } from "@/components/empty-state";
 import { ChevronDownIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SearchPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
+  const te = await getTranslations("emptyStates.search");
   const t = await getTranslations("search");
   const q = one(params.q).slice(0, 100);
   const category = one(params.category);
@@ -98,7 +100,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         key={JSON.stringify(query)}
         initial={results}
         source={{ kind: "search", query }}
-        empty={t("noResults")}
+        empty={<EmptyState art="search" title={te("title")} body={te("body")} />}
       />
     </div>
   );
