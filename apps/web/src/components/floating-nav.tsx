@@ -4,82 +4,91 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 
+import { cn } from "@/lib/utils";
+
 import {
+  BookmarkFilledIcon,
   BookmarkIcon,
+  CartFilledIcon,
   CartIcon,
+  HomeFilledIcon,
   HomeIcon,
+  NewRecipeFilledIcon,
+  NewRecipeIcon,
+  PantryFilledIcon,
   PantryIcon,
-  PlusIcon,
+  SearchFilledIcon,
   SearchIcon,
+  UserFilledIcon,
   UserIcon,
 } from "./icons";
 
-type Item = { href: string; label: string; icon: typeof HomeIcon };
+type Item = { href: string; label: string; icon: typeof HomeIcon; activeIcon: typeof HomeIcon };
 
 /**
- * Phones and tablets: a bottom bar of the main destinations, docked above the safe area, with
- * the "new recipe" button in the middle. The active destination is drawn in the accent colour.
- * Hidden on desktop (the header holds every link there) and where a screen has its own bottom
- * bar (the editor).
+ * Phones and tablets: a floating pill of the main destinations, the same bar as the Android
+ * app. Inactive destinations show only their icon (the label is still their accessible name);
+ * the active one fills its icon and grows a soft accent pill with its label. Hidden on desktop
+ * (the header holds every link there) and where a screen has its own bottom bar (the editor).
  */
 export function FloatingNav({ signedIn }: { signedIn: boolean }) {
   const t = useTranslations("nav");
   const path = usePathname();
   if (path.endsWith("/edit")) return null;
 
-  const start: Item[] = [
-    { href: "/", label: t("home"), icon: HomeIcon },
-    { href: "/search", label: t("search"), icon: SearchIcon },
-  ];
-  const end: Item[] = signedIn
+  const items: Item[] = signedIn
     ? [
-        { href: "/saved", label: t("saved"), icon: BookmarkIcon },
-        { href: "/shopping", label: t("shoppingShort"), icon: CartIcon },
+        { href: "/", label: t("home"), icon: HomeIcon, activeIcon: HomeFilledIcon },
+        { href: "/search", label: t("search"), icon: SearchIcon, activeIcon: SearchFilledIcon },
+        {
+          href: "/new",
+          label: t("newRecipe"),
+          icon: NewRecipeIcon,
+          activeIcon: NewRecipeFilledIcon,
+        },
+        { href: "/saved", label: t("saved"), icon: BookmarkIcon, activeIcon: BookmarkFilledIcon },
+        {
+          href: "/shopping",
+          label: t("shoppingShort"),
+          icon: CartIcon,
+          activeIcon: CartFilledIcon,
+        },
       ]
     : [
-        { href: "/pantry", label: t("pantry"), icon: PantryIcon },
-        { href: "/login", label: t("signIn"), icon: UserIcon },
+        { href: "/", label: t("home"), icon: HomeIcon, activeIcon: HomeFilledIcon },
+        { href: "/search", label: t("search"), icon: SearchIcon, activeIcon: SearchFilledIcon },
+        { href: "/pantry", label: t("pantry"), icon: PantryIcon, activeIcon: PantryFilledIcon },
+        { href: "/login", label: t("signIn"), icon: UserIcon, activeIcon: UserFilledIcon },
       ];
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
-
-  const cell = (item: Item) => {
-    const active = isActive(item.href);
-    return (
-      <li key={item.href}>
-        <Link
-          href={item.href}
-          aria-current={active ? "page" : undefined}
-          className="group flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-1 text-[0.7rem] font-medium whitespace-nowrap text-ink-muted transition-colors hover:text-ink aria-[current=page]:text-accent"
-        >
-          <span className="flex h-7 items-center justify-center">
-            <item.icon size={22} />
-          </span>
-          {item.label}
-        </Link>
-      </li>
-    );
-  };
 
   return (
     <nav
       aria-label={t("main")}
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden print:hidden"
     >
-      <ul className="mx-auto flex max-w-md items-center justify-around px-2 py-1">
-        {start.map(cell)}
-        {signedIn && (
-          <li>
-            <Link
-              href="/new"
-              aria-label={t("newRecipe")}
-              aria-current={path === "/new" ? "page" : undefined}
-              className="mx-1 flex size-12 items-center justify-center rounded-card bg-accent text-accent-ink transition-colors hover:bg-accent/90"
-            >
-              <PlusIcon size={26} />
-            </Link>
-          </li>
-        )}
-        {end.map(cell)}
+      <ul className="pointer-events-auto flex items-center rounded-full border border-border bg-card/95 p-1.5 shadow-lg shadow-black/20 backdrop-blur">
+        {items.map((item) => {
+          const active = isActive(item.href);
+          const Icon = active ? item.activeIcon : item.icon;
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-label={active ? undefined : item.label}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-2xl px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-all duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                  active &&
+                    "rounded-full bg-accent-soft px-3.5 text-primary hover:bg-accent-soft hover:text-primary",
+                )}
+              >
+                <Icon size={24} />
+                {active && <span>{item.label}</span>}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

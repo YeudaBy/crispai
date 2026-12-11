@@ -19,6 +19,11 @@ async function recipePath(handle: string, title: string): Promise<string> {
   return `/r/${recipe!.id}-${recipe!.slug}`;
 }
 
+/** A Sonner toast (form errors and confirmations show there, not inline). */
+function toast(page: Page, text: string): Locator {
+  return page.locator("[data-sonner-toast]").filter({ hasText: text });
+}
+
 async function signIn(page: Page, email: string, password = DEMO_PASSWORD) {
   await page.getByLabel("אימייל").fill(email);
   await page.getByLabel("סיסמה", { exact: true }).fill(password);
@@ -68,7 +73,7 @@ test("sign up, switch to imperial units, and see recipes converted", async ({ pa
   await (await accountLink(page, "הגדרות")).click();
   await page.getByLabel(/אמריקאי/).check();
   await page.getByRole("button", { name: "שמירה" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "נשמר." })).toBeVisible();
+  await expect(toast(page, "נשמר.")).toBeVisible();
 
   await page.goto(shakshuka);
   await expect(page.getByText("1¾ ליברות עגבניות מרוסקות")).toBeVisible();
@@ -94,9 +99,7 @@ test("sign in returns to the page you came from; wrong password says so", async 
   await expect(page).toHaveURL(/\/login\?next=(%2F|\/)settings$/);
 
   await signIn(page, "noa@demo.crispai.app", "not the right password");
-  await expect(page.getByRole("alert").filter({ hasText: /./ })).toHaveText(
-    "האימייל או הסיסמה שגויים.",
-  );
+  await expect(toast(page, "האימייל או הסיסמה שגויים.")).toBeVisible();
   await expect(page.getByLabel("אימייל")).toHaveValue("noa@demo.crispai.app");
 
   await signIn(page, "noa@demo.crispai.app");
@@ -196,7 +199,5 @@ test("sign up, read the terms line, then delete the account from settings", asyn
 
   await page.goto("/login");
   await signIn(page, email, password);
-  await expect(page.getByRole("alert").filter({ hasText: /./ })).toHaveText(
-    "האימייל או הסיסמה שגויים.",
-  );
+  await expect(toast(page, "האימייל או הסיסמה שגויים.")).toBeVisible();
 });

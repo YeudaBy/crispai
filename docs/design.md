@@ -48,7 +48,8 @@ three themes (light, dark, high contrast), all AAA for step text.
 ## Shape and depth
 
 - Radius: `rounded-tile` (6 px) for photos, `rounded-card` (10 px) for fields, buttons and
-  panels. `rounded-full` only for chips, timers and avatars.
+  panels. `rounded-full` only for chips, timers, avatars and the floating
+  nav.
 - Buttons and fields are 44 px tall (48 dp on Android), with medium weight text.
 - No browser-default controls. Buttons, fields, selects, checkboxes, radios, switches, menus,
   dialogs and toasts come from shadcn/ui in `apps/web/src/components/ui` (Radix underneath),
@@ -57,6 +58,12 @@ three themes (light, dark, high contrast), all AAA for step text.
   field's own error stays under the field.
 - No shadows, except a single soft one on floating layers (menus, the floating nav, sheets).
 - Separate content with space and 1 px `line` rules, not boxes.
+- Phones and tablets get the same floating nav on the web and in the Android app: a centered
+  pill above the safe area. Inactive destinations show only their outline icon; the active one
+  fills its icon and grows an `accent-soft` pill with its label.
+- The site footer is quiet: small muted links in a 2 × 2 grid on phones and one row from
+  `sm`, underlined only on hover or focus, with the copyright line. Short pages push it to the
+  bottom of the screen, and it leaves room for the floating nav.
 
 ## Logo
 
