@@ -49,7 +49,7 @@ export default async function PantryPage({
           defaultValue={have.join(", ")}
           placeholder={t("placeholder")}
           dir="auto"
-          className="min-h-11 min-w-0 flex-1 rounded-card border border-line bg-surface px-5 text-base"
+          className="field min-h-11 min-w-0 flex-1 px-5 text-base"
         />
         <button
           type="submit"

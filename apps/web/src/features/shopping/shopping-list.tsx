@@ -81,7 +81,7 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
           maxLength={300}
           dir="auto"
           placeholder={t("newItem")}
-          className="min-h-11 min-w-0 flex-1 rounded-card border border-line bg-surface px-4"
+          className="field min-h-11 min-w-0 flex-1 px-4"
         />
         <button
           type="submit"
@@ -115,7 +115,7 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
                         type="checkbox"
                         checked={item.checked}
                         onChange={() => toggle(item)}
-                        className="size-5 shrink-0 accent-[var(--accent)]"
+                        className="size-5 shrink-0"
                       />
                       <span
                         className={item.checked ? "text-ink-muted line-through" : ""}

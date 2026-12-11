@@ -34,8 +34,9 @@ type Taxonomy = {
 type SaveState = "saved" | "dirty" | "saving" | "error";
 
 const AUTOSAVE_MS = 2500;
-const input = "min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-base";
-const area = "w-full rounded-xl border border-line bg-surface p-3 text-base leading-relaxed";
+const input = "field min-h-11 w-full px-3 text-base";
+const select = "field min-h-11 w-full ps-3 pe-10 text-base";
+const area = "field w-full p-3 text-base leading-relaxed";
 const label = "flex flex-col gap-1 font-medium";
 const button =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-card px-5 font-medium disabled:opacity-60";
@@ -272,7 +273,7 @@ export function RecipeEditor({
           <label className={label}>
             {t("language")}
             <select
-              className={input}
+              className={select}
               value={form.language}
               onChange={(e) => update("language", e.target.value as "he" | "en")}
             >
@@ -283,7 +284,7 @@ export function RecipeEditor({
           <label className={label}>
             {t("visibility")}
             <select
-              className={input}
+              className={select}
               value={form.visibility}
               onChange={(e) => update("visibility", e.target.value as EditorForm["visibility"])}
             >
@@ -402,7 +403,7 @@ export function RecipeEditor({
           <label className={label}>
             {t("difficulty")}
             <select
-              className={input}
+              className={select}
               value={form.difficulty}
               onChange={(e) => update("difficulty", e.target.value as EditorForm["difficulty"])}
             >
@@ -426,7 +427,7 @@ export function RecipeEditor({
           <label className={label}>
             {t("cuisine")}
             <select
-              className={input}
+              className={select}
               value={form.cuisineId}
               onChange={(e) => update("cuisineId", e.target.value)}
             >
@@ -495,7 +496,7 @@ export function RecipeEditor({
           <label className={label}>
             {t("sourceType")}
             <select
-              className={input}
+              className={select}
               value={form.sourceType}
               onChange={(e) => update("sourceType", e.target.value as EditorForm["sourceType"])}
             >

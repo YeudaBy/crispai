@@ -49,7 +49,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     await api.GET("/v1/recipes", { params: { query: { ...query, limit: 24 } as never } }),
   );
 
-  const select = "min-h-11 w-full rounded-xl border border-line bg-surface px-3";
+  const select = "field min-h-11 w-full ps-3 pe-10";
   const activeFilters =
     (category ? 1 : 0) +
     (query.difficulty ? 1 : 0) +
@@ -74,7 +74,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             type="search"
             defaultValue={q}
             placeholder={t("placeholder")}
-            className="min-h-11 min-w-0 flex-1 rounded-card border border-line bg-bg px-4 text-base sm:px-5 sm:text-base"
+            className="field min-h-11 min-w-0 flex-1 px-4 text-base sm:px-5"
           />
           <button
             type="submit"

@@ -94,7 +94,7 @@ export function ReportButton({
                   name="details"
                   maxLength={2000}
                   rows={3}
-                  className="rounded-xl border border-line bg-bg p-3 font-normal"
+                  className="field p-3 font-normal"
                 />
               </label>
               <div className="flex gap-2">

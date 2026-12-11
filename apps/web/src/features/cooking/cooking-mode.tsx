@@ -157,7 +157,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
           <label className="flex min-h-16 cursor-pointer items-center gap-4 rounded-xl px-3 hover:bg-surface-2">
             <input
               type="checkbox"
-              className="size-7 shrink-0 accent-[var(--accent)]"
+              className="size-7 shrink-0"
               checked={checks.values.has(item.id)}
               onChange={() => checks.toggle(item.id)}
             />

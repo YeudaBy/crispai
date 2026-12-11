@@ -35,7 +35,7 @@ export function NewCollectionForm() {
         required
         maxLength={80}
         placeholder={t("new")}
-        className="min-h-11 flex-1 rounded-xl border border-line bg-surface px-3"
+        className="field min-h-11 flex-1 px-3"
       />
       <button
         type="submit"

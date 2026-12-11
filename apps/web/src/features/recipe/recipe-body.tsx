@@ -97,7 +97,7 @@ export function RecipeBody({
                       type="checkbox"
                       checked={checks.values.has(item.id)}
                       onChange={() => checks.toggle(item.id)}
-                      className="mt-1 size-5 shrink-0 accent-[var(--accent)] print:hidden"
+                      className="mt-0.5 size-5 shrink-0 print:hidden"
                     />
                     <span
                       className={checks.values.has(item.id) ? "text-ink-muted line-through" : ""}
