@@ -35,7 +35,6 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
                   ["/beta", "beta"],
                   ["/privacy", "privacy"],
                   ["/terms", "terms"],
-                  ["/delete-account", "deleteAccount"],
                 ] as const
               ).map(([href, key]) => (
                 <li key={href}>

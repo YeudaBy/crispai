@@ -150,6 +150,15 @@ The home page is sectioned, the same order on the web and on Android:
   the width, and a round button that adds the missing ingredients to the shopping list. Wide
   screens keep the start button above the ingredients.
 
+## Shopping list
+
+- One list, things still to buy first and ticked ones last. No heading per recipe: tapping an
+  item from a recipe opens a small card about that recipe (photo, title, author, time, when it was
+  added, a button to the recipe).
+- While that card is open the rest of the page dims (black at 25%, 45% in dark mode, no blur) and
+  the card sits on the lighter surface with a deep soft shadow. A tap on the dimmed page closes it.
+  Use the same scrim for any small panel that should hold the eye (`PopoverContent scrim`).
+
 ## Writing
 
 Product text (UI strings in `messages/he.json` and `app_he.arb`, empty states, emails, the

@@ -1,7 +1,6 @@
 "use client";
 
 import { type Schemas, unwrap } from "@crispai/api-client";
-import Link from "next/link";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
@@ -78,17 +77,8 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
     setItems((all) => (checkedOnly ? all.filter((i) => !i.checked) : []));
   }
 
-  const groups = new Map<string, { title: string; recipeId: string | null; items: Item[] }>();
-  for (const item of items) {
-    const key = item.recipe_id ?? "";
-    const group = groups.get(key) ?? {
-      title: item.recipe_title ?? t("other"),
-      recipeId: item.recipe_id ?? null,
-      items: [],
-    };
-    group.items.push(item);
-    groups.set(key, group);
-  }
+  // One list, things still to buy first. Where an item came from is in its own card.
+  const ordered = [...items].sort((x, y) => Number(x.checked) - Number(y.checked));
 
   return (
     <div className="flex flex-col gap-6">
@@ -116,60 +106,45 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
       {items.length === 0 ? (
         <EmptyState art="shopping" title={te("title")} body={te("body")} />
       ) : (
-        [...groups.values()].map((group) => (
-          <section key={group.recipeId ?? "other"} className="flex flex-col gap-1">
-            <h2 className="text-lg font-medium">
-              {group.recipeId ? (
-                <Link href={`/r/${group.recipeId}`} className="hover:underline" dir="auto">
-                  {group.title}
-                </Link>
-              ) : (
-                group.title
+        <ul className="divide-y divide-line rounded-card border border-line bg-surface">
+          {ordered.map((item) => (
+            <li
+              key={item.id}
+              className={cn(
+                "flex items-center gap-1 pe-1",
+                fresh.has(item.id) && "animate-rise-in",
               )}
-            </h2>
-            <ul className="divide-y divide-line rounded-card border border-line bg-surface">
-              {[...group.items]
-                .sort((a, b) => Number(a.checked) - Number(b.checked))
-                .map((item) => (
-                  <li
-                    key={item.id}
-                    className={cn(
-                      "flex items-center gap-1 pe-1",
-                      fresh.has(item.id) && "animate-rise-in",
-                    )}
-                  >
-                    {item.recipe_id ? (
-                      <>
-                        <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center ms-1">
-                          <Checkbox
-                            checked={item.checked}
-                            onCheckedChange={() => toggle(item)}
-                            aria-label={item.text}
-                          />
-                        </label>
-                        <ItemSource item={item}>
-                          <ItemText item={item} />
-                        </ItemSource>
-                      </>
-                    ) : (
-                      <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-3 ps-4">
-                        <Checkbox checked={item.checked} onCheckedChange={() => toggle(item)} />
-                        <ItemText item={item} />
-                      </label>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => remove(item)}
-                      aria-label={`${t("remove")}: ${item.text}`}
-                      className="flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-2"
-                    >
-                      <CloseIcon size={18} />
-                    </button>
-                  </li>
-                ))}
-            </ul>
-          </section>
-        ))
+            >
+              {item.recipe_id ? (
+                <>
+                  <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center ms-1">
+                    <Checkbox
+                      checked={item.checked}
+                      onCheckedChange={() => toggle(item)}
+                      aria-label={item.text}
+                    />
+                  </label>
+                  <ItemSource item={item}>
+                    <ItemText item={item} />
+                  </ItemSource>
+                </>
+              ) : (
+                <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-3 ps-4">
+                  <Checkbox checked={item.checked} onCheckedChange={() => toggle(item)} />
+                  <ItemText item={item} />
+                </label>
+              )}
+              <button
+                type="button"
+                onClick={() => remove(item)}
+                aria-label={`${t("remove")}: ${item.text}`}
+                className="flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-2"
+              >
+                <CloseIcon size={18} />
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
 
       {items.length > 0 && (

@@ -48,14 +48,17 @@ export function ItemSource({ item, children }: { item: Item; children: React.Rea
   const minutes = recipe?.times.total_minutes;
 
   return (
-    <Popover onOpenChange={load}>
+    <Popover modal onOpenChange={load}>
       <PopoverTrigger
         aria-label={t("aboutItem", { item: item.text })}
         className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center rounded-tile py-2 text-start outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
         {children}
       </PopoverTrigger>
-      <PopoverContent className="flex flex-col gap-3">
+      <PopoverContent
+        scrim
+        className="z-50 flex flex-col gap-3 border-line bg-surface shadow-2xl shadow-black/30"
+      >
         <p className="text-xs font-medium text-ink-muted">{t("fromRecipe")}</p>
         <div className="flex items-center gap-3">
           <div className="relative size-14 shrink-0 overflow-hidden rounded-tile bg-surface-2">

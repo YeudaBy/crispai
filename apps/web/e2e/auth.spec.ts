@@ -160,17 +160,16 @@ test("the privacy policy is public, linked from the footer and accessible", asyn
 });
 
 test("the terms and deletion pages are public and accessible", async ({ page }) => {
-  for (const [name, path] of [
-    ["תנאי שימוש", /\/terms$/],
-    ["מחיקת חשבון", /\/delete-account$/],
-  ] as const) {
-    await page.goto("/");
-    await page.getByRole("contentinfo").getByRole("link", { name }).click();
-    await expect(page).toHaveURL(path);
-    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations, name).toEqual([]);
-  }
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "תנאי שימוש" }).click();
+  await expect(page).toHaveURL(/\/terms$/);
+  await expect(page.getByRole("heading", { level: 1, name: "תנאי שימוש" })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  // Not in the footer (it lives in settings), but the address stays public for the app stores.
+  await page.goto("/delete-account");
+  await expect(page.getByRole("heading", { level: 1, name: "מחיקת חשבון" })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test("sign up, read the terms line, then delete the account from settings", async ({
