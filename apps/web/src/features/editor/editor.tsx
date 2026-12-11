@@ -463,6 +463,7 @@ export function RecipeEditor({
         <ChipSelect
           legend={t("diet")}
           options={taxonomy.diets.map((d) => ({ value: d.code, label: d.name }))}
+          withIcons
           value={form.diets}
           onChange={(v) => update("diets", v)}
         />

@@ -3,7 +3,8 @@
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import { useId, useState } from "react";
 
-import { AllCategoriesIcon, CATEGORY_ICONS, ChefHatIcon } from "@/components/icons";
+import { ChefHatIcon } from "@/components/icons";
+import { hasTaxonomyIcon, TaxonomyIcon } from "@/components/taxonomy-icon";
 import { cn } from "@/lib/utils";
 
 /** Radix does not allow an empty item value, so "any" stands for "no filter" inside the group. */
@@ -46,8 +47,7 @@ export function CategoryRow({
         className="-mx-3 flex snap-x scroll-px-3 gap-1 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-4 sm:scroll-px-4 sm:px-4 [&::-webkit-scrollbar]:hidden"
       >
         {tiles.map((tile) => {
-          const Icon =
-            tile.value === ANY ? AllCategoriesIcon : (CATEGORY_ICONS[tile.value] ?? ChefHatIcon);
+          const icon = tile.value === ANY ? "all" : tile.value;
           return (
             <RadioGroupPrimitive.Item
               key={tile.value}
@@ -58,7 +58,11 @@ export function CategoryRow({
               className="group flex w-[4.75rem] shrink-0 snap-start cursor-pointer flex-col items-center gap-1.5 rounded-tile py-1 outline-none"
             >
               <span className="grid size-14 place-items-center rounded-2xl bg-secondary text-ink-soft transition-colors group-hover:text-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring group-data-[state=checked]:bg-accent-soft group-data-[state=checked]:text-primary group-data-[state=checked]:ring-2 group-data-[state=checked]:ring-primary">
-                <Icon size={26} />
+                {hasTaxonomyIcon(icon) ? (
+                  <TaxonomyIcon name={icon} className="size-7" />
+                ) : (
+                  <ChefHatIcon size={26} />
+                )}
               </span>
               <span className="line-clamp-2 text-center text-xs leading-tight text-muted-foreground group-data-[state=checked]:font-medium group-data-[state=checked]:text-foreground">
                 {tile.label}

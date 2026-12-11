@@ -27,6 +27,7 @@ import {
   robotsFor,
   snippet,
 } from "@/lib/seo";
+import { hasTaxonomyIcon, TaxonomyIcon } from "@/components/taxonomy-icon";
 import { ForkIcon } from "@/components/icons";
 import { UserAvatar } from "@/components/user-avatar";
 
@@ -126,12 +127,17 @@ export default async function RecipePage({ params }: Props) {
             <ul className="-my-2 flex flex-wrap gap-x-1">
               {recipe.categories.map((c) => (
                 <li key={c.id}>
-                  <TaxonomyLink href={landingPath("category", c.slug)}>{c.name}</TaxonomyLink>
+                  <TaxonomyLink href={landingPath("category", c.slug)} icon={c.slug}>
+                    {c.name}
+                  </TaxonomyLink>
                 </li>
               ))}
               {recipe.cuisine && (
                 <li>
-                  <TaxonomyLink href={landingPath("cuisine", recipe.cuisine.slug)}>
+                  <TaxonomyLink
+                    href={landingPath("cuisine", recipe.cuisine.slug)}
+                    icon={recipe.cuisine.slug}
+                  >
                     {recipe.cuisine.name}
                   </TaxonomyLink>
                 </li>
@@ -233,13 +239,22 @@ export default async function RecipePage({ params }: Props) {
   );
 }
 
-function TaxonomyLink({ href, children }: { href: string; children: React.ReactNode }) {
+function TaxonomyLink({
+  href,
+  icon,
+  children,
+}: {
+  href: string;
+  icon: string;
+  children: React.ReactNode;
+}) {
   return (
     <Link
       href={href}
       className="group inline-flex min-h-11 items-center outline-none print:min-h-0"
     >
-      <span className="rounded-full bg-surface-2 px-3 py-1 text-sm font-medium text-ink-soft transition-colors group-hover:bg-accent-soft group-hover:text-accent group-focus-visible:ring-2 group-focus-visible:ring-focus">
+      <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-3 py-1 text-sm font-medium text-ink-soft transition-colors group-hover:bg-accent-soft group-hover:text-accent group-focus-visible:ring-2 group-focus-visible:ring-focus">
+        {hasTaxonomyIcon(icon) ? <TaxonomyIcon name={icon} className="-ms-1 size-5" /> : null}
         {children}
       </span>
     </Link>
