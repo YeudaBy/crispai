@@ -86,6 +86,8 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
       if (signedIn && mounted) context.go('/');
     } on GoogleAuthUnavailable {
       if (mounted) setState(() => _error = t.googleUnavailable);
+    } on GoogleSignInIncomplete {
+      if (mounted) setState(() => _error = t.googleSignInIncomplete);
     } catch (error) {
       if (!mounted) return;
       setState(() {
