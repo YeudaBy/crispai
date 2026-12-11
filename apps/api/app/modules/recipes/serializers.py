@@ -3,6 +3,7 @@
 import uuid
 from dataclasses import dataclass, field
 from decimal import Decimal
+from typing import cast
 
 from app.core.config import Settings
 from app.modules.media.models import Media
@@ -28,6 +29,7 @@ from app.modules.recipes.schemas import (
     Stats,
     Step,
     StepSection,
+    StepTimeKind,
     TaxonomyRef,
     Timer,
     Times,
@@ -208,6 +210,8 @@ def to_document(recipe: Recipe, author: User, ctx: RenderContext) -> RecipeDocum
                         temperature_f=celsius_to_fahrenheit(step.temperature_c)
                         if step.temperature_c is not None
                         else None,
+                        minutes=step.minutes,
+                        time_kind=cast(StepTimeKind | None, step.time_kind),
                         timers=[
                             Timer(id=t.id, label=t.label, duration_seconds=t.duration_seconds)
                             for t in step.timers

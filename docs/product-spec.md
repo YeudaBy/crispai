@@ -41,6 +41,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
    - Lines can be marked optional.
 4. **Steps:** sections, each a list of steps.
    - Durations are detected automatically as you type ("bake for 25 minutes", "10–12 דקות"). They appear as suggested timer chips, which you accept with a click. You can also add timers manually.
+   - Each step can also have its own time, set with a slider, and a kind: hands-on work, cooking or baking, or waiting. The step times add up into the recipe's prep, cook and rest times, unless the author typed a different total. The recipe page and cooking mode show the time under the step.
    - "Link ingredients": a multi-select of this recipe's ingredients. The editor suggests links by matching ingredient names that appear in the step text.
    - Optional photo per step. Optional temperature.
 5. **Extras:** equipment, tips, source attribution.

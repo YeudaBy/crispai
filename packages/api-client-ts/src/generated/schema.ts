@@ -3066,6 +3066,10 @@ export interface components {
       temperature_c: string | null;
       /** Temperature F */
       temperature_f: string | null;
+      /** Minutes */
+      minutes: number | null;
+      /** Time Kind */
+      time_kind: ("prep" | "cook" | "rest") | null;
       /** Timers */
       timers: components["schemas"]["Timer"][];
       /** Ingredient Ids */
@@ -3081,6 +3085,16 @@ export interface components {
       media_id?: string | null;
       /** Temperature C */
       temperature_c?: number | string | null;
+      /**
+       * Minutes
+       * @description How long the step takes, set by the author.
+       */
+      minutes?: number | null;
+      /**
+       * Time Kind
+       * @description Which recipe time the step's minutes count towards. Required with minutes.
+       */
+      time_kind?: ("prep" | "cook" | "rest") | null;
       /**
        * Timers
        * @default []

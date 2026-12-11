@@ -36,13 +36,16 @@ export function LineList({
   onChange,
   language,
   annotate,
+  onRename,
 }: {
   kind: "ingredients" | "steps";
   value: string;
   onChange: (text: string) => void;
   language: "he" | "en";
   /** Extra content under an item row (parse warnings, detected timers). */
-  annotate?: (line: Line) => ReactNode;
+  annotate?: (line: Line, name: string) => ReactNode;
+  /** Called when an item row's text is edited in place, with its text before and after. */
+  onRename?: ((from: string, to: string) => void) | undefined;
 }) {
   const t = useTranslations("editor");
   const hintId = useId();
@@ -84,6 +87,10 @@ export function LineList({
   }
 
   function setText(id: string, text: string) {
+    const line = lines.find((l) => l.id === id);
+    if (line?.kind === "item" && onRename && line.text.trim() !== text.trim()) {
+      onRename(line.text.trim(), text.trim());
+    }
     commit(lines.map((l) => (l.id === id ? { ...l, text } : l)));
   }
 
@@ -269,7 +276,7 @@ export function LineList({
                     )}
                   </div>
                 )}
-                {line.kind === "item" && annotate?.(line)}
+                {line.kind === "item" && annotate?.(line, nameOf(line))}
               </div>
               <button
                 type="button"

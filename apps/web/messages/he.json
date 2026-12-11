@@ -162,7 +162,11 @@
     "addMinute": "עוד דקה",
     "removeTimer": "הסרת טיימר",
     "stopAlarm": "עצירת התראה",
-    "temperature": "{c}°C · {f}°F"
+    "temperature": "{c}°C · {f}°F",
+    "stepTime": "{kind}: {time}",
+    "timeKind_prep": "עבודה",
+    "timeKind_cook": "בישול או אפייה",
+    "timeKind_rest": "המתנה"
   },
   "errors": {
     "generic": "משהו השתבש. נסו שוב."
@@ -571,7 +575,16 @@
     "moveLine": "העברת {name}",
     "moveHint": "גררו כדי לשנות את הסדר, או השתמשו בחיצים למעלה ולמטה. במקלדת אפשר גם Alt עם חץ מתוך השורה.",
     "moved": "{name} הועבר למקום {position} מתוך {total}",
-    "stepTimers": "טיימרים בשלב"
+    "stepTimers": "טיימרים בשלב",
+    "addStepTime": "זמן לשלב",
+    "stepTimeFor": "זמן ל{name}",
+    "stepTime": "כמה זמן לוקח השלב",
+    "noStepTime": "בלי זמן",
+    "stepTimeKind": "הזמן נספר בתור",
+    "stepTimeValue": "{time} · {kind}",
+    "time_prep": "עבודה",
+    "time_cook": "בישול או אפייה",
+    "time_rest": "המתנה"
   },
   "profile": {
     "recipes": "מתכונים",

@@ -29,6 +29,13 @@ describe("RecipeBody", () => {
     expect(steps.className).not.toContain("max-lg:hidden");
   });
 
+  it("shows the time the author gave a step", () => {
+    const recipe = recipeFixture();
+    Object.assign(recipe.step_sections[0]!.steps[0]!, { minutes: 60, time_kind: "rest" });
+    renderWithProviders(<RecipeBody initial={recipe} />);
+    expect(screen.getByText("המתנה: שעה")).toBeInTheDocument();
+  });
+
   it("has one start button for wide screens and one in the phone's bottom bar", () => {
     renderWithProviders(<RecipeBody initial={recipeFixture()} />);
     expect(screen.getAllByRole("link", { name: /מתחילים להכין/ })).toHaveLength(2);

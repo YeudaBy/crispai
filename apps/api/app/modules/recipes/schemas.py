@@ -85,15 +85,32 @@ class TimerIn(_In):
     duration_seconds: Annotated[int, Field(gt=0, le=172_800)]
 
 
+StepTimeKind = Literal["prep", "cook", "rest"]
+"""What a step's time counts towards: hands-on work, cooking or baking, or waiting."""
+
+
 class StepIn(_In):
     id: ClientId | None = None
     text: Annotated[Text, StringConstraints(min_length=1, max_length=2000)]
     media_id: uuid.UUID | None = None
     temperature_c: Annotated[Decimal, Field(ge=-50, le=500, decimal_places=1)] | None = None
+    minutes: Annotated[int, Field(ge=1, le=2880)] | None = Field(
+        default=None, description="How long the step takes, set by the author."
+    )
+    time_kind: StepTimeKind | None = Field(
+        default=None,
+        description="Which recipe time the step's minutes count towards. Required with minutes.",
+    )
     timers: Annotated[list[TimerIn], Field(max_length=MAX_TIMERS_PER_STEP)] = []
     ingredient_ids: list[ClientId] = Field(
         default=[], description="Ingredients used in this step (shown in cooking mode)."
     )
+
+    @model_validator(mode="after")
+    def _time_needs_kind(self) -> "StepIn":
+        if (self.minutes is None) != (self.time_kind is None):
+            raise ValueError("minutes and time_kind go together: set both or neither")
+        return self
 
 
 class StepSectionIn(_In):
@@ -229,6 +246,8 @@ class Step(_Out):
     media: MediaRef | None
     temperature_c: Decimal | None
     temperature_f: Decimal | None
+    minutes: int | None
+    time_kind: StepTimeKind | None
     timers: list[Timer]
     ingredient_ids: list[uuid.UUID]
 

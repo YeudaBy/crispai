@@ -98,4 +98,14 @@ describe("cookingSteps", () => {
     ]);
     expect(steps[2]?.ingredients.map((i) => i.id)).toEqual(["i4"]);
   });
+
+  it("carries the author's time for a step", () => {
+    const recipe = recipeFixture();
+    Object.assign(recipe.step_sections[0]!.steps[1]!, { minutes: 60, time_kind: "rest" });
+    expect(cookingSteps(recipe).map((s) => s.time)).toEqual([
+      null,
+      { minutes: 60, kind: "rest" },
+      null,
+    ]);
+  });
 });
