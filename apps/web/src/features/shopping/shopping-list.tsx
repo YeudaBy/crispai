@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 
 import { ItemSource } from "./item-source";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 type Item = Schemas["ShoppingItemOut"];
 
@@ -96,12 +97,9 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
           placeholder={t("newItem")}
           className="min-h-11 min-w-0 flex-1 px-4"
         />
-        <button
-          type="submit"
-          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-card bg-accent px-5 font-medium text-accent-ink"
-        >
+        <Button type="submit" className="shrink-0">
           <PlusIcon /> {t("addItem")}
-        </button>
+        </Button>
       </form>
 
       {items.length === 0 ? (
@@ -151,21 +149,18 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
       {items.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {items.some((i) => i.checked) && (
-            <button
-              type="button"
-              onClick={() => clear(true)}
-              className="min-h-11 rounded-card border border-line px-4 font-medium"
-            >
+            <Button type="button" variant="outline" onClick={() => clear(true)}>
               {t("clearChecked")}
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            className="text-danger"
             onClick={() => clear(false)}
-            className="min-h-11 rounded-card px-4 font-medium text-danger"
           >
             {t("clearAll")}
-          </button>
+          </Button>
         </div>
       )}
     </div>

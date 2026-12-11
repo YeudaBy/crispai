@@ -10,6 +10,7 @@ import { UnitsForm } from "@/features/settings/units-form";
 import { saveNotificationSettings, signOutEverywhere } from "@/features/settings/actions";
 import { DeleteAccount } from "@/features/settings/delete-account";
 import { accessToken, getViewer, userApi } from "@/lib/session/server";
+import { Button } from "@/components/ui/button";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("settings");
@@ -82,12 +83,9 @@ export default async function SettingsPage() {
           {t("account")}
         </h2>
         <form action={signOutEverywhere}>
-          <button
-            type="submit"
-            className="min-h-11 rounded-card border border-line px-5 font-medium hover:bg-surface-2"
-          >
+          <Button type="submit" variant="outline" className="self-start">
             {t("signOutEverywhere")}
-          </button>
+          </Button>
         </form>
         <DeleteAccount />
       </section>

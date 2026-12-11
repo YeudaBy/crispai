@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { EmptyArt } from "@/components/empty-state";
+import { Button } from "@/components/ui/button";
 
 /** Shown inside the site's frame when a page fails to render. */
 export default function SiteError({
@@ -20,13 +21,9 @@ export default function SiteError({
       <EmptyArt art="not_found" className="w-48" />
       <h1 className="text-3xl font-medium">{t("title")}</h1>
       <p className="text-ink-muted">{t("body")}</p>
-      <button
-        type="button"
-        onClick={reset}
-        className="mt-2 inline-flex min-h-11 items-center rounded-card border border-line px-4 font-medium"
-      >
+      <Button type="button" onClick={reset} variant="outline" className="mt-2">
         {t("retry")}
-      </button>
+      </Button>
     </div>
   );
 }
