@@ -27,6 +27,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
 from app.modules.media.router import router as media_router
 from app.modules.media.storage import LocalStorage, build_storage
+from app.modules.moderation.router import router as admin_router
 from app.modules.recipes.router import feed_router, parse_router, user_recipes_router
 from app.modules.recipes.router import router as recipes_router
 from app.modules.shopping.router import router as shopping_router
@@ -55,6 +56,7 @@ def _build_v1_router() -> APIRouter:
     v1.include_router(shopping_router)
     for social_router in social_routers:
         v1.include_router(social_router)
+    v1.include_router(admin_router)
     return v1
 
 
