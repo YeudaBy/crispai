@@ -6,10 +6,13 @@ signed link, and the browser keeps that redirect for a day. Only finished image 
 re-encoded step videos are served: original uploads stay private.
 """
 
+import os
 import re
 
 from fastapi import APIRouter, HTTPException, Response
 from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.types import Scope
 
 from app.modules.media.storage import S3Storage
 
@@ -17,6 +20,10 @@ from app.modules.media.storage import S3Storage
 # (service.variant_key and service.video_key).
 _UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 VARIANT_KEY = re.compile(rf"u/{_UUID}/{_UUID}/((thumb|md|lg)\.webp|video\.mp4)")
+
+# A photo size or clip never changes once written (a new photo gets a new media id), so browsers
+# and the app may keep it for a year without asking again.
+IMMUTABLE = "public, max-age=31536000, immutable"
 
 # A signed link lives for SigV4's maximum, 7 days, so a redirect cached for a day never points
 # at an expired link.
@@ -38,3 +45,21 @@ def build_media_redirect_router(storage: S3Storage) -> APIRouter:
         )
 
     return router
+
+
+class MediaFiles(StaticFiles):
+    """Local media (development, and staging until R2 is on), with long-lived cache headers on
+    finished photo sizes and clips. Anything else under /media gets none."""
+
+    def file_response(
+        self,
+        full_path: str | os.PathLike[str],
+        stat_result: os.stat_result,
+        scope: Scope,
+        status_code: int = 200,
+    ) -> Response:
+        response = super().file_response(full_path, stat_result, scope, status_code)
+        key = scope["path"].removeprefix(scope.get("root_path", "")).lstrip("/")
+        if VARIANT_KEY.fullmatch(key):
+            response.headers["Cache-Control"] = IMMUTABLE
+        return response
