@@ -7,7 +7,6 @@ import '../../app/app_icon.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../recipes/domain.dart';
-import 'collections_sheet.dart';
 import 'social_repository.dart';
 import '../../app/toasts.dart';
 
@@ -55,12 +54,6 @@ class RecipeSocialBar extends ConsumerWidget {
                     child: Text(t.cookedWithCount(recipe.cookedCount), textAlign: TextAlign.center),
                   ),
                 ),
-                if (signedIn)
-                  ShadButton.outline(
-                    onPressed: () => showCollectionsSheet(context, recipe.id),
-                    leading: const AppIcon(TablerIcon.bookmark, size: 18),
-                    child: Flexible(child: Text(t.addToCollection, textAlign: TextAlign.center)),
-                  ),
               ],
             ),
           ],

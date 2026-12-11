@@ -1,0 +1,103 @@
+import 'package:crispai/app/app.dart';
+import 'package:crispai/app/router.dart';
+import 'package:crispai/features/auth/session.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../fakes.dart';
+
+Future<ProviderContainer> _pump(
+  WidgetTester tester, {
+  FakeRecipeRepository? repo,
+  Viewer? viewer = const Viewer(
+    id: 'u9',
+    handle: 'guest',
+    displayName: 'אורח',
+    emailVerified: true,
+  ),
+}) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final container = ProviderContainer(
+    overrides: fakeOverrides(repo ?? FakeRecipeRepository(), viewer: viewer),
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const CrispApp()));
+  await tester.pumpAndSettle();
+  container.read(routerProvider).push('/r/r1');
+  await tester.pumpAndSettle();
+  return container;
+}
+
+void main() {
+  testWidgets('the numbers row shows prep, cook, total, difficulty and servings', (tester) async {
+    await _pump(tester);
+    for (final label in [
+      'הכנה: 10 דק׳',
+      'בישול/אפייה: 25 דק׳',
+      'סה״כ: 35 דק׳',
+      'קושי: קל',
+      'מנות: 4',
+    ]) {
+      expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
+    }
+  });
+
+  testWidgets('a reader saves from the labelled pill', (tester) async {
+    final repo = FakeRecipeRepository();
+    await _pump(tester, repo: repo);
+    await tester.tap(find.text('שמירה'));
+    await tester.pumpAndSettle();
+    expect(repo.savedCalls, [('r1', true)]);
+    expect(find.text('נשמר'), findsOneWidget);
+  });
+
+  testWidgets('checking ingredients counts them, and the count clears', (tester) async {
+    await _pump(tester);
+    expect(find.text('0 מתוך 2 מוכנים'), findsOneWidget);
+    await tester.tap(find.text('6 ביצים'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 מתוך 2 מוכנים'), findsOneWidget);
+    await tester.ensureVisible(find.text('ניקוי סימונים'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ניקוי סימונים'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 מתוך 2 מוכנים'), findsOneWidget);
+  });
+
+  testWidgets('the steps tab shows the steps and the tip', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.text('שלבים · 2'));
+    await tester.pumpAndSettle();
+    expect(find.text('שוברים פנימה את הביצים.'), findsOneWidget);
+    await tester.ensureVisible(find.text('אפשר להוסיף פטה בסוף.'));
+    expect(find.text('טיפים'), findsOneWidget);
+  });
+
+  testWidgets('the menu copies the recipe link', (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = (call.arguments as Map)['text'] as String;
+      }
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await _pump(tester);
+    await tester.tap(find.byTooltip('עוד פעולות'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('העתקת קישור'));
+    await tester.pumpAndSettle();
+    expect(copied, endsWith('/r/r1'));
+    expect(find.text('הקישור הועתק'), findsOneWidget);
+  });
+}

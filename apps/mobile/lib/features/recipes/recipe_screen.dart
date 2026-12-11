@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,17 +6,25 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 import '../../app/controls.dart';
+import '../../app/drawing.dart';
 import '../../app/durations.dart';
 import '../../app/feedback.dart';
 import '../../app/layout.dart';
+import '../../app/motion.dart';
 import '../../app/motion_widgets.dart';
+import '../../app/palette.dart';
 import '../../app/steam_loader.dart';
+import '../../app/theme.dart';
 import '../../app/toasts.dart';
+import '../../app/user_avatar.dart';
+import '../../core/config.dart';
 import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../editor/draft_actions.dart';
 import '../editor/recipe_remote.dart';
+import '../search/search_filters.dart';
+import '../social/collections_sheet.dart';
 import '../social/report_sheet.dart';
 import '../social/social_bar.dart';
 import '../social/social_repository.dart' show ReportTarget;
@@ -26,6 +35,12 @@ final _recipeProvider = FutureProvider.autoDispose.family<RecipeDetail, (String,
   (ref, key) => ref.watch(recipeRepositoryProvider).recipe(key.$1, servings: key.$2),
 );
 
+/// Which half of the recipe a phone shows.
+enum _View { ingredients, steps }
+
+/// The recipe: photo, title and author, the actions row, the numbers, then ingredients and steps
+/// (one at a time on a phone, side by side on a tablet), with "start cooking" fixed at the bottom.
+/// The same order and sizes as the website (docs/design.md, "Recipe page").
 class RecipeScreen extends ConsumerStatefulWidget {
   const RecipeScreen({super.key, required this.recipeId});
   final String recipeId;
@@ -39,11 +54,16 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
   final _checked = <String>{};
   RecipeDetail? _overlay; // optimistic like/save state
 
+  /// The last recipe shown, kept on screen while new servings load.
+  RecipeDetail? _shown;
+  var _view = _View.ingredients;
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final async = ref.watch(_recipeProvider((widget.recipeId, _servings)));
-    final recipe = _overlay ?? async.value;
+    if (async.value != null) _shown = async.value;
+    final recipe = _overlay ?? _shown;
     if (recipe == null) {
       return Scaffold(
         appBar: AppBar(),
@@ -66,68 +86,39 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
     }
     final wide = context.windowSize != WindowSize.compact;
     final direction = recipe.isRtl ? TextDirection.rtl : TextDirection.ltr;
+    final hasCover = recipe.coverUrl != null;
     final ingredients = _IngredientList(
       recipe: recipe,
       checked: _checked,
+      loading: async.isLoading,
       onToggle: (id) =>
           setState(() => _checked.contains(id) ? _checked.remove(id) : _checked.add(id)),
+      onClear: () => setState(_checked.clear),
       onServings: (value) => setState(() {
         _overlay = null;
         _servings = value;
       }),
     );
     final steps = _StepList(recipe: recipe);
+    final tips = recipe.tips == null ? null : _ChefTip(text: recipe.tips!);
 
     return Scaffold(
+      extendBodyBehindAppBar: hasCover,
       appBar: AppBar(
-        actions: [
-          if (recipe.canEdit)
-            IconButton(
-              tooltip: t.editRecipe,
-              onPressed: () => _edit(recipe),
-              icon: AppIcon(TablerIcon.pencil, semanticLabel: t.editRecipe),
-            ),
-          _ToggleButton(
-            on: recipe.liked,
-            icon: TablerIcon.heart,
-            onIcon: TablerIcon.heartFilled,
-            label: recipe.liked ? t.liked : t.like,
-            count: recipe.likes,
-            onPressed: recipe.published ? () => _toggleLike(recipe) : null,
-          ),
-          _ToggleButton(
-            on: recipe.saved,
-            icon: TablerIcon.bookmark,
-            onIcon: TablerIcon.bookmarkFilled,
-            label: recipe.saved ? t.saved : t.save,
-            count: recipe.saves,
-            onPressed: recipe.published ? () => _toggleSave(recipe) : null,
-          ),
-          if (recipe.published && !recipe.canEdit)
-            PopupMenuButton<void>(
-              tooltip: t.moreActions,
-              icon: AppIcon(TablerIcon.more, semanticLabel: t.moreActions),
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                  onTap: () => showReportSheet(context, ref, ReportTarget.recipe, recipe.id),
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const AppIcon(TablerIcon.flag, size: 20),
-                    title: Text(t.reportRecipe),
-                  ),
-                ),
-              ],
-            ),
-        ],
+        forceMaterialTransparency: hasCover,
+        leading: Navigator.of(context).canPop()
+            ? Padding(
+                padding: const EdgeInsets.all(4),
+                child: _RoundBack(onPhoto: hasCover),
+              )
+            : null,
       ),
-      floatingActionButton: recipe.steps.isEmpty
+      bottomNavigationBar: recipe.steps.isEmpty
           ? null
-          : FloatingActionButton.extended(
-              onPressed: () => context.push(
+          : _StartBar(
+              onStart: () => context.push(
                 '/r/${recipe.id}/cook${_servings == null ? '' : '?servings=${formatServings(_servings!)}'}',
               ),
-              icon: const AppIcon(TablerIcon.chefHat),
-              label: Text(t.startCooking),
             ),
       body: Directionality(
         textDirection: direction,
@@ -136,12 +127,31 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
             constraints: const BoxConstraints(maxWidth: maxContentWidth),
             child: CustomScrollView(
               slivers: [
+                if (hasCover)
+                  SliverToBoxAdapter(
+                    child: AspectRatio(
+                      aspectRatio: 4 / 3,
+                      child: RecipeImage(recipe.coverUrl!, semanticLabel: recipe.title),
+                    ),
+                  ),
                 SliverToBoxAdapter(child: _Header(recipe: recipe)),
+                SliverToBoxAdapter(
+                  child: _ActionsRow(
+                    recipe: recipe,
+                    onLike: () => _toggleLike(recipe),
+                    onSave: () => _toggleSave(recipe),
+                    onEdit: () => _edit(recipe),
+                  ),
+                ),
+                SliverToBoxAdapter(child: _MetaRow(recipe: recipe)),
                 if (recipe.published && !recipe.fromDevice)
                   SliverToBoxAdapter(
-                    child: RecipeSocialBar(
-                      recipe: recipe,
-                      onChanged: (updated) => setState(() => _overlay = updated),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: RecipeSocialBar(
+                        recipe: recipe,
+                        onChanged: (updated) => setState(() => _overlay = updated),
+                      ),
                     ),
                   ),
                 if (wide)
@@ -150,29 +160,37 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SizedBox(width: 340, child: ingredients),
-                        Expanded(child: steps),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [steps, ?tips],
+                          ),
+                        ),
                       ],
                     ),
                   )
                 else ...[
-                  SliverToBoxAdapter(child: ingredients),
-                  SliverToBoxAdapter(child: steps),
-                ],
-                if (recipe.tips != null)
                   SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(t.tips, style: Theme.of(context).textTheme.titleLarge),
-                          const SizedBox(height: 8),
-                          Text(recipe.tips!),
-                        ],
-                      ),
+                    child: _ViewSwitch(
+                      value: _view,
+                      stepCount: recipe.steps.length,
+                      onChanged: (view) => setState(() => _view = view),
                     ),
                   ),
-                const SliverToBoxAdapter(child: SizedBox(height: 96)),
+                  SliverToBoxAdapter(
+                    child: AnimatedSwitcher(
+                      duration: Motion.of(context, Motion.fast),
+                      child: _view == _View.ingredients
+                          ? KeyedSubtree(key: const ValueKey(_View.ingredients), child: ingredients)
+                          : Column(
+                              key: const ValueKey(_View.steps),
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [steps, ?tips],
+                            ),
+                    ),
+                  ),
+                ],
+                const SliverToBoxAdapter(child: SizedBox(height: 32)),
               ],
             ),
           ),
@@ -228,8 +246,301 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
   }
 }
 
-class _ToggleButton extends StatelessWidget {
-  const _ToggleButton({
+/// The back button; a round chip over the photo so it reads on any picture.
+class _RoundBack extends StatelessWidget {
+  const _RoundBack({required this.onPhoto});
+  final bool onPhoto;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return BackButton(
+      style: onPhoto
+          ? IconButton.styleFrom(
+              backgroundColor: p.surface.withValues(alpha: 0.92),
+              foregroundColor: p.ink,
+            )
+          : null,
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.recipe});
+  final RecipeDetail recipe;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final p = AppPalette.of(theme.brightness);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (recipe.fromDevice)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: Row(
+                  children: [
+                    AppIcon(TablerIcon.offline, size: 18, color: p.inkMuted),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        t.offlineCopy,
+                        style: theme.textTheme.bodyMedium?.copyWith(color: p.inkMuted),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          Text(
+            recipe.title,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              height: 1.2,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Directionality(
+            textDirection: TextDirection.rtl,
+            child: InkWell(
+              onTap: () => context.push('/u/${recipe.author.handle}'),
+              borderRadius: BorderRadius.circular(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    UserAvatar(
+                      name: recipe.author.displayName,
+                      url: recipe.author.avatarUrl,
+                      defaultAvatar: recipe.author.defaultAvatar,
+                      size: 32,
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        t.byAuthor(recipe.author.displayName),
+                        style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (recipe.description != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              recipe.description!,
+              style: theme.textTheme.bodyLarge?.copyWith(color: p.inkSoft, height: 1.5),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One labelled action and the rest quiet or in the ⋯ menu (docs/motion.md, "Recipe actions").
+class _ActionsRow extends ConsumerWidget {
+  const _ActionsRow({
+    required this.recipe,
+    required this.onLike,
+    required this.onSave,
+    required this.onEdit,
+  });
+
+  final RecipeDetail recipe;
+  final VoidCallback onLike;
+  final VoidCallback onSave;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final signedIn = ref.watch(sessionProvider).value != null;
+    final social = recipe.published;
+    final edit = ShadButton.ghost(
+      onPressed: onEdit,
+      leading: const AppIcon(TablerIcon.pencil, size: 18),
+      child: Text(t.editRecipe),
+    );
+    final like = _CountButton(
+      on: recipe.liked,
+      icon: TablerIcon.heart,
+      onIcon: TablerIcon.heartFilled,
+      label: recipe.liked ? t.liked : t.like,
+      count: recipe.likes,
+      onPressed: social ? onLike : null,
+    );
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 4,
+                runSpacing: 4,
+                children: [
+                  if (recipe.canEdit) ...[
+                    _Pill(child: edit),
+                    if (social) ...[
+                      like,
+                      _CountButton(
+                        on: recipe.saved,
+                        icon: TablerIcon.bookmark,
+                        onIcon: TablerIcon.bookmarkFilled,
+                        label: recipe.saved ? t.saved : t.save,
+                        count: recipe.saves,
+                        onPressed: onSave,
+                      ),
+                    ],
+                  ] else if (social) ...[
+                    _SavePill(recipe: recipe, onPressed: onSave),
+                    like,
+                  ],
+                ],
+              ),
+            ),
+            if (social && !recipe.fromDevice)
+              PopupMenuButton<void>(
+                tooltip: t.moreActions,
+                icon: AppIcon(TablerIcon.more, semanticLabel: t.moreActions),
+                itemBuilder: (_) => [
+                  if (signedIn)
+                    _menuItem(
+                      TablerIcon.bookmark,
+                      t.addToCollection,
+                      () => showCollectionsSheet(context, recipe.id),
+                    ),
+                  _menuItem(TablerIcon.link, t.copyLink, () => _copyLink(context)),
+                  if (!recipe.canEdit) ...[
+                    const PopupMenuDivider(),
+                    _menuItem(
+                      TablerIcon.flag,
+                      t.reportRecipe,
+                      () => showReportSheet(context, ref, ReportTarget.recipe, recipe.id),
+                      danger: true,
+                    ),
+                  ],
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  PopupMenuItem<void> _menuItem(
+    TablerIcon icon,
+    String label,
+    VoidCallback onTap, {
+    bool danger = false,
+  }) => PopupMenuItem(
+    onTap: onTap,
+    child: Builder(
+      builder: (context) {
+        final p = AppPalette.of(Theme.of(context).brightness);
+        final color = danger ? p.danger : null;
+        return Row(
+          children: [
+            AppIcon(icon, size: 20, color: color),
+            const SizedBox(width: 12),
+            Text(label, style: TextStyle(color: color)),
+          ],
+        );
+      },
+    ),
+  );
+
+  Future<void> _copyLink(BuildContext context) async {
+    final toaster = AppToaster.of(context);
+    final t = AppLocalizations.of(context);
+    await Clipboard.setData(ClipboardData(text: '${AppConfig.webBaseUrl}/r/${recipe.id}'));
+    toaster.message(t.linkCopied);
+  }
+}
+
+/// A rounded outline around an action, the website's pill.
+class _Pill extends StatelessWidget {
+  const _Pill({required this.child, this.filled = false});
+  final Widget child;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return AnimatedContainer(
+      duration: Motion.of(context, Motion.fast),
+      decoration: BoxDecoration(
+        color: filled ? p.accentSoft : null,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: filled ? p.accent : p.lineStrong),
+      ),
+      child: ClipRRect(borderRadius: BorderRadius.circular(999), child: child),
+    );
+  }
+}
+
+/// The reader's main action: "שמירה" with the save count, soft-filled once saved.
+class _SavePill extends StatelessWidget {
+  const _SavePill({required this.recipe, required this.onPressed});
+  final RecipeDetail recipe;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final on = recipe.saved;
+    return _Pill(
+      filled: on,
+      child: Semantics(
+        button: true,
+        toggled: on,
+        label: on ? t.saved : t.save,
+        value: '${recipe.saves}',
+        excludeSemantics: true,
+        child: ShadButton.ghost(
+          onPressed: () {
+            if (!on) AppFeedback.confirm();
+            onPressed();
+          },
+          gap: 8,
+          leading: PopOnToggle(
+            on: on,
+            child: AppIcon(
+              on ? TablerIcon.bookmarkFilled : TablerIcon.bookmark,
+              size: 20,
+              color: on ? p.accent : null,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(on ? t.saved : t.save),
+              const SizedBox(width: 6),
+              RollingCount(recipe.saves, style: TextStyle(color: p.inkMuted)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A quiet icon with its count (like, and save on your own recipe).
+class _CountButton extends StatelessWidget {
+  const _CountButton({
     required this.on,
     required this.icon,
     required this.onIcon,
@@ -246,116 +557,184 @@ class _ToggleButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => ShadButton.ghost(
-    enabled: onPressed != null,
-    onPressed: onPressed == null
-        ? null
-        : () {
-            AppFeedback.confirm();
-            onPressed!();
-          },
-    padding: const EdgeInsets.symmetric(horizontal: 10),
-    gap: 6,
-    leading: PopOnToggle(
-      on: on,
-      child: AppIcon(
-        on ? onIcon : icon,
-        semanticLabel: label,
-        color: on ? Theme.of(context).colorScheme.primary : null,
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return ShadButton.ghost(
+      enabled: onPressed != null,
+      onPressed: onPressed == null
+          ? null
+          : () {
+              if (!on) AppFeedback.confirm();
+              onPressed!();
+            },
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      gap: 6,
+      leading: PopOnToggle(
+        on: on,
+        child: AppIcon(on ? onIcon : icon, semanticLabel: label, color: on ? p.accent : null),
       ),
-    ),
-    child: RollingCount(count),
-  );
+      child: RollingCount(count),
+    );
+  }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.recipe});
+/// The numbers in one row of equal columns between two hairlines: the value large, what it is
+/// under it. Only the numbers the recipe has.
+class _MetaRow extends StatelessWidget {
+  const _MetaRow({required this.recipe});
   final RecipeDetail recipe;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (recipe.coverUrl != null)
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: RecipeImage(recipe.coverUrl!, semanticLabel: recipe.title),
-          ),
-        if (recipe.fromDevice)
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
-            child: Directionality(
-              textDirection: TextDirection.rtl,
-              child: Row(
-                children: [
-                  AppIcon(TablerIcon.offline, size: 18, color: theme.colorScheme.onSurfaceVariant),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      t.offlineCopy,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final p = AppPalette.of(theme.brightness);
+    final items = <(String, String)>[
+      if (recipe.prepMinutes case final m? when m > 0) (t.recipePrep, formatMinutes(t, m)),
+      if (recipe.cookMinutes case final m? when m > 0) (t.recipeCook, formatMinutes(t, m)),
+      if (recipe.totalMinutes case final m? when m > 0) (t.recipeTotal, formatMinutes(t, m)),
+      if (recipe.difficulty case final d?) (t.recipeDifficulty, difficultyLabel(t, d)),
+      if (recipe.servings > 0)
+        (
+          recipe.servingsUnit == 'servings' ? t.recipeServings : recipe.servingsUnit,
+          formatServings(recipe.servings),
+        ),
+    ];
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          border: Border.symmetric(horizontal: BorderSide(color: p.line)),
+        ),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                recipe.title,
-                style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              const SizedBox(height: 4),
-              Directionality(
-                textDirection: TextDirection.rtl,
-                child: InkWell(
-                  onTap: () => context.push('/u/${recipe.author.handle}'),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      widthFactor: 1,
-                      child: Text(
-                        t.byAuthor(recipe.author.displayName),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          decoration: TextDecoration.underline,
-                        ),
+              for (final (i, (label, value)) in items.indexed) ...[
+                if (i > 0) VerticalDivider(width: 1, thickness: 1, color: p.line),
+                Expanded(
+                  child: Semantics(
+                    label: '$label: $value',
+                    excludeSemantics: true,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            value,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w500,
+                              height: 1.2,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            label,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 12,
+                              color: p.inkMuted,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
-              ),
-              if (recipe.totalMinutes != null) ...[
-                const SizedBox(height: 4),
-                Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const AppIcon(TablerIcon.clock, size: 18),
-                      const SizedBox(width: 6),
-                      Text(formatMinutes(t, recipe.totalMinutes!)),
-                    ],
-                  ),
-                ),
-              ],
-              if (recipe.description != null) ...[
-                const SizedBox(height: 12),
-                Text(recipe.description!, style: theme.textTheme.bodyLarge),
               ],
             ],
           ),
         ),
-      ],
+      ),
+    );
+  }
+}
+
+/// A segmented pill: "מצרכים" or "שלבים · N".
+class _ViewSwitch extends StatelessWidget {
+  const _ViewSwitch({required this.value, required this.stepCount, required this.onChanged});
+
+  final _View value;
+  final int stepCount;
+  final ValueChanged<_View> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final p = AppPalette.of(theme.brightness);
+    Widget tab(_View view, String label) {
+      final on = view == value;
+      return Expanded(
+        child: Semantics(
+          selected: on,
+          button: true,
+          label: label,
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              if (on) return;
+              AppFeedback.tick();
+              onChanged(view);
+            },
+            child: AnimatedContainer(
+              duration: Motion.of(context, Motion.fast),
+              curve: Motion.curve,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: on ? p.surface : Colors.transparent,
+                borderRadius: BorderRadius.circular(999),
+                boxShadow: on
+                    ? [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 3,
+                          offset: const Offset(0, 1),
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Text(
+                label,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: on ? p.ink : p.inkSoft,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Semantics(
+        label: t.recipeView,
+        container: true,
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(color: p.surface2, borderRadius: BorderRadius.circular(999)),
+          child: Row(
+            children: [
+              tab(_View.ingredients, t.ingredients),
+              tab(_View.steps, t.stepsTab(stepCount)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -364,48 +743,73 @@ class _IngredientList extends StatelessWidget {
   const _IngredientList({
     required this.recipe,
     required this.checked,
+    required this.loading,
     required this.onToggle,
+    required this.onClear,
     required this.onServings,
   });
 
   final RecipeDetail recipe;
   final Set<String> checked;
+  final bool loading;
   final ValueChanged<String> onToggle;
+  final VoidCallback onClear;
   final ValueChanged<double> onServings;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final p = AppPalette.of(theme.brightness);
     final servings = recipe.servings;
+    final items = [for (final g in recipe.ingredients) ...g.items];
+    final done = items.where((i) => checked.contains(i.id)).length;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(t.ingredients, style: theme.textTheme.titleLarge),
+          const SizedBox(height: 8),
           Directionality(
             textDirection: TextDirection.rtl,
-            child: Row(
-              children: [
-                IconButton(
-                  tooltip: t.decreaseServings,
-                  onPressed: servings > 1 ? () => onServings(servings - 1) : null,
-                  icon: const AppIcon(TablerIcon.minus),
-                ),
-                Text(t.servingsCount(formatServings(servings)), style: theme.textTheme.titleMedium),
-                IconButton(
-                  tooltip: t.increaseServings,
-                  onPressed: servings < 100 ? () => onServings(servings + 1) : null,
-                  icon: const AppIcon(TablerIcon.plus),
-                ),
-              ],
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: p.line),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: t.decreaseServings,
+                    onPressed: servings > 1 ? () => onServings(servings - 1) : null,
+                    icon: const AppIcon(TablerIcon.minus),
+                  ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 72),
+                    child: Text(
+                      t.servingsCount(formatServings(servings)),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: loading ? p.inkMuted : null,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: t.increaseServings,
+                    onPressed: servings < 100 ? () => onServings(servings + 1) : null,
+                    icon: const AppIcon(TablerIcon.plus),
+                  ),
+                ],
+              ),
             ),
           ),
           for (final group in recipe.ingredients) ...[
             if (group.title != null)
               Padding(
-                padding: const EdgeInsets.only(top: 12, bottom: 4),
+                padding: const EdgeInsets.only(top: 16, bottom: 4),
                 child: Text(group.title!, style: theme.textTheme.titleMedium),
               ),
             for (final item in group.items)
@@ -416,6 +820,29 @@ class _IngredientList extends StatelessWidget {
                 label: item.optional ? '${item.display} (${t.optional})' : item.display,
               ),
           ],
+          if (items.isNotEmpty)
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      t.checkedCount(done, items.length),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: done > 0 ? p.fresh : p.inkMuted,
+                        fontWeight: done > 0 ? FontWeight.w500 : null,
+                      ),
+                    ),
+                    if (done > 0) ...[
+                      const SizedBox(width: 4),
+                      ShadButton.link(onPressed: onClear, child: Text(t.clearChecks)),
+                    ],
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -430,9 +857,10 @@ class _StepList extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final p = AppPalette.of(theme.brightness);
     String? section;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -450,19 +878,131 @@ class _StepList extends StatelessWidget {
                 },
               ),
             ],
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CircleAvatar(radius: 16, child: Text('${step.number}')),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(step.text, style: theme.textTheme.bodyLarge)),
-                ],
+            Semantics(
+              label: '${t.stepNumber(step.number)}. ${step.text}',
+              excludeSemantics: true,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: p.accentSoft, shape: BoxShape.circle),
+                      child: Text(
+                        '${step.number}',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: p.accent,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          step.text,
+                          style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// The author's tips, on a soft card with a small kitchen drawing.
+class _ChefTip extends StatelessWidget {
+  const _ChefTip({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final p = AppPalette.of(theme.brightness);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: p.surface2,
+        borderRadius: BorderRadius.circular(kRadius * 1.6),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ExcludeSemantics(child: DrawingView(kitchenAvatars['spoon']!, width: 48)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t.tips, style: theme.textTheme.titleMedium),
+                const SizedBox(height: 4),
+                Text(text, style: theme.textTheme.bodyLarge?.copyWith(height: 1.5)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "מתחילים להכין", fixed at the bottom in place of the main navigation.
+class _StartBar extends StatelessWidget {
+  const _StartBar({required this.onStart});
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: p.bg.withValues(alpha: 0.96),
+          border: Border(top: BorderSide(color: p.line)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+            child: SizedBox(
+              height: 52,
+              child: ShadButton(
+                onPressed: () {
+                  AppFeedback.confirm();
+                  onStart();
+                },
+                width: double.infinity,
+                height: 52,
+                decoration: const ShadDecoration(
+                  border: ShadBorder(radius: BorderRadius.all(Radius.circular(999))),
+                ),
+                leading: const AppIcon(TablerIcon.chefHat, size: 22),
+                child: Flexible(
+                  child: Text(
+                    t.startCooking,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

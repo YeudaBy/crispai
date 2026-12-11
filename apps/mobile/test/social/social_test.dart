@@ -53,6 +53,9 @@ void main() {
     await tester.tap(find.bySemanticsLabel('4 כוכבים'));
     await tester.pumpAndSettle();
     expect(social.rated, isNull);
+    await tester.tap(find.byTooltip('עוד פעולות'));
+    await tester.pumpAndSettle();
+    expect(find.text('העתקת קישור'), findsOneWidget);
     expect(find.text('הוספה לאוסף'), findsNothing);
   });
 
@@ -128,7 +131,8 @@ void main() {
     final social = FakeSocialRepository();
     final repo = FakeRecipeRepository();
     await pumpAt(tester, '/r/r1', social: social, repo: repo);
-    await tester.ensureVisible(find.text('הוספה לאוסף'));
+    await tester.tap(find.byTooltip('עוד פעולות'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('הוספה לאוסף'));
     await tester.pumpAndSettle();
 
