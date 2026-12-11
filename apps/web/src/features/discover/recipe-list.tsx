@@ -101,7 +101,7 @@ export function RecipeList({
           type="button"
           onClick={more}
           disabled={loading}
-          className="mx-auto min-h-11 rounded-card border border-line-strong px-6 font-semibold text-ink transition-colors hover:border-ink disabled:opacity-60"
+          className="mx-auto min-h-11 rounded-card border border-line-strong px-6 font-medium text-ink transition-colors hover:border-ink disabled:opacity-60"
         >
           {t("loadMore")}
         </button>

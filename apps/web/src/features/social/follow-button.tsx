@@ -57,7 +57,7 @@ export function FollowButton({
               ),
             )
           }
-          className={`min-h-11 rounded-full px-6 font-semibold disabled:opacity-60 ${
+          className={`min-h-11 rounded-card px-6 font-medium disabled:opacity-60 ${
             following ? "border border-line bg-surface" : "bg-accent text-accent-ink"
           }`}
         >
@@ -78,7 +78,7 @@ export function FollowButton({
               ),
             );
           }}
-          className="min-h-11 rounded-full px-3 text-sm text-ink-muted hover:bg-surface-2"
+          className="min-h-11 rounded-card px-3 text-sm text-ink-muted hover:bg-surface-2"
         >
           {blocked ? t("unblock") : t("block")}
         </button>

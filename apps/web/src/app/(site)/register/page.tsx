@@ -31,7 +31,7 @@ export default async function RegisterPage({
       footer={
         <p>
           {t("haveAccount")}{" "}
-          <Link href={signInHref} className="font-semibold underline">
+          <Link href={signInHref} className="font-medium underline">
             {t("submitSignIn")}
           </Link>
         </p>

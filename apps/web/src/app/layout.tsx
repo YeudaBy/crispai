@@ -1,7 +1,7 @@
 import "./globals.css";
 
 import type { Metadata, Viewport } from "next";
-import { Frank_Ruhl_Libre, IBM_Plex_Sans_Hebrew } from "next/font/google";
+import { Heebo } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -11,15 +11,9 @@ import { UI_LOCALE } from "@/lib/direction";
 import { SITE_URL } from "@/lib/env";
 
 // Self-hosted at build time by next/font: no requests to Google from the browser.
-const display = Frank_Ruhl_Libre({
+const heebo = Heebo({
   subsets: ["hebrew", "latin"],
-  variable: "--font-frank",
-  display: "swap",
-});
-const sans = IBM_Plex_Sans_Hebrew({
-  subsets: ["hebrew", "latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plex",
+  variable: "--font-heebo",
   display: "swap",
 });
 
@@ -42,7 +36,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations("nav");
   return (
-    <html lang={UI_LOCALE} dir="rtl" className={`${display.variable} ${sans.variable}`}>
+    <html lang={UI_LOCALE} dir="rtl" className={heebo.variable}>
       <body className="min-h-dvh antialiased">
         <a
           href="#content"

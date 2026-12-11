@@ -25,7 +25,7 @@ import {
 
 // Phones show icon + count only (the label stays for screen readers); sm and up show labels.
 const pill =
-  "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-3 font-semibold hover:border-accent disabled:opacity-60 aria-pressed:border-accent aria-pressed:bg-accent-soft sm:gap-2 sm:px-4";
+  "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-3 font-medium hover:border-accent disabled:opacity-60 aria-pressed:border-accent aria-pressed:bg-accent-soft sm:gap-2 sm:px-4";
 const label = "sr-only sm:not-sr-only";
 
 /** Like, save, rate, fork, share, report and edit for one recipe. */
@@ -159,7 +159,7 @@ export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; si
             targetType="recipe"
             targetId={recipe.id}
             signedIn={signedIn}
-            className="inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 text-sm text-ink-muted hover:bg-surface-2"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-card px-3 text-sm text-ink-muted hover:bg-surface-2"
           />
         )}
       </div>

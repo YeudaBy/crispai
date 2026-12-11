@@ -14,7 +14,7 @@ export function VerifyBanner() {
     <div className="border-b border-line bg-accent-soft print:hidden">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-sm">
         <p>{t("verifyBanner")}</p>
-        <p role="status" className="font-semibold">
+        <p role="status" className="font-medium">
           {state.status === "done" ? t("verifyResent") : null}
           {state.status === "error" && state.error ? t(`errors.${state.error}`) : null}
         </p>
@@ -23,7 +23,7 @@ export function VerifyBanner() {
             <button
               type="submit"
               disabled={pending}
-              className="min-h-11 font-semibold underline disabled:opacity-60"
+              className="min-h-11 font-medium underline disabled:opacity-60"
             >
               {t("verifyResend")}
             </button>

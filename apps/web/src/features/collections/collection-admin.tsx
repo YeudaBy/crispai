@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 
 import { browserApi } from "@/lib/api/browser";
 
-const button = "min-h-11 rounded-full border border-line px-4 font-semibold";
+const button = "min-h-11 rounded-card border border-line px-4 font-medium";
 
 /** Owner controls: rename, public/private, delete. */
 export function CollectionAdmin({ collection }: { collection: Schemas["CollectionOut"] }) {

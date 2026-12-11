@@ -51,14 +51,14 @@ export function RecipeBody({
       <div className="flex flex-wrap items-center gap-3 lg:col-span-2 print:hidden">
         <Link
           href={{ pathname: `${recipePath(initial)}/cook`, query: cookQuery }}
-          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 text-lg font-bold text-accent-ink shadow-sm hover:opacity-90"
+          className="inline-flex min-h-11 items-center gap-2 rounded-card bg-accent px-6 text-base font-medium text-accent-ink hover:opacity-90"
         >
           <ChefHatIcon size={22} /> {t("startCooking")}
         </Link>
         <button
           type="button"
           onClick={() => window.print()}
-          className="min-h-12 rounded-full border border-line px-5 font-semibold hover:bg-surface-2"
+          className="min-h-11 rounded-card border border-line px-5 font-medium hover:bg-surface-2"
         >
           {t("print")}
         </button>
@@ -71,7 +71,7 @@ export function RecipeBody({
       )}
 
       <section aria-labelledby="ingredients-title" className="flex flex-col gap-4">
-        <h2 id="ingredients-title" className="text-2xl font-bold">
+        <h2 id="ingredients-title" className="text-2xl font-medium">
           {t("ingredients")}
         </h2>
         <div className="flex flex-wrap items-center gap-4 print:hidden">
@@ -88,7 +88,7 @@ export function RecipeBody({
 
         {recipe.ingredient_sections.map((section) => (
           <div key={section.id}>
-            {section.title && <h3 className="mb-2 text-lg font-semibold">{section.title}</h3>}
+            {section.title && <h3 className="mb-2 text-lg font-medium">{section.title}</h3>}
             <ul className="flex flex-col gap-1">
               {section.items.map((item) => (
                 <li key={item.id} className="group flex items-start gap-1">
@@ -135,7 +135,7 @@ export function RecipeBody({
                     .map((i) => i.display),
                 )
               }
-              className="inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-line px-4 font-semibold hover:border-accent disabled:opacity-60"
+              className="inline-flex min-h-11 items-center gap-2 self-start rounded-card border border-line px-4 font-medium hover:border-accent disabled:opacity-60"
             >
               <CartPlusIcon /> {ts("addMissing")}
             </button>
@@ -143,7 +143,7 @@ export function RecipeBody({
               {shopping.message && (
                 <>
                   {shopping.message} ·{" "}
-                  <Link href="/shopping" className="font-semibold text-accent underline">
+                  <Link href="/shopping" className="font-medium text-accent underline">
                     {ts("view")}
                   </Link>
                 </>
@@ -164,7 +164,7 @@ export function RecipeBody({
 
         {recipe.equipment.length > 0 && (
           <>
-            <h3 className="mt-4 text-lg font-semibold">{t("equipment")}</h3>
+            <h3 className="mt-4 text-lg font-medium">{t("equipment")}</h3>
             <ul className="list-disc ps-6">
               {recipe.equipment.map((e) => (
                 <li key={e.name}>{e.name}</li>
@@ -175,12 +175,12 @@ export function RecipeBody({
       </section>
 
       <section aria-labelledby="steps-title" className="flex flex-col gap-6">
-        <h2 id="steps-title" className="text-2xl font-bold">
+        <h2 id="steps-title" className="text-2xl font-medium">
           {t("steps")}
         </h2>
         {recipe.step_sections.map((section) => (
           <div key={section.id}>
-            {section.title && <h3 className="mb-3 text-lg font-semibold">{section.title}</h3>}
+            {section.title && <h3 className="mb-3 text-lg font-medium">{section.title}</h3>}
             <ol className="flex flex-col gap-5">
               {section.steps.map((step) => {
                 const stepNumber = stepNumbers.get(step.id) ?? 0;
@@ -188,7 +188,7 @@ export function RecipeBody({
                   <li key={step.id} className="flex gap-4">
                     <span
                       aria-hidden
-                      className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft font-bold text-accent"
+                      className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft font-medium text-accent"
                     >
                       {stepNumber}
                     </span>
@@ -196,7 +196,7 @@ export function RecipeBody({
                       <span className="sr-only">{t("stepNumber", { n: stepNumber })}</span>
                       <p className="text-lg leading-relaxed">{step.text}</p>
                       {step.temperature_c && step.temperature_f && (
-                        <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted">
+                        <p className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted">
                           <TemperatureIcon size={18} />
                           {tc("temperature", {
                             c: cleanNumber(step.temperature_c),
@@ -222,7 +222,7 @@ export function RecipeBody({
                                   })
                                 }
                                 aria-label={t("startTimer", { duration })}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-fresh px-4 text-sm font-semibold text-fresh hover:bg-fresh-soft"
+                                className="inline-flex min-h-11 items-center gap-2 rounded-card border border-fresh px-4 text-sm font-medium text-fresh hover:bg-fresh-soft"
                               >
                                 <ClockIcon size={18} /> {timer.label ? `${timer.label} · ` : ""}
                                 {duration}
@@ -241,7 +241,7 @@ export function RecipeBody({
         {steps.length === 0 && <p className="text-ink-muted">—</p>}
         {recipe.tips && (
           <aside className="rounded-card bg-surface-2 p-4">
-            <h3 className="mb-1 font-semibold">{t("tips")}</h3>
+            <h3 className="mb-1 font-medium">{t("tips")}</h3>
             <p className="whitespace-pre-line">{recipe.tips}</p>
           </aside>
         )}

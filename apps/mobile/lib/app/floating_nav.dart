@@ -103,7 +103,7 @@ class _NavItem extends StatelessWidget {
                   child: Text(
                     item.label,
                     style: Theme.of(context).textTheme.labelLarge
-                        ?.copyWith(color: color, fontWeight: FontWeight.w600),
+                        ?.copyWith(color: color, fontWeight: FontWeight.w500),
                   ),
                 ),
               ],

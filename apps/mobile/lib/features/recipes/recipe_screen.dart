@@ -283,7 +283,7 @@ class _Header extends StatelessWidget {
             children: [
               Text(
                 recipe.title,
-                style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: 4),
               Directionality(

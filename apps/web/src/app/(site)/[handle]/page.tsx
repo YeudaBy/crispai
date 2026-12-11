@@ -88,7 +88,7 @@ export default async function ProfilePage({ params }: Props) {
         <div className="flex flex-wrap items-center gap-4">
           <div
             aria-hidden
-            className="flex size-24 rounded-full items-center justify-center overflow-hidden bg-accent-soft text-3xl font-bold text-accent"
+            className="flex size-24 rounded-full items-center justify-center overflow-hidden bg-accent-soft text-3xl font-medium text-accent"
           >
             {profile.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element -- small avatar, already resized
@@ -98,7 +98,7 @@ export default async function ProfilePage({ params }: Props) {
             )}
           </div>
           <div className="flex flex-col gap-1">
-            <h1 className="text-2xl font-extrabold sm:text-3xl">
+            <h1 className="text-2xl font-semibold sm:text-3xl">
               {profile.display_name}
               {profile.is_verified_creator && (
                 <RosetteCheckIcon
@@ -148,7 +148,7 @@ export default async function ProfilePage({ params }: Props) {
         {isMe ? (
           <Link
             href="/settings"
-            className="inline-flex min-h-11 items-center self-start rounded-full border border-line px-5 font-semibold"
+            className="inline-flex min-h-11 items-center self-start rounded-card border border-line px-5 font-medium"
           >
             {t("editProfile")}
           </Link>
@@ -158,7 +158,7 @@ export default async function ProfilePage({ params }: Props) {
       </header>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-bold">{t("recipes")}</h2>
+        <h2 className="text-2xl font-medium">{t("recipes")}</h2>
         {recipes.items.length === 0 ? (
           <p className="text-ink-muted">{tHome("empty")}</p>
         ) : (
@@ -174,13 +174,13 @@ export default async function ProfilePage({ params }: Props) {
 
       {publicCollections.length > 0 && (
         <section className="flex flex-col gap-4">
-          <h2 className="text-2xl font-bold">{t("collections")}</h2>
+          <h2 className="text-2xl font-medium">{t("collections")}</h2>
           <ul className="flex flex-wrap gap-2">
             {publicCollections.map((c) => (
               <li key={c.id}>
                 <Link
                   href={`/collections/${c.id}`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 hover:border-accent"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-card border border-line bg-surface px-4 hover:border-accent"
                 >
                   <span dir="auto">{c.is_default ? tc("default") : c.name}</span>
                   <span className="text-sm text-ink-muted">

@@ -36,9 +36,9 @@ type SaveState = "saved" | "dirty" | "saving" | "error";
 const AUTOSAVE_MS = 2500;
 const input = "min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-base";
 const area = "w-full rounded-xl border border-line bg-surface p-3 text-base leading-relaxed";
-const label = "flex flex-col gap-1 font-semibold";
+const label = "flex flex-col gap-1 font-medium";
 const button =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-card px-5 font-medium disabled:opacity-60";
 
 export function RecipeEditor({
   initial,
@@ -235,7 +235,7 @@ export function RecipeEditor({
     <div className="flex flex-col gap-8 pb-28">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-extrabold sm:text-3xl">{t("editTitle")}</h1>
+          <h1 className="text-2xl font-semibold sm:text-3xl">{t("editTitle")}</h1>
           <p className="text-sm text-ink-muted">
             {t("status")}: <strong>{statusLabel}</strong>
           </p>
@@ -294,7 +294,7 @@ export function RecipeEditor({
           </label>
         </div>
         <div className="flex flex-col gap-2">
-          <span className="font-semibold">{t("cover")}</span>
+          <span className="font-medium">{t("cover")}</span>
           {form.cover?.url && (
             <Image
               src={form.cover.url}
@@ -355,7 +355,7 @@ export function RecipeEditor({
               <button
                 type="button"
                 onClick={() => update("cook", String(timerMinutes(doc)))}
-                className="min-h-11 rounded-full border border-line bg-surface px-4 font-semibold hover:border-accent"
+                className="min-h-11 rounded-card border border-line bg-surface px-4 font-medium hover:border-accent"
               >
                 {t("useEstimate")}
               </button>
@@ -541,7 +541,7 @@ export function RecipeEditor({
 
       {errors.length > 0 && (
         <div role="alert" className="rounded-card border border-danger p-4 text-danger">
-          <p className="font-semibold">{t("invalid")}</p>
+          <p className="font-medium">{t("invalid")}</p>
           <ul className="list-disc ps-5">
             {errors.map((e) => (
               <li key={e} dir="auto">
@@ -625,7 +625,7 @@ function Section({
     <section className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h2 className="text-xl font-bold">{title}</h2>
+          <h2 className="text-xl font-medium">{title}</h2>
           {hint && <p className="text-sm text-ink-muted">{hint}</p>}
         </div>
         {actions}
@@ -650,7 +650,7 @@ function Checkboxes({
 }) {
   return (
     <fieldset className="flex flex-wrap gap-2">
-      <legend className="mb-2 font-semibold">{legend}</legend>
+      <legend className="mb-2 font-medium">{legend}</legend>
       {options.map((o) => {
         const checked = selected.includes(o.value);
         const full = max !== undefined && !checked && selected.length >= max;
@@ -682,7 +682,7 @@ function ParsedPreview({ doc }: { doc: RecipeDocument }) {
   if (!items.length) return null;
   return (
     <details className="rounded-xl bg-surface-2 p-3">
-      <summary className="min-h-11 cursor-pointer content-center font-semibold">
+      <summary className="min-h-11 cursor-pointer content-center font-medium">
         {t("parsedPreview")}
       </summary>
       <ul className="mt-2 flex flex-col gap-1" lang={doc.language} dir="auto">
@@ -739,7 +739,7 @@ function LinesSection({
       type="button"
       aria-pressed={mode === m}
       onClick={() => setMode(m)}
-      className="min-h-11 rounded-full px-4 text-sm font-semibold aria-pressed:bg-accent aria-pressed:text-accent-ink"
+      className="min-h-11 rounded-card px-4 text-sm font-medium aria-pressed:bg-accent aria-pressed:text-accent-ink"
     >
       {text}
     </button>
@@ -803,7 +803,7 @@ function StepTimers({ doc, text }: { doc: RecipeDocument; text: string }) {
       {step.timers.map((timer) => (
         <li
           key={timer.id}
-          className="inline-flex items-center gap-1.5 rounded-full bg-fresh-soft px-3 py-1 text-sm font-semibold"
+          className="inline-flex items-center gap-1.5 rounded-full bg-fresh-soft px-3 py-1 text-sm font-medium"
         >
           <ClockIcon size={16} />
           {humanDuration(timer.duration_seconds, UI_LOCALE)}

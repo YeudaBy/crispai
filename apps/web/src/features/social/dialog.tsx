@@ -27,7 +27,7 @@ export function Dialog({
       lang="he"
     >
       <div className="flex flex-col gap-4 p-5">
-        <h2 id="dialog-title" className="text-xl font-bold">
+        <h2 id="dialog-title" className="text-xl font-medium">
           {title}
         </h2>
         {children}

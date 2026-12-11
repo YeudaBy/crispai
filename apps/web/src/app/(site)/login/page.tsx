@@ -33,7 +33,7 @@ export default async function LoginPage({
       footer={
         <p>
           {t("noAccount")}{" "}
-          <Link href={signUpHref} className="font-semibold underline">
+          <Link href={signUpHref} className="font-medium underline">
             {t("submitSignUp")}
           </Link>
         </p>

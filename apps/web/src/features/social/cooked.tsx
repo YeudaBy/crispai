@@ -84,14 +84,14 @@ export function Cooked({
   return (
     <section aria-labelledby="cooked-title" className="flex flex-col gap-4" dir="rtl" lang="he">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="cooked-title" className="text-2xl font-bold">
+        <h2 id="cooked-title" className="text-2xl font-medium">
           {t("title")}
         </h2>
         {!open && (
           <button
             type="button"
             onClick={() => (signedIn ? setOpen(true) : signIn())}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-fresh px-5 font-semibold text-white"
+            className="inline-flex min-h-11 items-center gap-2 rounded-card bg-fresh px-5 font-medium text-white"
           >
             <ChefHatIcon /> {t("cta")}
           </button>
@@ -102,7 +102,7 @@ export function Cooked({
           action={submit}
           className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4"
         >
-          <label className="flex flex-col gap-1 font-semibold">
+          <label className="flex flex-col gap-1 font-medium">
             {t("note")}
             <textarea
               name="note"
@@ -112,7 +112,7 @@ export function Cooked({
               className="rounded-xl border border-line bg-bg p-3 font-normal"
             />
           </label>
-          <label className="flex flex-col gap-1 font-semibold">
+          <label className="flex flex-col gap-1 font-medium">
             {t("photo")}
             <input name="photo" type="file" accept={ACCEPTED_IMAGES} className="font-normal" />
           </label>
@@ -120,14 +120,14 @@ export function Cooked({
             <button
               type="submit"
               disabled={busy !== null}
-              className="min-h-11 rounded-full bg-accent px-5 font-semibold text-accent-ink disabled:opacity-60"
+              className="min-h-11 rounded-card bg-accent px-5 font-medium text-accent-ink disabled:opacity-60"
             >
               {busy ?? t("submit")}
             </button>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="min-h-11 rounded-full px-4 font-semibold"
+              className="min-h-11 rounded-card px-4 font-medium"
             >
               {t("cancel")}
             </button>
@@ -152,7 +152,7 @@ export function Cooked({
                 </div>
               )}
               <div className="flex flex-col gap-1 p-3">
-                <Link href={`/@${p.user.handle}`} className="font-bold hover:underline">
+                <Link href={`/@${p.user.handle}`} className="font-medium hover:underline">
                   {p.user.display_name}
                 </Link>
                 {p.note && (
