@@ -133,8 +133,8 @@
   --accent: #b5381f;
   --accent-ink: #ffffff;
   --accent-soft: #fbe8e2;
-  --fresh: #4e5b31;
-  --fresh-soft: #ecefe1;
+  --fresh: #55702e; /* the logo's leaf */
+  --fresh-soft: #edf1e3;
   /* The leaf in the logo: a small green touch beside the warm accent (>= 3:1 on bg as a graphic). */
   --leaf: #55702e;
   --danger: #a11b2b;
@@ -162,8 +162,8 @@
     --accent: #e8704f;
     --accent-ink: #0a0a0a;
     --accent-soft: #341a12;
-    --fresh: #a9b97a;
-    --fresh-soft: #1d2116;
+    --fresh: #8fae5e;
+    --fresh-soft: #1c2215;
     --leaf: #8fae5e;
     --danger: #ff8a80;
     --focus: #93c5fd;
@@ -184,8 +184,8 @@
   --accent: #e8704f;
   --accent-ink: #0a0a0a;
   --accent-soft: #341a12;
-  --fresh: #a9b97a;
-  --fresh-soft: #1d2116;
+  --fresh: #8fae5e;
+  --fresh-soft: #1c2215;
   --leaf: #8fae5e;
   --danger: #ff8a80;
   --focus: #93c5fd;
@@ -508,8 +508,8 @@
     --accent: #b5381f;
     --accent-ink: #ffffff;
     --accent-soft: #fbe8e2;
-    --fresh: #4e5b31;
-    --fresh-soft: #ecefe1;
+    --fresh: #55702e;
+    --fresh-soft: #edf1e3;
     --leaf: #55702e;
     --danger: #a11b2b;
   }
