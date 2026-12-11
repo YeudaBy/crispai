@@ -17,6 +17,7 @@ import { serverApi } from "@/lib/api/server";
 import { serializeJsonLd, siteJsonLd } from "@/features/recipe/jsonld";
 import { baseOpenGraph } from "@/lib/seo";
 import { getViewer } from "@/lib/session/server";
+import { aboutHref } from "@/lib/hosts";
 
 export const dynamic = "force-dynamic";
 
@@ -107,7 +108,7 @@ export default async function HomePage() {
         )}
         <div className="flex flex-wrap gap-2">
           {!viewer && (
-            <Link href="/about" className={pill}>
+            <Link href={aboutHref()} className={pill}>
               {t("aboutLink")}
             </Link>
           )}

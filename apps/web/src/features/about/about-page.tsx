@@ -21,6 +21,7 @@ import {
 import { hasTaxonomyIcon, TaxonomyIcon } from "@/components/taxonomy-icon";
 import { Button } from "@/components/ui/button";
 import { landingPath } from "@/features/landing/landing";
+import { appHref } from "@/lib/hosts";
 import { cn } from "@/lib/utils";
 
 import { CookDemo } from "./cook-demo";
@@ -32,7 +33,7 @@ const container = "mx-auto w-full max-w-6xl px-4 sm:px-6";
 const display = "text-balance font-medium tracking-tight";
 
 /**
- * The project's front door at /about: what CrispAI is, with small working pieces of the real
+ * The project's front door (the landing host's root, or /about when there is none): what CrispAI is, with small working pieces of the real
  * app instead of screenshots, and the ways in (the site and the Android beta). It has its own
  * slim header and footer, so it reads as a page about the product rather than a page in it.
  */
@@ -51,7 +52,7 @@ export function AboutPage({
       <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-md">
         <div className={cn(container, "flex h-16 items-center gap-2")}>
           <Link
-            href="/"
+            href={appHref("/")}
             aria-label={t("nav.home")}
             className="-ms-1 flex min-h-11 items-center gap-2 rounded-card px-1"
           >
@@ -60,19 +61,19 @@ export function AboutPage({
           </Link>
           <nav aria-label={t("nav.label")} className="ms-auto flex items-center gap-1">
             <Link
-              href="/recipes"
+              href={appHref("/recipes")}
               className="hidden min-h-11 items-center rounded-card px-3 text-ink-soft hover:text-ink sm:inline-flex"
             >
               {t("nav.recipes")}
             </Link>
             <Link
-              href="/beta"
+              href={appHref("/beta")}
               className="hidden min-h-11 items-center rounded-card px-3 text-ink-soft hover:text-ink sm:inline-flex"
             >
               {t("nav.android")}
             </Link>
             <Button asChild size="sm" className="ms-1 px-4 text-base">
-              <Link href="/">{t("nav.openSite")}</Link>
+              <Link href={appHref("/")}>{t("nav.openSite")}</Link>
             </Button>
           </nav>
         </div>
@@ -112,11 +113,11 @@ export function AboutPage({
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg">
-              <Link href="/">{t("closing.ctaRecipes")}</Link>
+              <Link href={appHref("/")}>{t("closing.ctaRecipes")}</Link>
             </Button>
             {!signedIn && (
               <Button asChild size="lg" variant="outline">
-                <Link href="/register">{t("closing.ctaSignUp")}</Link>
+                <Link href={appHref("/register")}>{t("closing.ctaSignUp")}</Link>
               </Button>
             )}
           </div>
@@ -137,7 +138,7 @@ export function AboutPage({
               ).map(([href, key]) => (
                 <li key={href}>
                   <Link
-                    href={href}
+                    href={appHref(href)}
                     className="inline-flex min-h-11 items-center rounded-md px-2 hover:text-ink"
                   >
                     {tn(key)}
@@ -186,10 +187,10 @@ function Hero() {
         </p>
         <div className="flex flex-wrap gap-3">
           <Button asChild size="lg">
-            <Link href="/">{t("ctaSite")}</Link>
+            <Link href={appHref("/")}>{t("ctaSite")}</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/beta">
+            <Link href={appHref("/beta")}>
               <AndroidIcon size={20} className="text-leaf" />
               {t("ctaAndroid")}
             </Link>
@@ -227,7 +228,7 @@ function Browse({ categories }: { categories: readonly AboutCategory[] }) {
           <h2 id="browse" className={cn(display, "text-2xl sm:text-3xl")}>
             {t("title")}
           </h2>
-          <Link href="/recipes" className="ms-auto text-accent hover:text-ink">
+          <Link href={appHref("/recipes")} className="ms-auto text-accent hover:text-ink">
             {t("all")}
           </Link>
         </div>
@@ -238,7 +239,7 @@ function Browse({ categories }: { categories: readonly AboutCategory[] }) {
           {categories.map((c) => (
             <li key={c.id} className="bg-surface">
               <Link
-                href={landingPath("category", c.slug)}
+                href={appHref(landingPath("category", c.slug))}
                 className="group flex min-h-24 flex-col items-start justify-between gap-3 p-4 outline-none transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset"
               >
                 {hasTaxonomyIcon(c.slug) ? (
@@ -491,7 +492,7 @@ function AndroidBand() {
         <p className="max-w-xl text-pretty text-lg text-ink-soft">{t("body")}</p>
       </div>
       <Button asChild size="lg" className="md:ms-auto">
-        <Link href="/beta">{t("cta")}</Link>
+        <Link href={appHref("/beta")}>{t("cta")}</Link>
       </Button>
     </section>
   );
