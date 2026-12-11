@@ -146,6 +146,12 @@ class S3Storage:
         )
         return UploadTarget(method="PUT", url=url, headers={"Content-Type": content_type})
 
+    def download_url(self, key: str, *, expires_in: int) -> str:
+        """A time-limited link to read one object from the private bucket."""
+        return self._client.generate_presigned_url(
+            "get_object", Params={"Bucket": self.bucket, "Key": key}, ExpiresIn=expires_in
+        )
+
     async def read(self, key: str) -> bytes:
         def _read() -> bytes:
             try:
