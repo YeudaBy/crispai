@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
-import { FormAlert, PasswordField, SubmitButton, TextField } from "@/components/form";
+import { ActionToast, PasswordField, SubmitButton, TextField } from "@/components/form";
 
 import { signUp } from "./actions";
 import { IDLE } from "./form-state";
@@ -13,7 +13,7 @@ export function SignUpForm({ next }: { next: string }) {
   const [state, action] = useActionState(signUp, IDLE);
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
-      {state.error ? <FormAlert tone="error">{t(`errors.${state.error}`)}</FormAlert> : null}
+      <ActionToast state={state} error={state.error ? t(`errors.${state.error}`) : null} />
       <input type="hidden" name="next" value={next} />
       <TextField
         name="display_name"

@@ -72,9 +72,8 @@ describe("GoogleSignIn", () => {
 
     config.callback({ credential: "header.payload.signature" });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "חשבון ה-Google לא שיתף כתובת מייל מאומתת",
-    );
+    // Errors show as a toast.
+    expect(await screen.findByText(/חשבון ה-Google לא שיתף כתובת מייל מאומתת/)).toBeInTheDocument();
     expect(signInWithGoogle).toHaveBeenCalledWith(
       "header.payload.signature",
       config.nonce,

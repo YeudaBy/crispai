@@ -4,7 +4,7 @@ import type { Me } from "@crispai/api-client";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
-import { FormAlert, SubmitButton, TextField } from "@/components/form";
+import { ActionToast, SubmitButton, TextField } from "@/components/form";
 import { IDLE } from "@/features/auth/form-state";
 
 import { saveSettings } from "./actions";
@@ -16,8 +16,11 @@ export function SettingsForm({ me }: { me: Me }) {
   const [state, action] = useActionState(saveSettings, IDLE);
   return (
     <form action={action} className="flex flex-col gap-6" noValidate>
-      {state.status === "done" ? <FormAlert tone="success">{t("saved")}</FormAlert> : null}
-      {state.error ? <FormAlert tone="error">{tAuth(`errors.${state.error}`)}</FormAlert> : null}
+      <ActionToast
+        state={state}
+        error={state.error ? tAuth(`errors.${state.error}`) : null}
+        success={state.status === "done" ? t("saved") : null}
+      />
       <TextField
         name="display_name"
         label={tAuth("displayName")}

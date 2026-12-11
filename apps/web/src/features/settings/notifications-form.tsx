@@ -4,7 +4,7 @@ import type { Schemas } from "@crispai/api-client";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
-import { FormAlert, SubmitButton } from "@/components/form";
+import { ActionToast, SubmitButton } from "@/components/form";
 import { type FormState, IDLE } from "@/features/auth/form-state";
 
 export type NotificationSettings = Schemas["NotificationSettings"];
@@ -62,8 +62,11 @@ export function NotificationsForm({
   const inApp = settings.in_app ?? ALL_ON.in_app;
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      {state.status === "done" ? <FormAlert tone="success">{t("saved")}</FormAlert> : null}
-      {state.status === "error" ? <FormAlert tone="error">{t("saveFailed")}</FormAlert> : null}
+      <ActionToast
+        state={state}
+        error={state.status === "error" ? t("saveFailed") : null}
+        success={state.status === "done" ? t("saved") : null}
+      />
       <fieldset className="flex flex-col gap-2">
         <legend className="font-medium">{t("notifications")}</legend>
         <p className="text-sm text-ink-muted">{t("notificationsHint")}</p>

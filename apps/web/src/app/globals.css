@@ -1,8 +1,9 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /*
  * Design system v2, "cookbook" (PLAN launch track L1, canvas in docs/design.md).
- * Paper, ink and one warm accent; one light Hebrew sans (Heebo) and a compact type scale.
+ * Near-white or near-black pages, ink and one warm accent; one light Hebrew sans (Heebo) and a compact type scale.
  * Hairline rules instead of borders and shadows. Components use the semantic tokens
  * (bg, surface, ink, accent…), never raw hex values.
  */
@@ -28,6 +29,28 @@
   --color-fresh-soft: var(--fresh-soft);
   --color-danger: var(--danger);
   --color-focus: var(--focus);
+
+  /*
+   * shadcn/ui's token names (https://ui.shadcn.com/docs/theming), pointed at ours so the
+   * components in src/components/ui keep shadcn's class names. Our `accent` is the brand
+   * colour, so the ui components use `surface-2` where shadcn would use its `accent`.
+   */
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-ink);
+  --color-secondary: var(--surface-2);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--surface-2);
+  --color-muted-foreground: var(--ink-muted);
+  --color-destructive: var(--danger);
+  --color-border: var(--line);
+  --color-input: var(--line-strong);
+  --color-ring: var(--focus);
 
   /* Self-hosted by next/font in the root layout. */
   --font-sans:
@@ -63,19 +86,19 @@
  */
 :root {
   color-scheme: light;
-  --bg: #f6f1e7;
-  --surface: #fffdf8;
-  --surface-2: #efe7d8;
-  --ink: #1f1b16;
-  --ink-soft: #4a4238;
-  --ink-muted: #6a6157;
-  --line: #e2d8c6;
-  --line-strong: #8c8070;
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --surface-2: #f2f1ef;
+  --ink: #171615;
+  --ink-soft: #3f3c39;
+  --ink-muted: #68645f;
+  --line: #e6e4e1;
+  --line-strong: #8a8580;
   --accent: #b5381f;
   --accent-ink: #ffffff;
-  --accent-soft: #f4e1d8;
+  --accent-soft: #fbe8e2;
   --fresh: #4e5b31;
-  --fresh-soft: #e6e8d6;
+  --fresh-soft: #ecefe1;
   --danger: #a11b2b;
   --focus: #1d4ed8;
   /* The tick inside a checked checkbox, drawn in accent-ink. */
@@ -85,43 +108,43 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #15130f;
-    --surface: #1e1b16;
-    --surface-2: #27231c;
-    --ink: #f2ebdd;
-    --ink-soft: #d8cfbd;
-    --ink-muted: #b3a893;
-    --line: #3a342b;
-    --line-strong: #766c5b;
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface-2: #1f1f1f;
+    --ink: #f4f4f3;
+    --ink-soft: #d6d4d1;
+    --ink-muted: #a8a49f;
+    --line: #2b2b2a;
+    --line-strong: #77736e;
     --accent: #e8704f;
-    --accent-ink: #15130f;
-    --accent-soft: #3a2219;
+    --accent-ink: #0a0a0a;
+    --accent-soft: #341a12;
     --fresh: #a9b97a;
-    --fresh-soft: #2a2e1f;
+    --fresh-soft: #1d2116;
     --danger: #ff8a80;
     --focus: #93c5fd;
-    --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%2315130f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230a0a0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #15130f;
-  --surface: #1e1b16;
-  --surface-2: #27231c;
-  --ink: #f2ebdd;
-  --ink-soft: #d8cfbd;
-  --ink-muted: #b3a893;
-  --line: #3a342b;
-  --line-strong: #766c5b;
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface-2: #1f1f1f;
+  --ink: #f4f4f3;
+  --ink-soft: #d6d4d1;
+  --ink-muted: #a8a49f;
+  --line: #2b2b2a;
+  --line-strong: #77736e;
   --accent: #e8704f;
-  --accent-ink: #15130f;
-  --accent-soft: #3a2219;
+  --accent-ink: #0a0a0a;
+  --accent-soft: #341a12;
   --fresh: #a9b97a;
-  --fresh-soft: #2a2e1f;
+  --fresh-soft: #1d2116;
   --danger: #ff8a80;
   --focus: #93c5fd;
-  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%2315130f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230a0a0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 /* Cooking mode themes (product-spec §4): step text meets WCAG AAA (7:1) in all three. */

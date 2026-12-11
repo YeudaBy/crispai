@@ -1,8 +1,19 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 
-/** Native <dialog> shown modally: focus trap, Escape and backdrop come from the browser. */
+import {
+  Dialog as DialogRoot,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+/**
+ * A modal that is shown while it is rendered: the shadcn/ui Dialog, opened, that calls `onClose`
+ * on Escape, a click outside or its close button.
+ */
 export function Dialog({
   title,
   onClose,
@@ -12,26 +23,15 @@ export function Dialog({
   onClose: () => void;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby="dialog-title"
-      onClose={onClose}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-card border border-line bg-surface p-0 text-ink backdrop:bg-black/40"
-      dir="rtl"
-      lang="he"
-    >
-      <div className="flex flex-col gap-4 p-5">
-        <h2 id="dialog-title" className="text-xl font-medium">
-          {title}
-        </h2>
+    <DialogRoot open onOpenChange={(open) => (open ? undefined : onClose())}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription className="sr-only">{title}</DialogDescription>
+        </DialogHeader>
         {children}
-      </div>
-    </dialog>
+      </DialogContent>
+    </DialogRoot>
   );
 }
