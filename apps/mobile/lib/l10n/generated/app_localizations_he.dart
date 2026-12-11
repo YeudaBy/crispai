@@ -158,6 +158,22 @@ class AppLocalizationsHe extends AppLocalizations {
   String get signUpTitle => 'מצטרפים ל-CrispAI';
 
   @override
+  String get continueWithGoogle => 'המשך עם Google';
+
+  @override
+  String get orEmail => 'או עם אימייל';
+
+  @override
+  String get googleSignInFailed => 'ההתחברות עם Google לא הצליחה. נסו שוב.';
+
+  @override
+  String get googleEmailRequired =>
+      'חשבון ה-Google לא שיתף כתובת מייל מאומתת, ולכן אי אפשר להתחבר איתו.';
+
+  @override
+  String get googleUnavailable => 'ההתחברות עם Google לא זמינה כרגע. אפשר להתחבר עם אימייל.';
+
+  @override
   String get profileSignedOut => 'התחברו כדי לשמור מתכונים ולעקוב אחרי בשלנים.';
 
   @override
