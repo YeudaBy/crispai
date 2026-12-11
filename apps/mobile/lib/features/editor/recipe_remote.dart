@@ -176,6 +176,8 @@ ServerRecipe serverRecipeFrom(api.RecipeDocument d, Serializers serializers) {
                 text: st.text,
                 temperatureC: st.temperatureC,
                 mediaId: st.media?.mediaId,
+                minutes: st.minutes,
+                timeKind: st.timeKind?.name,
                 ingredientIds: st.ingredientIds.toList(),
                 timers: [
                   for (final t in st.timers)

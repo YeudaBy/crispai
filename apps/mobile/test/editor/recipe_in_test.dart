@@ -28,6 +28,8 @@ const base = DraftBase(
           text: 'מחממים שמן ומבשלים 10 דקות.',
           timers: [BaseTimer(id: 't1', seconds: 600)],
           ingredientIds: ['i1', 'i2'],
+          minutes: 10,
+          timeKind: 'cook',
         ),
       ],
     ),
@@ -102,8 +104,11 @@ void main() {
     expect(kept['id'], 'st1');
     expect(kept['ingredient_ids'], ['i1']); // i2 was removed
     expect((kept['timers'] as List).single, {'id': 't1', 'label': null, 'duration_seconds': 600});
+    // The step's own time, set on the website, survives a save from the app.
+    expect((kept['minutes'], kept['time_kind']), (10, 'cook'));
     final added = steps[1] as Map;
     expect(added.containsKey('id'), isFalse);
+    expect(added.containsKey('minutes'), isFalse);
     expect(added['timers'], [
       {'label': null, 'duration_seconds': 360},
     ]);

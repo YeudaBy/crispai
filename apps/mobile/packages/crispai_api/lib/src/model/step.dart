@@ -19,6 +19,8 @@ part 'step.g.dart';
 /// * [media] 
 /// * [temperatureC] 
 /// * [temperatureF] 
+/// * [minutes] 
+/// * [timeKind] 
 /// * [timers] 
 /// * [ingredientIds] 
 @BuiltValue()
@@ -37,6 +39,13 @@ abstract class Step implements Built<Step, StepBuilder> {
 
   @BuiltValueField(wireName: r'temperature_f')
   String? get temperatureF;
+
+  @BuiltValueField(wireName: r'minutes')
+  int? get minutes;
+
+  @BuiltValueField(wireName: r'time_kind')
+  StepTimeKindEnum? get timeKind;
+  // enum timeKindEnum {  prep,  cook,  rest,  };
 
   @BuiltValueField(wireName: r'timers')
   BuiltList<Timer> get timers;
@@ -91,6 +100,16 @@ class _$StepSerializer implements PrimitiveSerializer<Step> {
     yield object.temperatureF == null ? null : serializers.serialize(
       object.temperatureF,
       specifiedType: const FullType.nullable(String),
+    );
+    yield r'minutes';
+    yield object.minutes == null ? null : serializers.serialize(
+      object.minutes,
+      specifiedType: const FullType.nullable(int),
+    );
+    yield r'time_kind';
+    yield object.timeKind == null ? null : serializers.serialize(
+      object.timeKind,
+      specifiedType: const FullType.nullable(StepTimeKindEnum),
     );
     yield r'timers';
     yield serializers.serialize(
@@ -163,6 +182,22 @@ class _$StepSerializer implements PrimitiveSerializer<Step> {
           if (valueDes == null) continue;
           result.temperatureF = valueDes;
           break;
+        case r'minutes':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.minutes = valueDes;
+          break;
+        case r'time_kind':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(StepTimeKindEnum),
+          ) as StepTimeKindEnum?;
+          if (valueDes == null) continue;
+          result.timeKind = valueDes;
+          break;
         case r'timers':
           final valueDes = serializers.deserialize(
             value,
@@ -204,5 +239,22 @@ class _$StepSerializer implements PrimitiveSerializer<Step> {
     );
     return result.build();
   }
+}
+
+class StepTimeKindEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'prep')
+  static const StepTimeKindEnum prep = _$stepTimeKindEnum_prep;
+  @BuiltValueEnumConst(wireName: r'cook')
+  static const StepTimeKindEnum cook = _$stepTimeKindEnum_cook;
+  @BuiltValueEnumConst(wireName: r'rest')
+  static const StepTimeKindEnum rest = _$stepTimeKindEnum_rest;
+
+  static Serializer<StepTimeKindEnum> get serializer => _$stepTimeKindEnumSerializer;
+
+  const StepTimeKindEnum._(String name): super(name);
+
+  static BuiltSet<StepTimeKindEnum> get values => _$stepTimeKindEnumValues;
+  static StepTimeKindEnum valueOf(String name) => _$stepTimeKindEnumValueOf(name);
 }
 

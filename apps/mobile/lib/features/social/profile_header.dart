@@ -8,6 +8,7 @@ import '../../app/palette.dart';
 import '../../app/toasts.dart';
 import '../../app/user_avatar.dart';
 import '../../core/config.dart';
+import '../../core/image_files.dart';
 import '../../core/web_links.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../recipes/domain.dart';
@@ -29,6 +30,7 @@ class ProfileHeader extends StatelessWidget {
     this.bio,
     this.links = const [],
     this.joined,
+    this.bannerUrl,
     required this.actions,
   });
 
@@ -43,6 +45,9 @@ class ProfileHeader extends StatelessWidget {
   final String? bio;
   final List<ProfileLink> links;
   final DateTime? joined;
+
+  /// The wide photo across the top, when they have one. The avatar then sits on its edge.
+  final String? bannerUrl;
   final Widget actions;
 
   @override
@@ -72,20 +77,52 @@ class ProfileHeader extends StatelessWidget {
       ),
     );
     final hasBio = bio != null && bio!.trim().isNotEmpty;
+    final hasBanner = bannerUrl != null && bannerUrl!.isNotEmpty;
+    Widget avatar(double size) => UserAvatar(
+      name: author.displayName,
+      url: author.avatarUrl,
+      defaultAvatar: author.defaultAvatar,
+      size: size,
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (hasBanner)
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 48),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: AspectRatio(
+                      aspectRatio: 3,
+                      child: ColoredBox(
+                        color: p.surface2,
+                        child: RecipeImage(bannerUrl!, semanticLabel: t.bannerAlt),
+                      ),
+                    ),
+                  ),
+                ),
+                PositionedDirectional(
+                  start: 12,
+                  bottom: 0,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: theme.scaffoldBackgroundColor, width: 4),
+                    ),
+                    child: avatar(88),
+                  ),
+                ),
+              ],
+            ),
+          if (hasBanner) const SizedBox(height: 12),
           Row(
             children: [
-              UserAvatar(
-                name: author.displayName,
-                url: author.avatarUrl,
-                defaultAvatar: author.defaultAvatar,
-                size: 80,
-              ),
-              const SizedBox(width: 20),
+              if (!hasBanner) ...[avatar(80), const SizedBox(width: 20)],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
