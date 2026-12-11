@@ -1,16 +1,19 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
 import { FloatingNav } from "@/components/floating-nav";
 import { SiteHeader } from "@/components/site-header";
+import { ThemePicker } from "@/components/theme-picker";
 import { VerifyBanner } from "@/features/auth/verify-banner";
 import { OfflineSync } from "@/features/offline/offline-sync";
 import { getViewer } from "@/lib/session/server";
+import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 
 /** Regular pages: header + content. Cooking mode lives outside this group (full screen). */
 export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const [viewer, t] = await Promise.all([getViewer(), getTranslations("nav")]);
+  const [viewer, t, jar] = await Promise.all([getViewer(), getTranslations("nav"), cookies()]);
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
@@ -21,11 +24,11 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       >
         {children}
       </main>
-      <footer className="border-t border-line text-sm text-muted-foreground print:hidden">
-        {/* Phones and tablets leave room for the bottom bar (FloatingNav) and the safe area. */}
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 pt-3 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:flex-row sm:justify-between lg:pb-3">
-          <nav aria-label={t("footer")}>
-            <ul className="grid grid-cols-2 gap-x-2 sm:flex sm:flex-wrap sm:gap-x-1">
+      <footer className="border-t border-line text-xs text-muted-foreground print:hidden">
+        {/* Phones and tablets leave just enough room for the floating nav and the safe area. */}
+        <div className="mx-auto flex max-w-6xl flex-col items-center px-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:flex-row sm:gap-4 lg:pb-0">
+          <nav aria-label={t("footer")} className="sm:me-auto">
+            <ul className="flex flex-wrap justify-center">
               {(
                 [
                   ["/beta", "beta"],
@@ -34,10 +37,10 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
                   ["/delete-account", "deleteAccount"],
                 ] as const
               ).map(([href, key]) => (
-                <li key={href} className="flex justify-center">
+                <li key={href}>
                   <Link
                     href={href}
-                    className="inline-flex min-h-11 items-center rounded-md px-3 underline-offset-4 transition-colors outline-none hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex min-h-11 items-center rounded-md px-2 underline-offset-4 transition-colors outline-none hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {t(key)}
                   </Link>
@@ -45,7 +48,12 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
               ))}
             </ul>
           </nav>
-          <p className="text-xs">{t("copyright", { year: new Date().getFullYear() })}</p>
+          {/* Phones and tablets pick the theme in the header menu. */}
+          <ThemePicker
+            initial={parseTheme(jar.get(THEME_COOKIE)?.value)}
+            className="hidden lg:flex"
+          />
+          <p className="-mt-2 sm:mt-0">{t("copyright", { year: new Date().getFullYear() })}</p>
         </div>
       </footer>
       <FloatingNav signedIn={viewer !== null} />

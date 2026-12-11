@@ -2,6 +2,8 @@ import { unwrap } from "@crispai/api-client";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { RecipeCard } from "@/features/discover/recipe-card";
 import { serverApi } from "@/lib/api/server";
 
@@ -37,26 +39,23 @@ export default async function PantryPage({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold sm:text-3xl">{t("title")}</h1>
-        <p className="text-ink-muted">{t("hint")}</p>
+        <p className="text-muted-foreground">{t("hint")}</p>
       </div>
       <form action="/pantry" className="flex flex-col gap-3 sm:flex-row">
         <label htmlFor="have" className="sr-only">
           {t("title")}
         </label>
-        <input
+        <Input
           id="have"
           name="have"
           defaultValue={have.join(", ")}
           placeholder={t("placeholder")}
           dir="auto"
-          className="field min-h-11 min-w-0 flex-1 px-5 text-base"
+          className="min-w-0 flex-1 px-4"
         />
-        <button
-          type="submit"
-          className="min-h-11 rounded-card bg-accent px-6 font-medium text-accent-ink"
-        >
+        <Button type="submit" className="px-6">
           {t("submit")}
-        </button>
+        </Button>
       </form>
       {results &&
         (results.items.length === 0 ? (

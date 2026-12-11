@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Direction } from "radix-ui";
 import { useState, type ReactNode } from "react";
 
+import { ConfirmProvider } from "./confirm";
+
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(
     () =>
@@ -15,7 +17,9 @@ export function Providers({ children }: { children: ReactNode }) {
   // placement; the UI is Hebrew, right to left.
   return (
     <Direction.Provider dir="rtl">
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      <QueryClientProvider client={client}>
+        <ConfirmProvider>{children}</ConfirmProvider>
+      </QueryClientProvider>
     </Direction.Provider>
   );
 }

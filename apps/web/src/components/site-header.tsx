@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "./ui/button";
 
 import { MobileMenu } from "./mobile-menu";
-import { ThemeMenu } from "./theme-menu";
+import { ThemePicker } from "./theme-picker";
 import {
   BellIcon,
   BookIcon,
@@ -44,7 +44,7 @@ const primary = cn(buttonVariants({ size: "sm" }), "px-4 text-base");
  */
 export async function SiteHeader() {
   const [t, viewer, jar] = await Promise.all([getTranslations(), getViewer(), cookies()]);
-  const themeMenu = <ThemeMenu initial={parseTheme(jar.get(THEME_COOKIE)?.value)} />;
+  const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
   const unread = viewer
     ? await serverApi()
         .then((api) => api.GET("/v1/notifications/unread-count"))
@@ -106,7 +106,6 @@ export async function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <div className="hidden lg:block">{themeMenu}</div>
         <nav aria-label={t("nav.account")} className="hidden lg:block">
           {viewer ? (
             <ul className="flex items-center gap-1">
@@ -156,7 +155,6 @@ export async function SiteHeader() {
 
         {/* Phones and tablets */}
         <div className="flex items-center gap-1 lg:hidden">
-          {themeMenu}
           {viewer ? (
             <>{bell}</>
           ) : (
@@ -210,6 +208,10 @@ export async function SiteHeader() {
                 )}
               </ul>
             </nav>
+            <ThemePicker
+              initial={theme}
+              className="mt-2 justify-between border-t border-border px-3 pt-3"
+            />
           </MobileMenu>
         </div>
       </div>

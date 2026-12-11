@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { ActionToast, SubmitButton } from "@/components/form";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { type FormState, IDLE } from "@/features/auth/form-state";
 
 export type NotificationSettings = Schemas["NotificationSettings"];
@@ -69,20 +71,15 @@ export function NotificationsForm({
       />
       <fieldset className="flex flex-col gap-2">
         <legend className="font-medium">{t("notifications")}</legend>
-        <p className="text-sm text-ink-muted">{t("notificationsHint")}</p>
+        <p className="text-sm text-muted-foreground">{t("notificationsHint")}</p>
         {NOTIFICATION_TYPES.map((type) => (
-          <label
+          <Label
             key={type}
-            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface px-4"
+            className="min-h-11 cursor-pointer gap-3 rounded-card border border-border bg-card px-4 font-normal"
           >
-            <input
-              type="checkbox"
-              name={type}
-              defaultChecked={inApp?.[type] !== false}
-              className="size-5"
-            />
+            <Checkbox name={type} defaultChecked={inApp?.[type] !== false} />
             {t(`notify.${type}`)}
-          </label>
+          </Label>
         ))}
       </fieldset>
       <SubmitButton>{t("saveNotifications")}</SubmitButton>
