@@ -29,12 +29,14 @@ type Item = { href: string; label: string; icon: typeof HomeIcon; activeIcon: ty
  * Phones and tablets: a floating pill of the main destinations, the same bar as the Android
  * app. Inactive destinations show only their icon (the label is still their accessible name);
  * the active one fills its icon and grows a soft accent pill with its label. Hidden on desktop
- * (the header holds every link there) and where a screen has its own bottom bar (the editor).
+ * (the header holds every link there) and where a screen has its own bottom bar (the editor
+ * and the recipe page).
  */
 export function FloatingNav({ signedIn }: { signedIn: boolean }) {
   const t = useTranslations("nav");
   const path = usePathname();
-  if (path.endsWith("/edit")) return null;
+  // The editor and the recipe page have their own bottom bars.
+  if (path.endsWith("/edit") || /^\/r\/[^/]+$/.test(path)) return null;
 
   const items: Item[] = signedIn
     ? [

@@ -139,6 +139,17 @@ The home page is sectioned, the same order on the web and on Android:
   new.
 - Section headings are small (18 px on a phone) with the "see all" link at the end of the line.
 
+## Recipe page
+
+- Under the title and the author, the numbers in one row of equal columns between two hairlines:
+  prep, cook, total, difficulty and servings, each only when the recipe has it. The value is
+  large (17 px) with what it is under it (12 px, muted), and a hairline between columns.
+- Phones show one column at a time: a segmented pill switches between "מצרכים" and
+  "שלבים · N". Wide screens and print show both side by side.
+- Phones get a fixed bar at the bottom in place of the main navigation: "מתחילים להכין" filling
+  the width, and a round button that adds the missing ingredients to the shopping list. Wide
+  screens keep the start button above the ingredients.
+
 ## Writing
 
 Product text (UI strings in `messages/he.json` and `app_he.arb`, empty states, emails, the

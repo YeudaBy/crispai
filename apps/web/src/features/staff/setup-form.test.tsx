@@ -48,7 +48,8 @@ describe("SetupForm", () => {
     expect(
       await screen.findByText("יותר מדי ניסיונות. נסו שוב בעוד כמה דקות."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "התחלה" })).toBeInTheDocument();
+    // The toast shows inside the transition, a render before the button leaves its busy state.
+    expect(await screen.findByRole("button", { name: "התחלה" })).toBeInTheDocument();
   });
 });
 
