@@ -1,5 +1,7 @@
 import 'package:crispai_api/crispai_api.dart' as api;
 
+import '../search/search_filters.dart';
+
 /// App-side recipe entities. Widgets depend on these, never on generated API models, so API
 /// changes stay inside the data layer.
 
@@ -19,6 +21,7 @@ class RecipeCardData {
     this.totalMinutes,
     this.likes = 0,
     this.rating,
+    this.difficulty,
   });
 
   final String id;
@@ -26,6 +29,7 @@ class RecipeCardData {
   final Author author;
   final String? coverUrl;
   final int? totalMinutes;
+  final Difficulty? difficulty;
   final int likes;
   final double? rating;
 }
@@ -329,6 +333,7 @@ RecipeCardData cardFrom(api.RecipeSummary r) => RecipeCardData(
   author: authorFrom(r.author),
   coverUrl: r.cover?.url,
   totalMinutes: r.totalMinutes,
+  difficulty: Difficulty.values.asNameMap()[r.difficulty?.name],
   likes: r.stats.likes,
   rating: r.stats.ratingAvg == null ? null : double.tryParse(r.stats.ratingAvg!),
 );

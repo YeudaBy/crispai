@@ -31,10 +31,65 @@ class AppLocalizationsHe extends AppLocalizations {
   String get homeNewest => 'חדשים';
 
   @override
-  String get homeFollowing => 'ממי שאני עוקב/ת';
+  String get homeFollowing => 'ממי שאתם עוקבים';
 
   @override
   String get homeFollowingEmpty => 'עוד לא עקבת אחרי אף אחד.';
+
+  @override
+  String get greetingMorning => 'בוקר טוב';
+
+  @override
+  String get greetingNoon => 'צהריים טובים';
+
+  @override
+  String get greetingEvening => 'ערב טוב';
+
+  @override
+  String get greetingNight => 'לילה טוב';
+
+  @override
+  String greetingNamed(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String get homeTitle => 'מה מבשלים או אופים היום?';
+
+  @override
+  String get homeSearch => 'מתכון, מצרך או שף';
+
+  @override
+  String get homeSeeAll => 'הכל';
+
+  @override
+  String homeSeeAllLabel(String section) {
+    return 'כל המתכונים: $section';
+  }
+
+  @override
+  String get homeQuick => 'מהיר לאמצע השבוע';
+
+  @override
+  String get homeWeek => 'המתכון של השבוע';
+
+  @override
+  String get homeEmptyTitle => 'עוד אין כאן מתכונים';
+
+  @override
+  String get homeEmptyBody => 'המתכון הראשון יכול להיות שלכם.';
+
+  @override
+  String get moodQuick => 'חצי שעה וזהו';
+
+  @override
+  String get moodEasy => 'קל להכנה';
+
+  @override
+  String get moodVegetarian => 'צמחוני';
+
+  @override
+  String get moodGlutenFree => 'בלי גלוטן';
 
   @override
   String get emptyRecipes => 'אין כאן מתכונים עדיין.';

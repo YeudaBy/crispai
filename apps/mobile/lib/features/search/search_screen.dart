@@ -15,14 +15,18 @@ import '../recipes/recipe_repository.dart';
 import 'category_row.dart';
 import 'search_filters.dart';
 
-final _taxonomyProvider = FutureProvider((ref) => ref.watch(recipeRepositoryProvider).taxonomy());
+/// Categories and diets, loaded once and shared by search and home.
+final taxonomyProvider = FutureProvider((ref) => ref.watch(recipeRepositoryProvider).taxonomy());
 
 enum _Mode { recipes, pantry }
 
 /// Search with the same filters as the web (category, diet, difficulty, time), plus a
 /// "what can I make with what I have" mode.
 class SearchScreen extends ConsumerStatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, this.initial});
+
+  /// Filters from the link that opened the page (a category or a quick filter on home).
+  final SearchFilters? initial;
 
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
@@ -32,7 +36,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _controller = TextEditingController();
   _Mode _mode = _Mode.recipes;
   String _query = '';
-  SearchFilters _filters = const SearchFilters();
+  late SearchFilters _filters = widget.initial ?? const SearchFilters();
+
+  // The search tab stays alive in the background, so a new link from home arrives here.
+  @override
+  void didUpdateWidget(SearchScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final initial = widget.initial;
+    if (initial != null && initial != oldWidget.initial) {
+      _mode = _Mode.recipes;
+      _query = '';
+      _controller.clear();
+      _filters = initial;
+    }
+  }
 
   @override
   void dispose() {
@@ -131,7 +148,7 @@ class _ActiveFilters extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final taxonomy = ref.watch(_taxonomyProvider).value;
+    final taxonomy = ref.watch(taxonomyProvider).value;
     String labelOf(List<TaxonomyOption>? options, String value) =>
         options?.where((o) => o.value == value).firstOrNull?.label ?? value;
     final chips = <(String, SearchFilters)>[
@@ -140,7 +157,7 @@ class _ActiveFilters extends ConsumerWidget {
       for (final d in filters.diets)
         (labelOf(taxonomy?.diets, d), filters.copyWith(diets: {...filters.diets}..remove(d))),
       if (filters.difficulty != null)
-        (_difficultyLabel(t, filters.difficulty!), filters.copyWith(difficulty: () => null)),
+        (difficultyLabel(t, filters.difficulty!), filters.copyWith(difficulty: () => null)),
       if (filters.maxMinutes != null)
         (t.upTo(formatMinutes(t, filters.maxMinutes!)), filters.copyWith(maxMinutes: () => null)),
     ];
@@ -165,12 +182,6 @@ class _ActiveFilters extends ConsumerWidget {
   }
 }
 
-String _difficultyLabel(AppLocalizations t, Difficulty d) => switch (d) {
-  Difficulty.easy => t.difficultyEasy,
-  Difficulty.medium => t.difficultyMedium,
-  Difficulty.hard => t.difficultyHard,
-};
-
 class _FilterSheet extends ConsumerStatefulWidget {
   const _FilterSheet({required this.initial});
   final SearchFilters initial;
@@ -191,7 +202,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final taxonomy = ref.watch(_taxonomyProvider);
+    final taxonomy = ref.watch(taxonomyProvider);
     Widget section(String title, Widget child, {String? hint}) => Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Column(
@@ -493,7 +504,7 @@ class _DifficultySlider extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final p = AppPalette.of(Theme.of(context).brightness);
     final stops = <Difficulty?>[null, ...Difficulty.values];
-    String labelOf(Difficulty? d) => d == null ? t.anyOption : _difficultyLabel(t, d);
+    String labelOf(Difficulty? d) => d == null ? t.anyOption : difficultyLabel(t, d);
     final index = stops.indexOf(value);
     return Column(
       children: [
