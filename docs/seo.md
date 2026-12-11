@@ -45,13 +45,14 @@ Sources were read in December 2026; re-check them when something here looks off.
 
 | Where | What |
 |---|---|
-| Recipe page `/r/{id}-{slug}` | `Recipe` + `BreadcrumbList` JSON-LD (`features/recipe/jsonld.ts`), canonical URL, Open Graph `article` and Twitter `summary_large_image` with the cover (site card if none), `noindex` unless the recipe is public and published |
+| Recipe page `/r/{id}-{slug}` | `Recipe` + `BreadcrumbList` JSON-LD (Home > first category > recipe, or the author when there is no category) (`features/recipe/jsonld.ts`), canonical URL, Open Graph `article` and Twitter `summary_large_image` with the cover (site card if none), `noindex` unless the recipe is public and published |
 | Profile `/@handle` | `ProfilePage` JSON-LD with the person, links as `sameAs`; canonical; Open Graph `profile`; `noindex` while the profile has no public recipes |
-| Home | `WebSite` + `Organization` JSON-LD, its own title and description |
+| Home | `WebSite` + `Organization` JSON-LD, its own title and description; category chips link to the browse pages |
+| Browse pages `/recipes`, `/recipes/{category}`, `/cuisines/{cuisine}`, `/diets/{flag}` (`features/landing/`) | For searches like "מתכונים למאפים" or "מתכונים טבעוניים". Own title and intro per item in `he.json` (`landing.*`, with a template for items added later), `CollectionPage` + `ItemList` + `BreadcrumbList` JSON-LD, links to sibling pages. `noindex, follow` and left out of the sitemap until a page lists 3 public recipes. URL slugs use hyphens (`gluten-free`); the footer links to the hub |
 | Every page | `og:site_name`, `og:locale he_IL`, the fallback card `public/og-default.png` (built by `docs/brand/build_og.py`) |
 | Signed-in screens, search, editor, cooking mode | `noindex`; most are also listed under `Disallow` in robots.txt |
 | `/robots.txt` (`app/robots.ts`) | allows everything public, blocks `/api/`, `/v1/` and signed-in screens, lists the sitemap |
-| `/sitemap.xml` (`app/sitemap.ts`) | static pages, every public recipe from the discover feed (with `lastmod` and cover image), and their authors' profiles. Up to 10,000 recipes; split with `generateSitemaps` before that |
+| `/sitemap.xml` (`app/sitemap.ts`) | static pages, browse pages with at least 3 recipes, every public recipe from the discover feed (with `lastmod` and cover image), and their authors' profiles. Up to 10,000 recipes; split with `generateSitemaps` before that |
 
 Recipes without any photo can't get a recipe rich result (Google requires `image`). We never
 fill it with the site logo, because the image has to show the dish.

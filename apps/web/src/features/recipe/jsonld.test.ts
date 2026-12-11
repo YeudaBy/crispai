@@ -93,10 +93,18 @@ describe("recipe JSON-LD for Google and AI answers", () => {
     });
   });
 
-  it("places the recipe under its author in breadcrumbs", () => {
+  it("places the recipe under its first category in breadcrumbs", () => {
     const crumbs = recipeBreadcrumbJsonLd(recipeFixture(), "CrispAI").itemListElement as {
       name: string;
+      item: string;
     }[];
+    expect(crumbs.map((c) => c.name)).toEqual(["CrispAI", "Breakfast", "Shakshuka"]);
+    expect(crumbs[1]?.item).toBe("http://localhost:3000/recipes/breakfast");
+  });
+
+  it("falls back to the author when the recipe has no category", () => {
+    const crumbs = recipeBreadcrumbJsonLd(recipeFixture({ categories: [] }), "CrispAI")
+      .itemListElement as { name: string }[];
     expect(crumbs.map((c) => c.name)).toEqual(["CrispAI", "Noa Cohen", "Shakshuka"]);
   });
 });
