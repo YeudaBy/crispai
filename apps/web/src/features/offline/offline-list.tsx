@@ -36,7 +36,7 @@ export function OfflineList() {
           </li>
         ))}
       </ul>
-      <Link href="/" className="text-ink-muted underline">
+      <Link href="/" className="font-medium text-accent hover:text-ink">
         {t("retry")}
       </Link>
     </section>

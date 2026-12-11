@@ -279,7 +279,7 @@ function CommentItem({
       <header className="flex flex-wrap items-center gap-2 text-sm">
         <Link
           href={`/@${comment.author.handle}`}
-          className="inline-flex items-center gap-2 font-medium hover:underline"
+          className="inline-flex items-center gap-2 font-medium hover:text-accent"
         >
           <UserAvatar user={comment.author} face="small" className="size-8" />
           {comment.author.display_name}

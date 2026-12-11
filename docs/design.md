@@ -203,6 +203,9 @@ The home page is sectioned, the same order on the web and on Android:
   the web, where the tips card is plain.
 - Changing the servings keeps the page as it is while the new amounts load; only the number
   dims. Nothing jumps back to a loader.
+- Someone else's recipe, comment or "הכנתי את זה" post can be reported: the recipe from its "more"
+  menu, the others with a quiet "דיווח" under each. Your own show edit and delete instead, and so
+  does anything a moderator can delete.
 
 ## Shopping list
 

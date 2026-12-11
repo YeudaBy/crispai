@@ -243,7 +243,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
           <span className="flex-1">{t("wakeLockOff")}</span>
           <button
             type="button"
-            className="min-h-11 underline"
+            className="min-h-11 rounded-full px-3 font-medium text-accent hover:bg-secondary hover:text-ink"
             onClick={() => setHintDismissed(true)}
           >
             {t("dismiss")}

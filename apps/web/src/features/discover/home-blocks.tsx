@@ -43,7 +43,7 @@ export function HomeSection({
         {more && (
           <Link
             href={more}
-            className="inline-flex min-h-11 items-center font-medium text-accent underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center font-medium text-accent hover:text-ink"
           >
             {moreLabel}
           </Link>

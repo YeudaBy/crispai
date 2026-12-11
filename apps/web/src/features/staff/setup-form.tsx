@@ -69,7 +69,7 @@ export function SetupForm({
           </div>
           <p className="text-sm text-ink-muted">
             {t("setup.onPhone")}{" "}
-            <a href={setup.uri} className="font-medium text-primary underline underline-offset-4">
+            <a href={setup.uri} className="font-medium text-accent hover:text-ink">
               {t("setup.openApp")}
             </a>
           </p>

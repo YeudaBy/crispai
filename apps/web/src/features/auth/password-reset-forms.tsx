@@ -40,7 +40,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         <FormAlert tone="error">
           {t(`errors.${state.error}`)}{" "}
           {state.error === "invalid_token" ? (
-            <Link href="/forgot-password" className="underline">
+            <Link href="/forgot-password" className="font-medium text-accent hover:text-ink">
               {t("requestNewLink")}
             </Link>
           ) : null}
