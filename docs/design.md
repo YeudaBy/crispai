@@ -106,6 +106,22 @@ slider, a choice with chips. Keep a typed field as the fallback for exact values
 way in. This guides new screens on the web and on Android; existing screens change as we touch
 them.
 
+## Profile
+
+A cook's public page (`/@handle`) reads like a profile on a social network:
+
+- Header: the avatar (80 px on a phone, 144 px wide) beside the name, a verified mark, `@handle` and
+  a "follows you" chip; under the name, three counts in a row (recipes, followers, following), the
+  number large and the word under it.
+- Then the bio, the social links as quiet round icons, and "on CrispAI since" the month joined.
+- One row of actions: Follow (filled; outlined with a check once following), a round Share, and a
+  round ⋯ menu with Block (asks first) and Report. On your own page: Edit profile and Share profile.
+  Following pops and vibrates like a like.
+- Tabs under a hairline: Recipes (the recipe grid) and Collections (square covers in a grid), only
+  when there are public collections. Tabs are links (`?tab=collections`), so each has an address.
+- No recipes yet: one line, and on your own page a button to start the first one.
+- Android mirrors this order and these sizes.
+
 ## Writing
 
 Product text (UI strings in `messages/he.json` and `app_he.arb`, empty states, emails, the
