@@ -129,6 +129,8 @@ class BaseStep {
     required this.text,
     this.temperatureC,
     this.mediaId,
+    this.minutes,
+    this.timeKind,
     this.timers = const [],
     this.ingredientIds = const [],
   });
@@ -136,6 +138,12 @@ class BaseStep {
   final String text;
   final String? temperatureC;
   final String? mediaId;
+
+  /// The step's own time (set on the website); kept as is when the step is saved unchanged.
+  final int? minutes;
+
+  /// `prep`, `cook` or `rest`, with [minutes].
+  final String? timeKind;
   final List<BaseTimer> timers;
   final List<String> ingredientIds;
 }
@@ -204,6 +212,8 @@ class DraftBase {
                 'text': st.text,
                 'temperature_c': st.temperatureC,
                 'media_id': st.mediaId,
+                'minutes': st.minutes,
+                'time_kind': st.timeKind,
                 'ingredient_ids': st.ingredientIds,
                 'timers': [
                   for (final t in st.timers) {'id': t.id, 'seconds': t.seconds, 'label': t.label},
@@ -246,6 +256,8 @@ class DraftBase {
                   text: st['text'] as String,
                   temperatureC: st['temperature_c'] as String?,
                   mediaId: st['media_id'] as String?,
+                  minutes: st['minutes'] as int?,
+                  timeKind: st['time_kind'] as String?,
                   ingredientIds: [
                     for (final id in (st['ingredient_ids'] as List?) ?? const []) id as String,
                   ],
