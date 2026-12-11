@@ -226,7 +226,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get cookExit => 'יציאה ממצב בישול';
+  String get cookExit => 'יציאה ממצב שף';
 
   @override
   String get cookNext => 'הבא';
@@ -314,9 +314,29 @@ class AppLocalizationsHe extends AppLocalizations {
   String get difficultyHard => 'מאתגר';
 
   @override
-  String upToMinutes(int count) {
-    return 'עד $count דק׳';
+  String upTo(String duration) {
+    return 'עד $duration';
   }
+
+  @override
+  String hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שעות',
+      two: 'שעתיים',
+      one: 'שעה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hoursAndMinutes(String hours, int minutes) {
+    return '$hours ו־$minutes דק׳';
+  }
+
+  @override
+  String get filterTimeHint => 'רק זמן העבודה עצמה, בלי ההמתנה באמצע.';
 
   @override
   String get clearFilters => 'ניקוי';

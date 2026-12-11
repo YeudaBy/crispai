@@ -118,7 +118,7 @@
       }
     }
   },
-  "cookExit": "יציאה ממצב בישול",
+  "cookExit": "יציאה ממצב שף",
   "cookNext": "הבא",
   "cookPrevious": "הקודם",
   "cookDone": "בתיאבון!",
@@ -160,14 +160,34 @@
   "difficultyEasy": "קל",
   "difficultyMedium": "בינוני",
   "difficultyHard": "מאתגר",
-  "upToMinutes": "עד {count} דק׳",
-  "@upToMinutes": {
+  "upTo": "עד {duration}",
+  "@upTo": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "hours": "{count, plural, =1{שעה} =2{שעתיים} other{{count} שעות}}",
+  "@hours": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
+  "hoursAndMinutes": "{hours} ו־{minutes} דק׳",
+  "@hoursAndMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "filterTimeHint": "רק זמן העבודה עצמה, בלי ההמתנה באמצע.",
   "clearFilters": "ניקוי",
   "showResults": "הצגת תוצאות",
   "removeFilter": "הסרת {name}",
