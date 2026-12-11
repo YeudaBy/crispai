@@ -47,26 +47,18 @@ Future<(ProviderContainer, _Server)> _setUp(int status) async {
   final db = container.read(localDatabaseProvider);
   final now = DateTime(2026, 12, 11);
   for (final owner in ['me', 'other']) {
-    await db
-        .into(db.drafts)
-        .insert(
-          DraftsCompanion.insert(localId: 'd-$owner', ownerId: owner, form: '{}', updatedAt: now),
-        );
-    await db
-        .into(db.syncOps)
-        .insert(
-          SyncOpsCompanion.insert(draftId: 'd-$owner', kind: SyncKind.save, createdAt: now),
-        );
-    await db
-        .into(db.cookingProgressEntries)
-        .insert(
-          CookingProgressEntriesCompanion.insert(
-            ownerId: owner,
-            recipeId: 'r1',
-            progress: '{}',
-            updatedAt: now,
-          ),
-        );
+    final id = 'd-$owner';
+    final draft = DraftsCompanion.insert(localId: id, ownerId: owner, form: '{}', updatedAt: now);
+    await db.into(db.drafts).insert(draft);
+    final op = SyncOpsCompanion.insert(draftId: id, kind: SyncKind.save, createdAt: now);
+    await db.into(db.syncOps).insert(op);
+    final progress = CookingProgressEntriesCompanion.insert(
+      ownerId: owner,
+      recipeId: 'r1',
+      progress: '{}',
+      updatedAt: now,
+    );
+    await db.into(db.cookingProgressEntries).insert(progress);
     await container.read(offlineLibraryProvider).keep(owner, sampleRecipe);
   }
   return (container, server);
