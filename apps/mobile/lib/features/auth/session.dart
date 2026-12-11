@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:crispai_api/crispai_api.dart' as api;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +22,24 @@ class Viewer {
   final bool emailVerified;
   final int recipeCount;
   final int followerCount;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'handle': handle,
+    'display_name': displayName,
+    'email_verified': emailVerified,
+    'recipe_count': recipeCount,
+    'follower_count': followerCount,
+  };
+
+  factory Viewer.fromJson(Map<String, Object?> json) => Viewer(
+    id: json['id']! as String,
+    handle: json['handle']! as String,
+    displayName: json['display_name']! as String,
+    emailVerified: json['email_verified'] as bool? ?? false,
+    recipeCount: json['recipe_count'] as int? ?? 0,
+    followerCount: json['follower_count'] as int? ?? 0,
+  );
 
   factory Viewer.fromMe(api.Me me) => Viewer(
     id: me.id,
@@ -44,20 +64,32 @@ class SessionController extends AsyncNotifier<Viewer?> {
     if (await store.read() == null) return null;
     try {
       final me = await ref.read(apiProvider).getMeApi().meGet();
-      return me.data == null ? null : Viewer.fromMe(me.data!);
-    } catch (_) {
+      if (me.data == null) return null;
+      final viewer = Viewer.fromMe(me.data!);
+      await store.writeProfile(jsonEncode(viewer.toJson()));
+      return viewer;
+    } catch (error) {
       // Expired or revoked session (the interceptor already tried to refresh).
       if (await store.read() == null) return null;
+      // No network: start signed in from the last known profile, so drafts, the offline
+      // library and cooking progress stay available. The server still checks every request.
+      if (isOffline(error)) {
+        final cached = await store.readProfile();
+        if (cached != null) {
+          return Viewer.fromJson((jsonDecode(cached) as Map).cast<String, Object?>());
+        }
+      }
       rethrow;
     }
   }
 
   Future<void> _remember(api.AuthResult? result) async {
     if (result == null) throw StateError('empty auth response');
-    await ref
-        .read(tokenStoreProvider)
-        .write(access: result.accessToken, refresh: result.refreshToken);
-    state = AsyncData(Viewer.fromMe(result.user));
+    final store = ref.read(tokenStoreProvider);
+    await store.write(access: result.accessToken, refresh: result.refreshToken);
+    final viewer = Viewer.fromMe(result.user);
+    await store.writeProfile(jsonEncode(viewer.toJson()));
+    state = AsyncData(viewer);
   }
 
   /// Throws on failure; read the reason with `problemCode(error)`.
