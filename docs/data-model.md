@@ -30,6 +30,7 @@ The relational schema behind the API. The schema itself is defined by Alembic mi
 | display_name | text NOT NULL | 1–60 chars |
 | bio | text NULL | ≤ 500 chars |
 | avatar_media_id | uuid FK → media NULL | |
+| banner_media_id | uuid FK → media NULL | A wide photo (3:1) across the top of the profile page |
 | links | jsonb NOT NULL DEFAULT '[]' | `[{label, url}]`, at most 5 |
 | locale | text NOT NULL DEFAULT 'he' | BCP-47 |
 | measurement_system | text CHECK IN ('metric','imperial') DEFAULT 'metric' | |

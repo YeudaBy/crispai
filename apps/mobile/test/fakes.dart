@@ -101,7 +101,10 @@ class FakeRecipeRepository implements RecipeRepository {
   @override
   Future<Paged<RecipeCardData>> byAuthor(String handle, {String? cursor}) async => _page;
   @override
-  Future<RecipeDetail> recipe(String id, {double? servings}) async => sampleRecipe;
+  Future<RecipeDetail> recipe(String id, {double? servings}) async => detail;
+
+  /// What [recipe] returns.
+  RecipeDetail detail = sampleRecipe;
   @override
   Future<({bool liked, int likes})> setLiked(String id, bool liked) async {
     likeCalls++;

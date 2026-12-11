@@ -106,6 +106,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
       extendBodyBehindAppBar: hasCover,
       appBar: AppBar(
         forceMaterialTransparency: hasCover,
+        // Over the photo: no hairline, light status-bar icons, and a soft shade behind them.
+        shape: hasCover ? const Border() : null,
+        systemOverlayStyle: hasCover ? SystemUiOverlayStyle.light : null,
+        flexibleSpace: hasCover ? const _PhotoScrim() : null,
         leading: Navigator.of(context).canPop()
             ? Padding(
                 padding: const EdgeInsets.all(4),
@@ -243,6 +247,28 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
     } catch (_) {
       if (mounted) setState(() => _overlay = recipe);
     }
+  }
+}
+
+/// A soft shade from the top of the cover photo, so the status bar and back button read on any
+/// picture without a hard edge.
+class _PhotoScrim extends StatelessWidget {
+  const _PhotoScrim();
+
+  @override
+  Widget build(BuildContext context) {
+    return const IgnorePointer(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x73000000), Color(0x00000000)],
+          ),
+        ),
+        child: SizedBox.expand(),
+      ),
+    );
   }
 }
 

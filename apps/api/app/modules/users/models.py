@@ -59,6 +59,10 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
     avatar_media_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("media.id", ondelete="SET NULL", use_alter=True)
     )
+    # A wide photo across the top of the profile page.
+    banner_media_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("media.id", ondelete="SET NULL", use_alter=True)
+    )
     # Key of a drawing in packages/default-avatars; null = assigned from the id.
     default_avatar: Mapped[str | None] = mapped_column(String(32))
     links: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default="[]")

@@ -47,6 +47,9 @@ class UserSummary(BaseModel):
 
 
 class UserProfile(UserSummary):
+    banner_url: str | None = Field(
+        default=None, description="A wide photo (about 3:1) for the top of the profile page."
+    )
     bio: str | None
     links: list[ProfileLink]
     recipe_count: int
@@ -89,4 +92,8 @@ class MeUpdate(BaseModel):
     default_avatar: DefaultAvatar | None = Field(
         default=None,
         description="The drawing shown when you have no photo; null goes back to the assigned one.",
+    )
+    banner_media_id: uuid.UUID | None = Field(
+        default=None,
+        description="A processed wide image you uploaded for your profile page; null removes it.",
     )

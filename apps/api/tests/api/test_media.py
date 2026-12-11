@@ -175,3 +175,32 @@ async def test_set_avatar(client: AsyncClient, run_jobs: RunJobs) -> None:
 
     cleared = await client.patch("/v1/me", json={"avatar_media_id": None}, headers=bearer(token))
     assert cleared.json()["avatar_url"] is None
+
+
+async def test_set_profile_banner(client: AsyncClient, run_jobs: RunJobs) -> None:
+    token = (await register(client))["access_token"]
+    assert (await client.get("/v1/me", headers=bearer(token))).json()["banner_url"] is None
+    data = jpeg_bytes(1800, 600)
+    ticket = await _start(client, token, data)
+    await _put(client, ticket, data)
+    await client.post(f"/v1/media/{ticket['media_id']}/complete", headers=bearer(token))
+    await run_jobs()
+
+    me = await client.patch(
+        "/v1/me", json={"banner_media_id": ticket["media_id"]}, headers=bearer(token)
+    )
+    assert me.status_code == 200
+    assert me.json()["banner_url"].endswith("/lg.webp")
+    assert me.json()["avatar_url"] is None
+    profile = (await client.get("/v1/users/dana_levi")).json()
+    assert profile["banner_url"] == me.json()["banner_url"]
+
+    other = (await register(client, email="noa@example.com", handle="noa"))["access_token"]
+    stolen = await client.patch(
+        "/v1/me", json={"banner_media_id": ticket["media_id"]}, headers=bearer(other)
+    )
+    assert stolen.status_code == 422
+    assert stolen.json()["errors"][0]["loc"] == ["body", "banner_media_id"]
+
+    cleared = await client.patch("/v1/me", json={"banner_media_id": None}, headers=bearer(token))
+    assert cleared.json()["banner_url"] is None

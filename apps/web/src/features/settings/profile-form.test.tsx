@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
 
 const saveProfile = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("./actions", () => ({ saveProfile: (...args: unknown[]) => saveProfile(...args) }));
 
 const { ProfileForm } = await import("./profile-form");

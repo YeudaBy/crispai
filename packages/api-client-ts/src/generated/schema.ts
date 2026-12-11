@@ -2047,6 +2047,11 @@ export interface components {
       default_avatar: components["schemas"]["DefaultAvatar"];
       /** Is Verified Creator */
       is_verified_creator: boolean;
+      /**
+       * Banner Url
+       * @description A wide photo (about 3:1) for the top of the profile page.
+       */
+      banner_url?: string | null;
       /** Bio */
       bio: string | null;
       /** Links */
@@ -2099,6 +2104,11 @@ export interface components {
       avatar_media_id?: string | null;
       /** @description The drawing shown when you have no photo; null goes back to the assigned one. */
       default_avatar?: components["schemas"]["DefaultAvatar"] | null;
+      /**
+       * Banner Media Id
+       * @description A processed wide image you uploaded for your profile page; null removes it.
+       */
+      banner_media_id?: string | null;
     };
     /**
      * MeasurementSystem
@@ -3322,6 +3332,11 @@ export interface components {
       default_avatar: components["schemas"]["DefaultAvatar"];
       /** Is Verified Creator */
       is_verified_creator: boolean;
+      /**
+       * Banner Url
+       * @description A wide photo (about 3:1) for the top of the profile page.
+       */
+      banner_url?: string | null;
       /** Bio */
       bio: string | null;
       /** Links */
