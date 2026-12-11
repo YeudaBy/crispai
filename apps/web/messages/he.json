@@ -334,6 +334,10 @@
     "viewOriginal": "למתכון המקורי",
     "error": "משהו השתבש. נסו שוב.",
     "more": "עוד",
+    "moreActions": "עוד פעולות",
+    "print": "הדפסה",
+    "likesCount": "{count, plural, one {לייק אחד} other {# לייקים}}",
+    "savesCount": "{count, plural, one {נשמר פעם אחת} other {נשמר # פעמים}}",
     "verified": "יוצר/ת מאומת/ת"
   },
   "report": {
@@ -843,6 +847,7 @@
     }
   },
   "ui": {
+    "loading": "רגע, זה על האש…",
     "close": "סגירה",
     "cancel": "ביטול",
     "confirm": "אישור",

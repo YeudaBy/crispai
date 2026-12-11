@@ -99,6 +99,13 @@ Short (150–200 ms), easing out. Controls shrink a little while pressed, and a 
 something gets a small pop and a tick. Everything stops under `prefers-reduced-motion`; colour and
 icon changes stay. Tokens, patterns and haptics are in [motion.md](motion.md).
 
+## Input
+
+Prefer gestures over typing. Pick a time with a dial or a range picker, an amount or a level with a
+slider, a choice with chips. Keep a typed field as the fallback for exact values, not the first
+way in. This guides new screens on the web and on Android; existing screens change as we touch
+them.
+
 ## Writing
 
 Product text (UI strings in `messages/he.json` and `app_he.arb`, empty states, emails, the

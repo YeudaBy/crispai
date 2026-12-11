@@ -61,13 +61,6 @@ export function RecipeBody({
         >
           <ChefHatIcon size={22} /> {t("startCooking")}
         </Link>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="min-h-11 rounded-card border border-line px-5 font-medium hover:bg-surface-2"
-        >
-          {t("print")}
-        </button>
       </div>
 
       {timers.timers.length > 0 && (
