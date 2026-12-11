@@ -23,6 +23,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <ul className="flex flex-wrap gap-x-6">
             {(
               [
+                ["/beta", "beta"],
                 ["/privacy", "privacy"],
                 ["/terms", "terms"],
                 ["/delete-account", "deleteAccount"],
