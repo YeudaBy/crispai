@@ -83,10 +83,10 @@ manifest. Re-check them before submitting if either changed.
   storage and email providers act as service providers). Encrypted in transit: yes.
 - **IP address:** stored with each sign-in for security and abuse prevention. Check Google's
   current Data safety guidance on whether this needs declaring before submitting.
-- **Account deletion:** users request it by email, as `/delete-account` explains, and that page
-  is the web link Play asks for. Play also requires a way to start deletion inside the app for
-  apps that let users create an account; the API has `DELETE /v1/me`, but neither the app nor the
-  site has a button for it yet. Add one before the production review.
+- **Account deletion:** in the app, Profile → the settings icon → Delete account calls
+  `DELETE /v1/me` after a confirmation, then clears that account's drafts, offline recipes and
+  cooking progress from the device. On the web, users request it by email, as `/delete-account`
+  explains, and that page is the web link Play asks for.
 - **Not collected:** location, contacts, calendar, sensors, advertising ID.
 - **Permissions:** `INTERNET`; `SET_ALARM` (adds a cooking timer to the phone's Clock app).
 - **Target audience:** 13 and older; the app has user-generated content and is not designed

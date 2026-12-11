@@ -1039,6 +1039,30 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'מההתחלה'**
   String get cookStartOver;
+
+  /// No description provided for @accountMenu.
+  ///
+  /// In he, this message translates to:
+  /// **'אפשרויות החשבון'**
+  String get accountMenu;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקת החשבון'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את החשבון? הפרופיל והמתכונים שלכם ייעלמו מיד, והפרטים האישיים יימחקו תוך 30 יום. אי אפשר לבטל את זה.'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In he, this message translates to:
+  /// **'החשבון נמחק.'**
+  String get accountDeleted;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
