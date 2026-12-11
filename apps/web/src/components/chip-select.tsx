@@ -1,12 +1,14 @@
 "use client";
 
 import { CheckIcon } from "@/components/icons";
+import { hasTaxonomyIcon, TaxonomyIcon } from "@/components/taxonomy-icon";
 import { cn } from "@/lib/utils";
 
 /**
  * Multi-select toggle chips: a group of pill buttons with `aria-pressed`. A picked chip shows a
  * check and the brand's soft fill, so the state never rests on color alone. With `name`, hidden
- * inputs carry the picks so a plain form submits them like checkboxes would.
+ * inputs carry the picks so a plain form submits them like checkboxes would. With `withIcons`,
+ * an option whose value has a taxonomy drawing (a dietary flag, say) shows it until picked.
  */
 export function ChipSelect({
   legend,
@@ -15,6 +17,7 @@ export function ChipSelect({
   onChange,
   max,
   name,
+  withIcons = false,
   className,
   legendClassName,
 }: {
@@ -25,6 +28,7 @@ export function ChipSelect({
   /** At most this many can be picked; the rest are disabled until one is unpicked. */
   max?: number;
   name?: string;
+  withIcons?: boolean;
   className?: string;
   legendClassName?: string;
 }) {
@@ -50,7 +54,11 @@ export function ChipSelect({
               "disabled:cursor-not-allowed disabled:opacity-50",
             )}
           >
-            {pressed ? <CheckIcon size={16} className="-ms-1 text-primary" /> : null}
+            {pressed ? (
+              <CheckIcon size={16} className="-ms-1 text-primary" />
+            ) : withIcons && hasTaxonomyIcon(o.value) ? (
+              <TaxonomyIcon name={o.value} className="-ms-1.5 size-6" />
+            ) : null}
             {o.label}
           </button>
         );

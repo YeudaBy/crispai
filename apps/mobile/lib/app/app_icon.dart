@@ -35,6 +35,7 @@ enum TablerIcon {
   x('brand-x'),
   website('world'),
   link('link'),
+  verified('rosette-discount-check'),
   check('circle-check'),
   filter('adjustments-horizontal'),
   pantry('tools-kitchen-2'),

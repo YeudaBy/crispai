@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-const linkClass = "font-semibold underline underline-offset-2";
+const linkClass = "font-semibold text-accent hover:text-ink";
 
 /**
  * The terms and privacy notice shown under every way to create an account. Google sign-in on

@@ -24,7 +24,7 @@ Components use semantic tokens only (`bg-bg`, `text-ink-muted`, `border-line`…
 | `line`        | `#E6E4E1`         | `#2B2B2A`       | hairline rules (decorative)          |
 | `line-strong` | `#8A8580`         | `#77736E`       | field and control borders (≥ 3:1)    |
 | `accent`      | `#B5381F` paprika | `#E8704F` ember | links, primary buttons, step numbers |
-| `fresh`       | `#4E5B31` olive   | `#A9B97A`       | success, "cooked", diet tags         |
+| `fresh`       | `#55702E` leaf    | `#8FAE5E`       | success, "cooked", diet tags         |
 | `danger`      | `#A11B2B`         | `#FF8A80`       | destructive actions, errors          |
 
 People pick light, dark or the device's setting with a small segmented picker: in the header's
@@ -32,7 +32,8 @@ menu on phones and tablets, in the footer on desktop. It is a `theme` cookie kep
 the server renders the right one with no flash; it is per browser, not synced to the account. The
 Android app has the same three choices in Settings (gear icon on the profile), kept on the
 device; its palette lives in `apps/mobile/lib/app/palette.dart`. shadcn's token names (`primary`, `muted-foreground`, `border`, `input`,
-`ring`…) are mapped onto these in `globals.css`. Contrast promises are enforced by
+`ring`…) are mapped onto these in `globals.css`. `fresh` is the logo's leaf green (the `leaf` token), so the app has one green; use it sparingly,
+for small touches. Android's `palette.dart` should take the same two values. Contrast promises are enforced by
 `apps/web/src/app/tokens.test.ts`. Cooking mode keeps its
 three themes (light, dark, high contrast), all AAA for step text.
 
@@ -56,7 +57,9 @@ three themes (light, dark, high contrast), all AAA for step text.
 - Buttons and fields are 44 px tall (48 dp on Android), with medium weight text.
 - No browser-default controls. Buttons, fields, selects, checkboxes, radios, switches, menus,
   dialogs and toasts come from shadcn/ui in `apps/web/src/components/ui` (Radix underneath),
-  and from shadcn_ui in the Flutter app.
+  and from shadcn_ui in the Flutter app. Long fixed lists in forms (the editor's difficulty,
+  cuisine and units) use `NativeSelect`, the phone's own picker in the same frame; short filters
+  use the Radix `Select`. Nothing asks through `window.prompt` or `window.confirm`.
 - Form-level errors and confirmations show as a toast (Sonner) that can be swiped away; a
   field's own error stays under the field.
 - No shadows, except a single soft one on floating layers (menus, the floating nav, sheets).
@@ -81,7 +84,7 @@ three themes (light, dark, high contrast), all AAA for step text.
 
 ## Logo
 
-A chef's hat drawn as one brick-red line (`accent`), a spoon inside it and an olive leaf
+A chef's hat drawn as one brick-red line (`accent`), a spoon inside it and a green leaf
 (`fresh`) at its corner, on paper (`bg`). Flat: no gradients or shadows. Every file comes from
 `docs/brand/build_logo.py`, so the web icon, the Android launcher icons and the Play Store
 icon always match:
@@ -108,6 +111,24 @@ from their user id. The drawings and the picking rule are in `packages/default-a
   Give each eye a 1 px outline so it stays visible at 24 px. At 24–32 px the face as drawn is
   only a few pixels wide and reads as no face.
 - Android should follow the same colours and face sizes when it draws them.
+
+## Taxonomy icons
+
+Every category, cuisine, dietary flag and difficulty has a small drawing in the same line as the
+default avatars. They replace stock icons wherever a category, cuisine or diet is shown next to
+its name: the category tiles and circles, the diet chips in search and the editor, and the
+category, cuisine and diet pills on a recipe. The drawings are in `packages/taxonomy-icons`
+(`icons.json` and `svg/`, built by `build.py`); the web draws them in `taxonomy-icon.tsx`.
+
+- Keys are the API's codes: category and cuisine slugs, dietary flag codes, difficulty values,
+  plus `all` for "every category". A code with no drawing falls back to the chef hat.
+- On a 32 grid: `ink` paths in the text colour, `accent` paths in `accent`, `fill` shapes filled
+  in `accent` (only difficulty uses them, filling one, two or three bars).
+- Diets that leave something out (gluten, dairy, nuts, eggs) cross the thing with an accent
+  slash. Meat, dairy and parve carry a small accent seal with a check.
+- Lines stay 1.5 px at every size. Show them at 20–28 px, always next to the name.
+- On a coloured pill (the green diet pills) draw the accent parts in the text colour too.
+- Android should use the same drawings and keys.
 
 ## Motion
 
@@ -136,16 +157,31 @@ A cook's public page (`/@handle`) reads like a profile on a social network:
 - Tabs under a hairline: Recipes (the recipe grid) and Collections (square covers in a grid), only
   when there are public collections. Tabs are links (`?tab=collections`), so each has an address.
 - No recipes yet: one line, and on your own page a button to start the first one.
-- Android mirrors this order and these sizes.
+- Android mirrors this order and these sizes. Share opens the phone's share sheet, and a social
+  link opens in the browser (copied, with a toast, when no browser takes it). The profile tab uses
+  the same header, with the drafts and settings icons in its app bar. Android has no Collections
+  tab yet, because it has no page for one collection.
+
+## Navigation
+
+- The phone menu pins the person's avatar, name and @handle to its bottom edge, opening their
+  profile, with a settings icon beside it. The desktop header shows the same pair: avatar and name,
+  then a settings icon.
+- There is no separate "edit profile" entry: it is in the profile's own actions and in the
+  settings' profile tab.
+- Links are never underlined. Inline links take the accent colour; a link that is an action is a
+  small button or a call to action.
 
 ## Home
 
 The home page is sectioned, the same order on the web and on Android:
 
 - A muted greeting by the part of the day in Israel ("ערב טוב, יהודה", the first name when signed
-  in), then the question as the heading: "מה מבשלים או אופים היום?". Signed-out visitors also get
-  one line on what CrispAI does.
-- Search (placeholder "מתכון, מצרך או שף"), then the categories as round icons with the name under
+  in), then a question as the heading, picked at random from a short list ("מה מבשלים או אופים
+  היום?" and friends). It types itself in letter by letter, about 45 ms a letter; screen readers
+  get the whole question at once, and with reduced motion it simply appears. Signed-out visitors
+  also get one line on what CrispAI does.
+- Search (placeholder "מתכון, מצרך או שף") with a round icon button, no "חיפוש" word, then the categories as round icons with the name under
   each: "הכל" first, scrolling sideways on a phone and wrapping on wider screens.
 - "מהיר לאמצע השבוע": a sideways row of small tiles (photo, title, time · difficulty), popular
   recipes of 30 minutes or less hands-on, with "הכל" opening that search.
@@ -191,6 +227,9 @@ The home page is sectioned, the same order on the web and on Android:
   the web, where the tips card is plain.
 - Changing the servings keeps the page as it is while the new amounts load; only the number
   dims. Nothing jumps back to a loader.
+- Someone else's recipe, comment or "הכנתי את זה" post can be reported: the recipe from its "more"
+  menu, the others with a quiet "דיווח" under each. Your own show edit and delete instead, and so
+  does anything a moderator can delete.
 
 ## Shopping list
 

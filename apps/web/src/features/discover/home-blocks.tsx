@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-import { AllCategoriesIcon, CATEGORY_ICONS, ChefHatIcon, SoupIcon } from "@/components/icons";
+import { ChefHatIcon, SoupIcon } from "@/components/icons";
+import { hasTaxonomyIcon, TaxonomyIcon } from "@/components/taxonomy-icon";
 import { UserAvatar } from "@/components/user-avatar";
 import { landingPath } from "@/features/landing/landing";
 import { recipePath } from "@/features/recipe/params";
@@ -43,7 +44,7 @@ export function HomeSection({
         {more && (
           <Link
             href={more}
-            className="inline-flex min-h-11 items-center font-medium text-accent underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center font-medium text-accent hover:text-ink"
           >
             {moreLabel}
           </Link>
@@ -65,25 +66,29 @@ export function CategoryCircles({
   categories: readonly { id: string; slug: string; name: string }[];
 }) {
   const items = [
-    { key: "all", href: "/search", name: allLabel, Icon: AllCategoriesIcon },
+    { key: "all", href: "/search", name: allLabel, icon: "all" },
     ...categories.map((c) => ({
       key: c.id,
       href: landingPath("category", c.slug),
       name: c.name,
-      Icon: CATEGORY_ICONS[c.slug] ?? ChefHatIcon,
+      icon: c.slug,
     })),
   ];
   return (
     <nav aria-label={label} className="-mx-3 sm:mx-0">
       <ul className="flex snap-x scroll-px-3 gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:flex-wrap sm:gap-3 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
-        {items.map(({ key, href, name, Icon }) => (
+        {items.map(({ key, href, name, icon }) => (
           <li key={key} className="shrink-0 snap-start">
             <Link
               href={href}
               className="group flex w-[4.5rem] flex-col items-center gap-1.5 rounded-tile py-1 outline-none sm:w-20"
             >
               <span className="grid size-[3.75rem] place-items-center rounded-full bg-surface-2 text-ink-soft transition-colors duration-200 group-hover:bg-accent-soft group-hover:text-accent group-focus-visible:ring-2 group-focus-visible:ring-focus">
-                <Icon size={26} />
+                {hasTaxonomyIcon(icon) ? (
+                  <TaxonomyIcon name={icon} className="size-7" />
+                ) : (
+                  <ChefHatIcon size={26} />
+                )}
               </span>
               <span className="line-clamp-2 text-center text-xs leading-tight text-ink-soft group-hover:text-ink">
                 {name}

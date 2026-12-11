@@ -394,6 +394,32 @@
       }
     }
   },
+  "statRecipes": "מתכונים",
+  "statFollowers": "עוקבים",
+  "statFollowing": "נעקבים",
+  "followsYou": "עוקב/ת אחריך",
+  "joinedSince": "ב-CrispAI מאז {date}",
+  "@joinedSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "shareProfile": "שיתוף הפרופיל",
+  "linkWebsite": "אתר",
+  "openLinkFailed": "לא הצלחנו לפתוח את הקישור, אז העתקנו אותו.",
+  "profileShareText": "{name} ב-CrispAI: {url}",
+  "@profileShareText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
   "verifiedCreator": "יוצר/ת מאומת/ת",
   "cookResumed": "ממשיכים מהמקום שבו עצרתם.",
   "cookStartOver": "מההתחלה",

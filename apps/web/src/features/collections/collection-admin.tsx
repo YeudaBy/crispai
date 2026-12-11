@@ -6,9 +6,18 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { useConfirm } from "@/components/confirm";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { browserApi } from "@/lib/api/browser";
-
-const button = "min-h-11 rounded-card border border-line px-4 font-medium";
 
 /** Owner controls: rename, public/private, delete. */
 export function CollectionAdmin({ collection }: { collection: Schemas["CollectionOut"] }) {
@@ -17,6 +26,7 @@ export function CollectionAdmin({ collection }: { collection: Schemas["Collectio
   const confirm = useConfirm();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const path = { params: { path: { collection_id: collection.id } } };
 
   async function patch(body: { name?: string; visibility?: "public" | "private" }) {
@@ -29,9 +39,10 @@ export function CollectionAdmin({ collection }: { collection: Schemas["Collectio
     }
   }
 
-  async function rename() {
-    const name = window.prompt(t("rename"), collection.name)?.trim();
-    if (name) await patch({ name: name.slice(0, 80) });
+  async function rename(form: FormData) {
+    const name = String(form.get("name") ?? "").trim();
+    if (name && name !== collection.name) await patch({ name });
+    setRenaming(false);
   }
 
   async function remove() {
@@ -46,29 +57,53 @@ export function CollectionAdmin({ collection }: { collection: Schemas["Collectio
 
   return (
     <div className="flex flex-wrap gap-2">
-      <button
-        type="button"
+      <Button
+        variant="outline"
         disabled={busy}
-        className={button}
         onClick={() =>
           patch({ visibility: collection.visibility === "public" ? "private" : "public" })
         }
       >
         {collection.visibility === "public" ? t("makePrivate") : t("makePublic")}
-      </button>
+      </Button>
       {!collection.is_default && (
         <>
-          <button type="button" disabled={busy} className={button} onClick={rename}>
+          <Button variant="outline" disabled={busy} onClick={() => setRenaming(true)}>
             {t("rename")}
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            className={`${button} text-danger`}
-            onClick={remove}
-          >
+          </Button>
+          <Button variant="outline" disabled={busy} className="text-danger" onClick={remove}>
             {t("delete")}
-          </button>
+          </Button>
+          <Dialog open={renaming} onOpenChange={setRenaming}>
+            <DialogContent>
+              <form action={rename} className="flex flex-col gap-4">
+                <DialogHeader>
+                  <DialogTitle>{t("rename")}</DialogTitle>
+                </DialogHeader>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="collection-name">{t("name")}</Label>
+                  <Input
+                    id="collection-name"
+                    name="name"
+                    required
+                    maxLength={80}
+                    defaultValue={collection.name}
+                    dir="auto"
+                  />
+                </div>
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button type="button" variant="ghost">
+                      {tu("cancel")}
+                    </Button>
+                  </DialogClose>
+                  <Button type="submit" disabled={busy}>
+                    {t("save")}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
         </>
       )}
     </div>

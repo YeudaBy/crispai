@@ -13,6 +13,7 @@ import { ReportButton } from "./report-dialog";
 import { useSignIn } from "./use-sign-in";
 import { PinIcon } from "@/components/icons";
 import { UserAvatar } from "@/components/user-avatar";
+import { Textarea } from "@/components/ui/textarea";
 
 type Comment = Schemas["CommentOut"];
 
@@ -184,7 +185,7 @@ function CommentForm({
       <label className="sr-only" htmlFor={`comment-${parentId ?? "new"}`}>
         {parentId ? t("replyPlaceholder") : t("placeholder")}
       </label>
-      <textarea
+      <Textarea
         id={`comment-${parentId ?? "new"}`}
         value={body}
         onChange={(e) => setBody(e.target.value)}
@@ -192,7 +193,7 @@ function CommentForm({
         rows={parentId ? 2 : 3}
         dir="auto"
         placeholder={parentId ? t("replyPlaceholder") : t("placeholder")}
-        className="field p-3"
+        className="p-3 text-base"
       />
       {error && (
         <p role="alert" className="text-sm text-danger">
@@ -279,7 +280,7 @@ function CommentItem({
       <header className="flex flex-wrap items-center gap-2 text-sm">
         <Link
           href={`/@${comment.author.handle}`}
-          className="inline-flex items-center gap-2 font-medium hover:underline"
+          className="inline-flex items-center gap-2 font-medium hover:text-accent"
         >
           <UserAvatar user={comment.author} face="small" className="size-8" />
           {comment.author.display_name}
@@ -301,13 +302,13 @@ function CommentItem({
       </header>
       {editing ? (
         <div className="flex flex-col gap-2">
-          <textarea
+          <Textarea
             aria-label={t("edit")}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             maxLength={2000}
             dir="auto"
-            className="field p-3"
+            className="p-3 text-base"
           />
           <div className="flex gap-2">
             <button type="button" onClick={save} className={`${button} bg-accent text-accent-ink`}>

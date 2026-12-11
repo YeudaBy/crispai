@@ -87,6 +87,7 @@ export function SearchFilters({
         legendClassName="mb-1 text-sm"
         name="diet"
         options={diets}
+        withIcons
         value={diet}
         onChange={setDiet}
       />

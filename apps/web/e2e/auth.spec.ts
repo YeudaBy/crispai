@@ -53,7 +53,7 @@ async function accountItem(page: Page, pick: (nav: Locator) => Locator): Promise
 const accountLink = (page: Page, name: string) =>
   accountItem(page, (nav) => nav.getByRole("link", { name }));
 
-/** The profile link (its accessible name differs between the header and the menu). */
+/** The profile link (its accessible name differs between the header and the menu; the menu adds the @handle). */
 const profileLink = (page: Page) => accountItem(page, (nav) => nav.locator('a[href^="/@"]'));
 
 test("sign up, switch to imperial units, and see recipes converted", async ({ page }, info) => {
@@ -69,7 +69,7 @@ test("sign up, switch to imperial units, and see recipes converted", async ({ pa
   await page.getByLabel("סיסמה", { exact: true }).fill("a fresh kitchen passphrase 42");
   await page.getByRole("button", { name: "יצירת חשבון" }).click();
 
-  await expect(await profileLink(page)).toHaveText("טסטר אוטומטי");
+  await expect(await profileLink(page)).toContainText("טסטר אוטומטי");
   await expect(page.getByText("אמתו את כתובת המייל")).toBeVisible();
 
   await (await accountLink(page, "הגדרות חשבון")).click();
@@ -187,7 +187,7 @@ test("sign up, read the terms line, then delete the account from settings", asyn
   await page.getByLabel("אימייל").fill(email);
   await page.getByLabel("סיסמה", { exact: true }).fill(password);
   await page.getByRole("button", { name: "יצירת חשבון" }).click();
-  await expect(await profileLink(page)).toHaveText("חשבון למחיקה");
+  await expect(await profileLink(page)).toContainText("חשבון למחיקה");
 
   await page.goto("/settings");
   await page.getByRole("button", { name: "מחיקת החשבון" }).click();

@@ -49,6 +49,8 @@ class AppPalette {
   final Color accent;
   final Color accentInk;
   final Color accentSoft;
+
+  /// The logo's leaf green (the web's `leaf` token): success, "cooked", diet chips.
   final Color fresh;
   final Color danger;
   final Color dangerInk;
@@ -67,7 +69,7 @@ class AppPalette {
     accent: Color(0xFFB5381F),
     accentInk: Color(0xFFFFFFFF),
     accentSoft: Color(0xFFFBE8E2),
-    fresh: Color(0xFF4E5B31),
+    fresh: Color(0xFF55702E),
     danger: Color(0xFFA11B2B),
     dangerInk: Color(0xFFFFFFFF),
     focus: Color(0xFF1D4ED8),
@@ -86,7 +88,7 @@ class AppPalette {
     accent: Color(0xFFE8704F),
     accentInk: Color(0xFF0A0A0A),
     accentSoft: Color(0xFF341A12),
-    fresh: Color(0xFFA9B97A),
+    fresh: Color(0xFF8FAE5E),
     danger: Color(0xFFFF8A80),
     dangerInk: Color(0xFF0A0A0A),
     focus: Color(0xFF93C5FD),

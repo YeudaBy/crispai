@@ -175,7 +175,7 @@ export function ReportCard({ report, actions }: { report: Report; actions: Repor
         </div>
         <h2 id={headingId} className="text-lg font-medium" dir="auto">
           {href ? (
-            <Link href={href} className="underline-offset-4 hover:underline">
+            <Link href={href} className="hover:text-accent">
               {target.title ?? t(`target.${target.type}`)}
             </Link>
           ) : (

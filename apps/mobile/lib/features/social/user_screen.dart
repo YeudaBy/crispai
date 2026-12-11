@@ -5,23 +5,27 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 import '../../app/controls.dart';
+import '../../app/feedback.dart';
+import '../../app/motion_widgets.dart';
 import '../../app/steam_loader.dart';
+import '../../app/palette.dart';
 import '../../app/toasts.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../recipes/recipe_grid.dart';
 import '../recipes/recipe_repository.dart';
-import 'comments_screen.dart' show textDirectionOf;
+import 'profile_header.dart';
 import 'report_sheet.dart';
 import 'social_repository.dart';
 
-final _profileProvider = FutureProvider.autoDispose.family<Profile, String>(
+/// A public profile, by handle.
+final profileProvider = FutureProvider.autoDispose.family<Profile, String>(
   (ref, handle) => ref.watch(socialRepositoryProvider).profile(handle),
 );
 
-/// Whether the viewer has blocked a user, by id.
-final _blockedProvider = FutureProvider.autoDispose.family<bool, String>(
-  (ref, userId) => ref.watch(socialRepositoryProvider).blocked(userId),
+/// How the viewer and a user stand (following, followed by, blocked), by user id.
+final _relationshipProvider = FutureProvider.autoDispose.family<Relationship, String>(
+  (ref, userId) => ref.watch(socialRepositoryProvider).relationship(userId),
 );
 
 /// Someone's public profile: who they are, a follow button and their recipes.
@@ -32,7 +36,7 @@ class UserScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final async = ref.watch(_profileProvider(handle));
+    final async = ref.watch(profileProvider(handle));
     final profile = async.value;
     if (profile == null) {
       return Scaffold(
@@ -40,7 +44,7 @@ class UserScreen extends ConsumerWidget {
         body: Center(
           child: async.hasError
               ? ShadButton.outline(
-                  onPressed: () => ref.invalidate(_profileProvider(handle)),
+                  onPressed: () => ref.invalidate(profileProvider(handle)),
                   child: Text(t.retry),
                 )
               : const SteamLoader(),
@@ -49,56 +53,71 @@ class UserScreen extends ConsumerWidget {
     }
     final viewer = ref.watch(sessionProvider).value;
     final theme = Theme.of(context);
-    final other = viewer != null && viewer.id != profile.author.id;
-    final blocked = other && (ref.watch(_blockedProvider(profile.author.id)).value ?? false);
+    final author = profile.author;
+    final me = viewer != null && viewer.id == author.id;
+    final other = viewer != null && !me;
+    final relationship = other ? ref.watch(_relationshipProvider(author.id)).value : null;
+    final blocked = relationship?.blocked ?? false;
+    void refresh() {
+      ref.invalidate(_relationshipProvider(author.id));
+      ref.invalidate(profileProvider(handle));
+    }
+
+    final share = ProfileRoundButton(
+      icon: TablerIcon.share,
+      label: t.shareProfile,
+      onPressed: () => shareProfile(context, ref, author),
+    );
+    final Widget main;
+    if (viewer == null) {
+      main = ShadButton(
+        width: double.infinity,
+        onPressed: () => context.push('/login'),
+        child: Text(t.follow),
+      );
+    } else if (me) {
+      main = ShadButton.outline(
+        width: double.infinity,
+        onPressed: () => context.push('/settings/profile'),
+        leading: const AppIcon(TablerIcon.pencil, size: 16),
+        child: Flexible(child: Text(t.editProfile, overflow: TextOverflow.ellipsis)),
+      );
+    } else if (blocked) {
+      main = Text(t.blockedNotice, style: theme.textTheme.bodySmall);
+    } else {
+      main = FollowButton(
+        // A new key once the relationship arrives, so the button starts from what the server says.
+        key: ValueKey(relationship?.following),
+        userId: author.id,
+        initial: relationship?.following,
+        onChanged: () => ref.invalidate(profileProvider(handle)),
+      );
+    }
     return Scaffold(
-      appBar: AppBar(
-        title: Text(profile.author.displayName),
-        actions: [
-          if (other)
-            _UserMenu(
-              userId: profile.author.id,
-              blocked: blocked,
-              onBlockChanged: () {
-                ref.invalidate(_blockedProvider(profile.author.id));
-                ref.invalidate(_profileProvider(handle));
-              },
-            ),
-        ],
-      ),
+      appBar: AppBar(),
       body: PagedRecipeGrid(
         load: (cursor) => ref.read(recipeRepositoryProvider).byAuthor(handle, cursor: cursor),
         empty: t.emptyRecipes,
-        header: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        emptyBody: me ? t.emptyRecipesOwnBody : null,
+        header: ProfileHeader(
+          author: author,
+          recipeCount: profile.recipeCount,
+          followerCount: profile.followerCount,
+          followingCount: profile.followingCount,
+          verified: profile.verifiedCreator,
+          followsYou: relationship?.followedBy ?? false,
+          bio: profile.bio,
+          links: profile.links,
+          joined: profile.joined,
+          actions: Row(
             children: [
-              Text('@${profile.author.handle}', textDirection: TextDirection.ltr),
-              if (profile.verifiedCreator)
-                Text(t.verifiedCreator, style: TextStyle(color: theme.colorScheme.primary)),
-              if (profile.bio != null && profile.bio!.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(profile.bio!, textDirection: textDirectionOf(profile.bio!)),
+              Expanded(child: main),
+              const SizedBox(width: 8),
+              share,
+              if (other) ...[
+                const SizedBox(width: 8),
+                _UserMenu(userId: author.id, blocked: blocked, onBlockChanged: refresh),
               ],
-              const SizedBox(height: 8),
-              Text(
-                [
-                  t.recipesCount(profile.recipeCount),
-                  t.followersCount(profile.followerCount),
-                  t.followingCount(profile.followingCount),
-                ].join(' · '),
-              ),
-              const SizedBox(height: 12),
-              if (viewer == null)
-                ShadButton.outline(onPressed: () => context.push('/login'), child: Text(t.follow))
-              else if (blocked)
-                Text(t.blockedNotice, style: theme.textTheme.bodySmall)
-              else if (other)
-                FollowButton(
-                  userId: profile.author.id,
-                  onChanged: () => ref.invalidate(_profileProvider(handle)),
-                ),
             ],
           ),
         ),
@@ -107,7 +126,7 @@ class UserScreen extends ConsumerWidget {
   }
 }
 
-/// Report and block, in the app bar of someone else's profile.
+/// Report and block, as a round ⋯ button beside Follow on someone else's profile.
 class _UserMenu extends ConsumerWidget {
   const _UserMenu({required this.userId, required this.blocked, required this.onBlockChanged});
   final String userId;
@@ -142,9 +161,14 @@ class _UserMenu extends ConsumerWidget {
       leading: AppIcon(icon, size: 20),
       title: Text(label),
     );
+    final p = AppPalette.of(Theme.of(context).brightness);
     return PopupMenuButton<void>(
       tooltip: t.moreActions,
-      icon: AppIcon(TablerIcon.more, semanticLabel: t.moreActions),
+      style: IconButton.styleFrom(
+        minimumSize: const Size.square(48),
+        shape: CircleBorder(side: BorderSide(color: p.lineStrong)),
+      ),
+      icon: AppIcon(TablerIcon.more, size: 20, color: p.ink, semanticLabel: t.moreActions),
       itemBuilder: (_) => [
         PopupMenuItem(
           onTap: () => showReportSheet(context, ref, ReportTarget.user, userId),
@@ -159,9 +183,14 @@ class _UserMenu extends ConsumerWidget {
   }
 }
 
+/// Follow, filled; once following, outlined with a check. Turning it on pops and taps the
+/// phone like a like does.
 class FollowButton extends ConsumerStatefulWidget {
-  const FollowButton({super.key, required this.userId, this.onChanged});
+  const FollowButton({super.key, required this.userId, this.initial, this.onChanged});
   final String userId;
+
+  /// Whether the viewer already follows them; null while that's still loading.
+  final bool? initial;
   final VoidCallback? onChanged;
 
   @override
@@ -169,19 +198,12 @@ class FollowButton extends ConsumerStatefulWidget {
 }
 
 class _FollowButtonState extends ConsumerState<FollowButton> {
-  bool? _following;
+  late bool? _following = widget.initial;
   bool _busy = false;
-
-  @override
-  void initState() {
-    super.initState();
-    ref.read(socialRepositoryProvider).following(widget.userId).then((value) {
-      if (mounted) setState(() => _following = value);
-    }, onError: (_) {});
-  }
 
   Future<void> _toggle() async {
     final want = !(_following ?? false);
+    if (want) AppFeedback.confirm();
     setState(() {
       _busy = true;
       _following = want;
@@ -204,17 +226,20 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final following = _following;
-    if (following == true) {
-      return ShadButton.outline(
-        enabled: !_busy,
-        onPressed: _busy ? null : _toggle,
-        child: Text(t.followingState),
-      );
-    }
-    return ShadButton(
-      enabled: !(following == null || _busy),
-      onPressed: following == null || _busy ? null : _toggle,
-      child: Text(t.follow),
-    );
+    final Widget button = following == true
+        ? ShadButton.outline(
+            width: double.infinity,
+            enabled: !_busy,
+            onPressed: _busy ? null : _toggle,
+            leading: const AppIcon(TablerIcon.tick, size: 16),
+            child: Flexible(child: Text(t.followingState, overflow: TextOverflow.ellipsis)),
+          )
+        : ShadButton(
+            width: double.infinity,
+            enabled: !(following == null || _busy),
+            onPressed: following == null || _busy ? null : _toggle,
+            child: Flexible(child: Text(t.follow, overflow: TextOverflow.ellipsis)),
+          );
+    return PopOnToggle(on: following == true, child: button);
   }
 }

@@ -19,6 +19,9 @@ import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 import { LineList } from "./line-list";
 import type { Line } from "./lines";
 import { buildRecipeIn, type EditorForm, stepsNeedingTimers, timerMinutes, toForm } from "./model";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 
 type Taxonomy = {
   categories: Schemas["CategoryOut"][];
@@ -28,9 +31,6 @@ type Taxonomy = {
 type SaveState = "saved" | "dirty" | "saving" | "error";
 
 const AUTOSAVE_MS = 2500;
-const input = "field min-h-11 w-full px-3 text-base";
-const select = "field min-h-11 w-full ps-3 pe-10 text-base";
-const area = "field w-full p-3 text-base leading-relaxed";
 const label = "flex flex-col gap-1 font-medium";
 const button =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-card px-5 font-medium disabled:opacity-60";
@@ -249,8 +249,8 @@ export function RecipeEditor({
       <Section title={t("details")}>
         <label className={label}>
           {t("titleLabel")}
-          <input
-            className={`${input} text-xl`}
+          <Input
+            className="px-3 text-xl"
             value={form.title}
             maxLength={120}
             required
@@ -260,8 +260,8 @@ export function RecipeEditor({
         </label>
         <label className={label}>
           {t("description")}
-          <textarea
-            className={area}
+          <Textarea
+            className="p-3 text-base leading-relaxed"
             rows={3}
             maxLength={2000}
             dir="auto"
@@ -272,26 +272,24 @@ export function RecipeEditor({
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={label}>
             {t("language")}
-            <select
-              className={select}
+            <NativeSelect
               value={form.language}
               onChange={(e) => update("language", e.target.value as "he" | "en")}
             >
               <option value="he">{t("languageHe")}</option>
               <option value="en">{t("languageEn")}</option>
-            </select>
+            </NativeSelect>
           </label>
           <label className={label}>
             {t("visibility")}
-            <select
-              className={select}
+            <NativeSelect
               value={form.visibility}
               onChange={(e) => update("visibility", e.target.value as EditorForm["visibility"])}
             >
               <option value="public">{t("public")}</option>
               <option value="unlisted">{t("unlisted")}</option>
               <option value="private">{t("private")}</option>
-            </select>
+            </NativeSelect>
           </label>
         </div>
         <div className="flex flex-col gap-2">
@@ -366,9 +364,9 @@ export function RecipeEditor({
       </LinesSection>
 
       <Section title={t("links")} hint={t("linksHint")}>
-        <textarea
+        <Textarea
           aria-label={t("links")}
-          className={area}
+          className="p-3 text-base leading-relaxed"
           rows={3}
           dir="ltr"
           inputMode="url"
@@ -382,8 +380,8 @@ export function RecipeEditor({
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <label className={label}>
             {t("servings")}
-            <input
-              className={input}
+            <Input
+              className="px-3 text-base"
               inputMode="decimal"
               value={form.servingsAmount}
               onChange={(e) => update("servingsAmount", e.target.value)}
@@ -391,8 +389,8 @@ export function RecipeEditor({
           </label>
           <label className={label}>
             {t("servingsUnit")}
-            <input
-              className={input}
+            <Input
+              className="px-3 text-base"
               value={
                 form.servingsUnit === "servings" ? t("servingsUnitDefault") : form.servingsUnit
               }
@@ -402,8 +400,7 @@ export function RecipeEditor({
           </label>
           <label className={label}>
             {t("difficulty")}
-            <select
-              className={select}
+            <NativeSelect
               value={form.difficulty}
               onChange={(e) => update("difficulty", e.target.value as EditorForm["difficulty"])}
             >
@@ -411,13 +408,13 @@ export function RecipeEditor({
               <option value="easy">{td("easy")}</option>
               <option value="medium">{td("medium")}</option>
               <option value="hard">{td("hard")}</option>
-            </select>
+            </NativeSelect>
           </label>
           {(["prep", "cook", "rest"] as const).map((key) => (
             <label key={key} className={label}>
               {t(key)}
-              <input
-                className={input}
+              <Input
+                className="px-3 text-base"
                 inputMode="numeric"
                 value={form[key]}
                 onChange={(e) => update(key, e.target.value.replace(/[^\d]/g, ""))}
@@ -426,8 +423,7 @@ export function RecipeEditor({
           ))}
           <label className={label}>
             {t("cuisine")}
-            <select
-              className={select}
+            <NativeSelect
               value={form.cuisineId}
               onChange={(e) => update("cuisineId", e.target.value)}
             >
@@ -437,12 +433,12 @@ export function RecipeEditor({
                   {c.name}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </label>
           <label className={`${label} sm:col-span-2`}>
             {t("tags")}
-            <input
-              className={input}
+            <Input
+              className="px-3 text-base"
               value={form.tags}
               dir="auto"
               aria-describedby="tags-hint"
@@ -463,15 +459,16 @@ export function RecipeEditor({
         <ChipSelect
           legend={t("diet")}
           options={taxonomy.diets.map((d) => ({ value: d.code, label: d.name }))}
+          withIcons
           value={form.diets}
           onChange={(v) => update("diets", v)}
         />
       </Section>
 
       <Section title={t("equipment")} hint={t("equipmentHint")}>
-        <textarea
+        <Textarea
           aria-label={t("equipment")}
-          className={area}
+          className="p-3 text-base leading-relaxed"
           rows={3}
           dir="auto"
           value={form.equipment}
@@ -480,9 +477,9 @@ export function RecipeEditor({
       </Section>
 
       <Section title={t("tips")}>
-        <textarea
+        <Textarea
           aria-label={t("tips")}
-          className={area}
+          className="p-3 text-base leading-relaxed"
           rows={4}
           maxLength={4000}
           dir="auto"
@@ -495,8 +492,7 @@ export function RecipeEditor({
         <div className="grid gap-4 sm:grid-cols-3">
           <label className={label}>
             {t("sourceType")}
-            <select
-              className={select}
+            <NativeSelect
               value={form.sourceType}
               onChange={(e) => update("sourceType", e.target.value as EditorForm["sourceType"])}
             >
@@ -504,12 +500,12 @@ export function RecipeEditor({
               <option value="url">{t("sourceUrl")}</option>
               <option value="book">{t("sourceBook")}</option>
               <option value="other">{t("sourceOther")}</option>
-            </select>
+            </NativeSelect>
           </label>
           <label className={label}>
             {t("sourceName")}
-            <input
-              className={input}
+            <Input
+              className="px-3 text-base"
               value={form.sourceName}
               maxLength={200}
               dir="auto"
@@ -518,8 +514,8 @@ export function RecipeEditor({
           </label>
           <label className={label}>
             {t("sourceLink")}
-            <input
-              className={input}
+            <Input
+              className="px-3 text-base"
               type="url"
               dir="ltr"
               value={form.sourceUrl}
@@ -729,9 +725,9 @@ function LinesSection({
           annotate={annotate}
         />
       ) : (
-        <textarea
+        <Textarea
           aria-label={t(kind)}
-          className={`${area} ${kind === "ingredients" ? "font-medium" : ""}`}
+          className={`p-3 text-base leading-relaxed ${kind === "ingredients" ? "font-medium" : ""}`}
           rows={Math.max(8, value.split("\n").length + 2)}
           dir={language === "en" ? "ltr" : "rtl"}
           lang={language}

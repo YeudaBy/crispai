@@ -17,7 +17,7 @@ export default async function ForgotPasswordPage() {
       title={t("forgotTitle")}
       subtitle={t("forgotSubtitle")}
       footer={
-        <Link href="/login" className="font-medium underline">
+        <Link href="/login" className="font-medium text-accent hover:text-ink">
           {t("backToSignIn")}
         </Link>
       }

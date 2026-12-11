@@ -690,6 +690,37 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get statRecipes => 'מתכונים';
+
+  @override
+  String get statFollowers => 'עוקבים';
+
+  @override
+  String get statFollowing => 'נעקבים';
+
+  @override
+  String get followsYou => 'עוקב/ת אחריך';
+
+  @override
+  String joinedSince(String date) {
+    return 'ב-CrispAI מאז $date';
+  }
+
+  @override
+  String get shareProfile => 'שיתוף הפרופיל';
+
+  @override
+  String get linkWebsite => 'אתר';
+
+  @override
+  String get openLinkFailed => 'לא הצלחנו לפתוח את הקישור, אז העתקנו אותו.';
+
+  @override
+  String profileShareText(String name, String url) {
+    return '$name ב-CrispAI: $url';
+  }
+
+  @override
   String get verifiedCreator => 'יוצר/ת מאומת/ת';
 
   @override

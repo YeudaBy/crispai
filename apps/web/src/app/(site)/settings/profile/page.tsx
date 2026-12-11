@@ -23,7 +23,7 @@ export default async function ProfileSettingsPage() {
       <SettingsNav />
       <p className="text-ink-muted">
         {t("profileIntro")}{" "}
-        <Link href={`/@${me.handle}`} className="font-medium text-accent underline">
+        <Link href={`/@${me.handle}`} className="font-medium text-accent hover:text-ink">
           {t("viewProfile")}
         </Link>
       </p>

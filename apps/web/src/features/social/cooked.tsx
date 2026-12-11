@@ -9,10 +9,12 @@ import { useTranslations } from "next-intl";
 import { browserApi } from "@/lib/api/browser";
 import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 
+import { ReportButton } from "./report-dialog";
 import { useSignIn } from "./use-sign-in";
 import { ChefHatIcon } from "@/components/icons";
 import { UserAvatar } from "@/components/user-avatar";
 import { imageSrc } from "@/lib/media";
+import { Textarea } from "@/components/ui/textarea";
 
 type Post = Schemas["CookedOut"];
 
@@ -106,12 +108,12 @@ export function Cooked({
         >
           <label className="flex flex-col gap-1 font-medium">
             {t("note")}
-            <textarea
+            <Textarea
               name="note"
               maxLength={1000}
               rows={3}
               dir="auto"
-              className="field p-3 font-normal"
+              className="p-3 text-base font-normal"
             />
           </label>
           <label className="flex flex-col gap-1 font-medium">
@@ -162,7 +164,7 @@ export function Cooked({
               <div className="flex flex-col gap-1 p-3">
                 <Link
                   href={`/@${p.user.handle}`}
-                  className="inline-flex items-center gap-2 font-medium hover:underline"
+                  className="inline-flex items-center gap-2 font-medium hover:text-accent"
                 >
                   <UserAvatar user={p.user} face="small" className="size-7" />
                   {p.user.display_name}
@@ -172,7 +174,7 @@ export function Cooked({
                     {p.note}
                   </p>
                 )}
-                {viewerId === p.user.id && (
+                {viewerId === p.user.id ? (
                   <button
                     type="button"
                     onClick={() => remove(p)}
@@ -180,6 +182,13 @@ export function Cooked({
                   >
                     {t("delete")}
                   </button>
+                ) : (
+                  <ReportButton
+                    targetType="cooked_post"
+                    targetId={p.id}
+                    signedIn={signedIn}
+                    className="self-start px-2 font-normal text-muted-foreground"
+                  />
                 )}
               </div>
             </li>

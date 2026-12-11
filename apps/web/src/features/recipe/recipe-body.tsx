@@ -190,7 +190,11 @@ export function RecipeBody({
           <div className="flex items-center gap-3 text-sm text-ink-muted print:hidden">
             <span>{t("checkedCount", { checked: checkedCount, total: items.length })}</span>
             {checkedCount > 0 && (
-              <button type="button" onClick={checks.clear} className="min-h-11 underline">
+              <button
+                type="button"
+                onClick={checks.clear}
+                className="min-h-11 rounded-full px-3 text-sm font-medium text-accent hover:bg-secondary hover:text-ink"
+              >
                 {t("clearChecks")}
               </button>
             )}
