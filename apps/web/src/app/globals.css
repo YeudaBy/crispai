@@ -374,6 +374,26 @@
 }
 
 @media print {
+  /* Paper is always light: print with the light tokens whatever theme is on screen, so dark mode
+     does not print near-white text. :is() lifts the specificity above the dark-theme rules. */
+  :root:is(:root, [data-theme]) {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f2f1ef;
+    --ink: #000000;
+    --ink-soft: #1f1d1b;
+    --ink-muted: #4a4743;
+    --line: #d6d3cf;
+    --line-strong: #8a8580;
+    --accent: #b5381f;
+    --accent-ink: #ffffff;
+    --accent-soft: #fbe8e2;
+    --fresh: #4e5b31;
+    --fresh-soft: #ecefe1;
+    --danger: #a11b2b;
+  }
+
   html,
   body {
     background: #fff;
