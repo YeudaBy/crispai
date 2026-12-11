@@ -1,0 +1,35 @@
+name: APK preview (temporary)
+
+# One-off build of a sideloadable APK for a phone test. Lives only on this branch; not merged.
+on:
+  push:
+    branches: [claude/project-thread-6se83a]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: apps/mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version-file: apps/mobile/.fvmrc, cache: true }
+      - run: flutter pub get
+      - name: Build release APK (debug-signed)
+        run: |
+          flutter build apk --release --build-number="$((GITHUB_RUN_NUMBER + 100))" \
+            --dart-define=API_BASE_URL=https://crispai.yeudaby.com \
+            --dart-define=WEB_BASE_URL=https://crispai.yeudaby.com
+      - name: Signing certificate
+        run: keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -E 'SHA1|SHA256'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crispai-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
