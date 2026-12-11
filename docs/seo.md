@@ -63,7 +63,8 @@ fill it with the site logo, because the image has to show the dish.
   plus Google-Extended so Gemini can ground answers on our pages.
 - Blocked by default: crawlers that only collect training data (GPTBot, ClaudeBot,
   Applebot-Extended, CCBot, meta-externalagent). The recipes belong to the people who wrote
-  them. Changing this is one list in `lib/seo.ts` (`TRAINING_CRAWLERS`).
+  them. The site owner confirmed this choice on 2026-12-11. Changing it is one list in
+  `lib/seo.ts` (`TRAINING_CRAWLERS`), and only with the owner's yes.
 - `SEARCH_INDEXING=off` makes robots.txt block everything and every page say `noindex`. Use it
   on any server that is not the public site.
 
