@@ -1,7 +1,8 @@
 # Google Play: account and store listing
 
-What Crispai needs from the Play Console account, and the text to paste into it. The release
-pipeline itself is in [release-android.md](release-android.md).
+What Crispai needs from the Play Console account, how the store listing gets there, and the
+answers for the forms only the owner can submit. The release pipeline itself is in
+[release-android.md](release-android.md).
 
 ## Keeping the developer account open
 
@@ -32,43 +33,43 @@ Other account requirements seen in Google's mail, with their dates:
 
 ## Store listing (Hebrew, `iw-IL`)
 
-Written with the humanizer rules in [design.md](design.md#writing). Every sentence describes
-something the Android app does today.
+The listing lives in [`apps/mobile/android/play/listing/iw-IL/`](../apps/mobile/android/play/listing/iw-IL):
+`title.txt` (30 characters max), `short_description.txt` (80) and `full_description.txt`
+(4,000). It is written with the humanizer rules in [design.md](design.md#writing), and every
+sentence describes something the Android app does today. Edit those files, not Play Console,
+so the next push doesn't overwrite a change made by hand.
 
-**App name** (30 characters max)
+Graphics go in `images/` next to them and are uploaded when present: `icon.png` (512×512),
+`featureGraphic.png` (1024×500) and `phoneScreenshots/*.png` (at least two). None exist yet.
 
-```
-CrispAI: מתכונים ובישול
-```
+### Pushing it to Play Console
 
-**Short description** (80 characters max)
+The **Play store listing** workflow (`.github/workflows/play-listing.yml`) runs
+[`infra/play/play_listing.py`](../infra/play/play_listing.py), which uses the Play Developer
+API to set the default language, contact email, website and the listing text, upload any
+graphics and commit. Start it from GitHub → Actions → **Play store listing** → Run workflow.
+Tick *validate only* to have Google check everything without changing the listing.
 
-```
-כותבים מתכונים, משנים את מספר המנות ומבשלים שלב אחרי שלב עם טיימרים.
-```
+It needs, in the `play-store` environment:
 
-**Full description** (4,000 characters max)
+| Name | Kind | Value |
+|---|---|---|
+| `PLAY_SERVICE_ACCOUNT_JSON` | secret | Service account key ([release-android.md](release-android.md), step 4) |
+| `PLAY_CONTACT_EMAIL` | variable | Public contact email shown on the listing |
+| `PLAY_WEBSITE` | variable | The site's address, for example the production domain |
 
-```
-ב-CrispAI כותבים מתכונים, מוצאים מתכונים של אחרים ומבשלים מהם.
+The app must exist in Play Console first: the API cannot create one.
 
-במצב בישול המסך נשאר דולק ומציג שלב אחד בכל פעם, באותיות גדולות, עם המצרכים שצריך לאותו שלב. זמן שכתוב בשלב הופך לטיימר בלחיצה. הטיימר נוסף גם לשעון של הטלפון, כך שהוא מצלצל גם כשהאפליקציה סגורה. אם יצאתם באמצע, תחזרו לאותו שלב.
+### What the API can't set
 
-שינוי מספר המנות מעדכן את כל הכמויות במתכון.
+These are in Play Console only. Each one is a statement made by the account owner, so the owner
+fills and submits them (answers below):
 
-אפשר לכתוב מתכון גם בלי חיבור לרשת. הטיוטה נשמרת במכשיר ועולה לחשבון כשהחיבור חוזר.
-
-מתכונים ששמרתם נשמרים גם במכשיר, עם התמונות, ואפשר לפתוח אותם ולבשל מהם בלי אינטרנט. אפשר לסדר אותם באוספים, לעקוב אחרי בשלנים, להגיב ולסמן שבישלתם מתכון.
-
-מתכון שנכתב באנגלית מוצג משמאל לימין, גם כשהאפליקציה בעברית.
-
-אין באפליקציה פרסומות ואין בה כלי מעקב.
-```
-
-**Category:** Food & Drink. **Contact email:** a public address the owner chooses.
-**Privacy policy:** the web app's `/privacy` page on the production domain.
-
-Graphics still to make: icon 512×512, feature graphic 1024×500, at least two phone screenshots.
+- **Policy links:** App content → Privacy policy: `<site>/privacy`. Data safety → Data deletion:
+  `<site>/delete-account`. Terms of use are at `<site>/terms`.
+- **App content:** ads, app access (reviewers need a test account: sign-up is open, so say so),
+  content rating questionnaire, target audience, data safety.
+- **Category and tags:** Store settings → App category: Food & Drink.
 
 ## App content answers
 
@@ -82,9 +83,10 @@ manifest. Re-check them before submitting if either changed.
   storage and email providers act as service providers). Encrypted in transit: yes.
 - **IP address:** stored with each sign-in for security and abuse prevention. Check Google's
   current Data safety guidance on whether this needs declaring before submitting.
-- **Account deletion:** users request it by email, as the privacy policy explains. Play asks for
-  a web link where users can request deletion: use the `/privacy` page until an in-app or web
-  deletion flow exists.
+- **Account deletion:** users request it by email, as `/delete-account` explains, and that page
+  is the web link Play asks for. Play also requires a way to start deletion inside the app for
+  apps that let users create an account; the API has `DELETE /v1/me`, but neither the app nor the
+  site has a button for it yet. Add one before the production review.
 - **Not collected:** location, contacts, calendar, sensors, advertising ID.
 - **Permissions:** `INTERNET`; `SET_ALARM` (adds a cooking timer to the phone's Clock app).
 - **Target audience:** 13 and older; the app has user-generated content and is not designed

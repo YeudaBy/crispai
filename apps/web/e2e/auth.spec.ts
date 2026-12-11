@@ -153,3 +153,17 @@ test("the privacy policy is public, linked from the footer and accessible", asyn
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
 });
+
+test("the terms and deletion pages are public and accessible", async ({ page }) => {
+  for (const [name, path] of [
+    ["תנאי שימוש", /\/terms$/],
+    ["מחיקת חשבון", /\/delete-account$/],
+  ] as const) {
+    await page.goto("/");
+    await page.getByRole("contentinfo").getByRole("link", { name }).click();
+    await expect(page).toHaveURL(path);
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations, name).toEqual([]);
+  }
+});
