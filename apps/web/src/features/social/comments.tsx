@@ -13,7 +13,7 @@ import { PinIcon } from "@/components/icons";
 
 type Comment = Schemas["CommentOut"];
 
-const button = "min-h-11 rounded-full px-3 text-sm font-semibold hover:bg-surface-2";
+const button = "min-h-11 rounded-card px-3 text-sm font-medium hover:bg-surface-2";
 
 export function Comments({
   recipeId,
@@ -91,7 +91,7 @@ export function Comments({
 
   return (
     <section aria-labelledby="comments-title" className="flex flex-col gap-4" dir="rtl" lang="he">
-      <h2 id="comments-title" className="text-2xl font-bold">
+      <h2 id="comments-title" className="text-2xl font-medium">
         {t("title")} <span className="text-base font-normal text-ink-muted">({total})</span>
       </h2>
       {signedIn ? <CommentForm recipeId={recipeId} onDone={added} /> : <SignInPrompt />}
@@ -200,7 +200,7 @@ function CommentForm({
         <button
           type="submit"
           disabled={busy || !body.trim()}
-          className="min-h-11 rounded-full bg-accent px-5 font-semibold text-accent-ink disabled:opacity-60"
+          className="min-h-11 rounded-card bg-accent px-5 font-medium text-accent-ink disabled:opacity-60"
         >
           {t("submit")}
         </button>
@@ -269,16 +269,16 @@ function CommentItem({
   return (
     <article className="flex flex-col gap-2 rounded-card border border-line bg-surface p-4">
       <header className="flex flex-wrap items-center gap-2 text-sm">
-        <Link href={`/@${comment.author.handle}`} className="font-bold hover:underline">
+        <Link href={`/@${comment.author.handle}`} className="font-medium hover:underline">
           {comment.author.display_name}
         </Link>
         {comment.is_recipe_author && (
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold">
+          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium">
             {t("author")}
           </span>
         )}
         {comment.is_pinned && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-fresh-soft px-2 py-0.5 text-xs font-semibold text-fresh">
+          <span className="inline-flex items-center gap-1 rounded-full bg-fresh-soft px-2 py-0.5 text-xs font-medium text-fresh">
             <PinIcon size={14} /> {t("pinned")}
           </span>
         )}

@@ -21,7 +21,7 @@ type Part = "input" | "handle";
 const iconButton =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-lg text-ink-muted hover:bg-surface-2";
 const addButton =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line px-4 font-semibold";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-card border border-line px-4 font-medium";
 
 /**
  * Edits ingredient or step text one row at a time, with drag (pointer or touch) and keyboard
@@ -236,7 +236,7 @@ export function LineList({
                 {line.kind === "section" ? (
                   <input
                     {...field}
-                    className="min-h-11 w-full rounded-xl border border-line bg-surface-2 px-3 text-base font-bold"
+                    className="min-h-11 w-full rounded-xl border border-line bg-surface-2 px-3 text-base font-medium"
                     placeholder={t("sectionPlaceholder")}
                     maxLength={60}
                     onChange={(e) => setText(line.id, e.target.value)}
@@ -245,7 +245,7 @@ export function LineList({
                   <div className="flex items-start gap-2">
                     <span
                       aria-hidden
-                      className="min-w-6 content-center pt-2.5 text-end text-sm font-semibold text-ink-muted tabular-nums"
+                      className="min-w-6 content-center pt-2.5 text-end text-sm font-medium text-ink-muted tabular-nums"
                     >
                       {multiline ? `${numbers.get(line.id)}.` : "•"}
                     </span>

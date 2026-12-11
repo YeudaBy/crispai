@@ -36,7 +36,7 @@ export default async function PantryPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-extrabold sm:text-3xl">{t("title")}</h1>
+        <h1 className="text-2xl font-semibold sm:text-3xl">{t("title")}</h1>
         <p className="text-ink-muted">{t("hint")}</p>
       </div>
       <form action="/pantry" className="flex flex-col gap-3 sm:flex-row">
@@ -49,11 +49,11 @@ export default async function PantryPage({
           defaultValue={have.join(", ")}
           placeholder={t("placeholder")}
           dir="auto"
-          className="min-h-12 min-w-0 flex-1 rounded-full border border-line bg-surface px-5 text-lg"
+          className="min-h-11 min-w-0 flex-1 rounded-card border border-line bg-surface px-5 text-base"
         />
         <button
           type="submit"
-          className="min-h-12 rounded-full bg-accent px-6 font-semibold text-accent-ink"
+          className="min-h-11 rounded-card bg-accent px-6 font-medium text-accent-ink"
         >
           {t("submit")}
         </button>
@@ -63,7 +63,7 @@ export default async function PantryPage({
           <p className="text-ink-muted">{t("none")}</p>
         ) : (
           <section className="flex flex-col gap-3">
-            <h2 className="text-xl font-bold">{t("results")}</h2>
+            <h2 className="text-xl font-medium">{t("results")}</h2>
             <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
               {results.items.map((m) => (
                 <li key={m.recipe.id} className="flex flex-col gap-1">

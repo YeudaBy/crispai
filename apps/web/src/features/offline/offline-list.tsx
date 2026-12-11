@@ -19,7 +19,7 @@ export function OfflineList() {
   if (recipes.length === 0) return <p className="text-ink-muted">{t("none")}</p>;
   return (
     <section aria-labelledby="offline-saved" className="flex flex-col gap-3">
-      <h2 id="offline-saved" className="text-lg font-semibold">
+      <h2 id="offline-saved" className="text-lg font-medium">
         {t("saved")}
       </h2>
       <ul className="flex flex-col gap-2">
@@ -29,7 +29,7 @@ export function OfflineList() {
             <a
               href={r.path}
               dir="auto"
-              className="flex min-h-12 items-center rounded-xl border border-line bg-surface px-4 font-semibold hover:border-accent"
+              className="flex min-h-11 items-center rounded-xl border border-line bg-surface px-4 font-medium hover:border-accent"
             >
               {r.title}
             </a>

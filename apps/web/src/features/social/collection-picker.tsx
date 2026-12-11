@@ -85,7 +85,7 @@ export function CollectionPicker({
                   onChange={() => toggle(c)}
                   className="size-5"
                 />
-                <span className="flex-1 font-semibold">{c.is_default ? t("default") : c.name}</span>
+                <span className="flex-1 font-medium">{c.is_default ? t("default") : c.name}</span>
                 <span className="text-sm text-ink-muted">
                   {t("items", { count: c.item_count })}
                 </span>
@@ -106,17 +106,14 @@ export function CollectionPicker({
           placeholder={t("new")}
           className="min-h-11 flex-1 rounded-xl border border-line bg-bg px-3"
         />
-        <button
-          type="submit"
-          className="min-h-11 rounded-full border border-line px-4 font-semibold"
-        >
+        <button type="submit" className="min-h-11 rounded-card border border-line px-4 font-medium">
           {t("create")}
         </button>
       </form>
       <button
         type="button"
         onClick={close}
-        className="min-h-11 self-start rounded-full bg-accent px-5 font-semibold text-accent-ink"
+        className="min-h-11 self-start rounded-card bg-accent px-5 font-medium text-accent-ink"
       >
         {t("close")}
       </button>

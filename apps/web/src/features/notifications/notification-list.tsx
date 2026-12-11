@@ -51,7 +51,7 @@ export function NotificationList({ initial }: { initial: Page }) {
         <button
           type="button"
           onClick={markAll}
-          className="min-h-11 self-start rounded-full border border-line px-4 font-semibold"
+          className="min-h-11 self-start rounded-card border border-line px-4 font-medium"
         >
           {t("markAll")}
         </button>
@@ -71,7 +71,7 @@ export function NotificationList({ initial }: { initial: Page }) {
                 {!n.read && (
                   <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-accent" />
                 )}
-                <span className={`flex-1 ${n.read ? "" : "font-semibold"}`} dir="auto">
+                <span className={`flex-1 ${n.read ? "" : "font-medium"}`} dir="auto">
                   {text}
                   {typeof n.data.comment_excerpt === "string" && (
                     <span className="block text-sm font-normal text-ink-muted">
@@ -91,7 +91,7 @@ export function NotificationList({ initial }: { initial: Page }) {
         <button
           type="button"
           onClick={more}
-          className="min-h-11 self-center rounded-full border border-line px-6 font-semibold"
+          className="min-h-11 self-center rounded-card border border-line px-6 font-medium"
         >
           {th("loadMore")}
         </button>

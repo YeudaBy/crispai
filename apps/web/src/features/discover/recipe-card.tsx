@@ -49,14 +49,14 @@ export function RecipeCard({
           </div>
         )}
         {showStatus && status && (
-          <span className="absolute start-1 top-1 rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-ink sm:start-2 sm:top-2 sm:px-3 sm:py-1 sm:text-sm">
+          <span className="absolute start-1 top-1 rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-ink sm:start-2 sm:top-2 sm:px-3 sm:py-1 sm:text-sm">
             {status}
           </span>
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h3
-          className="line-clamp-2 font-display text-lg font-bold leading-snug text-ink transition-colors duration-200 group-hover:text-accent sm:text-xl"
+          className="line-clamp-2 font-display text-lg font-medium leading-snug text-ink transition-colors duration-200 group-hover:text-accent sm:text-xl"
           dir="auto"
         >
           <Link
