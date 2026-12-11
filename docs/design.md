@@ -54,6 +54,18 @@ three themes (light, dark, high contrast), all AAA for step text.
 - No shadows, except a single soft one on floating layers (menus, the floating nav, sheets).
 - Separate content with space and 1 px `line` rules, not boxes.
 
+## Logo
+
+A chef's hat drawn as one brick-red line (`accent`), a spoon inside it and an olive leaf
+(`fresh`) at its corner, on paper (`bg`). Flat: no gradients or shadows. Every file comes from
+`docs/brand/build_logo.py`, so the web icon, the Android launcher icons and the Play Store
+icon always match:
+
+- Web: `apps/web/src/app/icon.svg` (tab, PWA) and `apple-icon.png`.
+- Android: an adaptive icon (`drawable/ic_launcher_foreground.xml` on the paper colour, kept
+  inside the 66 dp safe circle) plus legacy `mipmap-*/ic_launcher.png`.
+- Play Store: `docs/brand/play-icon-512.png`.
+
 ## Motion
 
 Short (150–200 ms) colour and opacity transitions only. Nothing changes shape on hover or press.
