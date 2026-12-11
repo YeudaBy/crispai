@@ -3,7 +3,7 @@
 import type { RecipeDocument } from "@crispai/api-client";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { TimerTray } from "@/features/timers/timer-tray";
 import { useTimers } from "@/features/timers/use-timers";
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { cleanNumber } from "./format";
 import { recipePath } from "./params";
 import { ServingsControl } from "./servings-control";
-import { useScaledRecipe } from "./use-scaled-recipe";
+import { scaleRecipe } from "./scaling";
 import {
   CartPlusIcon,
   CheckIcon,
@@ -43,7 +43,8 @@ export function RecipeBody({
   const [servings, setServings] = useState(() =>
     Math.max(1, Math.round(Number(initial.servings.amount))),
   );
-  const { recipe, loading, error } = useScaledRecipe(initial, servings);
+  // Scaling runs here in the browser: a change of servings needs no request.
+  const recipe = useMemo(() => scaleRecipe(initial, servings), [initial, servings]);
   const checks = useStoredSet(checksKey(initial.id));
   const timers = useTimers(timersKey(initial.id), (label) => tc("timerDone", { label }));
 
@@ -123,9 +124,6 @@ export function RecipeBody({
             onChange={setServings}
           />
         </div>
-        <p aria-live="polite" className="min-h-5 text-sm text-ink-muted">
-          {loading ? t("loadingScaled") : error ? t("scaleError") : null}
-        </p>
 
         {recipe.ingredient_sections.map((section) => (
           <div key={section.id}>
