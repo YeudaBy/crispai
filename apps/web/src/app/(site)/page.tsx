@@ -14,8 +14,8 @@ import { getViewer } from "@/lib/session/server";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [tm, t] = await Promise.all([getTranslations("meta"), getTranslations("home")]);
-  const title = `${tm("siteName")} · ${t("title")}`;
+  const tm = await getTranslations("meta");
+  const title = `${tm("siteName")} · ${tm("homeTitle")}`;
   return {
     title: { absolute: title },
     description: tm("homeDescription"),

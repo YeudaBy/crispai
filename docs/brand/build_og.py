@@ -37,7 +37,7 @@ def main() -> None:
     right = W - 420 - 110
     draw.text((right, 300), "CrispAI", font=word, fill=T, anchor="rs")
     # Hebrew, laid out right to left by libraqm.
-    draw.text((right, 380), "לכתוב, לשתף ולבשל מתכונים.", font=tag, fill=INK, anchor="rs",
+    draw.text((right, 380), "לכתוב, לשתף, לבשל ולאפות.", font=tag, fill=INK, anchor="rs",
               direction="rtl", language="he")
     card.convert("RGB").save(f"{OUT}/og-default.png", optimize=True)
     png(icon_svg(rounded=False), 512).convert("RGB").save(f"{OUT}/logo-512.png", optimize=True)
