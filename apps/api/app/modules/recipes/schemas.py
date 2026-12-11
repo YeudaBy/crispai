@@ -213,6 +213,10 @@ class Timer(_Out):
 class MediaRef(_Out):
     media_id: uuid.UUID
     url: str | None
+    urls: dict[str, str] = Field(
+        default_factory=dict,
+        description="Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg.",
+    )
     blurhash: str | None = None
     width: int | None = None
     height: int | None = None

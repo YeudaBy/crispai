@@ -49,6 +49,10 @@ class Settings(BaseSettings):
     s3_bucket: str | None = None
     s3_region: str | None = None
     s3_endpoint_url: str | None = None  # e.g. Cloudflare R2
+    # Optional explicit keys. Left unset, boto3 falls back to its usual chain (AWS_* env vars,
+    # instance role). Keep real values in .env.prod on the server only.
+    s3_access_key_id: SecretStr | None = None
+    s3_secret_access_key: SecretStr | None = None
     media_public_base_url: str = "http://localhost:8000/media"
     media_max_upload_bytes: int = Field(default=15 * 1024 * 1024, ge=1024)
     media_upload_url_ttl_seconds: int = Field(default=900, ge=60, le=3600)

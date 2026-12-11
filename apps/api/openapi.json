@@ -9597,6 +9597,14 @@
             ],
             "title": "Url"
           },
+          "urls": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Urls",
+            "description": "Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg."
+          },
           "blurhash": {
             "anyOf": [
               {

@@ -26,3 +26,27 @@ def test_s3_presigned_put_is_scoped_to_key_type_and_size() -> None:
     assert query["X-Amz-Expires"] == ["600"]
     assert "content-length" in query["X-Amz-SignedHeaders"][0]
     assert "content-type" in query["X-Amz-SignedHeaders"][0]
+
+
+def test_s3_client_uses_explicit_keys_and_r2_friendly_checksums() -> None:
+    from typing import Any
+
+    from pydantic import SecretStr
+
+    settings = make_settings(
+        storage_backend="s3",
+        s3_bucket="crispai-media",
+        s3_region="auto",
+        s3_endpoint_url="https://example.r2.cloudflarestorage.com",
+        s3_access_key_id=SecretStr("key-id"),
+        s3_secret_access_key=SecretStr("key-secret"),
+    )
+    # botocore's stubs don't type the signer or these config fields, so read them untyped.
+    client: Any = S3Storage(settings)._client
+    credentials = client._request_signer._credentials
+    assert credentials.access_key == "key-id"
+    assert credentials.secret_key == "key-secret"
+    assert client.meta.endpoint_url == "https://example.r2.cloudflarestorage.com"
+    assert client.meta.config.request_checksum_calculation == "when_required"
+    assert client.meta.config.response_checksum_validation == "when_required"
+    assert client.meta.config.signature_version == "s3v4"

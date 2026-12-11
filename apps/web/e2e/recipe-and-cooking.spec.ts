@@ -52,6 +52,9 @@ test("ingredient sections show in the viewer and in cooking mode", async ({ page
   const ingredients = page.locator("section[aria-labelledby='ingredients-title']");
   await expect(ingredients.getByRole("heading", { name: "לעוגה" })).toBeVisible();
   await expect(ingredients.getByRole("heading", { name: "לציפוי" })).toBeVisible();
+  // Phones show one column at a time: switch to the steps.
+  const stepsTab = page.getByRole("tab", { name: /שלבים/ });
+  if (await stepsTab.isVisible()) await stepsTab.click();
   const method = page.locator("section[aria-labelledby='steps-title']");
   await expect(method.getByRole("heading", { name: "הציפוי" })).toBeVisible();
 

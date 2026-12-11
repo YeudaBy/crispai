@@ -11,6 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { recipePath } from "@/features/recipe/params";
 import { browserApi } from "@/lib/api/browser";
 import { useDuration } from "@/lib/use-duration";
+import { imageSrc } from "@/lib/media";
 
 type Item = Schemas["ShoppingItemOut"];
 type Recipe = Schemas["RecipeDocument"];
@@ -61,7 +62,13 @@ export function ItemSource({ item, children }: { item: Item; children: React.Rea
             {recipe === undefined ? (
               <div className="size-full animate-pulse bg-line motion-reduce:animate-none" />
             ) : recipe?.cover?.url ? (
-              <Image src={recipe.cover.url} alt="" fill sizes="56px" className="object-cover" />
+              <Image
+                src={imageSrc(recipe.cover, "thumb")!}
+                alt=""
+                fill
+                sizes="56px"
+                className="object-cover"
+              />
             ) : (
               <div className="flex size-full items-center justify-center text-ink-muted/60">
                 <SoupIcon size={26} stroke={1} />

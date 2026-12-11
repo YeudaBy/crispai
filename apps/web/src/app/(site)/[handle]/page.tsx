@@ -24,6 +24,7 @@ import {
   XBrandIcon,
   YoutubeIcon,
 } from "@/components/icons";
+import { imageSrc } from "@/lib/media";
 
 type Props = {
   params: Promise<{ handle: string }>;
@@ -253,7 +254,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                     {c.cover?.url ? (
                       // eslint-disable-next-line @next/next/no-img-element -- already-resized cover
                       <img
-                        src={c.cover.url}
+                        src={imageSrc(c.cover, "md")}
                         alt=""
                         className="size-full object-cover transition-transform duration-(--duration-slow) ease-out group-hover:scale-[1.03]"
                       />

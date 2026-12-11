@@ -9,6 +9,7 @@ import { recipePath } from "@/features/recipe/params";
 import { useDuration } from "@/lib/use-duration";
 
 import type { RecipeSummary } from "./recipe-card";
+import { type ImageSize, imageSrc } from "@/lib/media";
 
 /** "35 דק׳ · קל": the two facts people pick a recipe by at a glance. */
 function useQuickFacts() {
@@ -95,9 +96,9 @@ export function CategoryCircles({
   );
 }
 
-function Cover({ recipe, sizes }: { recipe: RecipeSummary; sizes: string }) {
+function Cover({ recipe, sizes, size }: { recipe: RecipeSummary; sizes: string; size: ImageSize }) {
   return recipe.cover?.url ? (
-    <Image src={recipe.cover.url} alt="" fill sizes={sizes} className="object-cover" />
+    <Image src={imageSrc(recipe.cover, size)!} alt="" fill sizes={sizes} className="object-cover" />
   ) : (
     <div className="flex h-full items-center justify-center text-ink-muted/60">
       <SoupIcon size={40} stroke={1} />
@@ -117,7 +118,7 @@ export function RecipeRow({ recipes, label }: { recipes: RecipeSummary[]; label:
         <li key={recipe.id} className="w-40 shrink-0 snap-start sm:w-56">
           <article className="group relative flex flex-col gap-2 rounded-tile focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-4 focus-within:ring-offset-bg">
             <div className="relative aspect-[4/3] overflow-hidden rounded-tile bg-surface-2">
-              <Cover recipe={recipe} sizes="(min-width: 640px) 224px, 160px" />
+              <Cover recipe={recipe} size="md" sizes="(min-width: 640px) 224px, 160px" />
             </div>
             <h3
               dir="auto"
@@ -142,7 +143,7 @@ export function FeaturedRecipe({ recipe }: { recipe: RecipeSummary }) {
   return (
     <article className="group relative overflow-hidden rounded-tile border border-line bg-surface focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-4 focus-within:ring-offset-bg sm:grid sm:grid-cols-[3fr_2fr]">
       <div className="relative aspect-[16/9] bg-surface-2 sm:aspect-auto sm:min-h-72">
-        <Cover recipe={recipe} sizes="(min-width: 640px) 60vw, 100vw" />
+        <Cover recipe={recipe} size="lg" sizes="(min-width: 640px) 60vw, 100vw" />
       </div>
       <div className="flex flex-col gap-2 p-4 sm:justify-center sm:gap-3 sm:p-8">
         <h3
