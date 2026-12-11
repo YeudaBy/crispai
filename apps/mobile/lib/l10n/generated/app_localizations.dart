@@ -1063,6 +1063,18 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'מההתחלה'**
   String get cookStartOver;
+
+  /// No description provided for @updateReady.
+  ///
+  /// In he, this message translates to:
+  /// **'גרסה חדשה של CrispAI ירדה ומוכנה. ההתקנה פותחת את האפליקציה מחדש.'**
+  String get updateReady;
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In he, this message translates to:
+  /// **'להתקין'**
+  String get updateInstall;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

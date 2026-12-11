@@ -10,10 +10,15 @@ import io.flutter.plugin.common.MethodChannel
 /**
  * Cooking timers are also handed to Android's own Clock app, so they ring with the phone's
  * alarm sound even when CrispAI is closed or the screen is locked.
+ *
+ * Google Play in-app updates live in [InAppUpdates].
  */
 class MainActivity : FlutterActivity() {
+    private var updates: InAppUpdates? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        updates = InAppUpdates(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.crispai/clock")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -25,6 +30,12 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        updates?.dispose()
+        updates = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     /** True when the Clock app accepted the timer. Never leaves CrispAI (EXTRA_SKIP_UI). */

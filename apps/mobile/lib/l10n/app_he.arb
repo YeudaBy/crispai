@@ -301,5 +301,7 @@
   },
   "verifiedCreator": "יוצר/ת מאומת/ת",
   "cookResumed": "ממשיכים מהמקום שבו עצרתם.",
-  "cookStartOver": "מההתחלה"
+  "cookStartOver": "מההתחלה",
+  "updateReady": "גרסה חדשה של CrispAI מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.",
+  "updateInstall": "להתקין"
 }
