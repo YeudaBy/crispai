@@ -314,6 +314,42 @@ abstract class AppLocalizations {
   /// **'אימייל'**
   String get email;
 
+  /// No description provided for @emailOrUsername.
+  ///
+  /// In he, this message translates to:
+  /// **'אימייל או שם משתמש'**
+  String get emailOrUsername;
+
+  /// No description provided for @username.
+  ///
+  /// In he, this message translates to:
+  /// **'שם משתמש'**
+  String get username;
+
+  /// No description provided for @usernameHint.
+  ///
+  /// In he, this message translates to:
+  /// **'3 עד 30 תווים: אותיות באנגלית, ספרות וקו תחתון. אפשר להתחבר איתו, והוא גם הכתובת של הפרופיל שלכם.'**
+  String get usernameHint;
+
+  /// No description provided for @usernameSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'שם המשתמש עודכן.'**
+  String get usernameSaved;
+
+  /// No description provided for @handleTaken.
+  ///
+  /// In he, this message translates to:
+  /// **'שם המשתמש הזה תפוס. נסו שם אחר.'**
+  String get handleTaken;
+
+  /// No description provided for @invalidHandle.
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר להשתמש רק באותיות באנגלית, ספרות וקו תחתון, 3 עד 30 תווים.'**
+  String get invalidHandle;
+
   /// No description provided for @password.
   ///
   /// In he, this message translates to:
@@ -347,7 +383,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidCredentials.
   ///
   /// In he, this message translates to:
-  /// **'האימייל או הסיסמה לא נכונים.'**
+  /// **'האימייל, שם המשתמש או הסיסמה לא נכונים.'**
   String get invalidCredentials;
 
   /// No description provided for @emailTaken.

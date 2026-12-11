@@ -28,7 +28,10 @@ cd "$OUT"
 #   Dart map literals; drop them (the API applies the same defaults server-side).
 sed -i.bak "s/sdk: '>=3.5.0 <4.0.0'/sdk: '^3.8.0'/" pubspec.yaml
 sed -i.bak -E '/^      \.\.(servings|times|source_) = \{/d' lib/src/model/recipe_in.dart
-rm -f pubspec.yaml.bak lib/src/model/recipe_in.dart.bak
+# - an enum query parameter's default (admin reports' `queue`) is rendered as a bare,
+#   undefined name; drop it (the API applies the same default).
+sed -i.bak -E 's/^(    [A-Z][A-Za-z]*\? [a-zA-Z]+) = [a-z][A-Za-z]*,$/\1,/' lib/src/api/*.dart
+rm -f pubspec.yaml.bak lib/src/model/recipe_in.dart.bak lib/src/api/*.dart.bak
 flutter pub get > /dev/null
 dart run build_runner build --delete-conflicting-outputs > /dev/null
 dart analyze --no-fatal-warnings lib > /dev/null
