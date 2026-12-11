@@ -43,6 +43,7 @@ it("shows which recipe an item came from, with a link", async () => {
   fireEvent.click(screen.getByRole("button", { name: "מאיזה מתכון הגיע 2 כוסות קמח" }));
 
   expect(await screen.findByText("מהמתכון")).toBeInTheDocument();
+  expect(document.querySelector("[data-slot='popover-scrim']")).toBeInTheDocument(); // page dims
   expect(screen.getByText("נוסף לרשימה 10 בדצמבר")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "למתכון" })).toHaveAttribute(
     "href",
@@ -65,4 +66,24 @@ it("ticks a hand-written item by its name", () => {
   renderWithProviders(<ShoppingList initial={[item({})] as never} />);
   fireEvent.click(screen.getByText("2 כוסות קמח"));
   expect(screen.getByRole("checkbox")).toHaveAttribute("aria-checked", "true");
+});
+
+it("keeps one list, without a heading per recipe, unticked items first", () => {
+  renderWithProviders(
+    <ShoppingList
+      initial={
+        [
+          item({ id: "a", text: "קמח", recipe_id: "r1", recipe_title: "עוגה", checked: true }),
+          item({ id: "b", text: "ביצה", recipe_id: "r2", recipe_title: "חלה" }),
+          item({ id: "c", text: "חלב" }),
+        ] as never
+      }
+    />,
+  );
+  expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+  expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+    "ביצה",
+    "חלב",
+    "קמח",
+  ]);
 });

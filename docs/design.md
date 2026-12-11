@@ -93,6 +93,22 @@ icon always match:
   `mipmap-*/ic_launcher.png`.
 - Play Store: `docs/brand/play-icon-512.png`.
 
+## Default avatars
+
+People with no photo get one of ten kitchen things in a chef hat (pot, whisk, rolling pin…), picked
+from their user id. The drawings and the picking rule are in `packages/default-avatars`
+(`avatars.json`, built by `build.py`); the web draws them in `kitchen-avatar.tsx`.
+
+- Colours: lines and eyes in `ink` (`#171615` light, `#F4F4F3` dark), the hat band in `accent`
+  (`#B5381F` light, `#E8704F` dark), on a `surface-2` circle (`#F2F1EF` light, `#1F1F1F` dark).
+  Never draw the lines in a colour close to the circle, or the face disappears.
+- Lines stay 1.25 px at every size (non-scaling), so the drawing doesn't get heavy when large.
+- The face is kept apart in the data (`face.strokes`, `face.eyes`, `face.center`). Under about
+  40 px, draw it 1.7× larger around `face.center` with a 1.5 px smile; up to about 64 px, 1.25×.
+  Give each eye a 1 px outline so it stays visible at 24 px. At 24–32 px the face as drawn is
+  only a few pixels wide and reads as no face.
+- Android should follow the same colours and face sizes when it draws them.
+
 ## Motion
 
 Short (150–200 ms), easing out. Controls shrink a little while pressed, and a tap that did
@@ -155,6 +171,13 @@ The home page is sectioned, the same order on the web and on Android:
   large (17 px) with what it is under it (12 px, muted), and a hairline between columns.
 - Phones show one column at a time: a segmented pill switches between "מצרכים" and
   "שלבים · N". Wide screens and print show both side by side.
+- Above the title, the recipe's categories and cuisine as small pills; dietary flags and tags as
+  pills under the actions. Each is a link: a category, cuisine or flag opens its browse page, a tag
+  a search for it. Android does the same.
+- A fork says whose recipe it came from ("גרסה של שקשוקה מאת דנה", a link to it), or that the
+  original is no longer available. A recipe that others forked shows how many versions it has.
+- On paper: no menus, popovers or dialogs, and a line at the end with the recipe's address on
+  CrispAI.
 - Phones get a fixed bar at the bottom in place of the main navigation: "מתחילים להכין" filling
   the width, and a round button that adds the missing ingredients to the shopping list. Wide
   screens keep the start button above the ingredients.
@@ -168,6 +191,15 @@ The home page is sectioned, the same order on the web and on Android:
   the web, where the tips card is plain.
 - Changing the servings keeps the page as it is while the new amounts load; only the number
   dims. Nothing jumps back to a loader.
+
+## Shopping list
+
+- One list, things still to buy first and ticked ones last. No heading per recipe: tapping an
+  item from a recipe opens a small card about that recipe (photo, title, author, time, when it was
+  added, a button to the recipe).
+- While that card is open the rest of the page dims (black at 25%, 45% in dark mode, no blur) and
+  the card sits on the lighter surface with a deep soft shadow. A tap on the dimmed page closes it.
+  Use the same scrim for any small panel that should hold the eye (`PopoverContent scrim`).
 
 ## Writing
 

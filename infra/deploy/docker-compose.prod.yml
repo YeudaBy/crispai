@@ -16,8 +16,8 @@ x-api-env: &api-env
   DATABASE_POOL_SIZE: "5"
   REDIS_URL: redis://valkey:6379/0
   JWT_PRIVATE_KEY_PATH: /run/secrets/jwt_key
-  # Media: local disk by default. To use Cloudflare R2, set STORAGE_BACKEND=s3, the S3_* values
-  # and MEDIA_PUBLIC_BASE_URL (the bucket's custom domain) in .env.prod. See README "Media on R2".
+  # Media: local disk by default. To use Cloudflare R2, set STORAGE_BACKEND=s3 and the S3_* values
+  # in .env.prod; /media then redirects to signed bucket links. See README "Media on R2".
   STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
   STORAGE_LOCAL_PATH: /data/media
   STORAGE_LOCAL_SIGNING_KEY: ${STORAGE_LOCAL_SIGNING_KEY}

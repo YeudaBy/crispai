@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 
 import { getRecipe } from "@/features/recipe/data";
 import { DietBadges } from "@/features/recipe/diet-badges";
+import { landingPath } from "@/features/landing/landing";
 import { recipeBreadcrumbJsonLd, recipeJsonLd, serializeJsonLd } from "@/features/recipe/jsonld";
 import { MetaRow } from "@/features/recipe/meta-row";
 import { parseRecipeParam, recipePath } from "@/features/recipe/params";
@@ -98,6 +99,10 @@ export default async function RecipePage({ params }: Props) {
     getTranslations("meta"),
     getViewer(),
   ]);
+  // A fork names the recipe it came from; the original may since be gone or private.
+  const original = recipe.forked_from_id
+    ? await getRecipe(recipe.forked_from_id).catch(() => null)
+    : null;
   const signedIn = viewer !== null;
   const isPublished = recipe.status === "published";
   const url = absoluteUrl(recipePath(recipe));
@@ -116,33 +121,67 @@ export default async function RecipePage({ params }: Props) {
         }}
       />
       <header className="flex flex-col gap-4">
+        {(recipe.categories.length > 0 || recipe.cuisine) && (
+          <nav aria-label={t("browseSimilar")} lang="he" dir="rtl">
+            <ul className="-my-2 flex flex-wrap gap-x-1">
+              {recipe.categories.map((c) => (
+                <li key={c.id}>
+                  <TaxonomyLink href={landingPath("category", c.slug)}>{c.name}</TaxonomyLink>
+                </li>
+              ))}
+              {recipe.cuisine && (
+                <li>
+                  <TaxonomyLink href={landingPath("cuisine", recipe.cuisine.slug)}>
+                    {recipe.cuisine.name}
+                  </TaxonomyLink>
+                </li>
+              )}
+            </ul>
+          </nav>
+        )}
         <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-5xl">
           {recipe.title}
         </h1>
         <p className="text-ink-muted">
           <Link
             href={`/@${recipe.author.handle}`}
-            className="inline-flex min-h-11 items-center gap-2 font-medium text-accent underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center gap-2 font-medium text-accent transition-colors hover:text-ink"
           >
-            <UserAvatar user={recipe.author} className="size-8" />
+            <UserAvatar user={recipe.author} face="small" className="size-8" />
             {t("by", { name: recipe.author.display_name })}
           </Link>
         </p>
-        {recipe.forked_from_id && (
+        {(recipe.forked_from_id || recipe.stats.forks > 0) && (
           <p
-            className="inline-flex items-center gap-1.5 text-sm text-ink-muted"
+            className="flex flex-wrap items-center gap-x-3 text-sm text-ink-muted"
             lang="he"
             dir="rtl"
           >
-            <ForkIcon size={16} /> {ts("forkedFrom")} ·{" "}
-            <Link href={`/r/${recipe.forked_from_id}`} className="underline">
-              {ts("viewOriginal")}
-            </Link>
+            {recipe.forked_from_id &&
+              (original ? (
+                <Link
+                  href={recipePath(original)}
+                  className="inline-flex min-h-11 items-center gap-1.5 transition-colors hover:text-accent"
+                >
+                  <ForkIcon size={16} />
+                  {ts("forkOf", { title: original.title, name: original.author.display_name })}
+                </Link>
+              ) : (
+                <span className="inline-flex min-h-11 items-center gap-1.5">
+                  <ForkIcon size={16} /> {ts("forkOfGone")}
+                </span>
+              ))}
+            {recipe.stats.forks > 0 && (
+              <span className="inline-flex min-h-11 items-center gap-1.5">
+                {!recipe.forked_from_id && <ForkIcon size={16} />}
+                {ts("forksCount", { count: recipe.stats.forks })}
+              </span>
+            )}
           </p>
         )}
         <MetaRow recipe={recipe} />
         <RecipeActions recipe={recipe} signedIn={signedIn} />
-        <DietBadges flags={recipe.dietary_flags} />
+        <DietBadges flags={recipe.dietary_flags} tags={recipe.tags} />
         {recipe.cover?.url && (
           <Image
             src={recipe.cover.url}
@@ -173,11 +212,36 @@ export default async function RecipePage({ params }: Props) {
       {recipe.source.url && (
         <p className="mt-10 text-sm text-ink-muted">
           {t("source")}:{" "}
-          <a href={recipe.source.url} rel="nofollow ugc noopener" className="underline">
+          <a
+            href={recipe.source.url}
+            rel="nofollow ugc noopener"
+            className="font-medium text-accent transition-colors hover:text-ink"
+          >
             {recipe.source.name ?? recipe.source.url}
           </a>
         </p>
       )}
+      {/* On paper: where the recipe came from, with its own address. */}
+      <p
+        className="mt-10 hidden border-t border-line pt-3 text-sm text-ink-muted print:block"
+        lang="he"
+        dir="rtl"
+      >
+        {t("printCredit")} <bdi dir="ltr">{url}</bdi>
+      </p>
     </article>
+  );
+}
+
+function TaxonomyLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="group inline-flex min-h-11 items-center outline-none print:min-h-0"
+    >
+      <span className="rounded-full bg-surface-2 px-3 py-1 text-sm font-medium text-ink-soft transition-colors group-hover:bg-accent-soft group-hover:text-accent group-focus-visible:ring-2 group-focus-visible:ring-focus">
+        {children}
+      </span>
+    </Link>
   );
 }

@@ -84,11 +84,16 @@ run `deploy.sh`. The web image bakes in `SITE_URL`, so rebuild it with `build-an
 
 Photos live on the server's disk (`media` volume, served at `/media`) until R2 is switched on.
 Media URLs are built from storage keys, so moving only means copying the files and changing
-`MEDIA_PUBLIC_BASE_URL`.
+`STORAGE_BACKEND`.
 
-1. In Cloudflare: create the bucket (for example `crispai-media`), connect a custom domain to it
-   (for example `media.yeudaby.com`), and create an R2 API token with Object Read & Write on that
-   bucket only.
+The bucket stays private and needs no custom domain (yeudaby.com's DNS isn't on Cloudflare).
+Photo links stay on the site's own origin: with the s3 backend, the API answers
+`/media/<key>` with a redirect to a signed link into the bucket (valid 7 days, cached by the
+browser for a day), so `MEDIA_PUBLIC_BASE_URL` keeps its default `${SITE_URL}/media`. Only
+finished image sizes are served this way; original uploads stay private.
+
+1. In Cloudflare: turn on R2, create the bucket (for example `crispai-media`), and create an R2
+   API token with Object Read & Write on that bucket only.
 2. Add a CORS rule to the bucket so browsers can upload with the presigned URLs:
 
    ```json
@@ -103,8 +108,8 @@ Media URLs are built from storage keys, so moving only means copying the files a
    ```
 
 3. In `.env.prod` on the server, set `STORAGE_BACKEND=s3`, `S3_BUCKET`, `S3_ENDPOINT_URL`
-   (`https://<account-id>.r2.cloudflarestorage.com`), `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`
-   and `MEDIA_PUBLIC_BASE_URL` (`https://media.yeudaby.com`). The keys stay in that file only.
+   (`https://<account-id>.r2.cloudflarestorage.com`), `S3_ACCESS_KEY_ID` and
+   `S3_SECRET_ACCESS_KEY`. The keys stay in that file only.
 4. Copy the existing photos, first as a dry run:
 
    ```bash
@@ -116,7 +121,11 @@ Media URLs are built from storage keys, so moving only means copying the files a
 
 5. Run `deploy.sh`. New uploads go straight to R2. Run the copy once more to pick up anything
    uploaded in between (files already there are skipped). Keep the `media` volume until the
-   site has run on R2 for a while; the `/media` route keeps serving any old link meanwhile.
+   site has run on R2 for a while.
+
+If the domain's DNS later moves to Cloudflare, a custom domain on the bucket (for example
+`media.yeudaby.com`) adds Cloudflare's cache: connect it, set `MEDIA_PUBLIC_BASE_URL` to it and
+redeploy. No code change is needed.
 
 ## Operate
 

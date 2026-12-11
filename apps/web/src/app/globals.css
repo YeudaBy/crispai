@@ -27,6 +27,7 @@
   --color-accent-soft: var(--accent-soft);
   --color-fresh: var(--fresh);
   --color-fresh-soft: var(--fresh-soft);
+  --color-leaf: var(--leaf);
   --color-danger: var(--danger);
   --color-focus: var(--focus);
 
@@ -134,6 +135,8 @@
   --accent-soft: #fbe8e2;
   --fresh: #4e5b31;
   --fresh-soft: #ecefe1;
+  /* The leaf in the logo: a small green touch beside the warm accent (>= 3:1 on bg as a graphic). */
+  --leaf: #55702e;
   --danger: #a11b2b;
   --focus: #1d4ed8;
   /* The tick inside a checked checkbox, drawn in accent-ink. */
@@ -161,6 +164,7 @@
     --accent-soft: #341a12;
     --fresh: #a9b97a;
     --fresh-soft: #1d2116;
+    --leaf: #8fae5e;
     --danger: #ff8a80;
     --focus: #93c5fd;
     --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230a0a0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -182,6 +186,7 @@
   --accent-soft: #341a12;
   --fresh: #a9b97a;
   --fresh-soft: #1d2116;
+  --leaf: #8fae5e;
   --danger: #ff8a80;
   --focus: #93c5fd;
   --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230a0a0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -505,6 +510,7 @@
     --accent-soft: #fbe8e2;
     --fresh: #4e5b31;
     --fresh-soft: #ecefe1;
+    --leaf: #55702e;
     --danger: #a11b2b;
   }
 
@@ -512,5 +518,14 @@
   body {
     background: #fff;
     color: #000;
+  }
+
+  /* Menus, popovers, dialogs and their dimmed backdrops never belong on paper. */
+  [data-radix-popper-content-wrapper],
+  [data-slot="popover-scrim"],
+  [role="dialog"],
+  [role="alertdialog"],
+  [data-sonner-toaster] {
+    display: none !important;
   }
 }

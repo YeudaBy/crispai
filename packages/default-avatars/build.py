@@ -65,11 +65,16 @@ def hat(cx: float, bottom: float, w: float) -> tuple[list[str], list[str]]:
     return [puff, *pleats], [band]
 
 
-def face(cx: float, eye_y: float, gap: float = 3.4, smile: float = 4.2) -> tuple[list[str], list[str]]:
-    """A quiet face: two filled eyes and a short smile. Returns (strokes, fills)."""
+def face(cx: float, eye_y: float, gap: float = 3.4, smile: float = 4.2) -> dict:
+    """A quiet face: two filled eyes and a short smile.
+
+    Kept apart from the body so an app can draw it larger on small avatars
+    (see docs/design.md, Default avatars):
+    `center` is the point to scale it around.
+    """
     eyes = [circle(cx - gap, eye_y, 0.85), circle(cx + gap, eye_y, 0.85)]
     mouth = f"M{n(cx - 1.9)} {n(eye_y + smile)}Q{n(cx)} {n(eye_y + smile + 1.5)} {n(cx + 1.9)} {n(eye_y + smile)}"
-    return [mouth], eyes
+    return {"center": [cx, round(eye_y + (smile + 0.75) / 2, 2)], "strokes": [mouth], "eyes": eyes}
 
 
 def avatar(
@@ -79,8 +84,7 @@ def avatar(
     dots: list[str] | None = None,
 ) -> dict:
     hat_ink, hat_accent = hat(*hat_at)
-    mouth, eyes = face(*face_at)
-    return {"ink": [*body, *hat_ink, *mouth], "accent": hat_accent, "dots": [*eyes, *(dots or [])]}
+    return {"ink": [*body, *hat_ink], "accent": hat_accent, "dots": dots or [], "face": face(*face_at)}
 
 
 # Order matters: it is part of the assignment rule (see README.md). Only append.
@@ -188,7 +192,9 @@ AVATARS: dict[str, dict] = {
 def svg(key: str, data: dict, accent: str = ACCENT_LIGHT) -> str:
     ink = "".join(f'<path d="{d}"/>' for d in data["ink"])
     acc = "".join(f'<path d="{d}"/>' for d in data["accent"])
-    dots = "".join(f'<path d="{d}"/>' for d in data["dots"])
+    f = data["face"]
+    ink += "".join(f'<path d="{d}"/>' for d in f["strokes"])
+    dots = "".join(f'<path d="{d}"/>' for d in [*f["eyes"], *data["dots"]])
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" '
         f'stroke-width="{STROKE}" stroke-linecap="round" stroke-linejoin="round">'
@@ -203,7 +209,7 @@ def main() -> None:
     for key, data in AVATARS.items():
         (HERE / "svg" / f"{key}.svg").write_text(svg(key, data))
     manifest = {
-        "version": 1,
+        "version": 2,
         "viewBox": 64,
         "strokeWidth": STROKE,
         "assignment": "sha256(lowercase hyphenated user id) -> first 4 bytes big-endian -> mod len(keys)",
@@ -220,7 +226,7 @@ def main() -> None:
         "",
         "export const VIEW_BOX = 64;",
         "",
-        "export const AVATAR_PATHS: Record<\n  DefaultAvatarKey,\n  { ink: readonly string[]; accent: readonly string[]; dots: readonly string[] }\n> = "
+        "export const AVATAR_PATHS: Record<\n  DefaultAvatarKey,\n  {\n    ink: readonly string[];\n    accent: readonly string[];\n    dots: readonly string[];\n    face: { center: readonly number[]; strokes: readonly string[]; eyes: readonly string[] };\n  }\n> = "
         + json.dumps(AVATARS, indent=2)
         + ";",
         "",
