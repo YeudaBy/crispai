@@ -368,6 +368,48 @@ abstract class AppLocalizations {
   /// **'שלב {current} מתוך {total}'**
   String stepOf(int current, int total);
 
+  /// No description provided for @stepPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונה ל{step}'**
+  String stepPhoto(String step);
+
+  /// No description provided for @playStepVideo.
+  ///
+  /// In he, this message translates to:
+  /// **'הפעלת הסרטון של {step}'**
+  String playStepVideo(String step);
+
+  /// No description provided for @videoLength.
+  ///
+  /// In he, this message translates to:
+  /// **'סרטון · {time}'**
+  String videoLength(String time);
+
+  /// No description provided for @closeVideo.
+  ///
+  /// In he, this message translates to:
+  /// **'סגירת הסרטון'**
+  String get closeVideo;
+
+  /// No description provided for @pauseVideo.
+  ///
+  /// In he, this message translates to:
+  /// **'השהיה'**
+  String get pauseVideo;
+
+  /// No description provided for @resumeVideo.
+  ///
+  /// In he, this message translates to:
+  /// **'המשך'**
+  String get resumeVideo;
+
+  /// No description provided for @videoFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לנגן את הסרטון. כדאי לבדוק את החיבור ולנסות שוב.'**
+  String get videoFailed;
+
   /// No description provided for @startCooking.
   ///
   /// In he, this message translates to:

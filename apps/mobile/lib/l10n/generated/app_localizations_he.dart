@@ -162,6 +162,33 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String stepPhoto(String step) {
+    return 'תמונה ל$step';
+  }
+
+  @override
+  String playStepVideo(String step) {
+    return 'הפעלת הסרטון של $step';
+  }
+
+  @override
+  String videoLength(String time) {
+    return 'סרטון · $time';
+  }
+
+  @override
+  String get closeVideo => 'סגירת הסרטון';
+
+  @override
+  String get pauseVideo => 'השהיה';
+
+  @override
+  String get resumeVideo => 'המשך';
+
+  @override
+  String get videoFailed => 'לא הצלחנו לנגן את הסרטון. כדאי לבדוק את החיבור ולנסות שוב.';
+
+  @override
   String get startCooking => 'מתחילים להכין';
 
   @override

@@ -101,6 +101,34 @@
       }
     }
   },
+  "stepPhoto": "תמונה ל{step}",
+  "@stepPhoto": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "playStepVideo": "הפעלת הסרטון של {step}",
+  "@playStepVideo": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "videoLength": "סרטון · {time}",
+  "@videoLength": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "closeVideo": "סגירת הסרטון",
+  "pauseVideo": "השהיה",
+  "resumeVideo": "המשך",
+  "videoFailed": "לא הצלחנו לנגן את הסרטון. כדאי לבדוק את החיבור ולנסות שוב.",
   "startCooking": "מתחילים להכין",
   "recipePrep": "הכנה",
   "recipeCook": "בישול/אפייה",

@@ -30,6 +30,7 @@ import '../social/social_bar.dart';
 import '../social/social_repository.dart' show ReportTarget;
 import 'domain.dart';
 import 'recipe_repository.dart';
+import 'step_media.dart';
 
 final _recipeProvider = FutureProvider.autoDispose.family<RecipeDetail, (String, double?)>(
   (ref, key) => ref.watch(recipeRepositoryProvider).recipe(key.$1, servings: key.$2),
@@ -952,6 +953,11 @@ class _StepList extends StatelessWidget {
                 ),
               ),
             ),
+            if (step.media != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 50, bottom: 10),
+                child: StepMediaView(media: step.media!, stepLabel: t.stepNumber(step.number)),
+              ),
           ],
         ],
       ),

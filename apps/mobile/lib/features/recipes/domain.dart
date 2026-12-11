@@ -64,6 +64,58 @@ class TimerSpec {
   final String? label;
 }
 
+/// The photo or short video that explains one step.
+class StepMedia {
+  const StepMedia({
+    required this.imageUrl,
+    this.videoUrl,
+    this.durationMs,
+    this.width,
+    this.height,
+    this.alt,
+  });
+
+  /// The photo, or the video's poster frame.
+  final String imageUrl;
+
+  /// Set for a video: the re-encoded clip (MP4, at most a minute).
+  final String? videoUrl;
+  final int? durationMs;
+  final int? width;
+  final int? height;
+  final String? alt;
+
+  bool get isVideo => videoUrl != null;
+
+  /// Width over height, when the API knows the size.
+  double? get aspectRatio =>
+      width != null && height != null && width! > 0 && height! > 0 ? width! / height! : null;
+
+  Map<String, Object?> toJson() => {
+    'image_url': imageUrl,
+    'video_url': videoUrl,
+    'duration_ms': durationMs,
+    'width': width,
+    'height': height,
+    'alt': alt,
+  };
+
+  static StepMedia? fromJson(Object? value) {
+    if (value is! Map) return null;
+    final json = value.cast<String, Object?>();
+    final image = json['image_url'] as String?;
+    if (image == null) return null;
+    return StepMedia(
+      imageUrl: image,
+      videoUrl: json['video_url'] as String?,
+      durationMs: json['duration_ms'] as int?,
+      width: json['width'] as int?,
+      height: json['height'] as int?,
+      alt: json['alt'] as String?,
+    );
+  }
+}
+
 class RecipeStep {
   const RecipeStep({
     required this.id,
@@ -74,6 +126,7 @@ class RecipeStep {
     this.ingredientIds = const [],
     this.minutes,
     this.timeKind,
+    this.media,
   });
 
   final String id;
@@ -86,6 +139,7 @@ class RecipeStep {
   final int? minutes;
   final String? timeKind;
   final List<String> ingredientIds;
+  final StepMedia? media;
 }
 
 class RecipeDetail {
@@ -248,6 +302,7 @@ class RecipeDetail {
           'ingredient_ids': s.ingredientIds,
           'minutes': s.minutes,
           'time_kind': s.timeKind,
+          'media': s.media?.toJson(),
           'timers': [
             for (final t in s.timers) {'id': t.id, 'seconds': t.seconds, 'label': t.label},
           ],
@@ -317,6 +372,7 @@ class RecipeDetail {
             ingredientIds: [
               for (final id in (s['ingredient_ids'] as List?) ?? const []) id as String,
             ],
+            media: StepMedia.fromJson(s['media']),
             timers: [
               for (final t in list(s['timers']))
                 TimerSpec(
@@ -390,6 +446,24 @@ RecipeCardData cardFrom(api.RecipeSummary r) => RecipeCardData(
   rating: r.stats.ratingAvg == null ? null : double.tryParse(r.stats.ratingAvg!),
 );
 
+/// A step's photo or video; null when it has none or it isn't ready yet. A video needs both its
+/// clip and its poster frame.
+StepMedia? stepMediaFrom(api.MediaRef? m) {
+  if (m == null) return null;
+  final image = m.urls?['md'] ?? m.urls?['lg'] ?? m.url;
+  if (image == null) return null;
+  final isVideo = m.kind == api.MediaKind.video;
+  if (isVideo && m.videoUrl == null) return null;
+  return StepMedia(
+    imageUrl: image,
+    videoUrl: isVideo ? m.videoUrl : null,
+    durationMs: isVideo ? m.durationMs : null,
+    width: m.width,
+    height: m.height,
+    alt: m.alt,
+  );
+}
+
 RecipeDetail detailFrom(api.RecipeDocument d) {
   var number = 0;
   final steps = <RecipeStep>[
@@ -407,6 +481,7 @@ RecipeDetail detailFrom(api.RecipeDocument d) {
           ingredientIds: s.ingredientIds.toList(),
           minutes: s.minutes,
           timeKind: s.timeKind?.name,
+          media: stepMediaFrom(s.media),
         ),
   ];
   return RecipeDetail(

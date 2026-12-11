@@ -8,6 +8,7 @@ import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "rea
 import { useTranslations } from "next-intl";
 
 import { ChipSelect } from "@/components/chip-select";
+import { ImageCropper } from "@/components/image-cropper";
 import { MinutesSlider } from "@/components/minutes-slider";
 import { ClockIcon } from "@/components/icons";
 import { recipePath } from "@/features/recipe/params";
@@ -73,6 +74,8 @@ export function RecipeEditor({
   const [conflict, setConflict] = useState<number | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // A picked cover photo, open in the cropper until it is saved or dropped.
+  const [cropping, setCropping] = useState<string | null>(null);
   const [upload, setUpload] = useState<string | null>(null);
   // The latest form and document, for saves that start after more typing.
   const latest = useRef({ form, doc });
@@ -239,6 +242,11 @@ export function RecipeEditor({
     router.refresh();
   }
 
+  function closeCropper() {
+    if (cropping) URL.revokeObjectURL(cropping);
+    setCropping(null);
+  }
+
   async function onCover(file: File | undefined) {
     if (!file) return;
     try {
@@ -332,10 +340,20 @@ export function RecipeEditor({
               src={form.cover.url}
               alt=""
               width={640}
-              height={427}
-              className="max-h-64 w-full max-w-md rounded-card object-cover"
+              height={480}
+              className="aspect-[4/3] w-full max-w-md rounded-card object-cover"
             />
           )}
+          <ImageCropper
+            src={cropping}
+            shape="photo"
+            title={t("cropCover")}
+            onCancel={closeCropper}
+            onDone={(file) => {
+              closeCropper();
+              void onCover(file);
+            }}
+          />
           <div className="flex flex-wrap items-center gap-2">
             <label className={`${button} cursor-pointer border border-line bg-surface`}>
               {form.cover ? t("replaceCover") : t("uploadCover")}
@@ -343,7 +361,11 @@ export function RecipeEditor({
                 type="file"
                 accept={ACCEPTED_IMAGES}
                 className="sr-only"
-                onChange={(e) => onCover(e.target.files?.[0])}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) setCropping(URL.createObjectURL(file));
+                }}
               />
             </label>
             {form.cover && (
