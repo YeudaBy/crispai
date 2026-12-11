@@ -29,7 +29,9 @@ Components use semantic tokens only (`bg-bg`, `text-ink-muted`, `border-line`…
 
 People pick light, dark or the device's setting with a small segmented picker: in the header's
 menu on phones and tablets, in the footer on desktop. It is a `theme` cookie kept for a year, so
-the server renders the right one with no flash; it is per browser, not synced to the account. shadcn's token names (`primary`, `muted-foreground`, `border`, `input`,
+the server renders the right one with no flash; it is per browser, not synced to the account. The
+Android app has the same three choices in Settings (gear icon on the profile), kept on the
+device; its palette lives in `apps/mobile/lib/app/palette.dart`. shadcn's token names (`primary`, `muted-foreground`, `border`, `input`,
 `ring`…) are mapped onto these in `globals.css`. Contrast promises are enforced by
 `apps/web/src/app/tokens.test.ts`. Cooking mode keeps its
 three themes (light, dark, high contrast), all AAA for step text.
