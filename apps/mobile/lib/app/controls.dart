@@ -176,11 +176,23 @@ class AppCheckRow extends StatelessWidget {
             child: Row(
               children: [
                 ExcludeFocus(
+                  // Like the website's boxes: a hairline square on the page colour that fills with
+                  // the accent and a white tick once checked.
                   child: ShadCheckbox(
                     value: value,
                     onChanged: onChanged,
                     size: 20,
                     padding: EdgeInsets.zero,
+                    color: p.accent,
+                    uncheckedColor: p.surface,
+                    decoration: ShadDecoration(
+                      border: ShadBorder.all(
+                        width: 1.5,
+                        color: value ? p.accent : p.lineStrong,
+                        radius: const BorderRadius.all(Radius.circular(5)),
+                      ),
+                    ),
+                    icon: AppIcon(TablerIcon.tick, size: 14, color: p.accentInk),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -260,4 +272,41 @@ class ButtonSpinner extends StatelessWidget {
       semanticsLabel: semanticsLabel,
     ),
   );
+}
+
+/// An inline text link in the accent colour. Wraps like text (a button's label can't), and
+/// keeps a 48 dp tap area.
+class AppLink extends StatelessWidget {
+  const AppLink({super.key, required this.label, required this.onTap, this.textAlign});
+  final String label;
+  final VoidCallback onTap;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return Semantics(
+      link: true,
+      onTap: onTap,
+      child: TapTarget(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: Text(
+            label,
+            textAlign: textAlign ?? TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Heebo',
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              height: 1.4,
+              color: p.accent,
+              decoration: TextDecoration.underline,
+              decorationColor: p.accent.withValues(alpha: 0.4),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

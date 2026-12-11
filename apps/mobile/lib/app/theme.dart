@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import 'app_icon.dart';
 import 'palette.dart';
 
 /// Corners for fields, buttons and panels (the web's `--radius-card`, 10 px).
@@ -191,6 +192,16 @@ ThemeData buildTheme(Brightness brightness) {
     dividerColor: p.line,
     dividerTheme: DividerThemeData(color: p.line, thickness: 1, space: 1),
     splashFactory: InkSparkle.splashFactory,
+    // Back and close buttons use the app's line icons, not Material's. Back points to the
+    // reading start: right in Hebrew.
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (context) => AppIcon(
+        Directionality.of(context) == TextDirection.rtl
+            ? TablerIcon.arrowRight
+            : TablerIcon.arrowLeft,
+      ),
+      closeButtonIconBuilder: (context) => const AppIcon(TablerIcon.close),
+    ),
     appBarTheme: AppBarTheme(
       backgroundColor: p.bg,
       foregroundColor: p.ink,
@@ -336,4 +347,35 @@ TextTheme _compactText(TextTheme base) {
         labelSmall: size(base.labelSmall, 12, medium),
       )
       .apply(fontFamily: 'Heebo');
+}
+
+/// Buttons keep the fixed control height at the normal text size. When the phone asks for
+/// larger text, they grow with their labels instead of cutting them off.
+class ButtonsFollowTextSize extends StatelessWidget {
+  const ButtonsFollowTextSize({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    if (scaler.scale(14) <= 14.5) return child;
+    final theme = ShadTheme.of(context);
+    // Height 0 lets a shadcn button size itself to its content.
+    ShadButtonSizeTheme grow(double horizontal) => ShadButtonSizeTheme(
+      height: 0,
+      padding: EdgeInsets.symmetric(horizontal: horizontal, vertical: 14),
+    );
+    return ShadTheme(
+      data: theme.copyWith(
+        buttonSizesTheme: ShadButtonSizesTheme(
+          regular: grow(18),
+          sm: grow(12),
+          lg: grow(24),
+          icon: theme.buttonSizesTheme.icon,
+        ),
+      ),
+      child: child,
+    );
+  }
 }

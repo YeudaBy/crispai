@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
+import '../../app/controls.dart';
 
 import '../../app/layout.dart';
 import '../../core/image_files.dart';
@@ -48,7 +50,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(t.errorGeneric),
-                    TextButton(
+                    const SizedBox(height: 12),
+                    ShadButton.outline(
                       onPressed: () => ref.invalidate(_recipeProvider),
                       child: Text(t.retry),
                     ),
@@ -240,14 +243,16 @@ class _ToggleButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => TextButton.icon(
+  Widget build(BuildContext context) => ShadButton.ghost(
     onPressed: onPressed,
-    icon: AppIcon(
+    padding: const EdgeInsets.symmetric(horizontal: 10),
+    gap: 6,
+    leading: AppIcon(
       on ? onIcon : icon,
       semanticLabel: label,
       color: on ? Theme.of(context).colorScheme.primary : null,
     ),
-    label: Text('$count'),
+    child: Text('$count'),
   );
 }
 
@@ -392,17 +397,11 @@ class _IngredientList extends StatelessWidget {
                 child: Text(group.title!, style: theme.textTheme.titleMedium),
               ),
             for (final item in group.items)
-              CheckboxListTile(
+              AppCheckRow(
                 value: checked.contains(item.id),
                 onChanged: (_) => onToggle(item.id),
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  item.optional ? '${item.display} (${t.optional})' : item.display,
-                  style: checked.contains(item.id)
-                      ? const TextStyle(decoration: TextDecoration.lineThrough)
-                      : null,
-                ),
+                strikeWhenChecked: true,
+                label: item.optional ? '${item.display} (${t.optional})' : item.display,
               ),
           ],
         ],

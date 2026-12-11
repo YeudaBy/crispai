@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/api.dart';
 import '../../core/web_links.dart';
@@ -9,6 +9,7 @@ import '../../l10n/generated/app_localizations.dart';
 import 'google_auth.dart';
 import 'session.dart';
 import '../../app/app_icon.dart';
+import '../../app/controls.dart';
 import '../../app/toasts.dart';
 
 class SignInScreen extends StatelessWidget {
@@ -172,20 +173,17 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
                       onFieldSubmitted: (_) => _submit(),
                     ),
                     const SizedBox(height: 24),
-                    FilledButton(
+                    ShadButton(
+                      width: double.infinity,
                       onPressed: busy ? null : _submit,
-                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                      child: _busy
-                          ? const SizedBox.square(
-                              dimension: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(widget.register ? t.signUp : t.signIn),
+                      leading: _busy ? const ButtonSpinner() : null,
+                      child: Text(widget.register ? t.signUp : t.signIn),
                     ),
-                    TextButton(
-                      onPressed: () =>
+                    const SizedBox(height: 4),
+                    AppLink(
+                      onTap: () =>
                           context.pushReplacement(widget.register ? '/login' : '/register'),
-                      child: Text(widget.register ? t.haveAccount : t.noAccount),
+                      label: widget.register ? t.haveAccount : t.noAccount,
                     ),
                     // Google sign-in on the login screen can create an account too.
                     const SizedBox(height: 16),
@@ -211,30 +209,19 @@ class _GoogleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return OutlinedButton(
+    return ShadButton.outline(
+      width: double.infinity,
       onPressed: onPressed,
-      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-      child: busy
-          ? SizedBox.square(
-              dimension: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                semanticsLabel: t.continueWithGoogle,
-              ),
-            )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SvgPicture.asset(
-                  'assets/brand/google-g.svg',
-                  width: 20,
-                  height: 20,
-                  excludeFromSemantics: true,
-                ),
-                const SizedBox(width: 12),
-                Text(t.continueWithGoogle),
-              ],
+      gap: 12,
+      leading: busy
+          ? const ButtonSpinner()
+          : SvgPicture.asset(
+              'assets/brand/google-g.svg',
+              width: 20,
+              height: 20,
+              excludeFromSemantics: true,
             ),
+      child: Text(t.continueWithGoogle),
     );
   }
 }
@@ -264,8 +251,8 @@ class _LegalNote extends ConsumerWidget {
         Wrap(
           alignment: WrapAlignment.center,
           children: [
-            TextButton(onPressed: () => open('/terms'), child: Text(t.termsOfUse)),
-            TextButton(onPressed: () => open('/privacy'), child: Text(t.privacyPolicy)),
+            AppLink(onTap: () => open('/terms'), label: t.termsOfUse),
+            AppLink(onTap: () => open('/privacy'), label: t.privacyPolicy),
           ],
         ),
       ],

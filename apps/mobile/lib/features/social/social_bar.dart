@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -39,19 +40,26 @@ class RecipeSocialBar extends ConsumerWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                OutlinedButton(
+                ShadButton.outline(
                   onPressed: () => context.push('/r/${recipe.id}/comments'),
-                  child: Text(t.commentsWithCount(recipe.commentCount)),
+                  child: Flexible(
+                    child: Text(
+                      t.commentsWithCount(recipe.commentCount),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ),
-                OutlinedButton(
+                ShadButton.outline(
                   onPressed: () => context.push('/r/${recipe.id}/comments?tab=cooked'),
-                  child: Text(t.cookedWithCount(recipe.cookedCount)),
+                  child: Flexible(
+                    child: Text(t.cookedWithCount(recipe.cookedCount), textAlign: TextAlign.center),
+                  ),
                 ),
                 if (signedIn)
-                  OutlinedButton.icon(
+                  ShadButton.outline(
                     onPressed: () => showCollectionsSheet(context, recipe.id),
-                    icon: const AppIcon(TablerIcon.bookmark, size: 18),
-                    label: Text(t.addToCollection),
+                    leading: const AppIcon(TablerIcon.bookmark, size: 18),
+                    child: Flexible(child: Text(t.addToCollection, textAlign: TextAlign.center)),
                   ),
               ],
             ),

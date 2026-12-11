@@ -2,6 +2,7 @@ import 'package:crispai/features/auth/session.dart';
 import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/social/social_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fakes.dart';
@@ -22,8 +23,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Nothing can be sent until a reason is picked.
-    final submit = find.widgetWithText(FilledButton, 'שליחת דיווח');
-    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+    final submit = find.widgetWithText(ShadButton, 'שליחת דיווח');
+    expect(tester.widget<ShadButton>(submit).onPressed, isNull);
     await tester.tap(find.text('ספאם'));
     await tester.enterText(find.byType(TextField), '  same link in every recipe ');
     await tester.pump();
@@ -66,7 +67,7 @@ void main() {
     await tester.tap(find.text('חסימה'));
     await tester.pumpAndSettle();
     expect(find.textContaining('לחסום את המשתמש?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'חסימה'));
+    await tester.tap(find.widgetWithText(ShadButton, 'חסימה'));
     await tester.pumpAndSettle();
 
     expect(social.blocks, {'u2'});

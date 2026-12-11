@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 
@@ -336,14 +337,17 @@ class _StepPage extends StatelessWidget {
             runSpacing: 12,
             children: [
               for (final spec in step.timers)
-                FilledButton.tonalIcon(
-                  style: FilledButton.styleFrom(minimumSize: const Size(64, 64)),
+                ShadButton.secondary(
+                  height: _navHeight(context),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   onPressed: () => onTimer(spec),
-                  icon: const AppIcon(TablerIcon.alarmPlus),
-                  label: Text(
-                    spec.label == null
-                        ? formatShort(spec.seconds)
-                        : '${spec.label} · ${formatShort(spec.seconds)}',
+                  leading: const AppIcon(TablerIcon.alarmPlus),
+                  child: Flexible(
+                    child: Text(
+                      spec.label == null
+                          ? formatShort(spec.seconds)
+                          : '${spec.label} · ${formatShort(spec.seconds)}',
+                    ),
                   ),
                 ),
             ],
@@ -471,25 +475,26 @@ class _NavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     // Big (64 dp) targets: hands are often busy or messy in the kitchen.
-    final style = FilledButton.styleFrom(minimumSize: const Size.fromHeight(64));
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Row(
         children: [
           Expanded(
-            child: OutlinedButton(
-              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(64)),
+            child: ShadButton.outline(
+              height: _navHeight(context),
+              width: double.infinity,
               onPressed: canBack ? onBack : null,
-              child: Text(t.cookPrevious),
+              child: Flexible(child: Text(t.cookPrevious, textAlign: TextAlign.center)),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             flex: 2,
-            child: FilledButton(
-              style: style,
+            child: ShadButton(
+              height: _navHeight(context),
+              width: double.infinity,
               onPressed: canNext ? onNext : null,
-              child: Text(t.cookNext),
+              child: Flexible(child: Text(t.cookNext, textAlign: TextAlign.center)),
             ),
           ),
         ],
@@ -513,9 +518,14 @@ class _DonePage extends StatelessWidget {
           Text(t.cookDone, style: Theme.of(context).textTheme.headlineMedium),
           Text(t.cookDoneBody),
           const SizedBox(height: 16),
-          FilledButton(onPressed: onBack, child: Text(t.backToRecipe)),
+          ShadButton(onPressed: onBack, child: Text(t.backToRecipe)),
         ],
       ),
     );
   }
 }
+
+/// Cooking-mode buttons are 64 dp tall for messy hands; with larger text they grow to fit
+/// (a height of 0 lets the button size itself).
+double _navHeight(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(16) > 16.5 ? 0 : 64;
