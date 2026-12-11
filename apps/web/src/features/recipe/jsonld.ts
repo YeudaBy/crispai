@@ -5,6 +5,7 @@ import { absoluteUrl, SITE_NAME } from "@/lib/seo";
 
 import { cleanNumber, isoDuration } from "./format";
 import { recipePath } from "./params";
+import { hasShareImages, PHOTO_CROPS, shareImagePath } from "./share-image";
 
 type Json = Record<string, unknown>;
 
@@ -27,8 +28,17 @@ export const profileUrl = (handle: string) => absoluteUrl(`/@${handle}`);
  * Pictures of the finished dish, cover first. Google requires at least one (Recipe `image`)
  * and prefers several; step photos are a last resort for recipes without a cover.
  */
+/**
+ * Google wants recipe images in 16:9, 4:3 and 1:1, so a published cover is listed as those
+ * three crops first (drawn by the API), then the cover itself and the gallery.
+ */
 export function recipeImages(doc: RecipeDocument): string[] {
-  const main = [doc.cover, ...(doc.gallery ?? [])].flatMap((m) => (m?.url ? [m.url] : []));
+  const crops =
+    doc.cover?.url && hasShareImages(doc) ? PHOTO_CROPS.map((v) => shareImagePath(doc, v)) : [];
+  const main = [
+    ...crops,
+    ...[doc.cover, ...(doc.gallery ?? [])].flatMap((m) => (m?.url ? [m.url] : [])),
+  ];
   const fallback = doc.step_sections
     .flatMap((s) => s.steps)
     .flatMap((step) => (step.media?.url ? [step.media.url] : []))

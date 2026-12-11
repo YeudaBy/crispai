@@ -348,7 +348,12 @@
     "print": "הדפסה",
     "likesCount": "{count, plural, one {לייק אחד} other {# לייקים}}",
     "savesCount": "{count, plural, one {נשמר פעם אחת} other {נשמר # פעמים}}",
-    "verified": "יוצר/ת מאומת/ת"
+    "verified": "יוצר/ת מאומת/ת",
+    "actionFailed": "זה לא הצליח. אפשר לנסות שוב.",
+    "cancel": "ביטול",
+    "editProfile": "עריכת פרופיל",
+    "shareProfile": "שיתוף פרופיל",
+    "blockTitle": "לחסום את {name}?"
   },
   "report": {
     "title": "דיווח על תוכן",
@@ -547,7 +552,16 @@
     "recipes": "מתכונים",
     "collections": "אוספים",
     "noCollections": "אין אוספים ציבוריים.",
-    "editProfile": "עריכת פרופיל"
+    "editProfile": "עריכת פרופיל",
+    "statRecipes": "מתכונים",
+    "statFollowers": "עוקבים",
+    "statFollowing": "נעקבים",
+    "joined": "ב-CrispAI מאז {date}",
+    "tabs": "תוכן הפרופיל",
+    "noRecipesMine": "עוד אין לך מתכונים שפורסמו. המתכון הראשון מחכה.",
+    "newRecipe": "מתכון חדש",
+    "noRecipes": "עוד אין כאן מתכונים.",
+    "followsYou": "עוקב/ת אחריך"
   },
   "shopping": {
     "title": "רשימת קניות",
@@ -1131,11 +1145,6 @@
     "kitchen": {
       "title": "אין כאן מתכונים עדיין",
       "body": "גם מתכון פשוט לארוחת ערב הוא התחלה טובה."
-    },
-    "profile": {
-      "title": "עוד אין כאן מתכונים",
-      "bodyMine": "מתכונים שתפרסמו יופיעו כאן.",
-      "bodyOther": "כשיפרסמו מתכון, הוא יופיע כאן."
     },
     "collection": {
       "title": "האוסף עוד ריק",

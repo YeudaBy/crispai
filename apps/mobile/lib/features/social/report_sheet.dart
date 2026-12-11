@@ -118,6 +118,7 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
               ),
               const SizedBox(height: 8),
               ShadButton(
+                enabled: !(_reason == null || _sending),
                 onPressed: _reason == null || _sending ? null : _send,
                 leading: _sending
                     ? const ButtonSpinner()
@@ -130,6 +131,7 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
               ),
               const SizedBox(height: 4),
               ShadButton.ghost(
+                enabled: !_sending,
                 onPressed: _sending ? null : () => Navigator.of(context).pop(false),
                 child: Text(t.cancel),
               ),

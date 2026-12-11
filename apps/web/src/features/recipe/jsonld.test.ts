@@ -21,15 +21,24 @@ const media = (url: string) => ({
 });
 
 describe("recipe JSON-LD for Google and AI answers", () => {
-  it("lists the cover and gallery as absolute image URLs, cover first", () => {
+  it("lists the cover crops Google asks for, then the cover and gallery, as absolute URLs", () => {
     const doc = recipeFixture({
       cover: media("/media/cover.webp"),
       gallery: [media("https://cdn.test/a.webp"), media("/media/cover.webp")],
     });
+    const base = "http://localhost:3000/r/01a22dbe-ae09-7489-a4d7-ed12fba14604-shakshuka/images";
     expect(recipeImages(doc)).toEqual([
+      `${base}/16x9.jpg?v=3`,
+      `${base}/4x3.jpg?v=3`,
+      `${base}/1x1.jpg?v=3`,
       "http://localhost:3000/media/cover.webp",
       "https://cdn.test/a.webp",
     ]);
+  });
+
+  it("lists the cover alone for a private recipe, which has no crops", () => {
+    const doc = recipeFixture({ cover: media("/media/cover.webp"), visibility: "private" });
+    expect(recipeImages(doc)).toEqual(["http://localhost:3000/media/cover.webp"]);
   });
 
   it("falls back to the last step photo when there is no cover", () => {

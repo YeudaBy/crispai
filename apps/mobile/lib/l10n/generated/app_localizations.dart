@@ -332,12 +332,6 @@ abstract class AppLocalizations {
   /// **'3 עד 30 תווים: אותיות באנגלית, ספרות וקו תחתון. אפשר להתחבר איתו, והוא גם הכתובת של הפרופיל שלכם.'**
   String get usernameHint;
 
-  /// No description provided for @usernameSaved.
-  ///
-  /// In he, this message translates to:
-  /// **'שם המשתמש עודכן.'**
-  String get usernameSaved;
-
   /// No description provided for @handleTaken.
   ///
   /// In he, this message translates to:
@@ -1271,7 +1265,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings.
   ///
   /// In he, this message translates to:
-  /// **'הגדרות'**
+  /// **'הגדרות חשבון'**
   String get settings;
 
   /// No description provided for @appearance.
@@ -1327,6 +1321,60 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'הסתרת הסיסמה'**
   String get hidePassword;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In he, this message translates to:
+  /// **'עריכת פרופיל'**
+  String get editProfile;
+
+  /// No description provided for @profileIntro.
+  ///
+  /// In he, this message translates to:
+  /// **'מה שאחרים רואים בעמוד שלכם ולצד המתכונים שאתם משתפים.'**
+  String get profileIntro;
+
+  /// No description provided for @viewProfile.
+  ///
+  /// In he, this message translates to:
+  /// **'לעמוד הפרופיל'**
+  String get viewProfile;
+
+  /// No description provided for @avatarHint.
+  ///
+  /// In he, this message translates to:
+  /// **'כשאין תמונה, מופיעה האות הראשונה של השם.'**
+  String get avatarHint;
+
+  /// No description provided for @bio.
+  ///
+  /// In he, this message translates to:
+  /// **'כמה מילים עליכם'**
+  String get bio;
+
+  /// No description provided for @bioHint.
+  ///
+  /// In he, this message translates to:
+  /// **'מופיע בעמוד הפרופיל. עד 500 תווים.'**
+  String get bioHint;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'הפרופיל עודכן.'**
+  String get profileSaved;
+
+  /// No description provided for @displayNameRequired.
+  ///
+  /// In he, this message translates to:
+  /// **'צריך שם לתצוגה.'**
+  String get displayNameRequired;
+
+  /// No description provided for @signedInAs.
+  ///
+  /// In he, this message translates to:
+  /// **'מחובר/ת בתור'**
+  String get signedInAs;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

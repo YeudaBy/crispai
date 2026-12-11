@@ -66,5 +66,7 @@ def test_rejects_decompression_bombs(monkeypatch: pytest.MonkeyPatch) -> None:
     import app.modules.media.processing as processing
 
     monkeypatch.setattr(processing, "MAX_PIXELS", 10_000)
+    # process_image writes Pillow's global limit; put it back so later tests see the real one.
+    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", Image.MAX_IMAGE_PIXELS)
     with pytest.raises(RejectedImageError):
         process_image(jpeg_bytes(400, 400))

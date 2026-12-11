@@ -15,7 +15,7 @@ import '../fakes.dart';
 Future<ProviderContainer> _pump(
   WidgetTester tester,
   FakeHttp http, {
-  String path = '/settings',
+  String path = '/settings/profile',
   Viewer? viewer = sampleViewer,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
@@ -41,7 +41,7 @@ ShadButton _saveButton(WidgetTester tester) =>
     tester.widget<ShadButton>(find.widgetWithText(ShadButton, 'שמירה'));
 
 void main() {
-  testWidgets('settings saves a new username, typed with an @ and capitals', (tester) async {
+  testWidgets('the profile saves a new username, typed with an @ and capitals', (tester) async {
     final http = FakeHttp([(200, meJson(handle: 'noa_bakes'))]);
     final container = await _pump(tester, http);
 
@@ -57,7 +57,7 @@ void main() {
     expect((method, path), ('PATCH', '/v1/me'));
     expect(sent, {'handle': 'noa_bakes'});
     expect(container.read(sessionProvider).value?.handle, 'noa_bakes');
-    expect(find.text('שם המשתמש עודכן.'), findsOneWidget);
+    expect(find.text('הפרופיל עודכן.'), findsOneWidget);
     expect(_saveButton(tester).onPressed, isNull);
   });
 
@@ -90,6 +90,34 @@ void main() {
 
     expect(find.text('שם המשתמש הזה תפוס. נסו שם אחר.'), findsOneWidget);
     expect(container.read(sessionProvider).value?.handle, 'noa_cooks');
+  });
+
+  testWidgets('name and bio are saved together, and only what changed is sent', (tester) async {
+    final http = FakeHttp([(200, meJson())]);
+    await _pump(tester, http);
+
+    await tester.enterText(find.widgetWithText(TextField, 'שם לתצוגה'), ' נועה כ. ');
+    await tester.enterText(find.widgetWithText(TextField, 'כמה מילים עליכם'), 'אופה לחם בשבת');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(ShadButton, 'שמירה'));
+    await tester.pumpAndSettle();
+
+    final (method, path, sent) = http.requests.single;
+    expect((method, path), ('PATCH', '/v1/me'));
+    expect(sent, {'display_name': 'נועה כ.', 'bio': 'אופה לחם בשבת'});
+  });
+
+  testWidgets('an empty display name is caught before sending', (tester) async {
+    final http = FakeHttp([(200, meJson())]);
+    await _pump(tester, http);
+
+    await tester.enterText(find.widgetWithText(TextField, 'שם לתצוגה'), '   ');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(ShadButton, 'שמירה'));
+    await tester.pumpAndSettle();
+
+    expect(http.requests, isEmpty);
+    expect(find.text('צריך שם לתצוגה.'), findsOneWidget);
   });
 
   testWidgets('sign-in takes a username and sends it as login', (tester) async {

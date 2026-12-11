@@ -246,6 +246,7 @@ class _ToggleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ShadButton.ghost(
+    enabled: onPressed != null,
     onPressed: onPressed == null
         ? null
         : () {

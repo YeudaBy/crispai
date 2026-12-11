@@ -493,6 +493,7 @@ class _NavBar extends StatelessWidget {
             child: ShadButton.outline(
               height: _navHeight(context),
               width: double.infinity,
+              enabled: canBack,
               onPressed: canBack ? onBack : null,
               child: Flexible(child: Text(t.cookPrevious, textAlign: TextAlign.center)),
             ),
@@ -503,6 +504,7 @@ class _NavBar extends StatelessWidget {
             child: ShadButton(
               height: _navHeight(context),
               width: double.infinity,
+              enabled: canNext,
               onPressed: canNext ? onNext : null,
               child: Flexible(child: Text(t.cookNext, textAlign: TextAlign.center)),
             ),

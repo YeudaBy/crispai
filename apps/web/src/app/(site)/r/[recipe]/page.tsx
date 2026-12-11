@@ -10,6 +10,7 @@ import { MetaRow } from "@/features/recipe/meta-row";
 import { parseRecipeParam, recipePath } from "@/features/recipe/params";
 import { RecipeBody } from "@/features/recipe/recipe-body";
 import { RecipeLinks } from "@/features/recipe/recipe-links";
+import { hasShareImages, SHARE_IMAGES, shareImagePath } from "@/features/recipe/share-image";
 import { Comments } from "@/features/social/comments";
 import { Cooked } from "@/features/social/cooked";
 import { RecipeActions } from "@/features/social/recipe-actions";
@@ -45,14 +46,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = recipe.description
     ? snippet(recipe.description)
     : snippet(recipe.ingredient_sections.flatMap((s) => s.items.map((i) => i.name)).join(", "));
-  const cover = recipe.cover?.url
+  // The card is drawn to 1200 × 630 with the title over the cover; private recipes and
+  // drafts have none, so they keep the cover (or the site image).
+  const cover = hasShareImages(recipe)
     ? {
-        url: recipe.cover.url,
-        ...(recipe.cover.width ? { width: recipe.cover.width } : {}),
-        ...(recipe.cover.height ? { height: recipe.cover.height } : {}),
-        alt: recipe.cover.alt ?? recipe.title,
+        url: shareImagePath(recipe, "card"),
+        width: SHARE_IMAGES.card.width,
+        height: SHARE_IMAGES.card.height,
+        alt: recipe.title,
       }
-    : DEFAULT_OG_IMAGE;
+    : recipe.cover?.url
+      ? {
+          url: recipe.cover.url,
+          ...(recipe.cover.width ? { width: recipe.cover.width } : {}),
+          ...(recipe.cover.height ? { height: recipe.cover.height } : {}),
+          alt: recipe.cover.alt ?? recipe.title,
+        }
+      : DEFAULT_OG_IMAGE;
   return {
     title: recipe.title,
     ...(description ? { description } : {}),

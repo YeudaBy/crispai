@@ -1,14 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
+import '../../app/user_avatar.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../editor/drafts_screen.dart';
 import '../recipes/recipe_grid.dart';
 import '../recipes/recipe_repository.dart';
 import '../saved/saved_screen.dart';
+import '../social/comments_screen.dart' show textDirectionOf;
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -45,14 +48,37 @@ class ProfileScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '@${viewer.handle}',
-                textDirection: TextDirection.ltr,
-                style: theme.textTheme.bodyLarge,
+              Row(
+                children: [
+                  UserAvatar(name: viewer.displayName, url: viewer.avatarUrl),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '@${viewer.handle}',
+                          textDirection: TextDirection.ltr,
+                          style: theme.textTheme.bodyLarge,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${t.recipesCount(viewer.recipeCount)} · ${t.followersCount(viewer.followerCount)}',
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                '${t.recipesCount(viewer.recipeCount)} · ${t.followersCount(viewer.followerCount)}',
+              if (viewer.bio != null && viewer.bio!.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(viewer.bio!, textDirection: textDirectionOf(viewer.bio!)),
+              ],
+              const SizedBox(height: 12),
+              ShadButton.outline(
+                onPressed: () => context.push('/settings/profile'),
+                leading: const AppIcon(TablerIcon.pencil, size: 16),
+                child: Flexible(child: Text(t.editProfile)),
               ),
             ],
           ),

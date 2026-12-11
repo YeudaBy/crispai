@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
 
-from app.core.auth_deps import AuthUser, OptionalUser
+from app.core.auth_deps import AuthUser, OptionalUser, Public
 from app.core.errors import PreconditionRequiredError, problem_responses
 from app.core.pagination import DEFAULT_LIMIT, MAX_LIMIT, Page
 from app.core.rate_limit import Limit, rate_limit
@@ -29,6 +29,8 @@ from app.modules.recipes.schemas import (
     RevisionDetail,
 )
 from app.modules.recipes.service import RecipeService, SearchQuery, etag, parse_if_match
+from app.modules.recipes.share import share_image
+from app.modules.recipes.share_image import Variant
 
 router = APIRouter(prefix="/recipes", tags=["recipes"])
 user_recipes_router = APIRouter(tags=["recipes"])
@@ -173,6 +175,26 @@ async def get_recipe(
     document = await service.get(viewer, recipe_id, servings=servings, system=system)
     _with_etag(response, document)
     return document
+
+
+@router.get(
+    "/{recipe_id}/share-image/{variant}",
+    operation_id="recipes_share_image",
+    summary="Link-preview card or photo crop (JPEG)",
+    # Read by the web app's /r/{recipe}/images/* route, which serves it under the recipe's own
+    # URL; it is an image, not part of the JSON API the generated clients cover.
+    include_in_schema=False,
+    dependencies=[Public],
+)
+async def recipe_share_image(
+    recipe_id: uuid.UUID, variant: Variant, request: Request, session: SessionDep
+) -> Response:
+    data = await share_image(session, request.app.state.storage, recipe_id, variant)
+    return Response(
+        content=data,
+        media_type="image/jpeg",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
 
 
 @router.put(
