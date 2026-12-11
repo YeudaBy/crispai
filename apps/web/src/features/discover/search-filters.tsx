@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+
+import { useDuration } from "@/lib/use-duration";
 import { useState } from "react";
 
 import { ChipSelect } from "@/components/chip-select";
@@ -36,6 +38,7 @@ export function SearchFilters({
   diets: readonly { value: string; label: string }[];
 }) {
   const t = useTranslations("search");
+  const duration = useDuration();
   const router = useRouter();
   const [resets, setResets] = useState(0);
   const [diet, setDiet] = useState(initial.diet);
@@ -72,7 +75,10 @@ export function SearchFilters({
             label={t("maxTime")}
             defaultValue={!blank && initial.maxMinutes ? String(initial.maxMinutes) : ""}
             anyLabel={t("anyTime")}
-            options={TIMES.map((m) => ({ value: String(m), label: t("upTo", { count: m }) }))}
+            options={TIMES.map((m) => ({
+              value: String(m),
+              label: t("upTo", { time: duration.minutes(m) }),
+            }))}
           />
         </div>
       </div>

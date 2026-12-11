@@ -135,3 +135,24 @@ short:
 - Lists of three only when there are three things. Dashes and bold only where they carry
   meaning.
 - Buttons are verbs ("שמירה", "פרסום"). Errors say what happened and what to do next.
+- Cooking and baking both. Where a line speaks about making food, it fits a cake as well as a
+  stew: "מכינים", "בישול/אפייה", "מה מבשלים או אופים היום?".
+
+### Names
+
+| Thing | Hebrew | Not |
+|---|---|---|
+| The full-screen, step-by-step screen (cooking mode in code) | מצב שף | מצב בישול |
+| Its button on the recipe page | מתחילים להכין | מתחילים לבשל |
+| Cook time on a recipe | בישול/אפייה | בישול |
+| An "I made this" post | הכנה (count: "# הכנות") | בישול |
+
+### Times
+
+Never show more than 59 minutes as minutes. From 60 on, show hours and minutes:
+"45 דק׳", "שעה", "שעה ו-30 דק׳", "2 ש׳", "2 ש׳ 15 דק׳". This holds on cards, the recipe
+header, filters and the cooking screen (`formatMinutes` in `apps/web/src/lib/format.ts`).
+Timer countdowns keep their clock form (1:05:30).
+
+The time filter ("עד X דק׳") counts hands-on time only: the prep time, not waiting, rising,
+chilling or time in the oven.

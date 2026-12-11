@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
+import { useDuration } from "@/lib/use-duration";
+
 import { recipePath } from "@/features/recipe/params";
 import { ClockIcon, HeartIcon, SoupIcon, StarIcon } from "@/components/icons";
 
@@ -22,6 +24,7 @@ export function RecipeCard({
   href?: string;
 }) {
   const t = useTranslations("card");
+  const duration = useDuration();
   const status =
     recipe.status === "draft"
       ? t("draft")
@@ -72,7 +75,7 @@ export function RecipeCard({
         <p className="flex flex-wrap gap-x-3 text-sm text-ink-muted tabular-nums">
           {recipe.total_minutes ? (
             <span className="inline-flex items-center gap-1">
-              <ClockIcon size={16} /> {t("minutes", { count: recipe.total_minutes })}
+              <ClockIcon size={16} /> {duration.minutes(recipe.total_minutes)}
             </span>
           ) : null}
           {recipe.stats.likes ? (

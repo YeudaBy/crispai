@@ -7,11 +7,12 @@ import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } 
 
 import { useConfirm } from "@/components/confirm";
 import { checksKey, timersKey } from "@/features/recipe/recipe-body";
-import { cleanNumber, humanDuration } from "@/features/recipe/format";
+import { cleanNumber } from "@/features/recipe/format";
 import { TimerTray } from "@/features/timers/timer-tray";
 import { useTimers } from "@/features/timers/use-timers";
 import { primeAudio } from "@/features/timers/alarm";
-import { textDirection, UI_LOCALE } from "@/lib/direction";
+import { textDirection } from "@/lib/direction";
+import { useDuration } from "@/lib/use-duration";
 import { useStoredJson, writeStored } from "@/lib/local-store";
 import { useStoredSet } from "@/lib/use-stored-set";
 
@@ -40,6 +41,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
   const t = useTranslations("cook");
   const tr = useTranslations("recipe");
   const tu = useTranslations("ui");
+  const duration = useDuration();
   const confirm = useConfirm();
   const router = useRouter();
   // The chrome follows the (Hebrew) UI; the step content, and therefore "forward" for taps,
@@ -392,7 +394,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
               {current.timers.length > 0 && (
                 <div className="flex flex-wrap gap-3">
                   {current.timers.map((timer) => {
-                    const duration = humanDuration(timer.duration_seconds, UI_LOCALE);
+                    const label = duration.seconds(timer.duration_seconds);
                     const running = timers.timers.some(
                       (x) => x.sourceId === timer.id && !x.dismissed,
                     );
@@ -406,16 +408,16 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
                             sourceId: timer.id,
                             label:
                               timer.label ??
-                              `${tr("stepNumber", { n: current.number })} · ${duration}`,
+                              `${tr("stepNumber", { n: current.number })} · ${label}`,
                             durationMs: timer.duration_seconds * 1000,
                           })
                         }
-                        aria-label={tr("startTimer", { duration })}
+                        aria-label={tr("startTimer", { duration: label })}
                         className="inline-flex min-h-16 items-center gap-3 rounded-2xl border-2 border-fresh px-6 text-xl font-medium text-fresh hover:bg-fresh-soft disabled:opacity-50"
                       >
                         <ClockIcon size={24} />
                         {timer.label ? `${timer.label} · ` : ""}
-                        {duration}
+                        {label}
                       </button>
                     );
                   })}
