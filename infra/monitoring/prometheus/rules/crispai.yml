@@ -1,0 +1,224 @@
+# Alert rules for the CrispAI VPS. severity: critical = users are affected now,
+# warning = something to look at today. Unit tests: ../tests/crispai_test.yml.
+#
+# "Any error in 15 minutes" rules use  X - (X offset 15m or X * 0)  instead of increase(X[15m]):
+# counters derived from logs only appear with their first event, and increase() does not count
+# the first sample of a new series, so the very first error of a route or service would be missed.
+groups:
+  - name: availability
+    rules:
+      - alert: SiteDown
+        expr: probe_success{job="probe-public"} == 0
+        for: 3m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.instance }} does not answer from the internet"
+          description: "The public probe has failed for 3 minutes (TLS, Caddy, or the app behind it)."
+
+      - alert: ServiceProbeFailing
+        expr: probe_success{job="probe-internal"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.service }} does not answer inside the server"
+          description: "{{ $labels.instance }} has failed for 2 minutes. For the API this is /readyz: the database or Valkey may be down."
+
+      - alert: ContainerMissing
+        expr: |
+          absent(container_last_seen{name="crispai-api-1"})
+          or absent(container_last_seen{name="crispai-worker-1"})
+          or absent(container_last_seen{name="crispai-web-1"})
+          or absent(container_last_seen{name="crispai-postgres-1"})
+          or absent(container_last_seen{name="crispai-valkey-1"})
+          or absent(container_last_seen{name="crispai-caddy-1"})
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "Container {{ $labels.name }} is not running"
+          description: "cAdvisor has not seen it for 2 minutes."
+
+      - alert: ContainerRestarting
+        expr: changes(container_start_time_seconds{name=~"crispai-.+"}[30m]) >= 2
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.name }} restarted {{ $value }} times in 30 minutes"
+          description: "It is probably crashing on start. Check its logs."
+
+      - alert: ContainerOOMKilled
+        expr: increase(container_oom_events_total{name=~"crispai-.+"}[15m]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.name }} ran out of memory"
+          description: "The kernel killed a process in it for going over its memory limit."
+
+      - alert: TargetDown
+        expr: up == 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Prometheus cannot scrape {{ $labels.job }}"
+          description: "{{ $labels.instance }} has been unreachable for 5 minutes; its metrics and alerts are blind."
+
+      - alert: LogPipelineStalled
+        expr: |
+          sum(increase(crispai_log_events_total{project="crispai", service="api"}[15m])) == 0
+          or absent(crispai_log_events_total{project="crispai", service="api"})
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "No API log lines reached the log pipeline in 15 minutes"
+          description: "Health probes alone write API logs every 30 s, so Vector or Loki is probably stuck."
+
+  - name: errors
+    rules:
+      - alert: ApiHighErrorRate
+        expr: |
+          sum(rate(crispai_api_requests_total{status_class="5xx"}[5m]))
+            / sum(rate(crispai_api_requests_total[5m])) > 0.05
+          and sum(rate(crispai_api_requests_total[5m])) > 0.05
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of API requests fail with 5xx"
+          description: "Over 5% for 5 minutes."
+
+      - alert: ApiServerErrors
+        expr: |
+          sum by (route) (clamp_min(
+            crispai_api_requests_total{status_class="5xx"}
+              - (crispai_api_requests_total{status_class="5xx"} offset 15m or crispai_api_requests_total{status_class="5xx"} * 0), 0)) >= 1
+        labels: { severity: warning }
+        annotations:
+          summary: "API route {{ $labels.route }} returned 5xx in the last 15 minutes"
+          description: "{{ $value | humanize }} errors. Find them in Loki: {service=\"api\"} | json | status >= 500"
+
+      - alert: EdgeServerErrors
+        expr: |
+          sum by (code) (clamp_min(
+            caddy_http_request_duration_seconds_count{server="site", code=~"5.."}
+              - (caddy_http_request_duration_seconds_count{server="site", code=~"5.."} offset 15m
+                 or caddy_http_request_duration_seconds_count{server="site", code=~"5.."} * 0), 0)) >= 1
+        labels: { severity: warning }
+        annotations:
+          summary: "The site returned HTTP {{ $labels.code }} in the last 15 minutes"
+          description: "Counted at Caddy, so it covers web pages as well as the API ({{ $value | humanize }} responses)."
+
+      - alert: ErrorLogs
+        expr: |
+          sum by (service) (clamp_min(
+            crispai_log_events_total{project="crispai", service=~"api|worker|web|caddy", level=~"error|fatal"}
+              - (crispai_log_events_total{project="crispai", service=~"api|worker|web|caddy", level=~"error|fatal"} offset 15m
+                 or crispai_log_events_total{project="crispai", service=~"api|worker|web|caddy", level=~"error|fatal"} * 0), 0)) >= 1
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.service }} logged {{ $value | humanize }} error lines in 15 minutes"
+          description: "Find them in Loki: {service=\"{{ $labels.service }}\", level=~\"error|fatal\"}"
+
+      - alert: PostgresFatal
+        expr: |
+          sum(clamp_min(
+            crispai_log_events_total{project="crispai", service="postgres", level="fatal"}
+              - (crispai_log_events_total{project="crispai", service="postgres", level="fatal"} offset 15m
+                 or crispai_log_events_total{project="crispai", service="postgres", level="fatal"} * 0), 0)) >= 1
+        labels: { severity: warning }
+        annotations:
+          summary: "Postgres logged FATAL or PANIC"
+          description: "Usually failed logins or connections over the limit. Find them in Loki: {service=\"postgres\", level=\"fatal\"}"
+
+  - name: performance
+    rules:
+      - alert: ApiSlow
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(crispai_api_request_duration_seconds_bucket[10m]))) > 0.5
+          and sum(rate(crispai_api_requests_total[10m])) > 0.05
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "API p95 latency is {{ $value | humanizeDuration }}"
+          description: "Above 500 ms for 15 minutes (the read SLO is 200 ms)."
+
+      - alert: ContainerMemoryNearLimit
+        expr: |
+          container_memory_working_set_bytes{name=~"crispai-.+"}
+            / (container_spec_memory_limit_bytes{name=~"crispai-.+"} > 0) > 0.9
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.name }} uses {{ $value | humanizePercentage }} of its memory limit"
+          description: "It will be OOM-killed if it grows further. Raise mem_limit or find the leak."
+
+  - name: host
+    rules:
+      - alert: HostDiskLow
+        expr: node_filesystem_avail_bytes{mountpoint="/", fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/", fstype!~"tmpfs|overlay"} < 0.15
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Disk is {{ $value | humanizePercentage }} free"
+          description: "Postgres, media and logs all live on this disk."
+
+      - alert: HostDiskWillFill
+        expr: |
+          predict_linear(node_filesystem_avail_bytes{mountpoint="/", fstype!~"tmpfs|overlay"}[6h], 24 * 3600) < 0
+          and node_filesystem_avail_bytes{mountpoint="/", fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/", fstype!~"tmpfs|overlay"} < 0.4
+        for: 30m
+        labels: { severity: critical }
+        annotations:
+          summary: "Disk will be full within 24 hours at the current rate"
+          description: "Look for a runaway log, upload or database table."
+
+      - alert: HostMemoryLow
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Only {{ $value | humanizePercentage }} of RAM is available"
+          description: "The kernel may start OOM-killing processes."
+
+      - alert: HostOOMKill
+        expr: increase(node_vmstat_oom_kill[15m]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "The kernel OOM-killed a process"
+          description: "Something on the host ran out of memory."
+
+      - alert: HostCpuHigh
+        expr: 1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.9
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "CPU is {{ $value | humanizePercentage }} busy"
+          description: "Above 90% for 15 minutes."
+
+      - alert: TlsCertExpiringSoon
+        expr: probe_ssl_earliest_cert_expiry{job="probe-public"} - time() < 14 * 24 * 3600
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "The TLS certificate expires in {{ $value | humanizeDuration }}"
+          description: "Caddy renews 30 days ahead, so renewal is failing. Check Caddy's logs."
+
+  - name: postgres
+    rules:
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "postgres-exporter cannot reach Postgres"
+          description: "The database is down or refuses the monitoring login."
+
+      - alert: PostgresConnectionsHigh
+        expr: sum(pg_stat_activity_count) / max(pg_settings_max_connections) > 0.8
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Postgres uses {{ $value | humanizePercentage }} of max_connections"
+          description: "New connections will soon be refused."
+
+      - alert: PostgresDeadlocks
+        expr: increase(pg_stat_database_deadlocks{datname="crispai"}[30m]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "Postgres detected a deadlock"
+          description: "{{ $value | humanize }} in 30 minutes."

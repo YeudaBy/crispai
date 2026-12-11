@@ -50,7 +50,8 @@ to `.env.prod` and pass it through in `x-api-env`; the API refuses to start in p
 | File | Purpose |
 |---|---|
 | `docker-compose.prod.yml` | The stack. `migrate` (alembic + reference data) and `media-init` run first |
-| `Caddyfile` | TLS and path routing |
+| `Caddyfile` | TLS and path routing, request metrics on `:9180` (compose network only), `import conf.d/*.caddy` |
+| `conf.d/` | Extra Caddy sites written on the server (the monitoring dashboard). Not committed |
 | `.env.prod.example` | Settings. `deploy.sh` copies it to `.env.prod` and fills in secrets |
 | `deploy.sh` | Generates secrets on first run, starts or updates the stack, `--seed` loads demo data |
 | `build-and-ship.sh` | Builds `linux/amd64` images on a dev machine and streams them over SSH |
@@ -86,6 +87,9 @@ cd ~/crispai/infra/deploy
 docker compose -f docker-compose.prod.yml --env-file .env.prod logs -f api worker
 docker compose -f docker-compose.prod.yml --env-file .env.prod ps
 ```
+
+Monitoring, logs and alerts run next to the app as their own Compose project: see
+[`infra/monitoring`](../monitoring/README.md). `python3 ~/crispai/infra/monitoring/check.py` prints a health report.
 
 Rollback: images are also tagged with the git SHA. Set `IMAGE_TAG=<sha>` in `.env.prod` and
 run `deploy.sh` again. Migrations are backward compatible (AGENTS.md), so the previous image runs

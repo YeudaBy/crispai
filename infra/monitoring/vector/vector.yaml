@@ -1,0 +1,141 @@
+# Collects every container's stdout/stderr from the Docker socket and:
+#   1. ships each line to Loki, labelled by project, service and level;
+#   2. counts lines by level, and turns the API's JSON access log ("event": "request") into
+#      request metrics, exported for Prometheus on :9598.
+# Log lines are passed through unchanged: the API already logs JSON without PII.
+
+data_dir: /var/lib/vector
+
+sources:
+  docker:
+    type: docker_logs
+    # Vector's own output would only add noise.
+    exclude_containers: ["crispai-monitoring-vector-"]
+
+transforms:
+  classify:
+    type: remap
+    inputs: [docker]
+    source: |
+      labels = object(.label) ?? {}
+      .project = to_string(labels."com.docker.compose.project") ?? "none"
+      .service = to_string(labels."com.docker.compose.service") ?? to_string(.container_name) ?? "unknown"
+      del(.label)
+
+      msg = to_string(.message) ?? ""
+      lvl = ""
+      parsed, err = parse_json(msg)
+      if err == null && is_object(parsed) {
+        .json = parsed
+        lvl = downcase(to_string(parsed.level) ?? to_string(parsed.severity) ?? "")
+      }
+
+      # Plain-text logs (Next.js, Caddy's console format, Postgres): find the level in the text.
+      if lvl == "" {
+        if match(msg, r'(?i)\b(panic|fatal)\b') {
+          lvl = "fatal"
+        } else if match(msg, r'(?i)(\berror\b|\berr\b|unhandled|exception|traceback)') {
+          lvl = "error"
+        } else if match(msg, r'(?i)\bwarn(ing)?\b') {
+          lvl = "warning"
+        } else {
+          lvl = "info"
+        }
+      }
+      if lvl == "warn" { lvl = "warning" }
+      if lvl == "critical" || lvl == "panic" { lvl = "fatal" }
+      if !includes(["debug", "info", "warning", "error", "fatal"], lvl) { lvl = "info" }
+      .level = lvl
+
+  # The API's access log: one JSON line per request with route, status and duration_ms.
+  api_requests:
+    type: filter
+    inputs: [classify]
+    condition: |
+      .project == "crispai" && .service == "api" && .json.event == "request" && exists(.json.status)
+
+  api_requests_shaped:
+    type: remap
+    inputs: [api_requests]
+    source: |
+      status = to_int(.json.status) ?? 0
+      .status_class = to_string(floor(status / 100)) + "xx"
+      .route = to_string(.json.route) ?? "unmatched"
+      .method = to_string(.json.method) ?? "OTHER"
+      .duration_seconds = (to_float(.json.duration_ms) ?? 0.0) / 1000.0
+      # Health checks would swamp the request rate; keep them out of the request metrics.
+      .health = includes(["/healthz", "/readyz"], .route)
+
+  api_requests_app:
+    type: filter
+    inputs: [api_requests_shaped]
+    condition: .health == false
+
+  log_metrics:
+    type: log_to_metric
+    inputs: [classify]
+    metrics:
+      - type: counter
+        field: message
+        name: log_events_total
+        namespace: crispai
+        tags:
+          project: "{{ project }}"
+          service: "{{ service }}"
+          level: "{{ level }}"
+
+  request_metrics:
+    type: log_to_metric
+    inputs: [api_requests_app]
+    metrics:
+      - type: counter
+        field: route
+        name: api_requests_total
+        namespace: crispai
+        tags:
+          route: "{{ route }}"
+          method: "{{ method }}"
+          status_class: "{{ status_class }}"
+      - type: histogram
+        field: duration_seconds
+        name: api_request_duration_seconds
+        namespace: crispai
+        tags:
+          status_class: "{{ status_class }}"
+
+  to_loki:
+    type: remap
+    inputs: [classify]
+    source: |
+      del(.json)
+
+sinks:
+  loki:
+    type: loki
+    inputs: [to_loki]
+    endpoint: http://loki:3100
+    encoding:
+      codec: raw_message
+    labels:
+      project: "{{ project }}"
+      service: "{{ service }}"
+      level: "{{ level }}"
+      stream: "{{ stream }}"
+    out_of_order_action: accept
+    remove_timestamp: false
+    buffer:
+      type: disk
+      max_size: 268435488
+      when_full: drop_newest
+
+  prometheus:
+    type: prometheus_exporter
+    inputs: [log_metrics, request_metrics]
+    address: 0.0.0.0:9598
+    # Latency buckets in seconds.
+    buckets: [0.01, 0.025, 0.05, 0.1, 0.2, 0.3, 0.5, 1, 2, 5, 10]
+    # Keep series for a day after their last event, so counters for quiet routes do not vanish.
+    flush_period_secs: 86400
+    # Let Prometheus stamp samples at scrape time; event timestamps would make quiet counters
+    # fall out of range queries and hide the next increase.
+    suppress_timestamp: true

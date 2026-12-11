@@ -1,0 +1,17 @@
+# Grafana on its own hostname, so it never shares an origin with the app.
+# install.sh fills in the hostname and copies this to infra/deploy/conf.d/monitor.caddy.
+# Grafana's own login protects it (no anonymous access, no sign-up, brute-force lockout on).
+__MONITOR_HOST__ {
+	encode zstd gzip
+	reverse_proxy grafana:3000
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+	log {
+		output stdout
+		format console
+	}
+}
