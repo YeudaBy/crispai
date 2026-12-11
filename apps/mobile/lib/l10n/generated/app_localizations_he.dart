@@ -448,7 +448,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get drafts => 'טיוטות';
 
   @override
-  String get draftsEmpty => 'אין טיוטות. מתכון חדש נשמר כאן גם בלי חיבור לרשת.';
+  String get draftsEmptyTitle => 'עוד אין טיוטות';
+
+  @override
+  String get draftsEmpty => 'מתכון חדש נשמר כאן גם בלי חיבור לרשת.';
 
   @override
   String get draftUntitled => 'מתכון בלי שם';

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../app/user_avatar.dart';
 import '../../app/app_icon.dart';
 import '../../app/drawing.dart';
 import '../../app/empty_state.dart';
@@ -75,12 +76,21 @@ class _Byline extends StatelessWidget {
           onTap: () => context.push('/u/${author.handle}'),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-            child: Align(
-              widthFactor: 1,
-              child: Text(
-                author.displayName,
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500),
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                UserAvatar(
+                  name: author.displayName,
+                  url: author.avatarUrl,
+                  defaultAvatar: author.defaultAvatar,
+                  size: 28,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  author.displayName,
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500),
+                ),
+              ],
             ),
           ),
         ),

@@ -866,10 +866,16 @@ abstract class AppLocalizations {
   /// **'טיוטות'**
   String get drafts;
 
+  /// No description provided for @draftsEmptyTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד אין טיוטות'**
+  String get draftsEmptyTitle;
+
   /// No description provided for @draftsEmpty.
   ///
   /// In he, this message translates to:
-  /// **'אין טיוטות. מתכון חדש נשמר כאן גם בלי חיבור לרשת.'**
+  /// **'מתכון חדש נשמר כאן גם בלי חיבור לרשת.'**
   String get draftsEmpty;
 
   /// No description provided for @draftUntitled.

@@ -39,7 +39,11 @@ class DraftsScreen extends ConsumerWidget {
       body: drafts.isEmpty
           ? Center(
               child: SingleChildScrollView(
-                child: EmptyState(art: EmptyArt.recipes, title: t.drafts, body: t.draftsEmpty),
+                child: EmptyState(
+                  art: EmptyArt.recipes,
+                  title: t.draftsEmptyTitle,
+                  body: t.draftsEmpty,
+                ),
               ),
             )
           : ListView.separated(
