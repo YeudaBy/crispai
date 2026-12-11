@@ -69,8 +69,10 @@ class _ProfilePhotosState extends ConsumerState<ProfilePhotos> {
     if (bytes == null || !mounted) return;
     setState(() => _busy = which);
     try {
-      final id = await ref.read(mediaUploaderProvider).uploadImage(bytes, contentType: 'image/png');
-      await ref.read(sessionProvider.notifier).setPhoto(which, id);
+      final photo = await ref
+          .read(mediaUploaderProvider)
+          .uploadImage(bytes, contentType: 'image/png');
+      await ref.read(sessionProvider.notifier).setPhoto(which, photo.id);
       AppFeedback.confirm();
       toaster.message(avatar ? t.avatarPhotoSaved : t.bannerSaved);
     } catch (_) {

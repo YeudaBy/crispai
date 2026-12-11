@@ -11,10 +11,11 @@ import '../../app/feedback.dart';
 import '../../app/palette.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-/// A round profile photo or a wide 3:1 banner.
+/// A round profile photo, a wide 3:1 banner, or a 4:3 recipe photo.
 enum CropShape {
   circle(Size(640, 640)),
-  wide(Size(1800, 600));
+  wide(Size(1800, 600)),
+  photo(Size(1600, 1200));
 
   const CropShape(this.output);
 
