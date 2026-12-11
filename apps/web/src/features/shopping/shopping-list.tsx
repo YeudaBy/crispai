@@ -81,11 +81,11 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
           maxLength={300}
           dir="auto"
           placeholder={t("newItem")}
-          className="min-h-12 min-w-0 flex-1 rounded-full border border-line bg-surface px-4"
+          className="field min-h-11 min-w-0 flex-1 px-4"
         />
         <button
           type="submit"
-          className="inline-flex min-h-12 shrink-0 items-center gap-1 rounded-full bg-accent px-5 font-semibold text-accent-ink"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-card bg-accent px-5 font-medium text-accent-ink"
         >
           <PlusIcon /> {t("addItem")}
         </button>
@@ -96,7 +96,7 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
       ) : (
         [...groups.values()].map((group) => (
           <section key={group.recipeId ?? "other"} className="flex flex-col gap-1">
-            <h2 className="text-lg font-semibold">
+            <h2 className="text-lg font-medium">
               {group.recipeId ? (
                 <Link href={`/r/${group.recipeId}`} className="hover:underline" dir="auto">
                   {group.title}
@@ -110,12 +110,12 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
                 .sort((a, b) => Number(a.checked) - Number(b.checked))
                 .map((item) => (
                   <li key={item.id} className="flex items-center gap-2 pe-1">
-                    <label className="flex min-h-12 flex-1 cursor-pointer items-center gap-3 px-4">
+                    <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-3 px-4">
                       <input
                         type="checkbox"
                         checked={item.checked}
                         onChange={() => toggle(item)}
-                        className="size-5 shrink-0 accent-[var(--accent)]"
+                        className="size-5 shrink-0"
                       />
                       <span
                         className={item.checked ? "text-ink-muted line-through" : ""}
@@ -145,7 +145,7 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
             <button
               type="button"
               onClick={() => clear(true)}
-              className="min-h-11 rounded-full border border-line px-4 font-semibold"
+              className="min-h-11 rounded-card border border-line px-4 font-medium"
             >
               {t("clearChecked")}
             </button>
@@ -153,7 +153,7 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
           <button
             type="button"
             onClick={() => clear(false)}
-            className="min-h-11 rounded-full px-4 font-semibold text-danger"
+            className="min-h-11 rounded-card px-4 font-medium text-danger"
           >
             {t("clearAll")}
           </button>

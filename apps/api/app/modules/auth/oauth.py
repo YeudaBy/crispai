@@ -9,6 +9,8 @@ import jwt
 from app.core.config import Settings
 from app.modules.auth.models import AuthProvider
 
+CLOCK_SKEW_SECONDS = 60
+
 
 @dataclass(frozen=True, slots=True)
 class OAuthIdentity:
@@ -54,6 +56,8 @@ class JwksVerifier:
                 algorithms=["RS256", "ES256"],
                 audience=self.audiences,
                 options={"require": ["exp", "iat", "iss", "aud", "sub"]},
+                # A server clock a little behind Google's must not reject a token minted just now.
+                leeway=CLOCK_SKEW_SECONDS,
             )
         except jwt.PyJWTError as exc:
             raise OAuthVerificationError(str(exc)) from exc

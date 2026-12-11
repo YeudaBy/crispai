@@ -49,7 +49,7 @@ export function FloatingNav({ signedIn }: { signedIn: boolean }) {
         <Link
           href={item.href}
           aria-current={active ? "page" : undefined}
-          className="group flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 px-1 text-[0.7rem] font-medium whitespace-nowrap text-ink-muted transition-colors hover:text-ink aria-[current=page]:text-accent"
+          className="group flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-1 text-[0.7rem] font-medium whitespace-nowrap text-ink-muted transition-colors hover:text-ink aria-[current=page]:text-accent"
         >
           <span className="flex h-7 items-center justify-center">
             <item.icon size={22} />

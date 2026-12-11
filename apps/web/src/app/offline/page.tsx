@@ -16,7 +16,7 @@ export default async function OfflinePage() {
   const t = await getTranslations("offline");
   return (
     <main id="content" className="mx-auto flex max-w-md flex-col gap-6 px-4 py-12">
-      <h1 className="text-2xl font-bold">{t("title")}</h1>
+      <h1 className="text-2xl font-medium">{t("title")}</h1>
       <p>{t("body")}</p>
       <OfflineList />
     </main>

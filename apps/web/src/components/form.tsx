@@ -4,8 +4,7 @@ import { useTranslations } from "next-intl";
 import { type InputHTMLAttributes, type ReactNode, useId, useState } from "react";
 import { useFormStatus } from "react-dom";
 
-const inputClass =
-  "min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-lg text-ink placeholder:text-ink-muted aria-[invalid=true]:border-danger";
+const inputClass = "field min-h-11 w-full px-4 text-lg";
 
 interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "className"> {
   name: string;
@@ -31,7 +30,7 @@ function FieldShell({
   const t = useTranslations("auth.errors");
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-semibold">
+      <label htmlFor={id} className="font-medium">
         {label}
       </label>
       {children}
@@ -41,7 +40,7 @@ function FieldShell({
         </p>
       ) : null}
       {error ? (
-        <p id={`${id}-error`} className="text-sm font-semibold text-danger">
+        <p id={`${id}-error`} className="text-sm font-medium text-danger">
           {t(error)}
         </p>
       ) : null}
@@ -90,7 +89,7 @@ export function PasswordField({ label, hint, error, ...input }: FieldProps) {
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-pressed={visible}
-          className="absolute inset-y-0 end-0 min-w-11 px-3 text-sm font-semibold text-accent underline"
+          className="absolute inset-y-0 end-0 min-w-11 px-3 text-sm font-medium text-accent underline"
         >
           {visible ? t("hidePassword") : t("showPassword")}
         </button>
@@ -107,7 +106,7 @@ export function SubmitButton({ children }: { children: ReactNode }) {
       type="submit"
       disabled={pending}
       aria-disabled={pending}
-      className="min-h-12 w-full rounded-full bg-accent px-6 text-lg font-bold text-accent-ink shadow-sm hover:opacity-90 disabled:opacity-60"
+      className="min-h-11 w-full rounded-card bg-accent px-6 text-base font-medium text-accent-ink hover:opacity-90 disabled:opacity-60"
     >
       {pending ? t("submitting") : children}
     </button>
@@ -121,8 +120,8 @@ export function FormAlert({ tone, children }: { tone: "error" | "success"; child
       role={tone === "error" ? "alert" : "status"}
       className={
         tone === "error"
-          ? "rounded-xl border border-danger bg-surface p-3 font-semibold text-danger"
-          : "rounded-xl bg-fresh-soft p-3 font-semibold text-ink"
+          ? "rounded-xl border border-danger bg-surface p-3 font-medium text-danger"
+          : "rounded-xl bg-fresh-soft p-3 font-medium text-ink"
       }
     >
       {children}

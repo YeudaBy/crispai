@@ -18,7 +18,7 @@ export default async function ShoppingPage() {
   const items = unwrap(await api.GET("/v1/shopping-list"));
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <h1 className="text-2xl font-extrabold sm:text-3xl">{t("title")}</h1>
+      <h1 className="text-2xl font-semibold sm:text-3xl">{t("title")}</h1>
       <ShoppingList initial={items} />
     </div>
   );

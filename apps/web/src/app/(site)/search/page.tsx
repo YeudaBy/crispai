@@ -49,7 +49,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     await api.GET("/v1/recipes", { params: { query: { ...query, limit: 24 } as never } }),
   );
 
-  const select = "min-h-11 w-full rounded-xl border border-line bg-surface px-3";
+  const select = "field min-h-11 w-full ps-3 pe-10";
   const activeFilters =
     (category ? 1 : 0) +
     (query.difficulty ? 1 : 0) +
@@ -58,7 +58,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     diet.length;
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
-      <h1 className="text-2xl font-extrabold sm:text-3xl">{t("title")}</h1>
+      <h1 className="text-2xl font-semibold sm:text-3xl">{t("title")}</h1>
       <form
         action="/search"
         role="search"
@@ -74,24 +74,24 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             type="search"
             defaultValue={q}
             placeholder={t("placeholder")}
-            className="min-h-12 min-w-0 flex-1 rounded-full border border-line bg-bg px-4 text-base sm:px-5 sm:text-lg"
+            className="field min-h-11 min-w-0 flex-1 px-4 text-base sm:px-5"
           />
           <button
             type="submit"
-            className="min-h-12 shrink-0 rounded-full bg-accent px-4 font-semibold text-accent-ink sm:px-6"
+            className="min-h-11 shrink-0 rounded-card bg-accent px-4 font-medium text-accent-ink sm:px-6"
           >
             {t("submit")}
           </button>
         </div>
         <details open={activeFilters > 0} className="group">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
             <ChevronDownIcon size={18} className="transition-transform group-open:rotate-180" />
             {t("filters")}{" "}
             <span className="text-ink-muted">{t("activeFilters", { count: activeFilters })}</span>
           </summary>
           <div className="flex flex-col gap-4 pt-2">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
+              <label className="flex min-w-0 flex-col gap-1 text-sm font-medium">
                 {t("category")}
                 <select name="category" defaultValue={category} className={select}>
                   <option value="">{t("anyCategory")}</option>
@@ -102,7 +102,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                   ))}
                 </select>
               </label>
-              <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
+              <label className="flex min-w-0 flex-col gap-1 text-sm font-medium">
                 {t("difficulty")}
                 <select name="difficulty" defaultValue={query.difficulty ?? ""} className={select}>
                   <option value="">{t("anyDifficulty")}</option>
@@ -113,7 +113,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                   ))}
                 </select>
               </label>
-              <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
+              <label className="flex min-w-0 flex-col gap-1 text-sm font-medium">
                 {t("maxTime")}
                 <select
                   name="max_minutes"
@@ -128,7 +128,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                   ))}
                 </select>
               </label>
-              <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
+              <label className="flex min-w-0 flex-col gap-1 text-sm font-medium">
                 {t("sort")}
                 <select name="sort" defaultValue={sort} className={select}>
                   {SORTS.map((s) => (
@@ -140,7 +140,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
               </label>
             </div>
             <fieldset className="flex flex-wrap gap-2">
-              <legend className="mb-1 text-sm font-semibold">{t("diet")}</legend>
+              <legend className="mb-1 text-sm font-medium">{t("diet")}</legend>
               {taxonomy.diets.map((d) => (
                 <label
                   key={d.code}
@@ -159,13 +159,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             <div className="flex gap-3">
               <button
                 type="submit"
-                className="min-h-11 rounded-full bg-accent px-6 font-semibold text-accent-ink"
+                className="min-h-11 rounded-card bg-accent px-6 font-medium text-accent-ink"
               >
                 {t("submit")}
               </button>
               <Link
                 href="/search"
-                className="inline-flex min-h-11 items-center px-3 font-semibold text-accent"
+                className="inline-flex min-h-11 items-center px-3 font-medium text-accent"
               >
                 {t("clear")}
               </Link>

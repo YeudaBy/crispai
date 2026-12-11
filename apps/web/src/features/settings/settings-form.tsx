@@ -29,29 +29,29 @@ export function SettingsForm({ me }: { me: Me }) {
         error={state.fields?.display_name}
       />
       <fieldset className="flex flex-col gap-2">
-        <legend className="font-semibold">{t("units")}</legend>
+        <legend className="font-medium">{t("units")}</legend>
         <p className="text-sm text-ink-muted">{t("unitsHint")}</p>
         {(["metric", "imperial"] as const).map((system) => (
           <label
             key={system}
-            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface px-4 has-[:checked]:border-accent has-[:checked]:bg-accent-soft"
+            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface px-4 has-[:checked]:border-accent has-[:checked]:bg-accent-soft"
           >
             <input
               type="radio"
               name="measurement_system"
               value={system}
               defaultChecked={me.measurement_system === system}
-              className="size-5 accent-[var(--accent)]"
+              className="size-5"
             />
             {t(system)}
           </label>
         ))}
       </fieldset>
       <fieldset className="flex flex-col gap-3">
-        <legend className="font-semibold">{t("social")}</legend>
+        <legend className="font-medium">{t("social")}</legend>
         <p className="text-sm text-ink-muted">{t("socialHint")}</p>
         {NETWORKS.map((network) => (
-          <label key={network} className="flex flex-col gap-1 text-sm font-semibold">
+          <label key={network} className="flex flex-col gap-1 text-sm font-medium">
             {t(network)}
             <input
               name={`link_${network}`}
@@ -60,7 +60,7 @@ export function SettingsForm({ me }: { me: Me }) {
               inputMode="url"
               autoComplete="off"
               placeholder={network === "website" ? "https://" : "@"}
-              className="min-h-12 rounded-xl border border-line bg-surface px-4 text-base font-normal"
+              className="field min-h-11 px-4 text-base font-normal"
             />
           </label>
         ))}

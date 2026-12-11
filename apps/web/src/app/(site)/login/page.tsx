@@ -7,6 +7,7 @@ import { FormAlert } from "@/components/form";
 import { AuthCard } from "@/features/auth/auth-card";
 import { SignInForm } from "@/features/auth/sign-in-form";
 import { GoogleSignIn } from "@/features/auth/google-sign-in";
+import { LegalNote } from "@/features/auth/legal-note";
 import { GOOGLE_WEB_CLIENT_ID } from "@/lib/env";
 import { safeNextPath } from "@/lib/session/origin";
 import { getViewer } from "@/lib/session/server";
@@ -33,7 +34,7 @@ export default async function LoginPage({
       footer={
         <p>
           {t("noAccount")}{" "}
-          <Link href={signUpHref} className="font-semibold underline">
+          <Link href={signUpHref} className="font-medium underline">
             {t("submitSignUp")}
           </Link>
         </p>
@@ -50,6 +51,7 @@ export default async function LoginPage({
         </div>
       ) : null}
       <SignInForm next={next} />
+      <LegalNote />
     </AuthCard>
   );
 }

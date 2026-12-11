@@ -19,7 +19,7 @@ export function MetaRow({ recipe }: { recipe: RecipeDocument }) {
       {items.map(([label, value]) => (
         <div key={label + value} className="flex gap-1">
           {label && <dt className="text-ink-muted">{label}</dt>}
-          <dd className="font-semibold">{value}</dd>
+          <dd className="font-medium">{value}</dd>
         </div>
       ))}
     </dl>

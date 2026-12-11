@@ -18,7 +18,7 @@ export function ServingsControl({
   const t = useTranslations("recipe");
   const clamp = (n: number) => Math.min(MAX, Math.max(MIN, n));
   const step =
-    "inline-flex size-11 items-center justify-center rounded-full border border-line text-xl font-bold hover:bg-surface-2 disabled:opacity-40";
+    "inline-flex size-11 items-center justify-center rounded-full border border-line text-xl font-medium hover:bg-surface-2 disabled:opacity-40";
   return (
     <div className="flex items-center gap-2" role="group" aria-label={t("servings")}>
       <button
@@ -42,7 +42,7 @@ export function ServingsControl({
             const n = Number(e.target.value);
             if (Number.isFinite(n) && n >= MIN) onChange(clamp(Math.round(n)));
           }}
-          className="h-11 w-16 rounded-lg border border-line bg-surface text-center text-lg font-semibold tabular-nums"
+          className="field h-11 w-16 text-center text-lg font-medium tabular-nums"
         />
         <span className="text-ink-muted">{unit}</span>
       </label>

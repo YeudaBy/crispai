@@ -67,13 +67,13 @@ export default async function RecipePage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(recipeJsonLd(recipe, url)) }}
       />
       <header className="flex flex-col gap-4">
-        <h1 className="text-balance text-3xl font-extrabold tracking-tight sm:text-5xl">
+        <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-5xl">
           {recipe.title}
         </h1>
         <p className="text-ink-muted">
           <Link
             href={`/@${recipe.author.handle}`}
-            className="font-semibold text-accent underline-offset-4 hover:underline"
+            className="font-medium text-accent underline-offset-4 hover:underline"
           >
             {t("by", { name: recipe.author.display_name })}
           </Link>

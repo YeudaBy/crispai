@@ -13,7 +13,7 @@ export function NewRecipeForm() {
   const [state, action, pending] = useActionState(createDraft, IDLE);
   return (
     <form action={action} className="flex max-w-xl flex-col gap-4">
-      <label className="flex flex-col gap-1 font-semibold">
+      <label className="flex flex-col gap-1 font-medium">
         {t("titleLabel")}
         <input
           name="title"
@@ -23,16 +23,12 @@ export function NewRecipeForm() {
           autoFocus
           defaultValue={typeof state.values?.title === "string" ? state.values.title : ""}
           placeholder={t("titlePlaceholder")}
-          className="min-h-12 rounded-xl border border-line bg-surface px-4 text-xl"
+          className="field min-h-11 px-4 text-xl"
         />
       </label>
-      <label className="flex flex-col gap-1 font-semibold">
+      <label className="flex flex-col gap-1 font-medium">
         {t("language")}
-        <select
-          name="language"
-          defaultValue="he"
-          className="min-h-11 rounded-xl border border-line bg-surface px-3"
-        >
+        <select name="language" defaultValue="he" className="field min-h-11 ps-3 pe-10">
           <option value="he">{t("languageHe")}</option>
           <option value="en">{t("languageEn")}</option>
         </select>
@@ -45,7 +41,7 @@ export function NewRecipeForm() {
       <button
         type="submit"
         disabled={pending}
-        className="min-h-12 self-start rounded-full bg-accent px-8 text-lg font-semibold text-accent-ink disabled:opacity-60"
+        className="min-h-11 self-start rounded-card bg-accent px-8 text-base font-medium text-accent-ink disabled:opacity-60"
       >
         {pending ? t("creating") : t("create")}
       </button>

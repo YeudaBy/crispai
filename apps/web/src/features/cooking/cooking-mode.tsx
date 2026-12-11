@@ -146,9 +146,9 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
   const current = step >= 0 && step < total ? steps[step] : undefined;
   const themeAttr: Exclude<CookTheme, "auto"> | undefined =
     prefs.theme === "auto" ? undefined : prefs.theme;
-  const big = "min-h-16 min-w-16 rounded-2xl px-6 text-xl font-bold";
+  const big = "min-h-16 min-w-16 rounded-2xl px-6 text-xl font-medium";
   const icon =
-    "inline-flex min-h-14 min-w-14 items-center justify-center rounded-full border border-line bg-surface text-lg font-semibold hover:bg-surface-2";
+    "inline-flex min-h-14 min-w-14 items-center justify-center rounded-full border border-line bg-surface text-lg font-medium hover:bg-surface-2";
 
   const ingredientList = (items: IngredientLine[]) => (
     <ul className="flex flex-col gap-1">
@@ -157,7 +157,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
           <label className="flex min-h-16 cursor-pointer items-center gap-4 rounded-xl px-3 hover:bg-surface-2">
             <input
               type="checkbox"
-              className="size-7 shrink-0 accent-[var(--accent)]"
+              className="size-7 shrink-0"
               checked={checks.values.has(item.id)}
               onChange={() => checks.toggle(item.id)}
             />
@@ -182,7 +182,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
           <CloseIcon size={24} />
         </button>
         <div className="min-w-0 flex-1 px-2">
-          <h1 className="truncate text-lg font-bold" dir="auto" lang={recipe.language}>
+          <h1 className="truncate text-lg font-medium" dir="auto" lang={recipe.language}>
             {recipe.title}
           </h1>
           {current && (
@@ -276,7 +276,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
                 type="button"
                 aria-pressed={prefs.theme === value}
                 onClick={() => setPrefs({ theme: prefs.theme === value ? "auto" : value })}
-                className={`min-h-14 rounded-full px-5 font-semibold ${
+                className={`min-h-14 rounded-full px-5 font-medium ${
                   prefs.theme === value ? "bg-accent text-accent-ink" : "border border-line"
                 }`}
               >
@@ -302,7 +302,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
             aria-labelledby="resume-title"
             className="m-auto flex max-w-md flex-col items-center gap-6 text-center"
           >
-            <h2 id="resume-title" className="text-3xl font-bold">
+            <h2 id="resume-title" className="text-3xl font-medium">
               {t("resumeTitle")}
             </h2>
             <p className="text-xl">{t("resumeBody", { step: session.step + 1 })}</p>
@@ -329,18 +329,18 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
         ) : step < 0 ? (
           <section className="mx-auto flex w-full max-w-3xl flex-col gap-6">
             <div>
-              <h2 className="text-3xl font-bold">{t("miseEnPlace")}</h2>
+              <h2 className="text-3xl font-medium">{t("miseEnPlace")}</h2>
               <p className="mt-1 text-ink-muted">{t("miseHint")}</p>
             </div>
             {recipe.ingredient_sections.map((section) => (
               <div key={section.id}>
-                {section.title && <h3 className="mb-2 text-xl font-semibold">{section.title}</h3>}
+                {section.title && <h3 className="mb-2 text-xl font-medium">{section.title}</h3>}
                 {ingredientList(section.items)}
               </div>
             ))}
             {recipe.equipment.length > 0 && (
               <div>
-                <h3 className="mb-2 text-xl font-semibold">{tr("equipment")}</h3>
+                <h3 className="mb-2 text-xl font-medium">{tr("equipment")}</h3>
                 <ul className="list-disc ps-6 text-lg">
                   {recipe.equipment.map((e) => (
                     <li key={e.name}>{e.name}</li>
@@ -363,7 +363,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
           >
             <div className="flex flex-col gap-5 lg:flex-[3]">
               {current.sectionTitle && (
-                <p className="text-lg font-semibold uppercase tracking-wide text-accent">
+                <p className="text-lg font-medium uppercase tracking-wide text-accent">
                   {current.sectionTitle}
                 </p>
               )}
@@ -374,7 +374,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
                 {current.text}
               </p>
               {current.temperatureC && current.temperatureF && (
-                <p className="inline-flex items-center gap-2 text-xl font-bold text-ink-muted">
+                <p className="inline-flex items-center gap-2 text-xl font-medium text-ink-muted">
                   <TemperatureIcon size={24} />
                   {t("temperature", {
                     c: cleanNumber(current.temperatureC),
@@ -404,7 +404,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
                           })
                         }
                         aria-label={tr("startTimer", { duration })}
-                        className="inline-flex min-h-16 items-center gap-3 rounded-2xl border-2 border-fresh px-6 text-xl font-bold text-fresh hover:bg-fresh-soft disabled:opacity-50"
+                        className="inline-flex min-h-16 items-center gap-3 rounded-2xl border-2 border-fresh px-6 text-xl font-medium text-fresh hover:bg-fresh-soft disabled:opacity-50"
                       >
                         <ClockIcon size={24} />
                         {timer.label ? `${timer.label} · ` : ""}
@@ -417,7 +417,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
             </div>
             {current.ingredients.length > 0 && (
               <aside className="lg:flex-[2]" aria-labelledby="you-need">
-                <h2 id="you-need" className="mb-2 text-xl font-bold">
+                <h2 id="you-need" className="mb-2 text-xl font-medium">
                   {t("youNeed")}
                 </h2>
                 {ingredientList(current.ingredients)}
@@ -426,7 +426,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
           </section>
         ) : (
           <section className="m-auto flex max-w-md flex-col items-center gap-6 text-center">
-            <h2 className="text-4xl font-extrabold">{t("done")}</h2>
+            <h2 className="text-4xl font-semibold">{t("done")}</h2>
             <p className="text-xl text-ink-muted">{t("doneBody")}</p>
             <button type="button" onClick={exit} className={`${big} bg-accent text-accent-ink`}>
               {t("backToRecipe")}
@@ -472,7 +472,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
           className="fixed inset-0 z-20 flex flex-col bg-bg"
         >
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <h2 id="overview-title" className="text-xl font-bold">
+            <h2 id="overview-title" className="text-xl font-medium">
               {t("overview")}
             </h2>
             <button
@@ -495,9 +495,9 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
                     goTo(i);
                     setPanel("none");
                   }}
-                  className={`flex w-full gap-4 rounded-xl p-4 text-start text-lg hover:bg-surface-2 ${i === step ? "bg-accent-soft font-bold" : ""}`}
+                  className={`flex w-full gap-4 rounded-xl p-4 text-start text-lg hover:bg-surface-2 ${i === step ? "bg-accent-soft font-medium" : ""}`}
                 >
-                  <span className="font-bold text-accent">{s.number}</span>
+                  <span className="font-medium text-accent">{s.number}</span>
                   <span className="line-clamp-2">{s.text}</span>
                 </button>
               </li>

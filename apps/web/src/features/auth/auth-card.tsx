@@ -13,8 +13,8 @@ export function AuthCard({
 }) {
   return (
     <div className="mx-auto max-w-md">
-      <div className="rounded-card border border-line bg-surface p-6 shadow-sm sm:p-8">
-        <h1 className="text-2xl font-bold">{title}</h1>
+      <div className="rounded-card border border-line bg-surface p-6 sm:p-8">
+        <h1 className="text-2xl font-medium">{title}</h1>
         {subtitle ? <p className="mt-1 text-ink-muted">{subtitle}</p> : null}
         <div className="mt-6">{children}</div>
       </div>
