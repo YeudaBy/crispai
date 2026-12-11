@@ -3,7 +3,7 @@
   "appName": "CrispAI",
   "tabHome": "בית",
   "tabSearch": "חיפוש",
-  "tabSaved": "שמורים",
+  "tabSaved": "הספר שלי",
   "tabProfile": "פרופיל",
   "homeTrending": "חם עכשיו",
   "homeNewest": "חדשים",
@@ -525,5 +525,39 @@
   },
   "stepTimePrep": "עבודה",
   "stepTimeCook": "בישול או אפייה",
-  "stepTimeRest": "המתנה"
+  "stepTimeRest": "המתנה",
+  "bookDevice": "בטלפון",
+  "bookCloudSaved": "שמורים",
+  "bookEmptyTitle": "עוד אין כאן מתכונים",
+  "bookEmptyBody": "כתבו מתכון משלכם, או שמרו לכאן מתכון שאהבתם ב־Crispai. הכול נשמר בטלפון ונפתח גם בלי אינטרנט.",
+  "bookSearchHint": "חיפוש בספר",
+  "bookNoMatches": "לא מצאנו בספר מתכון כזה",
+  "bookOnDevice": "שמור בטלפון, נפתח גם בלי אינטרנט",
+  "bookCopyOf": "העותק שלך מהמתכון של {name}",
+  "@bookCopyOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookYourRecipe": "המתכון שלך",
+  "bookSave": "שמירה לספר בטלפון",
+  "bookOpen": "פתיחה מהספר בטלפון",
+  "bookSavedToast": "המתכון נשמר בספר שלך בטלפון",
+  "bookSavedOpen": "לפתוח",
+  "bookEditorSaved": "נשמר בטלפון",
+  "bookDelete": "מחיקה מהספר",
+  "bookDeleteConfirm": "למחוק את המתכון מהספר שבטלפון? אי אפשר לשחזר אותו אחר כך.",
+  "bookPublish": "פרסום ב־Crispai",
+  "bookPublishNote": "פתחנו טיוטה לפרסום. המתכון נשאר גם בספר שלך.",
+  "bookStepsHint": "שלב בכל שורה. שורה שמסתיימת בנקודתיים פותחת חלק. זמן כמו ״20 דקות״ יהפוך לטיימר במצב שף.",
+  "bookPhotoAdd": "הוספת תמונה",
+  "bookPhotoChange": "החלפת תמונה",
+  "bookPhotoRemove": "הסרת התמונה",
+  "bookPhotoTitle": "תמונת המתכון",
+  "bookOffline": "אין חיבור לרשת. הספר שלך בטלפון פתוח גם עכשיו.",
+  "bookOfflineAction": "לספר שלי",
+  "bookMissing": "המתכון כבר לא נמצא בספר.",
+  "bookDone": "סיום"
 }

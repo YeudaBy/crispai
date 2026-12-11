@@ -21,6 +21,9 @@ import '../../core/config.dart';
 import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
+import '../book/book_actions.dart';
+import '../book/book_recipe.dart';
+import '../book/book_screen.dart';
 import '../editor/draft_actions.dart';
 import '../editor/recipe_remote.dart';
 import '../search/search_filters.dart';
@@ -138,7 +141,14 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                       child: RecipeImage(recipe.coverUrl!, semanticLabel: recipe.title),
                     ),
                   ),
-                SliverToBoxAdapter(child: _Header(recipe: recipe)),
+                SliverToBoxAdapter(
+                  child: _Header(
+                    recipe: recipe,
+                    bookCopy:
+                        isBookRecipeId(recipe.id) &&
+                        ref.watch(bookEntryProvider(recipe.id)).value?.sourceId != null,
+                  ),
+                ),
                 SliverToBoxAdapter(
                   child: _ActionsRow(
                     recipe: recipe,
@@ -213,6 +223,12 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
 
   /// Opens the recipe in the offline editor (a local draft of it).
   Future<void> _edit(RecipeDetail recipe) async {
+    if (isBookRecipeId(recipe.id)) {
+      // A recipe in the book: its own editor, on the device.
+      await context.push('/book/${recipe.id}');
+      if (mounted) ref.invalidate(_recipeProvider);
+      return;
+    }
     final viewer = ref.read(sessionProvider).value;
     if (viewer == null) return;
     final toaster = AppToaster.of(context);
@@ -292,31 +308,41 @@ class _RoundBack extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.recipe});
+  const _Header({required this.recipe, this.bookCopy = false});
   final RecipeDetail recipe;
+
+  /// A copy of a cloud recipe in the user's book: the author is credited as the original's.
+  final bool bookCopy;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final p = AppPalette.of(theme.brightness);
+    final inBook = isBookRecipeId(recipe.id);
+    // A recipe written in the book while signed out has no author to show.
+    final hasAuthor = recipe.author.handle.isNotEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (recipe.fromDevice)
+          if (recipe.fromDevice || inBook)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Directionality(
                 textDirection: TextDirection.rtl,
                 child: Row(
                   children: [
-                    AppIcon(TablerIcon.offline, size: 18, color: p.inkMuted),
+                    AppIcon(
+                      inBook ? TablerIcon.device : TablerIcon.offline,
+                      size: 18,
+                      color: p.inkMuted,
+                    ),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        t.offlineCopy,
+                        inBook ? t.bookOnDevice : t.offlineCopy,
                         style: theme.textTheme.bodyMedium?.copyWith(color: p.inkMuted),
                       ),
                     ),
@@ -331,35 +357,39 @@ class _Header extends StatelessWidget {
               height: 1.2,
             ),
           ),
-          const SizedBox(height: 8),
-          Directionality(
-            textDirection: TextDirection.rtl,
-            child: InkWell(
-              onTap: () => context.push('/u/${recipe.author.handle}'),
-              borderRadius: BorderRadius.circular(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    UserAvatar(
-                      name: recipe.author.displayName,
-                      url: recipe.author.avatarUrl,
-                      defaultAvatar: recipe.author.defaultAvatar,
-                      size: 32,
-                    ),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: Text(
-                        t.byAuthor(recipe.author.displayName),
-                        style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+          if (hasAuthor) ...[
+            const SizedBox(height: 8),
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: InkWell(
+                onTap: () => context.push('/u/${recipe.author.handle}'),
+                borderRadius: BorderRadius.circular(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      UserAvatar(
+                        name: recipe.author.displayName,
+                        url: recipe.author.avatarUrl,
+                        defaultAvatar: recipe.author.defaultAvatar,
+                        size: 32,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Text(
+                          bookCopy
+                              ? t.bookCopyOf(recipe.author.displayName)
+                              : t.byAuthor(recipe.author.displayName),
+                          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
           if (recipe.description != null) ...[
             const SizedBox(height: 8),
             Text(
@@ -392,6 +422,7 @@ class _ActionsRow extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final signedIn = ref.watch(sessionProvider).value != null;
     final social = recipe.published;
+    final bookCopyId = social ? ref.watch(bookCopyIdProvider(recipe.id)).value : null;
     final edit = ShadButton.ghost(
       onPressed: onEdit,
       leading: const AppIcon(TablerIcon.pencil, size: 18),
@@ -437,19 +468,29 @@ class _ActionsRow extends ConsumerWidget {
                 ],
               ),
             ),
-            if (social && !recipe.fromDevice)
+            if (social)
               PopupMenuButton<void>(
                 tooltip: t.moreActions,
                 icon: AppIcon(TablerIcon.more, semanticLabel: t.moreActions),
                 itemBuilder: (_) => [
-                  if (signedIn)
+                  if (bookCopyId != null)
+                    _menuItem(TablerIcon.device, t.bookOpen, () => context.push('/r/$bookCopyId'))
+                  else
+                    _menuItem(
+                      TablerIcon.device,
+                      t.bookSave,
+                      () => saveToBook(context, ref, recipe),
+                    ),
+                  // The rest needs the network.
+                  if (signedIn && !recipe.fromDevice)
                     _menuItem(
                       TablerIcon.bookmark,
                       t.addToCollection,
                       () => showCollectionsSheet(context, recipe.id),
                     ),
-                  _menuItem(TablerIcon.link, t.copyLink, () => _copyLink(context)),
-                  if (!recipe.canEdit) ...[
+                  if (!recipe.fromDevice)
+                    _menuItem(TablerIcon.link, t.copyLink, () => _copyLink(context)),
+                  if (!recipe.canEdit && !recipe.fromDevice) ...[
                     const PopupMenuDivider(),
                     _menuItem(
                       TablerIcon.flag,

@@ -19,7 +19,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tabSearch => 'חיפוש';
 
   @override
-  String get tabSaved => 'שמורים';
+  String get tabSaved => 'הספר שלי';
 
   @override
   String get tabProfile => 'פרופיל';
@@ -1011,4 +1011,89 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get stepTimeRest => 'המתנה';
+
+  @override
+  String get bookDevice => 'בטלפון';
+
+  @override
+  String get bookCloudSaved => 'שמורים';
+
+  @override
+  String get bookEmptyTitle => 'עוד אין כאן מתכונים';
+
+  @override
+  String get bookEmptyBody =>
+      'כתבו מתכון משלכם, או שמרו לכאן מתכון שאהבתם ב־Crispai. הכול נשמר בטלפון ונפתח גם בלי אינטרנט.';
+
+  @override
+  String get bookSearchHint => 'חיפוש בספר';
+
+  @override
+  String get bookNoMatches => 'לא מצאנו בספר מתכון כזה';
+
+  @override
+  String get bookOnDevice => 'שמור בטלפון, נפתח גם בלי אינטרנט';
+
+  @override
+  String bookCopyOf(String name) {
+    return 'העותק שלך מהמתכון של $name';
+  }
+
+  @override
+  String get bookYourRecipe => 'המתכון שלך';
+
+  @override
+  String get bookSave => 'שמירה לספר בטלפון';
+
+  @override
+  String get bookOpen => 'פתיחה מהספר בטלפון';
+
+  @override
+  String get bookSavedToast => 'המתכון נשמר בספר שלך בטלפון';
+
+  @override
+  String get bookSavedOpen => 'לפתוח';
+
+  @override
+  String get bookEditorSaved => 'נשמר בטלפון';
+
+  @override
+  String get bookDelete => 'מחיקה מהספר';
+
+  @override
+  String get bookDeleteConfirm => 'למחוק את המתכון מהספר שבטלפון? אי אפשר לשחזר אותו אחר כך.';
+
+  @override
+  String get bookPublish => 'פרסום ב־Crispai';
+
+  @override
+  String get bookPublishNote => 'פתחנו טיוטה לפרסום. המתכון נשאר גם בספר שלך.';
+
+  @override
+  String get bookStepsHint =>
+      'שלב בכל שורה. שורה שמסתיימת בנקודתיים פותחת חלק. זמן כמו ״20 דקות״ יהפוך לטיימר במצב שף.';
+
+  @override
+  String get bookPhotoAdd => 'הוספת תמונה';
+
+  @override
+  String get bookPhotoChange => 'החלפת תמונה';
+
+  @override
+  String get bookPhotoRemove => 'הסרת התמונה';
+
+  @override
+  String get bookPhotoTitle => 'תמונת המתכון';
+
+  @override
+  String get bookOffline => 'אין חיבור לרשת. הספר שלך בטלפון פתוח גם עכשיו.';
+
+  @override
+  String get bookOfflineAction => 'לספר שלי';
+
+  @override
+  String get bookMissing => 'המתכון כבר לא נמצא בספר.';
+
+  @override
+  String get bookDone => 'סיום';
 }
