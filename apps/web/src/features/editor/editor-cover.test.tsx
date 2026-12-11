@@ -2,6 +2,8 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type * as Upload from "@/lib/upload";
+import { ACCEPTED_IMAGES } from "@/lib/upload";
 import { recipeFixture } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/render";
 
@@ -9,8 +11,8 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
 }));
 const uploadImage = vi.fn();
-vi.mock("@/lib/upload", () => ({
-  ACCEPTED_IMAGES: "image/jpeg,image/png,image/webp",
+vi.mock("@/lib/upload", async (importOriginal) => ({
+  ...(await importOriginal<typeof Upload>()),
   uploadImage: (...args: unknown[]) => uploadImage(...args),
 }));
 // The cropper draws on a canvas, which jsdom lacks: crop at once and say which shape was asked.
@@ -51,7 +53,9 @@ describe("the recipe photo", () => {
         emailVerified
       />,
     );
-    const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const input = container.querySelector<HTMLInputElement>(
+      `input[type="file"][accept="${ACCEPTED_IMAGES}"]`,
+    )!;
     fireEvent.change(input, { target: { files: [new File(["raw"], "cake.png")] } });
 
     await userEvent.click(await screen.findByRole("button", { name: "מיקום התמונה" }));
