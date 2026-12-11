@@ -8,6 +8,16 @@ import {
   type Icon,
   type IconProps,
   IconBell,
+  IconBowl,
+  IconBottle,
+  IconBread,
+  IconCake,
+  IconCookie,
+  IconEggFried,
+  IconGlassFull,
+  IconLayoutGrid,
+  IconMeat,
+  IconSalad,
   IconBook,
   IconBookmark,
   IconBookmarkFilled,
@@ -22,6 +32,8 @@ import {
   IconClock,
   IconConfetti,
   IconDeviceDesktop,
+  IconEye,
+  IconEyeOff,
   IconFlag,
   IconFolder,
   IconGripVertical,
@@ -137,3 +149,20 @@ export const TiktokIcon = thin(IconBrandTiktok);
 export const YoutubeIcon = thin(IconBrandYoutube);
 export const FacebookIcon = thin(IconBrandFacebook);
 export const XBrandIcon = thin(IconBrandX);
+export const EyeIcon = thin(IconEye);
+export const EyeOffIcon = thin(IconEyeOff);
+
+/** One quiet icon per recipe category (by slug), for the category row in search. */
+export const CATEGORY_ICONS: Record<string, typeof BellIcon> = {
+  breakfast: thin(IconEggFried),
+  main: thin(IconMeat),
+  soup: thin(IconSoup),
+  salad: thin(IconSalad),
+  side: thin(IconBowl),
+  baking: thin(IconBread),
+  dessert: thin(IconCake),
+  snack: thin(IconCookie),
+  drink: thin(IconGlassFull),
+  sauce: thin(IconBottle),
+};
+export const AllCategoriesIcon = thin(IconLayoutGrid);

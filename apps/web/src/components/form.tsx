@@ -6,6 +6,7 @@ import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
 
 import { Alert } from "@/components/ui/alert";
+import { EyeIcon, EyeOffIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -81,20 +82,22 @@ export function PasswordField({ label, hint, error, ...input }: FieldProps) {
           id={id}
           type={visible ? "text" : "password"}
           dir="ltr"
-          className="ps-24"
+          className="pe-12"
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(id, hint, error)}
           {...input}
         />
         <Button
           type="button"
-          variant="link"
-          size="sm"
+          variant="ghost"
+          size="icon"
           onClick={() => setVisible((v) => !v)}
+          aria-label={visible ? t("hidePassword") : t("showPassword")}
           aria-pressed={visible}
-          className="absolute inset-y-0 end-0 min-w-11"
+          aria-controls={id}
+          className="absolute inset-y-0 end-0 my-auto rounded-full text-muted-foreground hover:text-foreground"
         >
-          {visible ? t("hidePassword") : t("showPassword")}
+          {visible ? <EyeOffIcon /> : <EyeIcon />}
         </Button>
       </div>
     </FieldShell>
