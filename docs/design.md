@@ -24,7 +24,7 @@ Components use semantic tokens only (`bg-bg`, `text-ink-muted`, `border-line`…
 | `line`        | `#E6E4E1`         | `#2B2B2A`       | hairline rules (decorative)          |
 | `line-strong` | `#8A8580`         | `#77736E`       | field and control borders (≥ 3:1)    |
 | `accent`      | `#B5381F` paprika | `#E8704F` ember | links, primary buttons, step numbers |
-| `fresh`       | `#4E5B31` olive   | `#A9B97A`       | success, "cooked", diet tags         |
+| `fresh`       | `#55702E` leaf    | `#8FAE5E`       | the logo's leaf: success, "cooked", diet tags, timers; small doses only |
 | `danger`      | `#A11B2B`         | `#FF8A80`       | destructive actions, errors          |
 
 People pick light, dark or the device's setting with a small segmented picker: in the header's
@@ -155,6 +155,13 @@ The home page is sectioned, the same order on the web and on Android:
   large (17 px) with what it is under it (12 px, muted), and a hairline between columns.
 - Phones show one column at a time: a segmented pill switches between "מצרכים" and
   "שלבים · N". Wide screens and print show both side by side.
+- Above the title, the recipe's categories and cuisine as small pills; dietary flags and tags as
+  pills under the actions. Each is a link: a category, cuisine or flag opens its browse page, a tag
+  a search for it. Android does the same.
+- A fork says whose recipe it came from ("גרסה של שקשוקה מאת דנה", a link to it), or that the
+  original is no longer available. A recipe that others forked shows how many versions it has.
+- On paper: no menus, popovers or dialogs, and a line at the end with the recipe's address on
+  CrispAI.
 - Phones get a fixed bar at the bottom in place of the main navigation: "מתחילים להכין" filling
   the width, and a round button that adds the missing ingredients to the shopping list. Wide
   screens keep the start button above the ingredients.

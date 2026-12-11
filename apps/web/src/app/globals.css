@@ -132,8 +132,8 @@
   --accent: #b5381f;
   --accent-ink: #ffffff;
   --accent-soft: #fbe8e2;
-  --fresh: #4e5b31;
-  --fresh-soft: #ecefe1;
+  --fresh: #55702e;
+  --fresh-soft: #e9efdf;
   --danger: #a11b2b;
   --focus: #1d4ed8;
   /* The tick inside a checked checkbox, drawn in accent-ink. */
@@ -159,8 +159,8 @@
     --accent: #e8704f;
     --accent-ink: #0a0a0a;
     --accent-soft: #341a12;
-    --fresh: #a9b97a;
-    --fresh-soft: #1d2116;
+    --fresh: #8fae5e;
+    --fresh-soft: #1c2414;
     --danger: #ff8a80;
     --focus: #93c5fd;
     --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230a0a0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -180,8 +180,8 @@
   --accent: #e8704f;
   --accent-ink: #0a0a0a;
   --accent-soft: #341a12;
-  --fresh: #a9b97a;
-  --fresh-soft: #1d2116;
+  --fresh: #8fae5e;
+  --fresh-soft: #1c2414;
   --danger: #ff8a80;
   --focus: #93c5fd;
   --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230a0a0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -503,8 +503,8 @@
     --accent: #b5381f;
     --accent-ink: #ffffff;
     --accent-soft: #fbe8e2;
-    --fresh: #4e5b31;
-    --fresh-soft: #ecefe1;
+    --fresh: #55702e;
+    --fresh-soft: #e9efdf;
     --danger: #a11b2b;
   }
 
@@ -512,5 +512,14 @@
   body {
     background: #fff;
     color: #000;
+  }
+
+  /* Menus, popovers, dialogs and their dimmed backdrops never belong on paper. */
+  [data-radix-popper-content-wrapper],
+  [data-slot="popover-scrim"],
+  [role="dialog"],
+  [role="alertdialog"],
+  [data-sonner-toaster] {
+    display: none !important;
   }
 }
