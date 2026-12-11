@@ -1310,6 +1310,78 @@ abstract class AppLocalizations {
   /// **'סגירה'**
   String get close;
 
+  /// No description provided for @signInWith.
+  ///
+  /// In he, this message translates to:
+  /// **'מתחברים עם'**
+  String get signInWith;
+
+  /// No description provided for @methodPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'אימייל וסיסמה'**
+  String get methodPassword;
+
+  /// No description provided for @methodGoogle.
+  ///
+  /// In he, this message translates to:
+  /// **'Google'**
+  String get methodGoogle;
+
+  /// No description provided for @methodApple.
+  ///
+  /// In he, this message translates to:
+  /// **'Apple'**
+  String get methodApple;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In he, this message translates to:
+  /// **'שינוי סיסמה'**
+  String get changePassword;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה הנוכחית'**
+  String get currentPassword;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'סיסמה חדשה'**
+  String get newPassword;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה עודכנה.'**
+  String get passwordChanged;
+
+  /// No description provided for @invalidPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה הנוכחית שגויה.'**
+  String get invalidPassword;
+
+  /// No description provided for @passwordBreached.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה הזו נחשפה בדליפת מידע. בחרו סיסמה אחרת.'**
+  String get passwordBreached;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In he, this message translates to:
+  /// **'צריך לפחות 10 תווים.'**
+  String get passwordTooShort;
+
+  /// No description provided for @noPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'לחשבון הזה אין סיסמה. אפשר להגדיר אחת באתר, דרך ״שכחתי סיסמה״ במסך ההתחברות.'**
+  String get noPassword;
+
   /// No description provided for @showPassword.
   ///
   /// In he, this message translates to:

@@ -31,6 +31,7 @@ part 'me.g.dart';
 /// * [role] 
 /// * [locale] 
 /// * [measurementSystem] 
+/// * [signInMethods] - How this account can sign in. Without `password` there is no password to change, so clients hide that form.
 @BuiltValue()
 abstract class Me implements Built<Me, MeBuilder> {
   @BuiltValueField(wireName: r'id')
@@ -82,6 +83,11 @@ abstract class Me implements Built<Me, MeBuilder> {
   @BuiltValueField(wireName: r'measurement_system')
   MeasurementSystem get measurementSystem;
   // enum measurementSystemEnum {  metric,  imperial,  };
+
+  /// How this account can sign in. Without `password` there is no password to change, so clients hide that form.
+  @BuiltValueField(wireName: r'sign_in_methods')
+  BuiltList<MeSignInMethodsEnum> get signInMethods;
+  // enum signInMethodsEnum {  password,  google,  apple,  };
 
   Me._();
 
@@ -187,6 +193,11 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
     yield serializers.serialize(
       object.measurementSystem,
       specifiedType: const FullType(MeasurementSystem),
+    );
+    yield r'sign_in_methods';
+    yield serializers.serialize(
+      object.signInMethods,
+      specifiedType: const FullType(BuiltList, [FullType(MeSignInMethodsEnum)]),
     );
   }
 
@@ -325,6 +336,13 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
           ) as MeasurementSystem;
           result.measurementSystem = valueDes;
           break;
+        case r'sign_in_methods':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(MeSignInMethodsEnum)]),
+          ) as BuiltList<MeSignInMethodsEnum>;
+          result.signInMethods.replace(valueDes);
+          break;
         default:
           unhandled.add(key);
           unhandled.add(value);
@@ -352,5 +370,22 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
     );
     return result.build();
   }
+}
+
+class MeSignInMethodsEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'password')
+  static const MeSignInMethodsEnum password = _$meSignInMethodsEnum_password;
+  @BuiltValueEnumConst(wireName: r'google')
+  static const MeSignInMethodsEnum google = _$meSignInMethodsEnum_google;
+  @BuiltValueEnumConst(wireName: r'apple')
+  static const MeSignInMethodsEnum apple = _$meSignInMethodsEnum_apple;
+
+  static Serializer<MeSignInMethodsEnum> get serializer => _$meSignInMethodsEnumSerializer;
+
+  const MeSignInMethodsEnum._(String name): super(name);
+
+  static BuiltSet<MeSignInMethodsEnum> get values => _$meSignInMethodsEnumValues;
+  static MeSignInMethodsEnum valueOf(String name) => _$meSignInMethodsEnumValueOf(name);
 }
 
