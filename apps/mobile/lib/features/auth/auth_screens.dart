@@ -179,7 +179,7 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
                     const SizedBox(height: 24),
                     FilledButton(
                       onPressed: busy ? null : _submit,
-                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                       child: _busy
                           ? const SizedBox.square(
                               dimension: 20,
@@ -215,7 +215,7 @@ class _GoogleButton extends StatelessWidget {
     final t = AppLocalizations.of(context);
     return OutlinedButton(
       onPressed: onPressed,
-      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
       child: busy
           ? SizedBox.square(
               dimension: 20,

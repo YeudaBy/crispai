@@ -72,7 +72,7 @@ class _Byline extends StatelessWidget {
               widthFactor: 1,
               child: Text(
                 author.displayName,
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500),
               ),
             ),
           ),

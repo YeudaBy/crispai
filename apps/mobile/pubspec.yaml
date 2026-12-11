@@ -41,3 +41,12 @@ flutter:
   assets:
     - assets/icons/
     - assets/brand/
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: Heebo
+      fonts:
+        - asset: assets/fonts/Heebo-400.ttf
+        - asset: assets/fonts/Heebo-500.ttf
+          weight: 500
+        - asset: assets/fonts/Heebo-600.ttf
+          weight: 600

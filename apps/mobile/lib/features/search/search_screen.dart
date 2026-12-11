@@ -41,7 +41,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       showDragHandle: true,
       useSafeArea: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (_) => _FilterSheet(initial: _filters),
     );
@@ -339,7 +339,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton(
-                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                       onPressed: () => Navigator.of(context).pop(_f),
                       child: Text(t.showResults),
                     ),
