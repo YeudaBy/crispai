@@ -9,7 +9,7 @@ import { type FormState, text, toFormState } from "@/features/auth/form-state";
 import { clearSession } from "@/lib/session/cookies";
 import { accessToken, userApi } from "@/lib/session/server";
 
-import { settingsFromForm } from "./notifications-form";
+import { settingsFromForm } from "./notification-settings";
 import { NETWORKS, socialUrl } from "./social";
 
 const SYSTEMS = new Set(["metric", "imperial"]);
