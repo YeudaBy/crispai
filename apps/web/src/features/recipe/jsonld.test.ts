@@ -151,4 +151,16 @@ describe("profile and site JSON-LD", () => {
     const graph = siteJsonLd("Recipes")["@graph"] as { "@type": string }[];
     expect(graph.map((n) => n["@type"])).toEqual(["WebSite", "Organization"]);
   });
+
+  it("tells agents how to search the site", () => {
+    const [site] = siteJsonLd("Recipes")["@graph"] as Record<string, unknown>[];
+    expect(site?.potentialAction).toEqual({
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: "http://localhost:3000/search?q={search_term_string}",
+      },
+      "query-input": "required name=search_term_string",
+    });
+  });
 });

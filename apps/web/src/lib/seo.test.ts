@@ -91,6 +91,16 @@ describe("sitemap", () => {
     expect(recipes.map((r) => r.id)).toEqual(["1", "2"]);
   });
 
+  it("stops early when asked for only a few recipes", async () => {
+    const fetchPage = vi.fn(async () => ({
+      items: [summary("1", "a"), summary("2", "b"), summary("3", "c")],
+      next_cursor: "more",
+    }));
+    const recipes = await publicRecipes(fetchPage, 2);
+    expect(recipes.map((r) => r.id)).toEqual(["1", "2"]);
+    expect(fetchPage).toHaveBeenCalledTimes(1);
+  });
+
   it("lists recipes and their authors with modification dates", () => {
     const urls = sitemapEntries([summary("1", "a"), summary("2", "a")]).map((e) => [
       e.url,

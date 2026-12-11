@@ -153,7 +153,10 @@ export function recipeBreadcrumbJsonLd(doc: RecipeDocument, homeName: string): J
   };
 }
 
-/** WebSite + Organization for the home page (site name in results, logo, knowledge panel). */
+/**
+ * WebSite + Organization for the home page (site name in results, logo, knowledge panel),
+ * with a SearchAction that says how to search the site.
+ */
 export function siteJsonLd(description: string): Json {
   return {
     "@context": "https://schema.org",
@@ -166,6 +169,15 @@ export function siteJsonLd(description: string): Json {
         description,
         inLanguage: "he",
         publisher: { "@id": organizationId() },
+        // Tells assistants and agents how to search the site.
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${absoluteUrl("/search")}?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
       },
       {
         "@type": "Organization",
