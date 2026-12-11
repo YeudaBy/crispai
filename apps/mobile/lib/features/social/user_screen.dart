@@ -6,11 +6,18 @@ import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../recipes/recipe_grid.dart';
 import '../recipes/recipe_repository.dart';
+import '../../app/app_icon.dart';
 import 'comments_screen.dart' show textDirectionOf;
+import 'report_sheet.dart';
 import 'social_repository.dart';
 
 final _profileProvider = FutureProvider.autoDispose.family<Profile, String>(
   (ref, handle) => ref.watch(socialRepositoryProvider).profile(handle),
+);
+
+/// Whether the viewer has blocked a user, by id.
+final _blockedProvider = FutureProvider.autoDispose.family<bool, String>(
+  (ref, userId) => ref.watch(socialRepositoryProvider).blocked(userId),
 );
 
 /// Someone's public profile: who they are, a follow button and their recipes.
@@ -38,8 +45,23 @@ class UserScreen extends ConsumerWidget {
     }
     final viewer = ref.watch(sessionProvider).value;
     final theme = Theme.of(context);
+    final other = viewer != null && viewer.id != profile.author.id;
+    final blocked = other && (ref.watch(_blockedProvider(profile.author.id)).value ?? false);
     return Scaffold(
-      appBar: AppBar(title: Text(profile.author.displayName)),
+      appBar: AppBar(
+        title: Text(profile.author.displayName),
+        actions: [
+          if (other)
+            _UserMenu(
+              userId: profile.author.id,
+              blocked: blocked,
+              onBlockChanged: () {
+                ref.invalidate(_blockedProvider(profile.author.id));
+                ref.invalidate(_profileProvider(handle));
+              },
+            ),
+        ],
+      ),
       body: PagedRecipeGrid(
         load: (cursor) => ref.read(recipeRepositoryProvider).byAuthor(handle, cursor: cursor),
         empty: t.emptyRecipes,
@@ -66,7 +88,9 @@ class UserScreen extends ConsumerWidget {
               const SizedBox(height: 12),
               if (viewer == null)
                 OutlinedButton(onPressed: () => context.push('/login'), child: Text(t.follow))
-              else if (viewer.id != profile.author.id)
+              else if (blocked)
+                Text(t.blockedNotice, style: theme.textTheme.bodySmall)
+              else if (other)
                 FollowButton(
                   userId: profile.author.id,
                   onChanged: () => ref.invalidate(_profileProvider(handle)),
@@ -75,6 +99,62 @@ class UserScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Report and block, in the app bar of someone else's profile.
+class _UserMenu extends ConsumerWidget {
+  const _UserMenu({required this.userId, required this.blocked, required this.onBlockChanged});
+  final String userId;
+  final bool blocked;
+  final VoidCallback onBlockChanged;
+
+  Future<void> _setBlocked(BuildContext context, WidgetRef ref, bool block) async {
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    if (block) {
+      final sure = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Text(t.blockConfirm),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.block)),
+          ],
+        ),
+      );
+      if (sure != true) return;
+    }
+    try {
+      await ref.read(socialRepositoryProvider).setBlocked(userId, block);
+      onBlockChanged();
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(t.errorGeneric)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    Widget item(TablerIcon icon, String label) => ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: AppIcon(icon, size: 20),
+      title: Text(label),
+    );
+    return PopupMenuButton<void>(
+      tooltip: t.moreActions,
+      icon: AppIcon(TablerIcon.more, semanticLabel: t.moreActions),
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          onTap: () => showReportSheet(context, ref, ReportTarget.user, userId),
+          child: item(TablerIcon.flag, t.reportUser),
+        ),
+        PopupMenuItem(
+          onTap: () => _setBlocked(context, ref, !blocked),
+          child: item(TablerIcon.block, blocked ? t.unblock : t.block),
+        ),
+      ],
     );
   }
 }

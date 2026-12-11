@@ -10,7 +10,9 @@ import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../editor/draft_actions.dart';
 import '../editor/recipe_remote.dart';
+import '../social/report_sheet.dart';
 import '../social/social_bar.dart';
+import '../social/social_repository.dart' show ReportTarget;
 import 'domain.dart';
 import 'recipe_repository.dart';
 
@@ -94,6 +96,21 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
             count: recipe.saves,
             onPressed: recipe.published ? () => _toggleSave(recipe) : null,
           ),
+          if (recipe.published && !recipe.canEdit)
+            PopupMenuButton<void>(
+              tooltip: t.moreActions,
+              icon: AppIcon(TablerIcon.more, semanticLabel: t.moreActions),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  onTap: () => showReportSheet(context, ref, ReportTarget.recipe, recipe.id),
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const AppIcon(TablerIcon.flag, size: 20),
+                    title: Text(t.reportRecipe),
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
       floatingActionButton: recipe.steps.isEmpty

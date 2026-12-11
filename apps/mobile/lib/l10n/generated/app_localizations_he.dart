@@ -566,4 +566,61 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get updateInstall => 'להתקין';
+
+  @override
+  String get moreActions => 'עוד פעולות';
+
+  @override
+  String get report => 'דיווח';
+
+  @override
+  String get reportRecipe => 'דיווח על המתכון';
+
+  @override
+  String get reportUser => 'דיווח על המשתמש';
+
+  @override
+  String get reportTitle => 'דיווח על תוכן';
+
+  @override
+  String get reportReason => 'סיבה';
+
+  @override
+  String get reportSpam => 'ספאם';
+
+  @override
+  String get reportAbuse => 'פוגעני';
+
+  @override
+  String get reportCopyright => 'זכויות יוצרים';
+
+  @override
+  String get reportDangerous => 'מסוכן';
+
+  @override
+  String get reportNsfw => 'לא הולם';
+
+  @override
+  String get reportOther => 'אחר';
+
+  @override
+  String get reportDetails => 'פרטים (לא חובה)';
+
+  @override
+  String get reportSubmit => 'שליחת דיווח';
+
+  @override
+  String get reportThanks => 'תודה, הדיווח התקבל ויטופל.';
+
+  @override
+  String get block => 'חסימה';
+
+  @override
+  String get unblock => 'ביטול חסימה';
+
+  @override
+  String get blockConfirm => 'לחסום את המשתמש? לא תראו את התוכן שלו והוא לא יראה את שלכם.';
+
+  @override
+  String get blockedNotice => 'המשתמש חסום. אפשר לבטל את החסימה מהתפריט.';
 }

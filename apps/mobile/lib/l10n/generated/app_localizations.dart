@@ -1105,6 +1105,120 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'להתקין'**
   String get updateInstall;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד פעולות'**
+  String get moreActions;
+
+  /// No description provided for @report.
+  ///
+  /// In he, this message translates to:
+  /// **'דיווח'**
+  String get report;
+
+  /// No description provided for @reportRecipe.
+  ///
+  /// In he, this message translates to:
+  /// **'דיווח על המתכון'**
+  String get reportRecipe;
+
+  /// No description provided for @reportUser.
+  ///
+  /// In he, this message translates to:
+  /// **'דיווח על המשתמש'**
+  String get reportUser;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'דיווח על תוכן'**
+  String get reportTitle;
+
+  /// No description provided for @reportReason.
+  ///
+  /// In he, this message translates to:
+  /// **'סיבה'**
+  String get reportReason;
+
+  /// No description provided for @reportSpam.
+  ///
+  /// In he, this message translates to:
+  /// **'ספאם'**
+  String get reportSpam;
+
+  /// No description provided for @reportAbuse.
+  ///
+  /// In he, this message translates to:
+  /// **'פוגעני'**
+  String get reportAbuse;
+
+  /// No description provided for @reportCopyright.
+  ///
+  /// In he, this message translates to:
+  /// **'זכויות יוצרים'**
+  String get reportCopyright;
+
+  /// No description provided for @reportDangerous.
+  ///
+  /// In he, this message translates to:
+  /// **'מסוכן'**
+  String get reportDangerous;
+
+  /// No description provided for @reportNsfw.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הולם'**
+  String get reportNsfw;
+
+  /// No description provided for @reportOther.
+  ///
+  /// In he, this message translates to:
+  /// **'אחר'**
+  String get reportOther;
+
+  /// No description provided for @reportDetails.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטים (לא חובה)'**
+  String get reportDetails;
+
+  /// No description provided for @reportSubmit.
+  ///
+  /// In he, this message translates to:
+  /// **'שליחת דיווח'**
+  String get reportSubmit;
+
+  /// No description provided for @reportThanks.
+  ///
+  /// In he, this message translates to:
+  /// **'תודה, הדיווח התקבל ויטופל.'**
+  String get reportThanks;
+
+  /// No description provided for @block.
+  ///
+  /// In he, this message translates to:
+  /// **'חסימה'**
+  String get block;
+
+  /// No description provided for @unblock.
+  ///
+  /// In he, this message translates to:
+  /// **'ביטול חסימה'**
+  String get unblock;
+
+  /// No description provided for @blockConfirm.
+  ///
+  /// In he, this message translates to:
+  /// **'לחסום את המשתמש? לא תראו את התוכן שלו והוא לא יראה את שלכם.'**
+  String get blockConfirm;
+
+  /// No description provided for @blockedNotice.
+  ///
+  /// In he, this message translates to:
+  /// **'המשתמש חסום. אפשר לבטל את החסימה מהתפריט.'**
+  String get blockedNotice;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

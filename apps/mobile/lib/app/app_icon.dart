@@ -41,7 +41,10 @@ enum TablerIcon {
   pencil('pencil'),
   trash('trash'),
   notes('notes'),
-  offline('cloud-off');
+  offline('cloud-off'),
+  flag('flag'),
+  more('dots-vertical'),
+  block('ban');
 
   const TablerIcon(this.file);
   final String file;

@@ -85,6 +85,12 @@ class CollectionEntry {
 
 typedef RatingSummary = ({int? mine, double? average, int count});
 
+/// What a report is about.
+enum ReportTarget { recipe, comment, user, cookedPost }
+
+/// Why it is reported, in the order the sheet lists them.
+enum ReportReason { spam, abuse, copyright, dangerous, nsfw, other }
+
 final socialRepositoryProvider = Provider<SocialRepository>(
   (ref) => ApiSocialRepository(ref.watch(apiProvider)),
 );
@@ -105,6 +111,13 @@ abstract class SocialRepository {
   /// Whether the viewer follows [userId].
   Future<bool> following(String userId);
   Future<bool> setFollowing(String userId, bool follow);
+
+  /// Whether the viewer has blocked [userId].
+  Future<bool> blocked(String userId);
+  Future<bool> setBlocked(String userId, bool block);
+
+  /// Sends a report to the moderators. [details] is optional free text.
+  Future<void> report(ReportTarget target, String id, ReportReason reason, {String? details});
 
   /// The viewer's collections, each marked with whether it holds [recipeId].
   Future<List<CollectionEntry>> collections(String recipeId);
@@ -193,6 +206,44 @@ class ApiSocialRepository implements SocialRepository {
         ? await _social.usersFollow(userId: userId)
         : await _social.usersUnfollow(userId: userId);
     return r.data!.following;
+  }
+
+  @override
+  Future<bool> blocked(String userId) async =>
+      (await _social.usersRelationship(userId: userId)).data!.blocked;
+
+  @override
+  Future<bool> setBlocked(String userId, bool block) async {
+    final r = block
+        ? await _social.usersBlock(userId: userId)
+        : await _social.usersUnblock(userId: userId);
+    return r.data!.blocked;
+  }
+
+  @override
+  Future<void> report(ReportTarget target, String id, ReportReason reason, {String? details}) {
+    final note = details?.trim();
+    return _api.getReportsApi().reportsCreate(
+      reportIn: api.ReportIn(
+        (b) => b
+          ..targetType = switch (target) {
+            ReportTarget.recipe => api.ReportTarget.recipe,
+            ReportTarget.comment => api.ReportTarget.comment,
+            ReportTarget.user => api.ReportTarget.user,
+            ReportTarget.cookedPost => api.ReportTarget.cookedPost,
+          }
+          ..targetId = id
+          ..reason = switch (reason) {
+            ReportReason.spam => api.ReportReason.spam,
+            ReportReason.abuse => api.ReportReason.abuse,
+            ReportReason.copyright => api.ReportReason.copyright,
+            ReportReason.dangerous => api.ReportReason.dangerous,
+            ReportReason.nsfw => api.ReportReason.nsfw,
+            ReportReason.other => api.ReportReason.other,
+          }
+          ..details = note == null || note.isEmpty ? null : note,
+      ),
+    );
   }
 
   @override
