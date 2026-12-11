@@ -51,7 +51,9 @@ class CrispApp extends ConsumerWidget {
         // Pop-up messages over every screen; Google Play in-app updates (checks on launch and
         // on return, shows the install prompt).
         builder: (context, child) => ShadAppBuilder(
-          child: AppToaster(child: UpdateGate(child: child ?? const SizedBox.shrink())),
+          child: ButtonsFollowTextSize(
+            child: AppToaster(child: UpdateGate(child: child ?? const SizedBox.shrink())),
+          ),
         ),
         debugShowCheckedModeBanner: false,
       ),

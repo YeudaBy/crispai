@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../app/controls.dart';
 import '../../app/app_icon.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'draft.dart';
@@ -135,17 +137,13 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   Future<void> _delete() async {
     final t = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(t.deleteDraftConfirm),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.delete)),
-        ],
-      ),
+    final confirmed = await confirmAction(
+      context,
+      message: t.deleteDraftConfirm,
+      confirm: t.delete,
+      destructive: true,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     _debounce?.cancel();
     _leaving = true;
     await _actions.delete(widget.localId);
@@ -218,7 +216,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
           ),
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 8),
-            child: FilledButton(
+            child: ShadButton(
               onPressed: draft == null || conflict ? null : _publish,
               child: Text(t.publish),
             ),
@@ -239,14 +237,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                     const SizedBox(height: 16),
                     Text(t.editorLanguage, style: Theme.of(context).textTheme.labelLarge),
                     const SizedBox(height: 8),
-                    SegmentedButton<String>(
-                      segments: [
-                        ButtonSegment(value: 'he', label: Text(t.languageHe)),
-                        ButtonSegment(value: 'en', label: Text(t.languageEn)),
-                      ],
-                      selected: {_language},
-                      onSelectionChanged: (value) {
-                        setState(() => _language = value.first);
+                    AppSegmented<String>(
+                      value: _language,
+                      options: [('he', t.languageHe, null), ('en', t.languageEn, null)],
+                      onChanged: (value) {
+                        setState(() => _language = value);
                         _changed();
                       },
                     ),
@@ -320,11 +315,11 @@ class _SyncStatus extends ConsumerWidget {
                 Wrap(
                   spacing: 8,
                   children: [
-                    FilledButton(
+                    ShadButton(
                       onPressed: () => ref.read(draftActionsProvider).keepMine(draft.localId),
                       child: Text(t.keepMine),
                     ),
-                    OutlinedButton(onPressed: onLoadTheirs, child: Text(t.loadTheirs)),
+                    ShadButton.outline(onPressed: onLoadTheirs, child: Text(t.loadTheirs)),
                   ],
                 ),
               ],

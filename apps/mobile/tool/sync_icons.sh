@@ -8,7 +8,7 @@ SRC=$(ls -d ../../node_modules/.pnpm/@tabler+icons@*/node_modules/@tabler/icons/
 OUTLINE=(home search bookmark user heart clock chef-hat soup star x plus minus player-play
   player-pause alarm-plus confetti logout settings share brand-instagram brand-tiktok
   brand-youtube brand-facebook brand-x world link circle-check adjustments-horizontal
-  tools-kitchen-2 pencil trash notes cloud-off flag dots-vertical ban alert-circle sun moon eye eye-off
+  tools-kitchen-2 pencil trash notes cloud-off flag dots-vertical ban alert-circle sun moon eye eye-off arrow-right arrow-left
   device-mobile chevron-down check)
 FILLED=(heart bookmark star home user)
 rm -rf assets/icons && mkdir -p assets/icons

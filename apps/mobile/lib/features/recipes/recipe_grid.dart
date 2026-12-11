@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 
@@ -123,7 +124,7 @@ class _PagedRecipeGridState extends State<PagedRecipeGrid> {
                         ? Column(
                             children: [
                               Text(t.errorGeneric),
-                              TextButton(onPressed: _more, child: Text(t.retry)),
+                              ShadButton.ghost(onPressed: _more, child: Text(t.retry)),
                             ],
                           )
                         : const SizedBox.shrink(),

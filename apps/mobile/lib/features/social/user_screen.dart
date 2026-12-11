@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../recipes/recipe_grid.dart';
 import '../recipes/recipe_repository.dart';
+import '../../app/controls.dart';
 import '../../app/app_icon.dart';
 import 'comments_screen.dart' show textDirectionOf;
 import 'report_sheet.dart';
@@ -36,7 +38,7 @@ class UserScreen extends ConsumerWidget {
         appBar: AppBar(),
         body: Center(
           child: async.hasError
-              ? TextButton(
+              ? ShadButton.outline(
                   onPressed: () => ref.invalidate(_profileProvider(handle)),
                   child: Text(t.retry),
                 )
@@ -88,7 +90,7 @@ class UserScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               if (viewer == null)
-                OutlinedButton(onPressed: () => context.push('/login'), child: Text(t.follow))
+                ShadButton.outline(onPressed: () => context.push('/login'), child: Text(t.follow))
               else if (blocked)
                 Text(t.blockedNotice, style: theme.textTheme.bodySmall)
               else if (other)
@@ -115,17 +117,13 @@ class _UserMenu extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final toaster = AppToaster.of(context);
     if (block) {
-      final sure = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          content: Text(t.blockConfirm),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.block)),
-          ],
-        ),
+      final sure = await confirmAction(
+        context,
+        message: t.blockConfirm,
+        confirm: t.block,
+        destructive: true,
       );
-      if (sure != true) return;
+      if (!sure) return;
     }
     try {
       await ref.read(socialRepositoryProvider).setBlocked(userId, block);
@@ -206,9 +204,9 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
     final t = AppLocalizations.of(context);
     final following = _following;
     if (following == true) {
-      return OutlinedButton(onPressed: _busy ? null : _toggle, child: Text(t.followingState));
+      return ShadButton.outline(onPressed: _busy ? null : _toggle, child: Text(t.followingState));
     }
-    return FilledButton(
+    return ShadButton(
       onPressed: following == null || _busy ? null : _toggle,
       child: Text(t.follow),
     );

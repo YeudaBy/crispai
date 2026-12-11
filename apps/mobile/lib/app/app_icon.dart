@@ -52,7 +52,9 @@ enum TablerIcon {
   chevronDown('chevron-down'),
   tick('check'),
   eye('eye'),
-  eyeOff('eye-off');
+  eyeOff('eye-off'),
+  arrowRight('arrow-right'),
+  arrowLeft('arrow-left');
 
   const TablerIcon(this.file);
   final String file;

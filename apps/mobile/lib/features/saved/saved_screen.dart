@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
@@ -56,8 +57,8 @@ class SignedOutPrompt extends StatelessWidget {
           children: [
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FilledButton(onPressed: () => context.push('/login'), child: Text(t.signIn)),
-            TextButton(onPressed: () => context.push('/register'), child: Text(t.signUp)),
+            ShadButton(onPressed: () => context.push('/login'), child: Text(t.signIn)),
+            ShadButton.ghost(onPressed: () => context.push('/register'), child: Text(t.signUp)),
           ],
         ),
       ),

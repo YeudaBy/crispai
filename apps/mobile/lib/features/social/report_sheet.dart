@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
+import '../../app/controls.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import 'social_repository.dart';
@@ -93,19 +95,18 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
               Text(t.reportTitle, style: theme.textTheme.titleLarge),
               const SizedBox(height: 8),
               Text(t.reportReason, style: theme.textTheme.labelLarge),
-              RadioGroup<ReportReason>(
-                groupValue: _reason,
-                onChanged: (value) => setState(() => _reason = value),
-                child: Column(
-                  children: [
-                    for (final reason in ReportReason.values)
-                      RadioListTile<ReportReason>(
-                        value: reason,
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(_label(t, reason)),
-                      ),
-                  ],
-                ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final reason in ReportReason.values)
+                    AppChip(
+                      label: _label(t, reason),
+                      selected: _reason == reason,
+                      onSelected: (_) => setState(() => _reason = reason),
+                    ),
+                ],
               ),
               const SizedBox(height: 8),
               TextField(
@@ -116,12 +117,19 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
                 decoration: InputDecoration(labelText: t.reportDetails),
               ),
               const SizedBox(height: 8),
-              FilledButton.icon(
+              ShadButton(
                 onPressed: _reason == null || _sending ? null : _send,
-                icon: const AppIcon(TablerIcon.flag, size: 20),
-                label: Text(t.reportSubmit),
+                leading: _sending
+                    ? const ButtonSpinner()
+                    : AppIcon(
+                        TablerIcon.flag,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      ),
+                child: Text(t.reportSubmit),
               ),
-              TextButton(
+              const SizedBox(height: 4),
+              ShadButton.ghost(
                 onPressed: _sending ? null : () => Navigator.of(context).pop(false),
                 child: Text(t.cancel),
               ),
