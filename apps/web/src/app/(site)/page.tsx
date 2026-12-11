@@ -31,6 +31,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const pill =
+  "inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm font-medium text-accent hover:bg-secondary hover:text-ink";
+
 type Part = "morning" | "noon" | "evening" | "night";
 
 /** The part of the day in Israel, where the people using the site are. */
@@ -102,12 +105,16 @@ export default async function HomePage() {
             categories={taxonomy.categories}
           />
         )}
-        <Link
-          href="/beta"
-          className="inline-flex min-h-11 items-center self-start rounded-full border border-line px-4 text-sm font-medium text-accent hover:bg-secondary hover:text-ink"
-        >
-          {t("betaLink")}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          {!viewer && (
+            <Link href="/about" className={pill}>
+              {t("aboutLink")}
+            </Link>
+          )}
+          <Link href="/beta" className={pill}>
+            {t("betaLink")}
+          </Link>
+        </div>
       </section>
 
       {quick && quick.items.length > 0 && (

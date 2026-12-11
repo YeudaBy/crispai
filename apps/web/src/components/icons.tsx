@@ -73,6 +73,10 @@ import {
   IconUserFilled,
   IconSquareRoundedPlus,
   IconSquareRoundedPlusFilled,
+  IconBrandAndroid,
+  IconLanguage,
+  IconRuler2,
+  IconWifiOff,
 } from "@tabler/icons-react";
 
 function thin(Base: Icon) {
@@ -149,3 +153,9 @@ export const EyeIcon = thin(IconEye);
 export const EyeOffIcon = thin(IconEyeOff);
 
 export const AllCategoriesIcon = thin(IconLayoutGrid);
+
+// The about page's short list of extras.
+export const AndroidIcon = thin(IconBrandAndroid);
+export const LanguageIcon = thin(IconLanguage);
+export const RulerIcon = thin(IconRuler2);
+export const WifiOffIcon = thin(IconWifiOff);
