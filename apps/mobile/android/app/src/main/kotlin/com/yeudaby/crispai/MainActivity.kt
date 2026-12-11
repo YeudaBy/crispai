@@ -2,6 +2,7 @@ package com.yeudaby.crispai
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.provider.AlarmClock
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -9,7 +10,8 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * Cooking timers are also handed to Android's own Clock app, so they ring with the phone's
- * alarm sound even when CrispAI is closed or the screen is locked.
+ * alarm sound even when CrispAI is closed or the screen is locked. The links channel opens the
+ * website's terms and privacy pages in the phone's browser.
  *
  * Google Play in-app updates live in [InAppUpdates].
  */
@@ -30,6 +32,25 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.crispai/links")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "open" -> result.success(openUrl(call.argument<String>("url") ?: ""))
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    /** True when a browser took the page. Only https addresses are opened. */
+    private fun openUrl(url: String): Boolean {
+        val uri = Uri.parse(url)
+        if (uri.scheme != "https" || uri.host.isNullOrEmpty()) return false
+        return try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
+        }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
