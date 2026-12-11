@@ -906,7 +906,10 @@ class _StepList extends StatelessWidget {
               ),
             ],
             Semantics(
-              label: '${t.stepNumber(step.number)}. ${step.text}',
+              label: [
+                '${t.stepNumber(step.number)}. ${step.text}',
+                ?formatStepTime(t, step.minutes, step.timeKind),
+              ].join('. '),
               excludeSemantics: true,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -930,9 +933,19 @@ class _StepList extends StatelessWidget {
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: Text(
-                          step.text,
-                          style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              step.text,
+                              style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
+                            ),
+                            if (formatStepTime(t, step.minutes, step.timeKind) case final time?)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: _StepTime(label: time),
+                              ),
+                          ],
                         ),
                       ),
                     ),
@@ -948,6 +961,27 @@ class _StepList extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// A step's own time ("המתנה: שעה"), quiet, with a clock.
+class _StepTime extends StatelessWidget {
+  const _StepTime({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppIcon(TablerIcon.clock, size: 16, color: p.inkMuted),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(label, style: TextStyle(fontSize: 14, color: p.inkMuted)),
+        ),
+      ],
     );
   }
 }

@@ -9,11 +9,11 @@ import '../../app/feedback.dart';
 import '../../app/motion.dart';
 import '../../app/palette.dart';
 import '../../app/toasts.dart';
-import '../../app/user_avatar.dart';
 import '../../core/api.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../saved/saved_screen.dart' show SignedOutPrompt;
+import 'profile_photos.dart';
 
 /// The public profile, for people who share recipes: what others see on their page and next to
 /// their recipes. Account things (email, appearance, sign out, delete) are in account settings.
@@ -136,13 +136,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             child: AppLink(label: t.viewProfile, onTap: () => context.push('/u/${viewer.handle}')),
           ),
           const SizedBox(height: 20),
-          Row(
-            children: [
-              UserAvatar(name: viewer.displayName, url: viewer.avatarUrl, defaultAvatar: _avatar),
-              const SizedBox(width: 16),
-              Expanded(child: Text(t.avatarHint, style: muted)),
-            ],
-          ),
+          ProfilePhotos(viewer: viewer, defaultAvatar: _avatar),
           const SizedBox(height: 20),
           Semantics(header: true, child: Text(t.avatarDrawing, style: theme.textTheme.titleSmall)),
           const SizedBox(height: 4),

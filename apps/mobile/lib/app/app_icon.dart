@@ -40,6 +40,7 @@ enum TablerIcon {
   filter('adjustments-horizontal'),
   pantry('tools-kitchen-2'),
   pencil('pencil'),
+  photo('photo'),
   trash('trash'),
   notes('notes'),
   offline('cloud-off'),

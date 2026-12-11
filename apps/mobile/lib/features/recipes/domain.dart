@@ -124,6 +124,8 @@ class RecipeStep {
     this.section,
     this.timers = const [],
     this.ingredientIds = const [],
+    this.minutes,
+    this.timeKind,
     this.media,
   });
 
@@ -132,6 +134,10 @@ class RecipeStep {
   final String text;
   final String? section;
   final List<TimerSpec> timers;
+
+  /// How long the step takes, set by the author with [timeKind] (`prep`, `cook` or `rest`).
+  final int? minutes;
+  final String? timeKind;
   final List<String> ingredientIds;
   final StepMedia? media;
 }
@@ -294,6 +300,8 @@ class RecipeDetail {
           'text': s.text,
           'section': s.section,
           'ingredient_ids': s.ingredientIds,
+          'minutes': s.minutes,
+          'time_kind': s.timeKind,
           'media': s.media?.toJson(),
           'timers': [
             for (final t in s.timers) {'id': t.id, 'seconds': t.seconds, 'label': t.label},
@@ -359,6 +367,8 @@ class RecipeDetail {
             number: s['number']! as int,
             text: s['text']! as String,
             section: s['section'] as String?,
+            minutes: s['minutes'] as int?,
+            timeKind: s['time_kind'] as String?,
             ingredientIds: [
               for (final id in (s['ingredient_ids'] as List?) ?? const []) id as String,
             ],
@@ -469,6 +479,8 @@ RecipeDetail detailFrom(api.RecipeDocument d) {
               TimerSpec(id: t.id, seconds: t.durationSeconds, label: t.label),
           ],
           ingredientIds: s.ingredientIds.toList(),
+          minutes: s.minutes,
+          timeKind: s.timeKind?.name,
           media: stepMediaFrom(s.media),
         ),
   ];

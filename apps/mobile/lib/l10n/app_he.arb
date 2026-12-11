@@ -501,6 +501,28 @@
   "profileIntro": "מה שאחרים רואים בעמוד שלכם ולצד המתכונים שאתם משתפים.",
   "viewProfile": "לעמוד הפרופיל",
   "avatarHint": "כך תופיעו ליד המתכונים והתגובות שלכם.",
+  "profilePhotos": "תמונות",
+  "avatarPhotoAdd": "העלאת תמונת פרופיל",
+  "avatarPhotoChange": "החלפת התמונה",
+  "avatarPhotoRemove": "הסרת התמונה",
+  "avatarPhotoSaved": "תמונת הפרופיל נשמרה.",
+  "avatarPhotoRemoved": "תמונת הפרופיל הוסרה.",
+  "bannerEmpty": "כאן תופיע תמונה רחבה בראש העמוד שלכם",
+  "bannerAlt": "הבאנר בראש עמוד הפרופיל",
+  "bannerAdd": "הוספת באנר",
+  "bannerChange": "החלפת הבאנר",
+  "bannerRemove": "הסרת הבאנר",
+  "bannerSaved": "הבאנר נשמר.",
+  "bannerRemoved": "הבאנר הוסר.",
+  "photoUploading": "מעלים את התמונה…",
+  "photoFailed": "לא הצלחנו לשמור את התמונה. אפשר לנסות שוב.",
+  "cropAvatar": "מיקום תמונת הפרופיל",
+  "cropBanner": "מיקום הבאנר",
+  "cropHint": "גררו כדי למקם, וצבטו או השתמשו בפס כדי להגדיל.",
+  "cropFrame": "אזור חיתוך. גררו כדי להזיז וצבטו כדי להגדיל",
+  "cropZoom": "הגדלה",
+  "cropSave": "שמירה",
+  "cropFailed": "לא הצלחנו לפתוח את התמונה. אפשר לבחור תמונה אחרת.",
   "avatarDrawing": "הציור שלכם",
   "avatarDrawingHint": "הציור מופיע ליד השם שלכם כשאין תמונת פרופיל.",
   "avatarPot": "סיר",
@@ -517,5 +539,19 @@
   "bioHint": "מופיע בעמוד הפרופיל. עד 500 תווים.",
   "profileSaved": "הפרופיל עודכן.",
   "displayNameRequired": "צריך שם לתצוגה.",
-  "signedInAs": "מחובר/ת בתור"
+  "signedInAs": "מחובר/ת בתור",
+  "stepTime": "{kind}: {time}",
+  "@stepTime": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "stepTimePrep": "עבודה",
+  "stepTimeCook": "בישול או אפייה",
+  "stepTimeRest": "המתנה"
 }

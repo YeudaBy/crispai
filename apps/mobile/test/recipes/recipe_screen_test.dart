@@ -92,6 +92,17 @@ void main() {
     expect(find.text('טיפים'), findsOneWidget);
   });
 
+  testWidgets('a step shows its own time', (tester) async {
+    final json = sampleRecipe.toJson();
+    final steps = [...(json['steps']! as List).cast<Map<String, Object?>>()];
+    steps[1] = {...steps[1], 'minutes': 90, 'time_kind': 'rest'};
+    final repo = FakeRecipeRepository()..detail = RecipeDetail.fromJson({...json, 'steps': steps});
+    await _pump(tester, repo: repo);
+    await tester.tap(find.text('שלבים · 2'));
+    await tester.pumpAndSettle();
+    expect(find.text('המתנה: שעה ו־30 דק׳'), findsOneWidget);
+  });
+
   testWidgets('the menu copies the recipe link', (tester) async {
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (

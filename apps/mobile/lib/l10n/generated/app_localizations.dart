@@ -1730,6 +1730,138 @@ abstract class AppLocalizations {
   /// **'כך תופיעו ליד המתכונים והתגובות שלכם.'**
   String get avatarHint;
 
+  /// No description provided for @profilePhotos.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונות'**
+  String get profilePhotos;
+
+  /// No description provided for @avatarPhotoAdd.
+  ///
+  /// In he, this message translates to:
+  /// **'העלאת תמונת פרופיל'**
+  String get avatarPhotoAdd;
+
+  /// No description provided for @avatarPhotoChange.
+  ///
+  /// In he, this message translates to:
+  /// **'החלפת התמונה'**
+  String get avatarPhotoChange;
+
+  /// No description provided for @avatarPhotoRemove.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת התמונה'**
+  String get avatarPhotoRemove;
+
+  /// No description provided for @avatarPhotoSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונת הפרופיל נשמרה.'**
+  String get avatarPhotoSaved;
+
+  /// No description provided for @avatarPhotoRemoved.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונת הפרופיל הוסרה.'**
+  String get avatarPhotoRemoved;
+
+  /// No description provided for @bannerEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'כאן תופיע תמונה רחבה בראש העמוד שלכם'**
+  String get bannerEmpty;
+
+  /// No description provided for @bannerAlt.
+  ///
+  /// In he, this message translates to:
+  /// **'הבאנר בראש עמוד הפרופיל'**
+  String get bannerAlt;
+
+  /// No description provided for @bannerAdd.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת באנר'**
+  String get bannerAdd;
+
+  /// No description provided for @bannerChange.
+  ///
+  /// In he, this message translates to:
+  /// **'החלפת הבאנר'**
+  String get bannerChange;
+
+  /// No description provided for @bannerRemove.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת הבאנר'**
+  String get bannerRemove;
+
+  /// No description provided for @bannerSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'הבאנר נשמר.'**
+  String get bannerSaved;
+
+  /// No description provided for @bannerRemoved.
+  ///
+  /// In he, this message translates to:
+  /// **'הבאנר הוסר.'**
+  String get bannerRemoved;
+
+  /// No description provided for @photoUploading.
+  ///
+  /// In he, this message translates to:
+  /// **'מעלים את התמונה…'**
+  String get photoUploading;
+
+  /// No description provided for @photoFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לשמור את התמונה. אפשר לנסות שוב.'**
+  String get photoFailed;
+
+  /// No description provided for @cropAvatar.
+  ///
+  /// In he, this message translates to:
+  /// **'מיקום תמונת הפרופיל'**
+  String get cropAvatar;
+
+  /// No description provided for @cropBanner.
+  ///
+  /// In he, this message translates to:
+  /// **'מיקום הבאנר'**
+  String get cropBanner;
+
+  /// No description provided for @cropHint.
+  ///
+  /// In he, this message translates to:
+  /// **'גררו כדי למקם, וצבטו או השתמשו בפס כדי להגדיל.'**
+  String get cropHint;
+
+  /// No description provided for @cropFrame.
+  ///
+  /// In he, this message translates to:
+  /// **'אזור חיתוך. גררו כדי להזיז וצבטו כדי להגדיל'**
+  String get cropFrame;
+
+  /// No description provided for @cropZoom.
+  ///
+  /// In he, this message translates to:
+  /// **'הגדלה'**
+  String get cropZoom;
+
+  /// No description provided for @cropSave.
+  ///
+  /// In he, this message translates to:
+  /// **'שמירה'**
+  String get cropSave;
+
+  /// No description provided for @cropFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לפתוח את התמונה. אפשר לבחור תמונה אחרת.'**
+  String get cropFailed;
+
   /// No description provided for @avatarDrawing.
   ///
   /// In he, this message translates to:
@@ -1831,6 +1963,30 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'מחובר/ת בתור'**
   String get signedInAs;
+
+  /// No description provided for @stepTime.
+  ///
+  /// In he, this message translates to:
+  /// **'{kind}: {time}'**
+  String stepTime(String kind, String time);
+
+  /// No description provided for @stepTimePrep.
+  ///
+  /// In he, this message translates to:
+  /// **'עבודה'**
+  String get stepTimePrep;
+
+  /// No description provided for @stepTimeCook.
+  ///
+  /// In he, this message translates to:
+  /// **'בישול או אפייה'**
+  String get stepTimeCook;
+
+  /// No description provided for @stepTimeRest.
+  ///
+  /// In he, this message translates to:
+  /// **'המתנה'**
+  String get stepTimeRest;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

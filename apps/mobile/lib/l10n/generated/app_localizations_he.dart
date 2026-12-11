@@ -909,6 +909,72 @@ class AppLocalizationsHe extends AppLocalizations {
   String get avatarHint => 'כך תופיעו ליד המתכונים והתגובות שלכם.';
 
   @override
+  String get profilePhotos => 'תמונות';
+
+  @override
+  String get avatarPhotoAdd => 'העלאת תמונת פרופיל';
+
+  @override
+  String get avatarPhotoChange => 'החלפת התמונה';
+
+  @override
+  String get avatarPhotoRemove => 'הסרת התמונה';
+
+  @override
+  String get avatarPhotoSaved => 'תמונת הפרופיל נשמרה.';
+
+  @override
+  String get avatarPhotoRemoved => 'תמונת הפרופיל הוסרה.';
+
+  @override
+  String get bannerEmpty => 'כאן תופיע תמונה רחבה בראש העמוד שלכם';
+
+  @override
+  String get bannerAlt => 'הבאנר בראש עמוד הפרופיל';
+
+  @override
+  String get bannerAdd => 'הוספת באנר';
+
+  @override
+  String get bannerChange => 'החלפת הבאנר';
+
+  @override
+  String get bannerRemove => 'הסרת הבאנר';
+
+  @override
+  String get bannerSaved => 'הבאנר נשמר.';
+
+  @override
+  String get bannerRemoved => 'הבאנר הוסר.';
+
+  @override
+  String get photoUploading => 'מעלים את התמונה…';
+
+  @override
+  String get photoFailed => 'לא הצלחנו לשמור את התמונה. אפשר לנסות שוב.';
+
+  @override
+  String get cropAvatar => 'מיקום תמונת הפרופיל';
+
+  @override
+  String get cropBanner => 'מיקום הבאנר';
+
+  @override
+  String get cropHint => 'גררו כדי למקם, וצבטו או השתמשו בפס כדי להגדיל.';
+
+  @override
+  String get cropFrame => 'אזור חיתוך. גררו כדי להזיז וצבטו כדי להגדיל';
+
+  @override
+  String get cropZoom => 'הגדלה';
+
+  @override
+  String get cropSave => 'שמירה';
+
+  @override
+  String get cropFailed => 'לא הצלחנו לפתוח את התמונה. אפשר לבחור תמונה אחרת.';
+
+  @override
   String get avatarDrawing => 'הציור שלכם';
 
   @override
@@ -958,4 +1024,18 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get signedInAs => 'מחובר/ת בתור';
+
+  @override
+  String stepTime(String kind, String time) {
+    return '$kind: $time';
+  }
+
+  @override
+  String get stepTimePrep => 'עבודה';
+
+  @override
+  String get stepTimeCook => 'בישול או אפייה';
+
+  @override
+  String get stepTimeRest => 'המתנה';
 }
