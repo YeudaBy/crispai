@@ -71,6 +71,10 @@ class Settings(BaseSettings):
     password_reset_ttl_minutes: int = Field(default=60, ge=5)
     password_breach_check: bool = True
     staff_require_mfa: bool = True
+    # AES-256 key (32 bytes, base64) for authenticator secrets at rest. Required in production;
+    # elsewhere it falls back to a key derived from the JWT signing key.
+    mfa_encryption_key: SecretStr | None = None
+    mfa_issuer: str = "CrispAI"
     # Temporary switch while no email provider is configured (PLAN D8). Keep True wherever
     # verification emails can be delivered.
     publish_requires_verified_email: bool = True

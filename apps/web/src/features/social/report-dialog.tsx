@@ -6,6 +6,11 @@ import { useTranslations } from "next-intl";
 
 import { browserApi } from "@/lib/api/browser";
 
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Textarea } from "@/components/ui/textarea";
+
 import { Dialog } from "./dialog";
 import { useSignIn } from "./use-sign-in";
 import { FlagIcon } from "@/components/icons";
@@ -54,64 +59,55 @@ export function ReportButton({
 
   return (
     <>
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="sm"
         onClick={() => (signedIn ? setOpen(true) : signIn())}
-        className={
-          className ??
-          "inline-flex min-h-11 items-center gap-2 rounded-card px-3 text-sm text-ink-muted hover:bg-surface-2"
-        }
+        className={className ?? "font-normal text-muted-foreground"}
       >
         <FlagIcon size={18} /> {ts("report")}
-      </button>
+      </Button>
       {open && (
         <Dialog title={t("title")} onClose={() => setOpen(false)}>
           {done ? (
             <>
               <p role="status">{t("thanks")}</p>
-              <button
+              <Button
                 type="button"
-                className="min-h-11 rounded-card border border-line px-4 font-medium"
+                variant="outline"
+                className="justify-self-start"
                 onClick={() => setOpen(false)}
               >
                 {t("cancel")}
-              </button>
+              </Button>
             </>
           ) : (
             <form action={submit} className="flex flex-col gap-4">
-              <fieldset className="flex flex-col gap-2">
-                <legend className="mb-1 font-medium">{t("reason")}</legend>
-                {REASONS.map((r, i) => (
-                  <label key={r} className="flex min-h-11 items-center gap-3">
-                    <input type="radio" name="reason" value={r} defaultChecked={i === 0} />
-                    {t(r)}
-                  </label>
-                ))}
-              </fieldset>
-              <label className="flex flex-col gap-1 font-medium">
-                {t("details")}
-                <textarea
-                  name="details"
-                  maxLength={2000}
-                  rows={3}
-                  className="field p-3 font-normal"
-                />
-              </label>
+              <div role="group" aria-labelledby="report-reason" className="flex flex-col gap-1">
+                <p id="report-reason" className="font-medium">
+                  {t("reason")}
+                </p>
+                <RadioGroup name="reason" defaultValue={REASONS[0]} aria-labelledby="report-reason">
+                  {REASONS.map((r) => (
+                    <Label key={r} className="min-h-11 cursor-pointer gap-3 font-normal">
+                      <RadioGroupItem value={r} />
+                      {t(r)}
+                    </Label>
+                  ))}
+                </RadioGroup>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="report-details">{t("details")}</Label>
+                <Textarea id="report-details" name="details" maxLength={2000} rows={3} />
+              </div>
               <div className="flex gap-2">
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="min-h-11 rounded-card bg-accent px-5 font-medium text-accent-ink disabled:opacity-60"
-                >
+                <Button type="submit" disabled={busy}>
                   {t("submit")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="min-h-11 rounded-card px-4 font-medium"
-                >
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
                   {t("cancel")}
-                </button>
+                </Button>
               </div>
             </form>
           )}

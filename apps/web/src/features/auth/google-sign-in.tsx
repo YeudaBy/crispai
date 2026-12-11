@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
 
-import { FormAlert } from "@/components/form";
+import { ActionToast } from "@/components/form";
 
 import { signInWithGoogle } from "./actions";
 import { type FormState, IDLE } from "./form-state";
@@ -133,7 +133,7 @@ export function GoogleSignIn({
 
   return (
     <div className="flex flex-col gap-5">
-      {state.error ? <FormAlert tone="error">{t(`errors.${state.error}`)}</FormAlert> : null}
+      <ActionToast state={state} error={state.error ? t(`errors.${state.error}`) : null} />
       {/* Google's iframe is a light-scheme page. On our dark scheme the browser would paint an
           opaque white backdrop behind it, so the slot declares the iframe's own scheme. */}
       <div

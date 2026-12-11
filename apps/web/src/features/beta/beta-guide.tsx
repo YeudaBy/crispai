@@ -1,5 +1,7 @@
 import { useTranslations } from "next-intl";
 
+import { Button } from "@/components/ui/button";
+
 /** The Google Group that Play's closed test is open to. Joining it is what lets someone install. */
 export const TESTERS_GROUP_URL = "https://groups.google.com/g/crispai-testers";
 
@@ -9,9 +11,6 @@ export const TESTERS_GROUP_URL = "https://groups.google.com/g/crispai-testers";
  */
 export const PLAY_OPT_IN_URL: string | null = null;
 
-const action =
-  "inline-flex min-h-11 items-center justify-center rounded-card bg-accent px-5 font-medium text-accent-ink transition-colors hover:bg-accent/90";
-
 /** The closed-beta guide: three steps to get the Android app from Google Play's closed test. */
 export function BetaGuide({ playOptInUrl = PLAY_OPT_IN_URL }: { playOptInUrl?: string | null }) {
   const t = useTranslations("beta");
@@ -20,18 +19,22 @@ export function BetaGuide({ playOptInUrl = PLAY_OPT_IN_URL }: { playOptInUrl?: s
       key: "group",
       body: t("steps.group.body"),
       cta: (
-        <a href={TESTERS_GROUP_URL} target="_blank" rel="noopener noreferrer" className={action}>
-          {t("steps.group.cta")}
-        </a>
+        <Button asChild>
+          <a href={TESTERS_GROUP_URL} target="_blank" rel="noopener noreferrer">
+            {t("steps.group.cta")}
+          </a>
+        </Button>
       ),
     },
     {
       key: "play",
       body: t("steps.play.body"),
       cta: playOptInUrl ? (
-        <a href={playOptInUrl} target="_blank" rel="noopener noreferrer" className={action}>
-          {t("steps.play.cta")}
-        </a>
+        <Button asChild>
+          <a href={playOptInUrl} target="_blank" rel="noopener noreferrer">
+            {t("steps.play.cta")}
+          </a>
+        </Button>
       ) : (
         <p className="inline-flex min-h-11 items-center rounded-card border border-dashed border-line-strong px-4 text-ink-muted">
           {t("steps.play.soon")}

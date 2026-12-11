@@ -207,7 +207,9 @@ class AuthService:
         if user is None:
             raise UnauthorizedError("Invalid refresh token.", code="invalid_refresh_token")
         self._ensure_can_sign_in(user)
-        return await self._issue(user, client, family_id=token.family_id)
+        return await self._issue(
+            user, client, family_id=token.family_id, amr=tuple(token.amr or ("pwd",))
+        )
 
     async def logout(self, refresh_token: str) -> None:
         async with self.session.begin():
@@ -302,12 +304,14 @@ class AuthService:
         *,
         family_id: uuid.UUID | None = None,
         is_new_user: bool = False,
+        amr: tuple[str, ...] = ("pwd",),
     ) -> AuthResult:
         family = family_id or new_id()
         raw = new_opaque_token()
+        # Sessions that passed two-step sign-in reach staff tools, so they are kept short.
         lifetime = (
             timedelta(hours=self.settings.admin_refresh_ttl_hours)
-            if client.kind is ClientKind.ADMIN
+            if client.kind is ClientKind.ADMIN or "mfa" in amr
             else timedelta(days=self.settings.refresh_ttl_days)
         )
         token = RefreshToken(
@@ -318,12 +322,13 @@ class AuthService:
             user_agent=(client.user_agent or "")[:512] or None,
             ip=client.ip,
             expires_at=now() + lifetime,
+            amr=list(amr),
         )
         self.session.add(token)
         user.last_seen_at = now()
         await self.session.flush()
         access, _ = self.signer.issue_access_token(
-            user_id=user.id, role=user.role.value, session_id=family, amr=("pwd",)
+            user_id=user.id, role=user.role.value, session_id=family, amr=amr
         )
         return AuthResult(
             access_token=access,

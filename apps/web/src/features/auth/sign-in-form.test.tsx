@@ -22,7 +22,8 @@ describe("SignInForm", () => {
     await userEvent.type(screen.getByLabelText("סיסמה"), "wrong password");
     await userEvent.click(screen.getByRole("button", { name: "התחברות" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("האימייל או הסיסמה שגויים.");
+    // Errors show as a toast.
+    expect(await screen.findByText("האימייל או הסיסמה שגויים.")).toBeInTheDocument();
     const form = signIn.mock.calls[0]?.[1] as FormData;
     expect(form.get("email")).toBe("noa@example.com");
     expect(form.get("password")).toBe("wrong password");

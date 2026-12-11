@@ -4,11 +4,14 @@ import type { Metadata, Viewport } from "next";
 import { Heebo } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
 import { Providers } from "@/components/providers";
+import { Toaster } from "@/components/ui/sonner";
 import { UI_LOCALE } from "@/lib/direction";
 import { SITE_URL } from "@/lib/env";
+import { parseTheme, THEME_COOKIE, themeAttribute } from "@/lib/theme";
 
 // Self-hosted at build time by next/font: no requests to Google from the browser.
 const heebo = Heebo({
@@ -28,15 +31,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f1e7" },
-    { media: "(prefers-color-scheme: dark)", color: "#15130f" },
+    { media: "(prefers-color-scheme: light)", color: "#fbfbfa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
   ],
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const t = await getTranslations("nav");
+  const [t, jar] = await Promise.all([getTranslations("nav"), cookies()]);
+  const theme = themeAttribute(parseTheme(jar.get(THEME_COOKIE)?.value));
   return (
-    <html lang={UI_LOCALE} dir="rtl" className={heebo.variable}>
+    <html lang={UI_LOCALE} dir="rtl" className={heebo.variable} data-theme={theme}>
       <body className="min-h-dvh antialiased">
         <a
           href="#content"
@@ -45,7 +49,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           {t("skipToContent")}
         </a>
         <NextIntlClientProvider>
-          <Providers>{children}</Providers>
+          <Providers>
+            {children}
+            <Toaster />
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>

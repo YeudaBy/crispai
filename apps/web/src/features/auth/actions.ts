@@ -1,34 +1,18 @@
 "use server";
 
-import { createApiClient, unwrap } from "@crispai/api-client";
-import { cookies, headers } from "next/headers";
+import { unwrap } from "@crispai/api-client";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { SERVER_API_URL } from "@/lib/env";
+import { forwardingApi } from "@/lib/api/forwarded";
 import { clearSession, REFRESH_COOKIE, writeSession } from "@/lib/session/cookies";
 import { safeNextPath } from "@/lib/session/origin";
-import { accessToken } from "@/lib/session/server";
 
 import { type FormState, secret, text, toFormState } from "./form-state";
 
-/**
- * Auth runs as Server Actions (ADR-0008): the API's tokens go straight into httpOnly cookies
- * and are never returned to the page. Next.js checks the Origin of every action (CSRF).
- */
-async function api() {
-  const incoming = await headers();
-  const forwarded: Record<string, string> = {};
-  const userAgent = incoming.get("user-agent");
-  if (userAgent) forwarded["user-agent"] = userAgent;
-  const forwardedFor = incoming.get("x-forwarded-for");
-  if (forwardedFor) forwarded["x-forwarded-for"] = forwardedFor;
-  return createApiClient({
-    baseUrl: SERVER_API_URL,
-    headers: forwarded,
-    getAccessToken: accessToken,
-    fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }),
-  });
-}
+// Auth runs as Server Actions (ADR-0008): the API's tokens go straight into httpOnly cookies
+// and are never returned to the page. Next.js checks the Origin of every action (CSRF).
+const api = forwardingApi;
 
 export async function signIn(_previous: FormState, form: FormData): Promise<FormState> {
   const email = text(form, "email");

@@ -19,6 +19,7 @@ from app.core.middleware import (
     RequestContextMiddleware,
     SecurityHeadersMiddleware,
 )
+from app.core.security.secretbox import SecretBox
 from app.core.security.tokens import TokenSigner
 from app.db.session import create_engine, create_sessionmaker
 from app.modules.auth.oauth import build_verifiers
@@ -27,6 +28,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
 from app.modules.media.router import router as media_router
 from app.modules.media.storage import LocalStorage, build_storage
+from app.modules.moderation.router import router as admin_router
 from app.modules.recipes.router import feed_router, parse_router, user_recipes_router
 from app.modules.recipes.router import router as recipes_router
 from app.modules.shopping.router import router as shopping_router
@@ -55,6 +57,7 @@ def _build_v1_router() -> APIRouter:
     v1.include_router(shopping_router)
     for social_router in social_routers:
         v1.include_router(social_router)
+    v1.include_router(admin_router)
     return v1
 
 
@@ -92,6 +95,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.token_signer = TokenSigner(settings)
+    app.state.secret_box = SecretBox.from_settings(settings, app.state.token_signer.signing_key)
     app.state.oauth_verifiers = build_verifiers(settings)
     app.state.storage = build_storage(settings)
 

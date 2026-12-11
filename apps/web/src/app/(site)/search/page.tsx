@@ -7,6 +7,11 @@ import { RecipeList } from "@/features/discover/recipe-list";
 import { getTaxonomy } from "@/features/discover/taxonomy";
 import { serverApi } from "@/lib/api/server";
 import { ChevronDownIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { FilterSelect } from "@/features/discover/filter-select";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -49,7 +54,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     await api.GET("/v1/recipes", { params: { query: { ...query, limit: 24 } as never } }),
   );
 
-  const select = "field min-h-11 w-full ps-3 pe-10";
   const activeFilters =
     (category ? 1 : 0) +
     (query.difficulty ? 1 : 0) +
@@ -68,20 +72,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           <label htmlFor="q" className="sr-only">
             {t("query")}
           </label>
-          <input
+          <Input
             id="q"
             name="q"
             type="search"
             defaultValue={q}
             placeholder={t("placeholder")}
-            className="field min-h-11 min-w-0 flex-1 px-4 text-base sm:px-5"
+            className="flex-1 text-base sm:px-5"
           />
-          <button
-            type="submit"
-            className="min-h-11 shrink-0 rounded-card bg-accent px-4 font-medium text-accent-ink sm:px-6"
-          >
+          <Button type="submit" className="px-4 sm:px-6">
             {t("submit")}
-          </button>
+          </Button>
         </div>
         <details open={activeFilters > 0} className="group">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
@@ -91,84 +92,53 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           </summary>
           <div className="flex flex-col gap-4 pt-2">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <label className="flex min-w-0 flex-col gap-1 text-sm font-medium">
-                {t("category")}
-                <select name="category" defaultValue={category} className={select}>
-                  <option value="">{t("anyCategory")}</option>
-                  {taxonomy.categories.map((c) => (
-                    <option key={c.id} value={c.slug}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex min-w-0 flex-col gap-1 text-sm font-medium">
-                {t("difficulty")}
-                <select name="difficulty" defaultValue={query.difficulty ?? ""} className={select}>
-                  <option value="">{t("anyDifficulty")}</option>
-                  {DIFFICULTIES.map((d) => (
-                    <option key={d} value={d}>
-                      {t(d)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex min-w-0 flex-col gap-1 text-sm font-medium">
-                {t("maxTime")}
-                <select
-                  name="max_minutes"
-                  defaultValue={maxMinutes ? String(maxMinutes) : ""}
-                  className={select}
-                >
-                  <option value="">{t("anyTime")}</option>
-                  {TIMES.map((m) => (
-                    <option key={m} value={m}>
-                      {t("upTo", { count: m })}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex min-w-0 flex-col gap-1 text-sm font-medium">
-                {t("sort")}
-                <select name="sort" defaultValue={sort} className={select}>
-                  {SORTS.map((s) => (
-                    <option key={s} value={s}>
-                      {t(s)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <FilterSelect
+                name="category"
+                label={t("category")}
+                defaultValue={category}
+                anyLabel={t("anyCategory")}
+                options={taxonomy.categories.map((c) => ({ value: c.slug, label: c.name }))}
+              />
+              <FilterSelect
+                name="difficulty"
+                label={t("difficulty")}
+                defaultValue={typeof query.difficulty === "string" ? query.difficulty : ""}
+                anyLabel={t("anyDifficulty")}
+                options={DIFFICULTIES.map((d) => ({ value: d, label: t(d) }))}
+              />
+              <FilterSelect
+                name="max_minutes"
+                label={t("maxTime")}
+                defaultValue={maxMinutes ? String(maxMinutes) : ""}
+                anyLabel={t("anyTime")}
+                options={TIMES.map((m) => ({ value: String(m), label: t("upTo", { count: m }) }))}
+              />
+              <FilterSelect
+                name="sort"
+                label={t("sort")}
+                defaultValue={sort}
+                options={SORTS.map((s) => ({ value: s, label: t(s) }))}
+              />
             </div>
             <fieldset className="flex flex-wrap gap-2">
               <legend className="mb-1 text-sm font-medium">{t("diet")}</legend>
               {taxonomy.diets.map((d) => (
-                <label
+                <Label
                   key={d.code}
-                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line px-3 has-[:checked]:border-fresh has-[:checked]:bg-fresh-soft"
+                  className="min-h-11 cursor-pointer rounded-full border border-line px-3 font-normal has-[[data-state=checked]]:border-fresh has-[[data-state=checked]]:bg-fresh-soft"
                 >
-                  <input
-                    type="checkbox"
-                    name="diet"
-                    value={d.code}
-                    defaultChecked={diet.includes(d.code)}
-                  />
+                  <Checkbox name="diet" value={d.code} defaultChecked={diet.includes(d.code)} />
                   {d.name}
-                </label>
+                </Label>
               ))}
             </fieldset>
             <div className="flex gap-3">
-              <button
-                type="submit"
-                className="min-h-11 rounded-card bg-accent px-6 font-medium text-accent-ink"
-              >
+              <Button type="submit" className="px-6">
                 {t("submit")}
-              </button>
-              <Link
-                href="/search"
-                className="inline-flex min-h-11 items-center px-3 font-medium text-accent"
-              >
-                {t("clear")}
-              </Link>
+              </Button>
+              <Button asChild variant="link" className="px-3 no-underline">
+                <Link href="/search">{t("clear")}</Link>
+              </Button>
             </div>
           </div>
         </details>

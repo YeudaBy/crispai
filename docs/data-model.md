@@ -37,7 +37,9 @@ The relational schema behind the API. The schema itself is defined by Alembic mi
 | is_verified_creator | bool DEFAULT false | Badge |
 | status | text CHECK IN ('active','suspended','banned') DEFAULT 'active' | |
 | suspended_until | timestamptz NULL | |
-| mfa_totp_secret_enc | bytea NULL | Encrypted. Required for staff |
+| mfa_totp_secret_enc | bytea NULL | Authenticator secret, AES-256-GCM (`app/core/security/secretbox.py`). Required for staff |
+| mfa_totp_enabled_at | timestamptz NULL | Set when the first code confirms the secret; until then the secret is pending |
+| mfa_totp_last_step | bigint NULL | Last TOTP time step used, so a code works once |
 | follower_count, following_count, recipe_count | int DEFAULT 0 | Denormalized |
 | last_seen_at | timestamptz NULL | |
 | created_at, updated_at, deleted_at | | |
@@ -63,6 +65,7 @@ One user can have several login methods.
 | client | text CHECK IN ('web','ios','android','admin') | |
 | user_agent, ip | text, inet | For the "your devices" UI |
 | expires_at, used_at, revoked_at | timestamptz | |
+| amr | text[] DEFAULT '{pwd}' | How the session signed in (`pwd`, `mfa`). Copied into every refreshed access token |
 
 ### `email_tokens`
 Verification and reset tokens: `id, user_id, purpose ('verify','reset'), token_hash, expires_at, used_at`.

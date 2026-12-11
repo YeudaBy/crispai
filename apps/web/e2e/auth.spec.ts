@@ -19,6 +19,11 @@ async function recipePath(handle: string, title: string): Promise<string> {
   return `/r/${recipe!.id}-${recipe!.slug}`;
 }
 
+/** A Sonner toast (form errors and confirmations show there, not inline). */
+function toast(page: Page, text: string): Locator {
+  return page.locator("[data-sonner-toast]").filter({ hasText: text });
+}
+
 async function signIn(page: Page, email: string, password = DEMO_PASSWORD) {
   await page.getByLabel("אימייל").fill(email);
   await page.getByLabel("סיסמה", { exact: true }).fill(password);
@@ -27,17 +32,19 @@ async function signIn(page: Page, email: string, password = DEMO_PASSWORD) {
 
 /**
  * An item among the account links: in the header on desktop, in the menu on phones and tablets.
- * On phones the menu is opened (again, if a navigation re-mounted it closed) until the item shows.
+ * On phones the menu sheet is opened (again, if a navigation closed it) until the item shows.
  */
 async function accountItem(page: Page, pick: (nav: Locator) => Locator): Promise<Locator> {
   if (test.info().project.name !== "phone") {
     return pick(page.getByRole("navigation", { name: "החשבון שלי" }));
   }
-  // Scoped to the menu: the bottom tab bar is also named "ניווט ראשי".
-  const menu = page.locator("details").filter({ has: page.locator('summary[aria-label="תפריט"]') });
+  // Scoped to the menu sheet: the bottom tab bar is also named "ניווט ראשי".
+  const menu = page.getByRole("dialog", { name: "תפריט" });
   const item = pick(menu.getByRole("navigation"));
   await expect(async () => {
-    if ((await menu.getAttribute("open")) === null) await menu.locator("summary").click();
+    if (!(await menu.isVisible())) {
+      await page.getByRole("banner").getByRole("button", { name: "תפריט" }).click();
+    }
     await expect(item).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 10_000 });
   return item;
@@ -68,7 +75,7 @@ test("sign up, switch to imperial units, and see recipes converted", async ({ pa
   await (await accountLink(page, "הגדרות")).click();
   await page.getByLabel(/אמריקאי/).check();
   await page.getByRole("button", { name: "שמירה" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "נשמר." })).toBeVisible();
+  await expect(toast(page, "נשמר.")).toBeVisible();
 
   await page.goto(shakshuka);
   await expect(page.getByText("1¾ ליברות עגבניות מרוסקות")).toBeVisible();
@@ -94,9 +101,7 @@ test("sign in returns to the page you came from; wrong password says so", async 
   await expect(page).toHaveURL(/\/login\?next=(%2F|\/)settings$/);
 
   await signIn(page, "noa@demo.crispai.app", "not the right password");
-  await expect(page.getByRole("alert").filter({ hasText: /./ })).toHaveText(
-    "האימייל או הסיסמה שגויים.",
-  );
+  await expect(toast(page, "האימייל או הסיסמה שגויים.")).toBeVisible();
   await expect(page.getByLabel("אימייל")).toHaveValue("noa@demo.crispai.app");
 
   await signIn(page, "noa@demo.crispai.app");
@@ -196,7 +201,5 @@ test("sign up, read the terms line, then delete the account from settings", asyn
 
   await page.goto("/login");
   await signIn(page, email, password);
-  await expect(page.getByRole("alert").filter({ hasText: /./ })).toHaveText(
-    "האימייל או הסיסמה שגויים.",
-  );
+  await expect(toast(page, "האימייל או הסיסמה שגויים.")).toBeVisible();
 });

@@ -1,17 +1,24 @@
 import { unwrap } from "@crispai/api-client";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 
 import { signOut } from "@/features/auth/actions";
 import { serverApi } from "@/lib/api/server";
 import { getViewer } from "@/lib/session/server";
+import { parseTheme, THEME_COOKIE } from "@/lib/theme";
+import { cn } from "@/lib/utils";
+
+import { buttonVariants } from "./ui/button";
 
 import { MobileMenu } from "./mobile-menu";
+import { ThemePicker } from "./theme-picker";
 import {
   BellIcon,
   BookIcon,
   BookmarkIcon,
   CartIcon,
+  FlagIcon,
   HomeIcon,
   LogoutIcon,
   PantryIcon,
@@ -22,19 +29,23 @@ import {
   UserPlusIcon,
 } from "@/components/icons";
 
-const navLink =
-  "inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-card px-3 font-medium text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink";
-const menuLink =
-  "flex min-h-11 w-full items-center gap-2 rounded-card px-3 text-start font-medium text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink";
-const primary =
-  "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-card bg-accent px-4 font-medium text-accent-ink transition-colors hover:bg-accent/90";
+const navLink = cn(
+  buttonVariants({ variant: "ghost", size: "sm" }),
+  "text-base text-ink-soft hover:text-foreground",
+);
+const menuLink = cn(
+  buttonVariants({ variant: "ghost" }),
+  "w-full justify-start px-3 text-ink-soft hover:text-foreground",
+);
+const primary = cn(buttonVariants({ size: "sm" }), "px-4 text-base");
 
 /**
  * Phones and tablets (< lg): logo, new-recipe and notification buttons, and a menu for everything else.
  * Desktop (lg and up): every link inline.
  */
 export async function SiteHeader() {
-  const [t, viewer] = await Promise.all([getTranslations(), getViewer()]);
+  const [t, viewer, jar] = await Promise.all([getTranslations(), getViewer(), cookies()]);
+  const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
   const unread = viewer
     ? await serverApi()
         .then((api) => api.GET("/v1/notifications/unread-count"))
@@ -53,10 +64,12 @@ export async function SiteHeader() {
         ]
       : []),
   ];
+  // Moderators and up see the reports queue. The page and the API check the role again.
+  const isStaff = Boolean(viewer && viewer.role !== "member");
   const bell = viewer && (
     <Link
       href="/notifications"
-      className={`${navLink} relative px-2`}
+      className={cn(navLink, "relative px-2")}
       aria-label={unread ? t("nav.notificationsCount", { count: unread }) : t("nav.notifications")}
     >
       <BellIcon size={22} />
@@ -108,12 +121,19 @@ export async function SiteHeader() {
               <li>
                 <Link
                   href={`/@${viewer.handle}`}
-                  className={`${navLink} max-w-40`}
+                  className={cn(navLink, "max-w-40")}
                   aria-label={t("nav.myProfile")}
                 >
                   <span className="truncate">{viewer.display_name}</span>
                 </Link>
               </li>
+              {isStaff ? (
+                <li>
+                  <Link href="/staff" className={navLink}>
+                    {t("nav.staff")}
+                  </Link>
+                </li>
+              ) : null}
               <li>
                 <Link href="/settings" className={navLink}>
                   {t("nav.settings")}
@@ -152,7 +172,7 @@ export async function SiteHeader() {
               {t("nav.signIn")}
             </Link>
           )}
-          <MobileMenu label={t("nav.menu")}>
+          <MobileMenu label={t("nav.menu")} title={t("nav.menu")}>
             <nav aria-label={t("nav.main")}>
               <ul className="flex flex-col">
                 <li>
@@ -176,6 +196,13 @@ export async function SiteHeader() {
                         <span className="truncate">{viewer.display_name}</span>
                       </Link>
                     </li>
+                    {isStaff ? (
+                      <li>
+                        <Link href="/staff" className={menuLink}>
+                          <FlagIcon /> {t("nav.staff")}
+                        </Link>
+                      </li>
+                    ) : null}
                     <li>
                       <Link href="/settings" className={menuLink}>
                         <SettingsIcon /> {t("nav.settings")}
@@ -198,6 +225,10 @@ export async function SiteHeader() {
                 )}
               </ul>
             </nav>
+            <ThemePicker
+              initial={theme}
+              className="mt-2 justify-between border-t border-border px-3 pt-3"
+            />
           </MobileMenu>
         </div>
       </div>

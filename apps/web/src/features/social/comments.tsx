@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
 
+import { useConfirm } from "@/components/confirm";
 import { browserApi } from "@/lib/api/browser";
 
 import { ReportButton } from "./report-dialog";
@@ -232,6 +233,8 @@ function CommentItem({
   onRemoved: (c: Comment) => void;
 }) {
   const t = useTranslations("comments");
+  const tu = useTranslations("ui");
+  const confirm = useConfirm();
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
   const [replying, setReplying] = useState(false);
@@ -251,7 +254,10 @@ function CommentItem({
   }
 
   async function remove() {
-    if (!window.confirm(t("deleteConfirm"))) return;
+    if (
+      !(await confirm({ title: t("deleteConfirm"), confirmLabel: tu("delete"), destructive: true }))
+    )
+      return;
     unwrap(await browserApi.DELETE("/v1/comments/{comment_id}", path));
     onRemoved(comment);
   }

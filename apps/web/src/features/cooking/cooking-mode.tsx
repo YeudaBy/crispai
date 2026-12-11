@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { useConfirm } from "@/components/confirm";
 import { checksKey, timersKey } from "@/features/recipe/recipe-body";
 import { cleanNumber, humanDuration } from "@/features/recipe/format";
 import { TimerTray } from "@/features/timers/timer-tray";
@@ -38,6 +39,8 @@ const INTERACTIVE = "button, a, input, label, select, textarea, [role='dialog']"
 export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; backHref: string }) {
   const t = useTranslations("cook");
   const tr = useTranslations("recipe");
+  const tu = useTranslations("ui");
+  const confirm = useConfirm();
   const router = useRouter();
   // The chrome follows the (Hebrew) UI; the step content, and therefore "forward" for taps,
   // swipes, arrow keys and the Next button, follows the recipe's own language.
@@ -131,8 +134,12 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
     }
   };
 
-  const exit = () => {
-    if (timers.anyActive && !window.confirm(t("exitConfirm"))) return;
+  const exit = async () => {
+    if (
+      timers.anyActive &&
+      !(await confirm({ title: t("exitConfirm"), confirmLabel: tu("confirm") }))
+    )
+      return;
     void fullscreen.exit();
     router.push(backHref);
   };
@@ -178,7 +185,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
     <div data-cook-theme={themeAttr} className="flex min-h-dvh flex-col bg-bg text-ink select-none">
       {/* ── Top bar ── */}
       <header className="flex items-center gap-2 border-b border-line px-3 py-2">
-        <button type="button" onClick={exit} className={icon} aria-label={t("exit")}>
+        <button type="button" onClick={() => void exit()} className={icon} aria-label={t("exit")}>
           <CloseIcon size={24} />
         </button>
         <div className="min-w-0 flex-1 px-2">
@@ -428,7 +435,11 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
           <section className="m-auto flex max-w-md flex-col items-center gap-6 text-center">
             <h2 className="text-4xl font-semibold">{t("done")}</h2>
             <p className="text-xl text-ink-muted">{t("doneBody")}</p>
-            <button type="button" onClick={exit} className={`${big} bg-accent text-accent-ink`}>
+            <button
+              type="button"
+              onClick={() => void exit()}
+              className={`${big} bg-accent text-accent-ink`}
+            >
               {t("backToRecipe")}
             </button>
           </section>

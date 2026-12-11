@@ -21,6 +21,7 @@ import {
   IconChevronDown,
   IconClock,
   IconConfetti,
+  IconDeviceDesktop,
   IconFlag,
   IconFolder,
   IconGripVertical,
@@ -34,6 +35,7 @@ import {
   IconMenu2,
   IconMinimize,
   IconMinus,
+  IconMoon,
   IconPencil,
   IconPin,
   IconPlayerPlay,
@@ -48,6 +50,8 @@ import {
   IconSoup,
   IconStar,
   IconStarFilled,
+  IconSun,
+  IconSunMoon,
   IconTemperature,
   IconTextDecrease,
   IconTextIncrease,
@@ -56,6 +60,13 @@ import {
   IconUserPlus,
   IconWorld,
   IconX,
+  IconHomeFilled,
+  IconSearchFilled,
+  IconShoppingCartFilled,
+  IconToolsKitchen2Filled,
+  IconUserFilled,
+  IconSquareRoundedPlus,
+  IconSquareRoundedPlusFilled,
 } from "@tabler/icons-react";
 
 function thin(Base: Icon) {
@@ -67,6 +78,10 @@ function thin(Base: Icon) {
 }
 
 export const BellIcon = thin(IconBell);
+export const DeviceIcon = thin(IconDeviceDesktop);
+export const MoonIcon = thin(IconMoon);
+export const SunIcon = thin(IconSun);
+export const SunMoonIcon = thin(IconSunMoon);
 export const BookIcon = thin(IconBook);
 export const BookmarkIcon = thin(IconBookmark);
 export const BookmarkFilledIcon = thin(IconBookmarkFilled);
@@ -86,6 +101,7 @@ export const ExitFullscreenIcon = thin(IconMinimize);
 export const HeartIcon = thin(IconHeart);
 export const HeartFilledIcon = thin(IconHeartFilled);
 export const HomeIcon = thin(IconHome);
+export const HomeFilledIcon = thin(IconHomeFilled);
 export const LinkIcon = thin(IconLink);
 export const LogoutIcon = thin(IconLogout);
 export const MenuIcon = thin(IconMenu2);
@@ -95,11 +111,16 @@ export const PlayIcon = thin(IconPlayerPlay);
 export const PlusIcon = thin(IconPlus);
 export const RosetteCheckIcon = thin(IconRosetteDiscountCheck);
 export const SearchIcon = thin(IconSearch);
+export const SearchFilledIcon = thin(IconSearchFilled);
 export const SettingsIcon = thin(IconSettings);
 export const ShareIcon = thin(IconShare);
 export const CartIcon = thin(IconShoppingCart);
+export const CartFilledIcon = thin(IconShoppingCartFilled);
 export const CartPlusIcon = thin(IconShoppingCartPlus);
 export const PantryIcon = thin(IconToolsKitchen2);
+export const PantryFilledIcon = thin(IconToolsKitchen2Filled);
+export const NewRecipeIcon = thin(IconSquareRoundedPlus);
+export const NewRecipeFilledIcon = thin(IconSquareRoundedPlusFilled);
 export const SoupIcon = thin(IconSoup);
 export const StarIcon = thin(IconStar);
 export const StarFilledIcon = thin(IconStarFilled);
@@ -108,6 +129,7 @@ export const TextSmallerIcon = thin(IconTextDecrease);
 export const TextLargerIcon = thin(IconTextIncrease);
 export const TrashIcon = thin(IconTrash);
 export const UserIcon = thin(IconUser);
+export const UserFilledIcon = thin(IconUserFilled);
 export const UserPlusIcon = thin(IconUserPlus);
 export const WebsiteIcon = thin(IconWorld);
 export const InstagramIcon = thin(IconBrandInstagram);
