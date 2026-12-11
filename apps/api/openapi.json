@@ -130,7 +130,7 @@
         "tags": [
           "auth"
         ],
-        "summary": "Sign in with email and password",
+        "summary": "Sign in with email or username and password",
         "operationId": "auth_login",
         "requestBody": {
           "content": {
@@ -9177,10 +9177,35 @@
       },
       "LoginRequest": {
         "properties": {
+          "login": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 320,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Login",
+            "description": "Email address or username (the handle, with or without a leading @).",
+            "examples": [
+              "yeuda_cooks"
+            ]
+          },
           "email": {
-            "type": "string",
-            "format": "email",
-            "title": "Email"
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Deprecated: send `login` instead. Kept for older apps."
           },
           "password": {
             "type": "string",
@@ -9196,7 +9221,6 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "email",
           "password"
         ],
         "title": "LoginRequest"

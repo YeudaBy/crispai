@@ -79,7 +79,7 @@ async def register(body: RegisterRequest, request: Request, service: Service) ->
 @router.post(
     "/login",
     operation_id="auth_login",
-    summary="Sign in with email and password",
+    summary="Sign in with email or username and password",
     response_model=AuthResult,
     responses=problem_responses(401, 403, 429),
     dependencies=[Public, AuthRateLimit],
@@ -87,8 +87,9 @@ async def register(body: RegisterRequest, request: Request, service: Service) ->
 async def login(
     body: LoginRequest, request: Request, response: Response, service: Service
 ) -> AuthResult:
-    await enforce(request, response, AUTH_PER_ACCOUNT, f"login:{body.email.lower()}")
-    return await service.login(body.email, body.password, _client(request, body.client))
+    identifier = body.identifier.strip().lstrip("@").lower()
+    await enforce(request, response, AUTH_PER_ACCOUNT, f"login:{identifier}")
+    return await service.login(body.identifier, body.password, _client(request, body.client))
 
 
 @router.post(

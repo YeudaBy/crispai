@@ -16,6 +16,7 @@ const SYSTEMS = new Set(["metric", "imperial"]);
 
 export async function saveSettings(_previous: FormState, form: FormData): Promise<FormState> {
   const display_name = text(form, "display_name");
+  const handle = text(form, "handle").replace(/^@+/, "").toLowerCase();
   const system = text(form, "measurement_system");
   const measurement_system = SYSTEMS.has(system) ? (system as "metric" | "imperial") : undefined;
   const links = NETWORKS.flatMap((network) => {
@@ -25,11 +26,16 @@ export async function saveSettings(_previous: FormState, form: FormData): Promis
   try {
     unwrap(
       await userApi(await accessToken()).PATCH("/v1/me", {
-        body: { display_name, links, ...(measurement_system ? { measurement_system } : {}) },
+        body: {
+          display_name,
+          ...(handle ? { handle } : {}),
+          links,
+          ...(measurement_system ? { measurement_system } : {}),
+        },
       }),
     );
   } catch (error) {
-    return toFormState(error, { display_name });
+    return toFormState(error, { display_name, handle });
   }
   // Names and units appear on every page.
   revalidatePath("/", "layout");

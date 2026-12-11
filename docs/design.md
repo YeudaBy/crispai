@@ -67,6 +67,11 @@ three themes (light, dark, high contrast), all AAA for step text.
 - The site footer is compact: one centered row of small muted links (one line with the
   copyright from `sm`), underlined only on hover or focus. Short pages push it to the bottom of
   the screen, and it leaves just enough room for the floating nav.
+- Multi-select filters and tags are toggle chips (`ChipSelect`): pills with `aria-pressed`, a
+  check and the `accent-soft` fill when picked. No checkboxes inside chips.
+- Search picks a category from a sideways-scrolling row of monochrome icon tiles (a radio
+  group, like a food-ordering app's category row) and difficulty from a four-stop slider.
+- Password fields show or hide with an eye icon button inside the field, at the inline end.
 - Destructive or irreversible actions confirm in an AlertDialog (`useConfirm()`), never
   `window.confirm`.
 - Fields with `dir="auto"` follow the page (RTL) while the placeholder shows, then the text's

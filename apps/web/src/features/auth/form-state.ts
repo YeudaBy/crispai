@@ -31,6 +31,7 @@ function fieldKey(code: string, field: string): string {
   if (KNOWN.has(code)) return code; // e.g. password_breached arrives as a field error
   if (code === "missing") return "required";
   if (field === "email") return "invalid_email";
+  if (field === "handle") return "invalid_handle";
   if (code === "string_too_short" && field.includes("password")) return "too_short";
   if (code === "string_too_short") return "required";
   return "generic";

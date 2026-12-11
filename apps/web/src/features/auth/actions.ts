@@ -15,18 +15,18 @@ import { type FormState, secret, text, toFormState } from "./form-state";
 const api = forwardingApi;
 
 export async function signIn(_previous: FormState, form: FormData): Promise<FormState> {
-  const email = text(form, "email");
+  const login = text(form, "login");
   let result;
   try {
     result = unwrap(
       await (
         await api()
       ).POST("/v1/auth/login", {
-        body: { email, password: secret(form, "password"), client: "web" },
+        body: { login, password: secret(form, "password"), client: "web" },
       }),
     );
   } catch (error) {
-    return toFormState(error, { email });
+    return toFormState(error, { login });
   }
   writeSession(await cookies(), result);
   redirect(safeNextPath(form.get("next")));

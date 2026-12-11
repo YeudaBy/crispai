@@ -25,7 +25,7 @@ function toast(page: Page, text: string): Locator {
 }
 
 async function signIn(page: Page, email: string, password = DEMO_PASSWORD) {
-  await page.getByLabel("אימייל").fill(email);
+  await page.getByLabel("אימייל או שם משתמש").fill(email);
   await page.getByLabel("סיסמה", { exact: true }).fill(password);
   await page.getByRole("button", { name: "התחברות", exact: true }).click();
 }
@@ -101,8 +101,8 @@ test("sign in returns to the page you came from; wrong password says so", async 
   await expect(page).toHaveURL(/\/login\?next=(%2F|\/)settings$/);
 
   await signIn(page, "noa@demo.crispai.app", "not the right password");
-  await expect(toast(page, "האימייל או הסיסמה שגויים.")).toBeVisible();
-  await expect(page.getByLabel("אימייל")).toHaveValue("noa@demo.crispai.app");
+  await expect(toast(page, "האימייל, שם המשתמש או הסיסמה שגויים.")).toBeVisible();
+  await expect(page.getByLabel("אימייל או שם משתמש")).toHaveValue("noa@demo.crispai.app");
 
   await signIn(page, "noa@demo.crispai.app");
   await expect(page).toHaveURL(/\/settings$/);
@@ -201,5 +201,5 @@ test("sign up, read the terms line, then delete the account from settings", asyn
 
   await page.goto("/login");
   await signIn(page, email, password);
-  await expect(toast(page, "האימייל או הסיסמה שגויים.")).toBeVisible();
+  await expect(toast(page, "האימייל, שם המשתמש או הסיסמה שגויים.")).toBeVisible();
 });

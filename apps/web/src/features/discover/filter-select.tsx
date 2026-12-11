@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -24,6 +25,7 @@ export function FilterSelect({
   defaultValue,
   options,
   anyLabel,
+  className,
 }: {
   name: string;
   label: string;
@@ -31,11 +33,12 @@ export function FilterSelect({
   options: readonly { value: string; label: string }[];
   /** The "no filter" choice. Leave it out when the field always has a value. */
   anyLabel?: string;
+  className?: string;
 }) {
   const id = useId();
   const [value, setValue] = useState(defaultValue || (anyLabel ? ANY : (options[0]?.value ?? "")));
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className={cn("flex min-w-0 flex-col gap-1", className)}>
       <Label htmlFor={id} className="text-sm">
         {label}
       </Label>
