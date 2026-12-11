@@ -24,7 +24,7 @@ Components use semantic tokens only (`bg-bg`, `text-ink-muted`, `border-line`…
 | `line`        | `#E6E4E1`         | `#2B2B2A`       | hairline rules (decorative)          |
 | `line-strong` | `#8A8580`         | `#77736E`       | field and control borders (≥ 3:1)    |
 | `accent`      | `#B5381F` paprika | `#E8704F` ember | links, primary buttons, step numbers |
-| `fresh`       | `#4E5B31` olive   | `#A9B97A`       | success, "cooked", diet tags         |
+| `fresh`       | `#55702E` leaf    | `#8FAE5E`       | success, "cooked", diet tags         |
 | `danger`      | `#A11B2B`         | `#FF8A80`       | destructive actions, errors          |
 
 People pick light, dark or the device's setting with a small segmented picker: in the header's
@@ -32,7 +32,8 @@ menu on phones and tablets, in the footer on desktop. It is a `theme` cookie kep
 the server renders the right one with no flash; it is per browser, not synced to the account. The
 Android app has the same three choices in Settings (gear icon on the profile), kept on the
 device; its palette lives in `apps/mobile/lib/app/palette.dart`. shadcn's token names (`primary`, `muted-foreground`, `border`, `input`,
-`ring`…) are mapped onto these in `globals.css`. Contrast promises are enforced by
+`ring`…) are mapped onto these in `globals.css`. `fresh` is the logo's leaf green (the `leaf` token), so the app has one green; use it sparingly,
+for small touches. Android's `palette.dart` should take the same two values. Contrast promises are enforced by
 `apps/web/src/app/tokens.test.ts`. Cooking mode keeps its
 three themes (light, dark, high contrast), all AAA for step text.
 
@@ -81,7 +82,7 @@ three themes (light, dark, high contrast), all AAA for step text.
 
 ## Logo
 
-A chef's hat drawn as one brick-red line (`accent`), a spoon inside it and an olive leaf
+A chef's hat drawn as one brick-red line (`accent`), a spoon inside it and a green leaf
 (`fresh`) at its corner, on paper (`bg`). Flat: no gradients or shadows. Every file comes from
 `docs/brand/build_logo.py`, so the web icon, the Android launcher icons and the Play Store
 icon always match:
