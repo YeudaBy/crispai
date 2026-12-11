@@ -3,7 +3,17 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+)
 from sqlalchemy.dialects.postgresql import CITEXT, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -66,6 +76,12 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
     following_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     recipe_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Two-step sign-in (authenticator app). The secret is encrypted (app.core.security.secretbox);
+    # it is pending until the first code confirms it (mfa_totp_enabled_at set).
+    mfa_totp_secret_enc: Mapped[bytes | None] = mapped_column(LargeBinary)
+    mfa_totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The last time step used, so a code cannot be used twice.
+    mfa_totp_last_step: Mapped[int | None] = mapped_column(BigInteger)
 
     @property
     def is_verified(self) -> bool:

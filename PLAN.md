@@ -275,7 +275,7 @@ Phases 0–4 are largely done. What stands between today and a public launch, in
 |---|---|---|
 | L1 | **Design system v2 ("cookbook"):** warm paper, ink and one paprika accent; one light Hebrew sans, Heebo, on a compact scale (body 15 px, headings at weight 500), self-hosted on the web and bundled in the Android app; hairline rules instead of card borders; light, dark and the three cooking themes. Web tokens first, then the Flutter `ThemeData` mirror. Direction: [design canvas](https://claude.ai/artifact/VoJQMwaMtNDWZCWohDVAd2) (owner-only) | In progress |
 | L2 | Web redesign, screen by screen on the new tokens: shell and navigation, home, recipe card, recipe page, cooking mode, search, profiles, editor, auth, settings, social widgets | Pending |
-| L3 | Admin console MVP (phase 5): staff sign-in with TOTP, moderation queue, users, content, audit log viewer. Needed before opening sign-ups to the public | Pending |
+| L3 | Admin console MVP (phase 5): staff sign-in with TOTP, moderation queue, users, content, audit log viewer. Needed before opening sign-ups to the public | In progress: API for the moderation queue, audit log and staff two-step sign-in (TOTP) done; staff screens go on the website under `/staff` instead of a separate admin app for now |
 | L4 | CI: E2E job (2.7), Dependabot policy (`@types/node` follows the Node runtime; TypeScript 7 waits for openapi-typescript) | In progress |
 | L5 | Hardening (6.1–6.3): load test, security review, backups with a restore drill, alerting, error reporting | Pending |
 | L6 | Legal (6.4): terms of service and content policy next to the existing privacy policy | Pending |

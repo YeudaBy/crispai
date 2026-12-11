@@ -111,6 +111,62 @@ def create_review_account_command(
         raise typer.Exit(code=1) from exc
 
 
+@cli.command("set-role")
+def set_role_command(
+    email: Annotated[str, typer.Option(help="The account's email.")],
+    role: Annotated[str, typer.Option(help="member, moderator, admin or super_admin.")],
+) -> None:
+    """Give an account a staff role (or take it away). Signs the account out everywhere.
+
+    Staff then set up two-step sign-in on the website before they can use staff tools.
+    """
+    from app.modules.moderation.operator import set_role
+    from app.modules.users.models import Role
+
+    try:
+        new_role = Role(role)
+    except ValueError as exc:
+        typer.echo(f"error: unknown role {role!r}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    async def run() -> None:
+        engine = create_engine(get_settings())
+        try:
+            before = await set_role(create_sessionmaker(engine), email, new_role)
+        finally:
+            await engine.dispose()
+        typer.echo(f"{email}: {before.value} -> {new_role.value}")
+
+    try:
+        asyncio.run(run())
+    except ValueError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+
+@cli.command("reset-mfa")
+def reset_mfa_command(
+    email: Annotated[str, typer.Option(help="The account's email.")],
+) -> None:
+    """Turn two-step sign-in off for an account (lost phone). Signs it out everywhere."""
+    from app.modules.moderation.operator import reset_mfa
+
+    async def run() -> None:
+        engine = create_engine(get_settings())
+        try:
+            was_on = await reset_mfa(create_sessionmaker(engine), email)
+        finally:
+            await engine.dispose()
+        state = "turned off" if was_on else "was already off"
+        typer.echo(f"{email}: two-step sign-in {state}; set it up again on the website")
+
+    try:
+        asyncio.run(run())
+    except ValueError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+
 @cli.command("send-test-email")
 def send_test_email_command(
     to: Annotated[str, typer.Option(help="Address to send the test email to.")],

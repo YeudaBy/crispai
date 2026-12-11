@@ -29,6 +29,22 @@ browser ──http :80────► caddy ── 308 to https (and ACME HTTP-0
   To put the key in `.env.prod` without it showing on screen or in shell history:
   `read -rsp "Resend key: " K && echo && sed -i "s|^SMTP_PASSWORD=.*|SMTP_PASSWORD=$K|" .env.prod && unset K`.
 
+## Staff accounts
+
+Staff roles are given on the server. Run from `infra/deploy`:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm --no-deps api \
+  python -m app.cli set-role --email you@example.com --role super_admin
+```
+
+The account is signed out everywhere. After signing in again, the site's staff page asks for
+an authenticator app once, then for a code on each new sign-in. If the phone is lost, run
+`python -m app.cli reset-mfa --email you@example.com` the same way and set it up again.
+Staging derives the key that encrypts authenticator secrets from the JWT signing key. Before
+production, or before rotating the JWT key, add `MFA_ENCRYPTION_KEY` (`openssl rand -base64 32`)
+to `.env.prod` and pass it through in `x-api-env`; the API refuses to start in production without it.
+
 ## Files
 
 | File | Purpose |
