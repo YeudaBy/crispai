@@ -20,6 +20,8 @@ part 'step_in.g.dart';
 /// * [text] 
 /// * [mediaId] 
 /// * [temperatureC] 
+/// * [minutes] 
+/// * [timeKind] 
 /// * [timers] 
 /// * [ingredientIds] - Ingredients used in this step (shown in cooking mode).
 @BuiltValue()
@@ -35,6 +37,13 @@ abstract class StepIn implements Built<StepIn, StepInBuilder> {
 
   @BuiltValueField(wireName: r'temperature_c')
   TemperatureC? get temperatureC;
+
+  @BuiltValueField(wireName: r'minutes')
+  int? get minutes;
+
+  @BuiltValueField(wireName: r'time_kind')
+  StepInTimeKindEnum? get timeKind;
+  // enum timeKindEnum {  prep,  cook,  rest,  };
 
   @BuiltValueField(wireName: r'timers')
   BuiltList<TimerIn>? get timers;
@@ -92,6 +101,20 @@ class _$StepInSerializer implements PrimitiveSerializer<StepIn> {
       yield serializers.serialize(
         object.temperatureC,
         specifiedType: const FullType.nullable(TemperatureC),
+      );
+    }
+    if (object.minutes != null) {
+      yield r'minutes';
+      yield serializers.serialize(
+        object.minutes,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
+    if (object.timeKind != null) {
+      yield r'time_kind';
+      yield serializers.serialize(
+        object.timeKind,
+        specifiedType: const FullType.nullable(StepInTimeKindEnum),
       );
     }
     if (object.timers != null) {
@@ -162,6 +185,22 @@ class _$StepInSerializer implements PrimitiveSerializer<StepIn> {
           if (valueDes == null) continue;
           result.temperatureC.replace(valueDes);
           break;
+        case r'minutes':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.minutes = valueDes;
+          break;
+        case r'time_kind':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(StepInTimeKindEnum),
+          ) as StepInTimeKindEnum?;
+          if (valueDes == null) continue;
+          result.timeKind = valueDes;
+          break;
         case r'timers':
           final valueDes = serializers.deserialize(
             value,
@@ -203,5 +242,22 @@ class _$StepInSerializer implements PrimitiveSerializer<StepIn> {
     );
     return result.build();
   }
+}
+
+class StepInTimeKindEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'prep')
+  static const StepInTimeKindEnum prep = _$stepInTimeKindEnum_prep;
+  @BuiltValueEnumConst(wireName: r'cook')
+  static const StepInTimeKindEnum cook = _$stepInTimeKindEnum_cook;
+  @BuiltValueEnumConst(wireName: r'rest')
+  static const StepInTimeKindEnum rest = _$stepInTimeKindEnum_rest;
+
+  static Serializer<StepInTimeKindEnum> get serializer => _$stepInTimeKindEnumSerializer;
+
+  const StepInTimeKindEnum._(String name): super(name);
+
+  static BuiltSet<StepInTimeKindEnum> get values => _$stepInTimeKindEnumValues;
+  static StepInTimeKindEnum valueOf(String name) => _$stepInTimeKindEnumValueOf(name);
 }
 

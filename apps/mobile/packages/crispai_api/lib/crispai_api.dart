@@ -77,6 +77,7 @@ export 'package:crispai_api/src/model/max.dart';
 export 'package:crispai_api/src/model/me.dart';
 export 'package:crispai_api/src/model/me_update.dart';
 export 'package:crispai_api/src/model/measurement_system.dart';
+export 'package:crispai_api/src/model/media_kind.dart';
 export 'package:crispai_api/src/model/media_out.dart';
 export 'package:crispai_api/src/model/media_ref.dart';
 export 'package:crispai_api/src/model/media_status.dart';

@@ -19,6 +19,7 @@ from pydantic import (
     model_validator,
 )
 
+from app.modules.media.models import MediaKind
 from app.modules.recipes.domain.units import MeasurementSystem
 from app.modules.recipes.models import Difficulty, RecipeStatus, SourceType, Visibility
 from app.modules.users.schemas import UserSummary
@@ -229,11 +230,17 @@ class Timer(_Out):
 
 class MediaRef(_Out):
     media_id: uuid.UUID
+    kind: MediaKind = MediaKind.IMAGE
     url: str | None
     urls: dict[str, str] = Field(
         default_factory=dict,
-        description="Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg.",
+        description="Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg. "
+        "For a video these are its poster frame.",
     )
+    video_url: str | None = Field(
+        default=None, description="Videos only: the clip (H.264 MP4, at most 720p, one minute)."
+    )
+    duration_ms: int | None = Field(default=None, description="Videos only: the clip's length.")
     blurhash: str | None = None
     width: int | None = None
     height: int | None = None

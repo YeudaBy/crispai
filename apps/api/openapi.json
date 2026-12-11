@@ -3080,8 +3080,8 @@
         "tags": [
           "media"
         ],
-        "summary": "Start an image upload",
-        "description": "Returns a short-lived URL. PUT the file there with the given headers, then call `POST /media/{media_id}/complete`. JPEG, PNG and WebP up to 15 MB.",
+        "summary": "Start a photo or video upload",
+        "description": "Returns a short-lived URL. PUT the file there with the given headers, then call `POST /media/{media_id}/complete`. Photos: JPEG, PNG and WebP up to 15 MB. Videos (recipe steps only): MP4, MOV and WebM up to 100 MB and one minute.",
         "operationId": "media_create_upload",
         "requestBody": {
           "content": {
@@ -3255,7 +3255,7 @@
         "tags": [
           "media"
         ],
-        "summary": "Get an uploaded image's status and URLs",
+        "summary": "Get an upload's status and URLs",
         "operationId": "media_get",
         "security": [
           {
@@ -9529,12 +9529,23 @@
         "title": "MeasurementSystem",
         "description": "A user's preferred system for display (no `both`)."
       },
+      "MediaKind": {
+        "type": "string",
+        "enum": [
+          "image",
+          "video"
+        ],
+        "title": "MediaKind"
+      },
       "MediaOut": {
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
             "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MediaKind"
           },
           "status": {
             "$ref": "#/components/schemas/MediaStatus"
@@ -9589,12 +9600,25 @@
             },
             "type": "object",
             "title": "Urls",
-            "description": "Variant name -> URL (thumb, md, lg) once ready."
+            "description": "Variant name -> URL (thumb, md, lg) once ready. For a video these are its poster frame, and `video` is the clip itself."
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms",
+            "description": "Videos only: the clip's length."
           }
         },
         "type": "object",
         "required": [
           "id",
+          "kind",
           "status",
           "width",
           "height",
@@ -9610,6 +9634,10 @@
             "type": "string",
             "format": "uuid",
             "title": "Media Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MediaKind",
+            "default": "image"
           },
           "url": {
             "anyOf": [
@@ -9628,7 +9656,31 @@
             },
             "type": "object",
             "title": "Urls",
-            "description": "Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg."
+            "description": "Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg. For a video these are its poster frame."
+          },
+          "video_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Url",
+            "description": "Videos only: the clip (H.264 MP4, at most 720p, one minute)."
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms",
+            "description": "Videos only: the clip's length."
           },
           "blurhash": {
             "anyOf": [
@@ -12840,11 +12892,23 @@
       "UploadRequest": {
         "properties": {
           "content_type": {
-            "type": "string",
-            "enum": [
-              "image/jpeg",
-              "image/png",
-              "image/webp"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "image/jpeg",
+                  "image/png",
+                  "image/webp"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "video/mp4",
+                  "video/quicktime",
+                  "video/webm"
+                ]
+              }
             ],
             "title": "Content Type"
           },

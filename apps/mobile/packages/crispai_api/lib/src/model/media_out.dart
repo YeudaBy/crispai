@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:crispai_api/src/model/media_kind.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:crispai_api/src/model/media_status.dart';
 import 'package:built_value/built_value.dart';
@@ -14,16 +15,22 @@ part 'media_out.g.dart';
 ///
 /// Properties:
 /// * [id] 
+/// * [kind] 
 /// * [status] 
 /// * [width] 
 /// * [height] 
 /// * [blurhash] 
 /// * [altText] 
-/// * [urls] - Variant name -> URL (thumb, md, lg) once ready.
+/// * [urls] - Variant name -> URL (thumb, md, lg) once ready. For a video these are its poster frame, and `video` is the clip itself.
+/// * [durationMs] 
 @BuiltValue()
 abstract class MediaOut implements Built<MediaOut, MediaOutBuilder> {
   @BuiltValueField(wireName: r'id')
   String get id;
+
+  @BuiltValueField(wireName: r'kind')
+  MediaKind get kind;
+  // enum kindEnum {  image,  video,  };
 
   @BuiltValueField(wireName: r'status')
   MediaStatus get status;
@@ -41,9 +48,12 @@ abstract class MediaOut implements Built<MediaOut, MediaOutBuilder> {
   @BuiltValueField(wireName: r'alt_text')
   String? get altText;
 
-  /// Variant name -> URL (thumb, md, lg) once ready.
+  /// Variant name -> URL (thumb, md, lg) once ready. For a video these are its poster frame, and `video` is the clip itself.
   @BuiltValueField(wireName: r'urls')
   BuiltMap<String, String> get urls;
+
+  @BuiltValueField(wireName: r'duration_ms')
+  int? get durationMs;
 
   MediaOut._();
 
@@ -72,6 +82,11 @@ class _$MediaOutSerializer implements PrimitiveSerializer<MediaOut> {
     yield serializers.serialize(
       object.id,
       specifiedType: const FullType(String),
+    );
+    yield r'kind';
+    yield serializers.serialize(
+      object.kind,
+      specifiedType: const FullType(MediaKind),
     );
     yield r'status';
     yield serializers.serialize(
@@ -103,6 +118,13 @@ class _$MediaOutSerializer implements PrimitiveSerializer<MediaOut> {
       object.urls,
       specifiedType: const FullType(BuiltMap, [FullType(String), FullType(String)]),
     );
+    if (object.durationMs != null) {
+      yield r'duration_ms';
+      yield serializers.serialize(
+        object.durationMs,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
   }
 
   @override
@@ -132,6 +154,13 @@ class _$MediaOutSerializer implements PrimitiveSerializer<MediaOut> {
             specifiedType: const FullType(String),
           ) as String;
           result.id = valueDes;
+          break;
+        case r'kind':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(MediaKind),
+          ) as MediaKind;
+          result.kind = valueDes;
           break;
         case r'status':
           final valueDes = serializers.deserialize(
@@ -178,6 +207,14 @@ class _$MediaOutSerializer implements PrimitiveSerializer<MediaOut> {
             specifiedType: const FullType(BuiltMap, [FullType(String), FullType(String)]),
           ) as BuiltMap<String, String>;
           result.urls.replace(valueDes);
+          break;
+        case r'duration_ms':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.durationMs = valueDes;
           break;
         default:
           unhandled.add(key);

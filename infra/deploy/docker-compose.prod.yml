@@ -132,7 +132,8 @@ services:
     depends_on:
       migrate: { condition: service_completed_successfully }
       media-init: { condition: service_completed_successfully }
-    mem_limit: 320m
+    # Room for ffmpeg re-encoding a step video (720p, two threads) next to the Python worker.
+    mem_limit: 512m
     networks: [crispai]
     logging: *logging
 

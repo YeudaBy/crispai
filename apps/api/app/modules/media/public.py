@@ -1,9 +1,9 @@
-"""Public photo links when media lives in a private S3/R2 bucket.
+"""Public photo and video links when media lives in a private S3/R2 bucket.
 
-Photo URLs stay on the site's own origin (MEDIA_PUBLIC_BASE_URL = <site>/media), so no custom
+Media URLs stay on the site's own origin (MEDIA_PUBLIC_BASE_URL = <site>/media), so no custom
 domain or public bucket is needed. Each request is answered with a redirect to a short-lived
-signed link, and the browser keeps that redirect for a day. Only finished image sizes are served:
-original uploads stay private.
+signed link, and the browser keeps that redirect for a day. Only finished image sizes and
+re-encoded step videos are served: original uploads stay private.
 """
 
 import re
@@ -13,9 +13,10 @@ from fastapi.responses import RedirectResponse
 
 from app.modules.media.storage import S3Storage
 
-# u/<owner id>/<media id>/<size>.webp, as written by the media worker (service.variant_key).
+# u/<owner id>/<media id>/<size>.webp or video.mp4, as written by the media worker
+# (service.variant_key and service.video_key).
 _UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
-VARIANT_KEY = re.compile(rf"u/{_UUID}/{_UUID}/(thumb|md|lg)\.webp")
+VARIANT_KEY = re.compile(rf"u/{_UUID}/{_UUID}/((thumb|md|lg)\.webp|video\.mp4)")
 
 # A signed link lives for SigV4's maximum, 7 days, so a redirect cached for a day never points
 # at an expired link.

@@ -78,6 +78,7 @@ lib/src/model/max.dart
 lib/src/model/me.dart
 lib/src/model/me_update.dart
 lib/src/model/measurement_system.dart
+lib/src/model/media_kind.dart
 lib/src/model/media_out.dart
 lib/src/model/media_ref.dart
 lib/src/model/media_status.dart

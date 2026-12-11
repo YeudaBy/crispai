@@ -1,8 +1,11 @@
+from collections.abc import AsyncIterator
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import boto3
+import pytest
 
-from app.modules.media.storage import S3Storage
+from app.modules.media.storage import LocalStorage, ObjectNotFoundError, S3Storage
 from tests.conftest import make_settings
 
 
@@ -50,3 +53,22 @@ def test_s3_client_uses_explicit_keys_and_r2_friendly_checksums() -> None:
     assert client.meta.config.request_checksum_calculation == "when_required"
     assert client.meta.config.response_checksum_validation == "when_required"
     assert client.meta.config.signature_version == "s3v4"
+
+
+async def _chunks(*parts: bytes) -> AsyncIterator[bytes]:
+    for part in parts:
+        yield part
+
+
+async def test_local_storage_streams_uploads_and_downloads_to_a_file(tmp_path: Path) -> None:
+    storage = LocalStorage(make_settings(storage_local_path=tmp_path / "media"))
+    assert await storage.write_stream("u/a/b/original", _chunks(b"abc", b"def"), max_bytes=6)
+    dest = tmp_path / "copy"
+    await storage.download("u/a/b/original", dest)
+    assert dest.read_bytes() == b"abcdef"
+
+    assert not await storage.write_stream("u/a/c/original", _chunks(b"abc", b"def"), max_bytes=5)
+    assert await storage.size("u/a/c/original") is None
+    assert not list((tmp_path / "media" / "u" / "a" / "c").iterdir())
+    with pytest.raises(ObjectNotFoundError):
+        await storage.download("u/a/c/original", dest)

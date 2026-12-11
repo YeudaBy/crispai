@@ -10,9 +10,15 @@ class _$MediaRef extends MediaRef {
   @override
   final String mediaId;
   @override
+  final MediaKind? kind;
+  @override
   final String? url;
   @override
   final BuiltMap<String, String>? urls;
+  @override
+  final String? videoUrl;
+  @override
+  final int? durationMs;
   @override
   final String? blurhash;
   @override
@@ -27,8 +33,11 @@ class _$MediaRef extends MediaRef {
 
   _$MediaRef._(
       {required this.mediaId,
+      this.kind,
       this.url,
       this.urls,
+      this.videoUrl,
+      this.durationMs,
       this.blurhash,
       this.width,
       this.height,
@@ -46,8 +55,11 @@ class _$MediaRef extends MediaRef {
     if (identical(other, this)) return true;
     return other is MediaRef &&
         mediaId == other.mediaId &&
+        kind == other.kind &&
         url == other.url &&
         urls == other.urls &&
+        videoUrl == other.videoUrl &&
+        durationMs == other.durationMs &&
         blurhash == other.blurhash &&
         width == other.width &&
         height == other.height &&
@@ -58,8 +70,11 @@ class _$MediaRef extends MediaRef {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, mediaId.hashCode);
+    _$hash = $jc(_$hash, kind.hashCode);
     _$hash = $jc(_$hash, url.hashCode);
     _$hash = $jc(_$hash, urls.hashCode);
+    _$hash = $jc(_$hash, videoUrl.hashCode);
+    _$hash = $jc(_$hash, durationMs.hashCode);
     _$hash = $jc(_$hash, blurhash.hashCode);
     _$hash = $jc(_$hash, width.hashCode);
     _$hash = $jc(_$hash, height.hashCode);
@@ -72,8 +87,11 @@ class _$MediaRef extends MediaRef {
   String toString() {
     return (newBuiltValueToStringHelper(r'MediaRef')
           ..add('mediaId', mediaId)
+          ..add('kind', kind)
           ..add('url', url)
           ..add('urls', urls)
+          ..add('videoUrl', videoUrl)
+          ..add('durationMs', durationMs)
           ..add('blurhash', blurhash)
           ..add('width', width)
           ..add('height', height)
@@ -89,6 +107,10 @@ class MediaRefBuilder implements Builder<MediaRef, MediaRefBuilder> {
   String? get mediaId => _$this._mediaId;
   set mediaId(String? mediaId) => _$this._mediaId = mediaId;
 
+  MediaKind? _kind;
+  MediaKind? get kind => _$this._kind;
+  set kind(MediaKind? kind) => _$this._kind = kind;
+
   String? _url;
   String? get url => _$this._url;
   set url(String? url) => _$this._url = url;
@@ -97,6 +119,14 @@ class MediaRefBuilder implements Builder<MediaRef, MediaRefBuilder> {
   MapBuilder<String, String> get urls =>
       _$this._urls ??= MapBuilder<String, String>();
   set urls(MapBuilder<String, String>? urls) => _$this._urls = urls;
+
+  String? _videoUrl;
+  String? get videoUrl => _$this._videoUrl;
+  set videoUrl(String? videoUrl) => _$this._videoUrl = videoUrl;
+
+  int? _durationMs;
+  int? get durationMs => _$this._durationMs;
+  set durationMs(int? durationMs) => _$this._durationMs = durationMs;
 
   String? _blurhash;
   String? get blurhash => _$this._blurhash;
@@ -122,8 +152,11 @@ class MediaRefBuilder implements Builder<MediaRef, MediaRefBuilder> {
     final $v = _$v;
     if ($v != null) {
       _mediaId = $v.mediaId;
+      _kind = $v.kind;
       _url = $v.url;
       _urls = $v.urls?.toBuilder();
+      _videoUrl = $v.videoUrl;
+      _durationMs = $v.durationMs;
       _blurhash = $v.blurhash;
       _width = $v.width;
       _height = $v.height;
@@ -153,8 +186,11 @@ class MediaRefBuilder implements Builder<MediaRef, MediaRefBuilder> {
           _$MediaRef._(
             mediaId: BuiltValueNullFieldError.checkNotNull(
                 mediaId, r'MediaRef', 'mediaId'),
+            kind: kind,
             url: url,
             urls: _urls?.build(),
+            videoUrl: videoUrl,
+            durationMs: durationMs,
             blurhash: blurhash,
             width: width,
             height: height,

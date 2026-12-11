@@ -43,6 +43,7 @@ import {
   IconMinus,
   IconMoon,
   IconPencil,
+  IconPhoto,
   IconPin,
   IconPlayerPlay,
   IconPlus,
@@ -71,6 +72,7 @@ import {
   IconShoppingCartFilled,
   IconToolsKitchen2Filled,
   IconUserFilled,
+  IconVideo,
   IconSquareRoundedPlus,
   IconSquareRoundedPlusFilled,
   IconBrandAndroid,
@@ -118,6 +120,7 @@ export const LinkIcon = thin(IconLink);
 export const LogoutIcon = thin(IconLogout);
 export const MenuIcon = thin(IconMenu2);
 export const MinusIcon = thin(IconMinus);
+export const PhotoIcon = thin(IconPhoto);
 export const PinIcon = thin(IconPin);
 export const PlayIcon = thin(IconPlayerPlay);
 export const PlusIcon = thin(IconPlus);
@@ -142,6 +145,7 @@ export const TextLargerIcon = thin(IconTextIncrease);
 export const TrashIcon = thin(IconTrash);
 export const UserIcon = thin(IconUser);
 export const UserFilledIcon = thin(IconUserFilled);
+export const VideoIcon = thin(IconVideo);
 export const UserPlusIcon = thin(IconUserPlus);
 export const WebsiteIcon = thin(IconWorld);
 export const InstagramIcon = thin(IconBrandInstagram);

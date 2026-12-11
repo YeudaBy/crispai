@@ -1,4 +1,4 @@
-import type { IngredientLine, RecipeDocument, Timer } from "@crispai/api-client";
+import type { IngredientLine, RecipeDocument, Schemas, Timer } from "@crispai/api-client";
 
 export interface CookingStep {
   id: string;
@@ -12,6 +12,8 @@ export interface CookingStep {
   time: { minutes: number; kind: "prep" | "cook" | "rest" } | null;
   /** Ingredients linked to this step, in recipe order, with scaled display text. */
   ingredients: IngredientLine[];
+  /** A photo or short video that shows the step. */
+  media: Schemas["MediaRef"] | null;
 }
 
 /** Flattens step sections into one sequence for the pager. */
@@ -35,6 +37,7 @@ export function cookingSteps(recipe: RecipeDocument): CookingStep[] {
         ingredients: step.ingredient_ids
           .map((id) => byId.get(id))
           .filter((i): i is IngredientLine => i !== undefined),
+        media: step.media ?? null,
       });
     }
   }

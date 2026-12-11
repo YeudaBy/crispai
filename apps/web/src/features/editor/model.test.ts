@@ -12,6 +12,7 @@ import {
   stepsNeedingTimers,
   timerMinutes,
   toForm,
+  withStepMedia,
   withStepTime,
 } from "./model";
 
@@ -204,6 +205,52 @@ describe("editor model", () => {
       const moved = renameStepTime(form, heat, "Heat the oil.");
       expect(moved.stepTimes).toEqual({ "Heat the oil.": { minutes: 15, kind: "prep" } });
       expect(renameStepTime(form, crack, "Crack.")).toBe(form);
+    });
+  });
+
+  describe("step photos and videos", () => {
+    const heat = "Heat the oil and simmer the tomatoes 10 minutes.";
+    const crack = "Crack in the eggs, cover, cook 6 minutes.";
+    const clip = {
+      id: "0193f1a2-7b4c-7d8e-9f01-000000000001",
+      kind: "video" as const,
+      posterUrl: "/media/u/a/b/md.webp",
+      videoUrl: "/media/u/a/b/video.mp4",
+      durationMs: 24_000,
+    };
+
+    it("reads a step's video from the document, and sends set and removed media back", () => {
+      const previous = recipeFixture();
+      const first = previous.step_sections[0]!.steps[0]!;
+      first.media = {
+        media_id: clip.id,
+        kind: "video",
+        url: "/media/u/a/b/lg.webp",
+        urls: { md: clip.posterUrl, lg: "/media/u/a/b/lg.webp" },
+        video_url: clip.videoUrl,
+        duration_ms: 24_000,
+      };
+      let form = toForm(previous);
+      expect(form.stepMedia).toEqual({ [heat]: clip });
+
+      const photo = { ...clip, id: "photo-1", kind: "image" as const, videoUrl: null };
+      form = withStepMedia(form, heat, null);
+      form = withStepMedia(form, `2. ${crack}`, photo);
+      form = {
+        ...form,
+        steps: `${form.steps}
+Serve.`,
+      };
+      form = withStepMedia(form, "Serve.", clip);
+      const body = buildRecipeIn({ form, previous, parsed: [], detected: new Map() });
+      const steps = body.step_sections?.flatMap((s) => s.steps ?? []) ?? [];
+      expect(steps.map((s) => s.media_id)).toEqual([null, "photo-1", null, clip.id]);
+    });
+
+    it("moves a step's media with it when the step is reworded", () => {
+      const form = withStepMedia(toForm(recipeFixture()), heat, clip);
+      const moved = renameStepTime(form, heat, "Heat the oil.");
+      expect(moved.stepMedia).toEqual({ "Heat the oil.": clip });
     });
   });
 });
