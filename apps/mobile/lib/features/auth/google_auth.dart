@@ -15,6 +15,12 @@ class GoogleAuthUnavailable implements Exception {
   const GoogleAuthUnavailable();
 }
 
+/// The account picker closed without a token. Android reports a wrong app signature (an
+/// unregistered SHA-1) the same way as backing out, so the screen always says so.
+class GoogleSignInIncomplete implements Exception {
+  const GoogleSignInIncomplete();
+}
+
 /// Google's native account picker. Swapped for a fake in tests.
 abstract interface class GoogleAuth {
   /// Whether to offer "Continue with Google" on this platform.
@@ -58,10 +64,11 @@ class PluginGoogleAuth implements GoogleAuth {
       if (idToken == null) throw const GoogleAuthUnavailable();
       return (idToken: idToken, nonce: _nonce);
     } on GoogleSignInException catch (error) {
+      debugPrint('Google sign-in: ${error.code.name} ${error.description ?? ''}');
       switch (error.code) {
         case GoogleSignInExceptionCode.canceled:
         case GoogleSignInExceptionCode.interrupted:
-          return null;
+          throw const GoogleSignInIncomplete();
         case GoogleSignInExceptionCode.clientConfigurationError:
         case GoogleSignInExceptionCode.providerConfigurationError:
         case GoogleSignInExceptionCode.uiUnavailable:
