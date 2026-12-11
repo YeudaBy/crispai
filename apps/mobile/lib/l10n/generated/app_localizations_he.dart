@@ -744,6 +744,43 @@ class AppLocalizationsHe extends AppLocalizations {
   String get close => 'סגירה';
 
   @override
+  String get signInWith => 'מתחברים עם';
+
+  @override
+  String get methodPassword => 'אימייל וסיסמה';
+
+  @override
+  String get methodGoogle => 'Google';
+
+  @override
+  String get methodApple => 'Apple';
+
+  @override
+  String get changePassword => 'שינוי סיסמה';
+
+  @override
+  String get currentPassword => 'הסיסמה הנוכחית';
+
+  @override
+  String get newPassword => 'סיסמה חדשה';
+
+  @override
+  String get passwordChanged => 'הסיסמה עודכנה.';
+
+  @override
+  String get invalidPassword => 'הסיסמה הנוכחית שגויה.';
+
+  @override
+  String get passwordBreached => 'הסיסמה הזו נחשפה בדליפת מידע. בחרו סיסמה אחרת.';
+
+  @override
+  String get passwordTooShort => 'צריך לפחות 10 תווים.';
+
+  @override
+  String get noPassword =>
+      'לחשבון הזה אין סיסמה. אפשר להגדיר אחת באתר, דרך ״שכחתי סיסמה״ במסך ההתחברות.';
+
+  @override
   String get showPassword => 'הצגת הסיסמה';
 
   @override
