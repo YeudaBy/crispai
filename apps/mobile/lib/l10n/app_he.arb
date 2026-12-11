@@ -87,6 +87,7 @@
   "continueWithGoogle": "המשך עם Google",
   "orEmail": "או עם אימייל",
   "googleSignInFailed": "ההתחברות עם Google לא הצליחה. נסו שוב.",
+  "googleSignInIncomplete": "ההתחברות עם Google לא הושלמה. אפשר לנסות שוב או להיכנס עם אימייל.",
   "googleEmailRequired": "חשבון ה-Google לא שיתף כתובת מייל מאומתת, ולכן אי אפשר להתחבר איתו.",
   "googleUnavailable": "ההתחברות עם Google לא זמינה כרגע. אפשר להתחבר עם אימייל.",
   "profileSignedOut": "התחברו כדי לשמור מתכונים ולעקוב אחרי בשלנים.",

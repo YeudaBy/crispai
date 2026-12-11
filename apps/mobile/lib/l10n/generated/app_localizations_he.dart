@@ -167,6 +167,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get googleSignInFailed => 'ההתחברות עם Google לא הצליחה. נסו שוב.';
 
   @override
+  String get googleSignInIncomplete =>
+      'ההתחברות עם Google לא הושלמה. אפשר לנסות שוב או להיכנס עם אימייל.';
+
+  @override
   String get googleEmailRequired =>
       'חשבון ה-Google לא שיתף כתובת מייל מאומתת, ולכן אי אפשר להתחבר איתו.';
 

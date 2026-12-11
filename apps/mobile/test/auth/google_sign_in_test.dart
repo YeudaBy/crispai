@@ -122,9 +122,10 @@ void main() {
     expect(find.text('המשך עם Google'), findsNothing); // left the sign-in screen
   });
 
-  testWidgets('backing out of the account picker changes nothing', (tester) async {
+  testWidgets('a sign-in that closes without a token says so', (tester) async {
+    // Regression: an unregistered app signature closed the picker and the screen stayed silent.
     final api = _Api(200, _authResult);
-    final google = FakeGoogleAuth();
+    final google = FakeGoogleAuth(error: const GoogleSignInIncomplete());
     await _pumpLogin(tester, google: google, api: api);
 
     await tester.tap(find.text('המשך עם Google'));
@@ -132,8 +133,11 @@ void main() {
 
     expect(google.signIns, 1);
     expect(api.requests, isEmpty);
+    expect(
+      find.text('ההתחברות עם Google לא הושלמה. אפשר לנסות שוב או להיכנס עם אימייל.'),
+      findsOneWidget,
+    );
     expect(find.text('המשך עם Google'), findsOneWidget);
-    expect(find.text('משהו השתבש. בדקו את החיבור ונסו שוב.'), findsNothing);
   });
 
   testWidgets('explains a Google account without a verified email', (tester) async {

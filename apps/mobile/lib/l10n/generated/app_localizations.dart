@@ -380,6 +380,12 @@ abstract class AppLocalizations {
   /// **'ההתחברות עם Google לא הצליחה. נסו שוב.'**
   String get googleSignInFailed;
 
+  /// No description provided for @googleSignInIncomplete.
+  ///
+  /// In he, this message translates to:
+  /// **'ההתחברות עם Google לא הושלמה. אפשר לנסות שוב או להיכנס עם אימייל.'**
+  String get googleSignInIncomplete;
+
   /// No description provided for @googleEmailRequired.
   ///
   /// In he, this message translates to:
