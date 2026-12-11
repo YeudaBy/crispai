@@ -91,7 +91,7 @@ def seed_staging_command(
             await engine.dispose()
         typer.echo(
             f"users created: {r.users_created}, recipes: {r.recipes_created}, "
-            f"forks: {r.forks_created}"
+            f"forks: {r.forks_created}, photos added: {r.photos}"
         )
         if r.activity_ran:
             typer.echo(

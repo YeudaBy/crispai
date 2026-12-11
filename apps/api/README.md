@@ -21,6 +21,9 @@ make api-worker        # background jobs: emails (see Mailpit at :8025), image p
 comment, post "I cooked this" and file a few reports, with dates spread over the last six
 weeks. It is safe to re-run, prints the passwords once, and refuses to run in production.
 `--reset-passwords` gives every test account a new password.
+Recipe cover photos come from `app/seed/photos/`: each file is listed in `credits.json`
+with the recipe title, source, author and license. A re-run adds a cover to any seeded
+recipe that has none yet, through the normal media storage (local or R2).
 
 ## Layout
 ```
