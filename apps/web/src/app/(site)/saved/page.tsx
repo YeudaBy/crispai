@@ -10,6 +10,7 @@ import { serverApi } from "@/lib/api/server";
 import { getViewer } from "@/lib/session/server";
 import { EmptyState } from "@/components/empty-state";
 import { BookmarkIcon } from "@/components/icons";
+import { imageSrc } from "@/lib/media";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("collections");
@@ -38,7 +39,13 @@ export default async function SavedPage() {
             >
               <div className="relative aspect-[4/3] bg-surface-2">
                 {c.cover?.url ? (
-                  <Image src={c.cover.url} alt="" fill sizes="33vw" className="object-cover" />
+                  <Image
+                    src={imageSrc(c.cover, "md")!}
+                    alt=""
+                    fill
+                    sizes="33vw"
+                    className="object-cover"
+                  />
                 ) : (
                   <div className="flex h-full items-center justify-center text-ink-muted">
                     <BookmarkIcon size={40} stroke={1} />
