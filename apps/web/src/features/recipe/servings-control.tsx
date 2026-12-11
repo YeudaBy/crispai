@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { MinusIcon, PlusIcon } from "@/components/icons";
+import { Input } from "@/components/ui/input";
 
 const MIN = 1;
 const MAX = 100;
@@ -32,7 +33,7 @@ export function ServingsControl({
       </button>
       <label className="flex items-center gap-2">
         <span className="sr-only">{t("servings")}</span>
-        <input
+        <Input
           type="number"
           inputMode="numeric"
           min={MIN}
@@ -42,7 +43,7 @@ export function ServingsControl({
             const n = Number(e.target.value);
             if (Number.isFinite(n) && n >= MIN) onChange(clamp(Math.round(n)));
           }}
-          className="field h-11 w-16 text-center text-lg font-medium tabular-nums"
+          className="h-11 w-16 px-1 text-center text-lg font-medium tabular-nums"
         />
         <span className="text-ink-muted">{unit}</span>
       </label>

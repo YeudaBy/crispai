@@ -362,53 +362,6 @@
   }
 }
 
-/*
- * Text fields, text areas and selects. One look everywhere: a hairline that darkens on hover,
- * the focus ring on keyboard focus, red when invalid. Callers add size and padding.
- */
-@utility field {
-  appearance: none;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-card);
-  background-color: var(--surface);
-  color: var(--ink);
-  transition:
-    border-color 120ms,
-    box-shadow 120ms;
-
-  &::placeholder {
-    color: var(--ink-muted);
-    opacity: 1;
-  }
-  &:hover:not(:disabled) {
-    border-color: var(--ink-muted);
-  }
-  &:focus-visible {
-    border-color: var(--accent);
-    outline: 3px solid var(--focus);
-    outline-offset: 1px;
-  }
-  &[aria-invalid="true"] {
-    border-color: var(--danger);
-  }
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
-  }
-
-  /* A select gets a chevron at the end of the line, whichever way the text runs. */
-  &:is(select) {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%238c8070' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-size: 1rem;
-    background-position: right 0.875rem center;
-    cursor: pointer;
-  }
-  &:is(select):dir(rtl) {
-    background-position: left 0.875rem center;
-  }
-}
-
 /* The loading animation (components/steam-loader.tsx). */
 .steam-loader [data-steam] {
   animation: steam-rise 2.4s var(--ease-in-out) infinite both;

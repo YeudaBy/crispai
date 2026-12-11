@@ -57,7 +57,9 @@ three themes (light, dark, high contrast), all AAA for step text.
 - Buttons and fields are 44 px tall (48 dp on Android), with medium weight text.
 - No browser-default controls. Buttons, fields, selects, checkboxes, radios, switches, menus,
   dialogs and toasts come from shadcn/ui in `apps/web/src/components/ui` (Radix underneath),
-  and from shadcn_ui in the Flutter app.
+  and from shadcn_ui in the Flutter app. Long fixed lists in forms (the editor's difficulty,
+  cuisine and units) use `NativeSelect`, the phone's own picker in the same frame; short filters
+  use the Radix `Select`. Nothing asks through `window.prompt` or `window.confirm`.
 - Form-level errors and confirmations show as a toast (Sonner) that can be swiped away; a
   field's own error stays under the field.
 - No shadows, except a single soft one on floating layers (menus, the floating nav, sheets).

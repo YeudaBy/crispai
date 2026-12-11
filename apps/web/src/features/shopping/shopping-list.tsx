@@ -13,6 +13,7 @@ import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
 import { ItemSource } from "./item-source";
+import { Input } from "@/components/ui/input";
 
 type Item = Schemas["ShoppingItemOut"];
 
@@ -86,14 +87,14 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
         <label htmlFor="shopping-new" className="sr-only">
           {t("newItem")}
         </label>
-        <input
+        <Input
           id="shopping-new"
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={300}
           dir="auto"
           placeholder={t("newItem")}
-          className="field min-h-11 min-w-0 flex-1 px-4"
+          className="min-h-11 min-w-0 flex-1 px-4"
         />
         <button
           type="submit"

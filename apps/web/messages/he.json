@@ -441,6 +441,7 @@
     "makePublic": "הפיכה לציבורי",
     "makePrivate": "הפיכה לפרטי",
     "rename": "שינוי שם",
+    "save": "שמירה",
     "delete": "מחיקת האוסף",
     "deleteConfirm": "למחוק את האוסף? המתכונים עצמם לא יימחקו.",
     "inCollection": "באוסף",
