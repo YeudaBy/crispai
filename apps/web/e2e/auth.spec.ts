@@ -32,17 +32,19 @@ async function signIn(page: Page, email: string, password = DEMO_PASSWORD) {
 
 /**
  * An item among the account links: in the header on desktop, in the menu on phones and tablets.
- * On phones the menu is opened (again, if a navigation re-mounted it closed) until the item shows.
+ * On phones the menu sheet is opened (again, if a navigation closed it) until the item shows.
  */
 async function accountItem(page: Page, pick: (nav: Locator) => Locator): Promise<Locator> {
   if (test.info().project.name !== "phone") {
     return pick(page.getByRole("navigation", { name: "החשבון שלי" }));
   }
-  // Scoped to the menu: the bottom tab bar is also named "ניווט ראשי".
-  const menu = page.locator("details").filter({ has: page.locator('summary[aria-label="תפריט"]') });
+  // Scoped to the menu sheet: the bottom tab bar is also named "ניווט ראשי".
+  const menu = page.getByRole("dialog", { name: "תפריט" });
   const item = pick(menu.getByRole("navigation"));
   await expect(async () => {
-    if ((await menu.getAttribute("open")) === null) await menu.locator("summary").click();
+    if (!(await menu.isVisible())) {
+      await page.getByRole("banner").getByRole("button", { name: "תפריט" }).click();
+    }
     await expect(item).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 10_000 });
   return item;

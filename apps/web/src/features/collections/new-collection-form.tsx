@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { browserApi } from "@/lib/api/browser";
 
 export function NewCollectionForm() {
@@ -29,21 +31,17 @@ export function NewCollectionForm() {
       <label htmlFor="collection-name" className="sr-only">
         {t("name")}
       </label>
-      <input
+      <Input
         id="collection-name"
         name="name"
         required
         maxLength={80}
         placeholder={t("new")}
-        className="field min-h-11 flex-1 px-3"
+        className="flex-1"
       />
-      <button
-        type="submit"
-        disabled={busy}
-        className="min-h-11 rounded-card bg-accent px-5 font-medium text-accent-ink disabled:opacity-60"
-      >
+      <Button type="submit" disabled={busy}>
         {t("create")}
-      </button>
+      </Button>
     </form>
   );
 }

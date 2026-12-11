@@ -11,6 +11,7 @@ import { ClockIcon } from "@/components/icons";
 import { humanDuration } from "@/features/recipe/format";
 import { recipePath } from "@/features/recipe/params";
 import { Dialog } from "@/features/social/dialog";
+import { useConfirm } from "@/components/confirm";
 import { browserApi } from "@/lib/api/browser";
 import { UI_LOCALE } from "@/lib/direction";
 import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
@@ -52,6 +53,8 @@ export function RecipeEditor({
 }) {
   const t = useTranslations("editor");
   const td = useTranslations("search");
+  const tu = useTranslations("ui");
+  const confirm = useConfirm();
   const router = useRouter();
   const [form, setForm] = useState<EditorForm>(() => toForm(initial));
   const [doc, setDoc] = useState(initial);
@@ -195,7 +198,10 @@ export function RecipeEditor({
   }
 
   async function remove() {
-    if (!window.confirm(t("deleteConfirm"))) return;
+    if (
+      !(await confirm({ title: t("deleteConfirm"), confirmLabel: tu("delete"), destructive: true }))
+    )
+      return;
     unwrap(
       await browserApi.DELETE("/v1/recipes/{recipe_id}", {
         params: { path: { recipe_id: doc.id } },

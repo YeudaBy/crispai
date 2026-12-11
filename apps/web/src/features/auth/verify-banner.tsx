@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
+import { Button } from "@/components/ui/button";
+
 import { resendVerification } from "./actions";
 import { IDLE } from "./form-state";
 
@@ -20,13 +22,15 @@ export function VerifyBanner() {
         </p>
         {state.status === "done" ? null : (
           <form action={action}>
-            <button
+            <Button
               type="submit"
+              variant="link"
+              size="sm"
               disabled={pending}
-              className="min-h-11 font-medium underline disabled:opacity-60"
+              className="px-0 text-foreground"
             >
               {t("verifyResend")}
-            </button>
+            </Button>
           </form>
         )}
       </div>

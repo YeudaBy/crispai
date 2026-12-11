@@ -5,6 +5,9 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { ActionToast, SubmitButton, TextField } from "@/components/form";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { IDLE } from "@/features/auth/form-state";
 
 import { saveSettings } from "./actions";
@@ -31,41 +34,46 @@ export function SettingsForm({ me }: { me: Me }) {
         defaultValue={state.values?.display_name ?? me.display_name}
         error={state.fields?.display_name}
       />
-      <fieldset className="flex flex-col gap-2">
-        <legend className="font-medium">{t("units")}</legend>
-        <p className="text-sm text-ink-muted">{t("unitsHint")}</p>
-        {(["metric", "imperial"] as const).map((system) => (
-          <label
-            key={system}
-            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface px-4 has-[:checked]:border-accent has-[:checked]:bg-accent-soft"
-          >
-            <input
-              type="radio"
-              name="measurement_system"
-              value={system}
-              defaultChecked={me.measurement_system === system}
-              className="size-5"
-            />
-            {t(system)}
-          </label>
-        ))}
-      </fieldset>
+      <div role="group" aria-labelledby="units-label" className="flex flex-col gap-2">
+        <p id="units-label" className="font-medium">
+          {t("units")}
+        </p>
+        <p className="text-sm text-muted-foreground">{t("unitsHint")}</p>
+        <RadioGroup
+          name="measurement_system"
+          defaultValue={me.measurement_system}
+          aria-labelledby="units-label"
+          className="gap-2"
+        >
+          {(["metric", "imperial"] as const).map((system) => (
+            <Label
+              key={system}
+              className="min-h-11 cursor-pointer gap-3 rounded-card border border-border bg-card px-4 font-normal transition-colors has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent-soft"
+            >
+              <RadioGroupItem value={system} />
+              {t(system)}
+            </Label>
+          ))}
+        </RadioGroup>
+      </div>
       <fieldset className="flex flex-col gap-3">
         <legend className="font-medium">{t("social")}</legend>
-        <p className="text-sm text-ink-muted">{t("socialHint")}</p>
+        <p className="text-sm text-muted-foreground">{t("socialHint")}</p>
         {NETWORKS.map((network) => (
-          <label key={network} className="flex flex-col gap-1 text-sm font-medium">
-            {t(network)}
-            <input
+          <div key={network} className="flex flex-col gap-1.5">
+            <Label htmlFor={`link-${network}`} className="text-sm">
+              {t(network)}
+            </Label>
+            <Input
+              id={`link-${network}`}
               name={`link_${network}`}
               defaultValue={linkFor(me.links, network)}
               dir="ltr"
               inputMode="url"
               autoComplete="off"
               placeholder={network === "website" ? "https://" : "@"}
-              className="field min-h-11 px-4 text-base font-normal"
             />
-          </label>
+          </div>
         ))}
       </fieldset>
       <SubmitButton>{t("save")}</SubmitButton>

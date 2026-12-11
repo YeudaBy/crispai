@@ -195,6 +195,12 @@
 }
 
 @layer base {
+  /* dir="auto" resolves an empty field to left-to-right, which pushes a Hebrew placeholder to the
+     left. While the placeholder shows, the field follows the page instead (RTL). */
+  :is(input, textarea)[dir="auto"]:placeholder-shown {
+    direction: inherit;
+  }
+
   html {
     background: var(--bg);
     color: var(--ink);

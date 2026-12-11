@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { CloseIcon, PlusIcon } from "@/components/icons";
+import { useConfirm } from "@/components/confirm";
 import { browserApi } from "@/lib/api/browser";
 
 type Item = Schemas["ShoppingItemOut"];
@@ -13,6 +14,8 @@ type Item = Schemas["ShoppingItemOut"];
 /** The shopping list, grouped by recipe; ticked items sink to the bottom of each group. */
 export function ShoppingList({ initial }: { initial: Item[] }) {
   const t = useTranslations("shopping");
+  const tu = useTranslations("ui");
+  const confirm = useConfirm();
   const [items, setItems] = useState(initial);
   const [text, setText] = useState("");
 
@@ -49,7 +52,15 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
   }
 
   async function clear(checkedOnly: boolean) {
-    if (!checkedOnly && !window.confirm(t("clearAllConfirm"))) return;
+    if (
+      !checkedOnly &&
+      !(await confirm({
+        title: t("clearAllConfirm"),
+        confirmLabel: tu("delete"),
+        destructive: true,
+      }))
+    )
+      return;
     await browserApi.DELETE("/v1/shopping-list", {
       params: { query: { checked_only: checkedOnly } },
     });

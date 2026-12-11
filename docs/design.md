@@ -27,8 +27,9 @@ Components use semantic tokens only (`bg-bg`, `text-ink-muted`, `border-line`…
 | `fresh`       | `#4E5B31` olive   | `#A9B97A`       | success, "cooked", diet tags         |
 | `danger`      | `#A11B2B`         | `#FF8A80`       | destructive actions, errors          |
 
-People pick light, dark or the device's setting from the header (a `theme` cookie, so the server
-renders the right one). shadcn's token names (`primary`, `muted-foreground`, `border`, `input`,
+People pick light, dark or the device's setting with a small segmented picker: in the header's
+menu on phones and tablets, in the footer on desktop. It is a `theme` cookie kept for a year, so
+the server renders the right one with no flash; it is per browser, not synced to the account. shadcn's token names (`primary`, `muted-foreground`, `border`, `input`,
 `ring`…) are mapped onto these in `globals.css`. Contrast promises are enforced by
 `apps/web/src/app/tokens.test.ts`. Cooking mode keeps its
 three themes (light, dark, high contrast), all AAA for step text.
@@ -61,9 +62,15 @@ three themes (light, dark, high contrast), all AAA for step text.
 - Phones and tablets get the same floating nav on the web and in the Android app: a centered
   pill above the safe area. Inactive destinations show only their outline icon; the active one
   fills its icon and grows an `accent-soft` pill with its label.
-- The site footer is quiet: small muted links in a 2 × 2 grid on phones and one row from
-  `sm`, underlined only on hover or focus, with the copyright line. Short pages push it to the
-  bottom of the screen, and it leaves room for the floating nav.
+- On phones and tablets the header's menu is a Sheet that slides in from the inline end and
+  closes when a link is followed.
+- The site footer is compact: one centered row of small muted links (one line with the
+  copyright from `sm`), underlined only on hover or focus. Short pages push it to the bottom of
+  the screen, and it leaves just enough room for the floating nav.
+- Destructive or irreversible actions confirm in an AlertDialog (`useConfirm()`), never
+  `window.confirm`.
+- Fields with `dir="auto"` follow the page (RTL) while the placeholder shows, then the text's
+  own direction once someone types.
 
 ## Logo
 
