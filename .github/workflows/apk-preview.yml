@@ -19,6 +19,22 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: subosito/flutter-action@v2
         with: { flutter-version-file: apps/mobile/.fvmrc, cache: true }
+      # One test signing key for every preview build, kept in the Actions cache of this branch, so
+      # each APK installs over the last one and keeps one SHA-1 for Google sign-in. Gradle signs
+      # release builds with ~/.android/debug.keystore when there is no key.properties.
+      - name: Restore test signing key
+        id: testkey
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: crispai-test-keystore-v1
+      - name: Create test signing key
+        if: steps.testkey.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.android
+          keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android \
+            -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Crispai test, O=Crispai, C=IL"
       - run: flutter pub get
       - name: Build release APK (debug-signed)
         run: |
