@@ -218,6 +218,8 @@ class FakeSocialRepository implements SocialRepository {
   ];
   final inCollection = <String>{};
   final follows = <String>{};
+  final blocks = <String>{};
+  final reports = <(ReportTarget, String, ReportReason, String?)>[];
   final sentComments = <(String, String?)>[];
   int? rated;
   int _ids = 0;
@@ -284,6 +286,24 @@ class FakeSocialRepository implements SocialRepository {
     follow ? follows.add(userId) : follows.remove(userId);
     return follow;
   }
+
+  @override
+  Future<bool> blocked(String userId) async => blocks.contains(userId);
+
+  @override
+  Future<bool> setBlocked(String userId, bool block) async {
+    block ? blocks.add(userId) : blocks.remove(userId);
+    if (block) follows.remove(userId);
+    return block;
+  }
+
+  @override
+  Future<void> report(
+    ReportTarget target,
+    String id,
+    ReportReason reason, {
+    String? details,
+  }) async => reports.add((target, id, reason, details));
 
   @override
   Future<List<CollectionEntry>> collections(String recipeId) async => [

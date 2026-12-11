@@ -8,6 +8,7 @@ import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../recipes/domain.dart';
+import 'report_sheet.dart';
 import 'social_repository.dart';
 
 /// Comments and "I cooked this" posts of one recipe, in two tabs.
@@ -202,7 +203,8 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
 
   Widget _comment(Comment c, {bool reply = false}) {
     final t = AppLocalizations.of(context);
-    final signedIn = ref.read(sessionProvider).value != null;
+    final viewer = ref.read(sessionProvider).value;
+    final signedIn = viewer != null;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(reply ? 40 : 16, 4, 16, 4),
       child: Column(
@@ -234,6 +236,8 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
                   onPressed: () => _delete(c),
                   icon: AppIcon(TablerIcon.trash, size: 20, semanticLabel: t.deleteComment),
                 ),
+              if (signedIn && viewer.id != c.author.id)
+                ReportIconButton(target: ReportTarget.comment, id: c.id),
             ],
           ),
           for (final r in c.replies) _comment(r, reply: true),
@@ -349,7 +353,8 @@ class _CookedTabState extends ConsumerState<_CookedTab> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final signedIn = ref.watch(sessionProvider).value != null;
+    final viewer = ref.watch(sessionProvider).value;
+    final signedIn = viewer != null;
     final posts = _posts;
     return Column(
       children: [
@@ -376,7 +381,15 @@ class _CookedTabState extends ConsumerState<_CookedTab> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _Byline(author: p.user, time: p.createdAt),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _Byline(author: p.user, time: p.createdAt),
+                            ),
+                            if (signedIn && viewer.id != p.user.id)
+                              ReportIconButton(target: ReportTarget.cookedPost, id: p.id),
+                          ],
+                        ),
                         if (p.photoUrl != null) ...[
                           const SizedBox(height: 8),
                           ClipRRect(
