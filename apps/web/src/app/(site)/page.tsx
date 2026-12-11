@@ -11,6 +11,7 @@ import {
 } from "@/features/discover/home-blocks";
 import { RecipeList } from "@/features/discover/recipe-list";
 import { SearchBox } from "@/features/discover/search-box";
+import { TypedHeading } from "@/features/discover/typed-heading";
 import { getTaxonomy } from "@/features/discover/taxonomy";
 import { serverApi } from "@/lib/api/server";
 import { serializeJsonLd, siteJsonLd } from "@/features/recipe/jsonld";
@@ -71,6 +72,9 @@ export default async function HomePage() {
 
   const tm = await getTranslations("meta");
   const greeting = t(`greeting.${partOfDay(new Date())}`);
+  // A different question each visit, typed in like a reply.
+  const prompts = t.raw("prompts") as string[];
+  const prompt = pickOne(prompts) ?? t("title");
   const firstName = viewer?.display_name.trim().split(/\s+/)[0];
 
   return (
@@ -84,9 +88,10 @@ export default async function HomePage() {
           <p className="text-ink-muted">
             {firstName ? t("greetingNamed", { greeting, name: firstName }) : greeting}
           </p>
-          <h1 className="max-w-3xl text-balance text-3xl leading-[1.15] tracking-tight sm:text-5xl">
-            {t("title")}
-          </h1>
+          <TypedHeading
+            text={prompt}
+            className="max-w-3xl text-balance text-3xl leading-[1.15] tracking-tight sm:text-5xl"
+          />
         </div>
         {!viewer && <p className="max-w-xl text-pretty text-ink-soft">{t("subtitle")}</p>}
         <SearchBox placeholder={t("searchPlaceholder")} />
@@ -142,4 +147,9 @@ export default async function HomePage() {
       </HomeSection>
     </div>
   );
+}
+
+/** A fresh question on each request, so the home page doesn't feel static. */
+function pickOne<T>(list: T[]): T | undefined {
+  return list[Math.floor(Math.random() * list.length)];
 }

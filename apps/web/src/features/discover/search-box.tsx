@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SearchIcon } from "@/components/icons";
 
 /** Plain GET form to /search, so it works before (and without) JavaScript. */
 export function SearchBox({
@@ -23,10 +24,15 @@ export function SearchBox({
         type="search"
         defaultValue={defaultValue}
         placeholder={placeholder}
-        className="min-w-0 flex-1 px-4 sm:text-lg"
+        className="min-w-0 flex-1 rounded-full px-5 sm:text-lg"
       />
-      <Button type="submit" className="sm:px-6">
-        {t("submit")}
+      <Button
+        type="submit"
+        size="icon"
+        aria-label={t("submit")}
+        className="size-11 shrink-0 rounded-full"
+      >
+        <SearchIcon size={22} />
       </Button>
     </form>
   );

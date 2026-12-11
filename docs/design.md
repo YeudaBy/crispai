@@ -138,14 +138,26 @@ A cook's public page (`/@handle`) reads like a profile on a social network:
 - No recipes yet: one line, and on your own page a button to start the first one.
 - Android mirrors this order and these sizes.
 
+## Navigation
+
+- The phone menu pins the person's avatar, name and @handle to its bottom edge, opening their
+  profile, with a settings icon beside it. The desktop header shows the same pair: avatar and name,
+  then a settings icon.
+- There is no separate "edit profile" entry: it is in the profile's own actions and in the
+  settings' profile tab.
+- Links are never underlined. Inline links take the accent colour; a link that is an action is a
+  small button or a call to action.
+
 ## Home
 
 The home page is sectioned, the same order on the web and on Android:
 
 - A muted greeting by the part of the day in Israel ("ערב טוב, יהודה", the first name when signed
-  in), then the question as the heading: "מה מבשלים או אופים היום?". Signed-out visitors also get
-  one line on what CrispAI does.
-- Search (placeholder "מתכון, מצרך או שף"), then the categories as round icons with the name under
+  in), then a question as the heading, picked at random from a short list ("מה מבשלים או אופים
+  היום?" and friends). It types itself in letter by letter, about 45 ms a letter; screen readers
+  get the whole question at once, and with reduced motion it simply appears. Signed-out visitors
+  also get one line on what CrispAI does.
+- Search (placeholder "מתכון, מצרך או שף") with a round icon button, no "חיפוש" word, then the categories as round icons with the name under
   each: "הכל" first, scrolling sideways on a phone and wrapping on wider screens.
 - "מהיר לאמצע השבוע": a sideways row of small tiles (photo, title, time · difficulty), popular
   recipes of 30 minutes or less hands-on, with "הכל" opening that search.
