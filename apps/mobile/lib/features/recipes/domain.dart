@@ -6,10 +6,20 @@ import '../search/search_filters.dart';
 /// changes stay inside the data layer.
 
 class Author {
-  const Author({required this.id, required this.handle, required this.displayName});
+  const Author({
+    required this.id,
+    required this.handle,
+    required this.displayName,
+    this.avatarUrl,
+    this.defaultAvatar,
+  });
   final String id;
   final String handle;
   final String displayName;
+  final String? avatarUrl;
+
+  /// Which kitchen drawing stands in for a photo (`pot`, `rolling_pin`…).
+  final String? defaultAvatar;
 }
 
 class RecipeCardData {
@@ -179,7 +189,13 @@ class RecipeDetail {
     'language': language,
     'description': description,
     'cover_url': coverUrl,
-    'author': {'id': author.id, 'handle': author.handle, 'display_name': author.displayName},
+    'author': {
+      'id': author.id,
+      'handle': author.handle,
+      'display_name': author.displayName,
+      'avatar_url': author.avatarUrl,
+      'default_avatar': author.defaultAvatar,
+    },
     'servings': servings,
     'servings_unit': servingsUnit,
     'total_minutes': totalMinutes,
@@ -234,6 +250,8 @@ class RecipeDetail {
         id: author['id']! as String,
         handle: author['handle']! as String,
         displayName: author['display_name']! as String,
+        avatarUrl: author['avatar_url'] as String?,
+        defaultAvatar: author['default_avatar'] as String?,
       ),
       servings: (json['servings']! as num).toDouble(),
       servingsUnit: json['servings_unit']! as String,
@@ -324,8 +342,17 @@ class Paged<T> {
 
 // ── Mappers (data layer only) ─────────────────────────────────────────────
 
-Author authorFrom(api.UserSummary u) =>
-    Author(id: u.id, handle: u.handle, displayName: u.displayName);
+Author authorFrom(api.UserSummary u) => Author(
+  id: u.id,
+  handle: u.handle,
+  displayName: u.displayName,
+  avatarUrl: u.avatarUrl,
+  defaultAvatar: avatarKey(u.defaultAvatar),
+);
+
+/// The API's name for a default avatar (`rolling_pin`), which the drawings are keyed by.
+String avatarKey(api.DefaultAvatar avatar) =>
+    avatar.name.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]!.toLowerCase()}');
 
 RecipeCardData cardFrom(api.RecipeSummary r) => RecipeCardData(
   id: r.id,

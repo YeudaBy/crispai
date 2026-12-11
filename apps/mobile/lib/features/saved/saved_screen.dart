@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../app/drawing.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../recipes/recipe_grid.dart';
@@ -37,6 +38,8 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
               key: ValueKey(viewer.id),
               load: (cursor) => repo.saved(cursor: cursor),
               empty: t.savedEmpty,
+              emptyBody: t.savedEmptyBody,
+              emptyArt: EmptyArt.saved,
             ),
     );
   }

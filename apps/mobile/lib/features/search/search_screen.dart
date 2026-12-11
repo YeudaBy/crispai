@@ -4,6 +4,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 import '../../app/controls.dart';
+import '../../app/drawing.dart';
 import '../../app/durations.dart';
 import '../../app/feedback.dart';
 import '../../app/palette.dart';
@@ -131,6 +132,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     key: ValueKey((_query, _filters)),
                     load: (cursor) => repo.search(_query, filters: _filters, cursor: cursor),
                     empty: t.searchEmpty,
+                    emptyBody: t.searchEmptyBody,
+                    emptyArt: EmptyArt.search,
                   ),
           ),
         ],

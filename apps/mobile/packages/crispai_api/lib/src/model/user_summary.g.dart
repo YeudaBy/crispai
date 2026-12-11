@@ -16,6 +16,8 @@ class _$UserSummary extends UserSummary {
   @override
   final String? avatarUrl;
   @override
+  final DefaultAvatar defaultAvatar;
+  @override
   final bool isVerifiedCreator;
 
   factory _$UserSummary([void Function(UserSummaryBuilder)? updates]) =>
@@ -26,6 +28,7 @@ class _$UserSummary extends UserSummary {
       required this.handle,
       required this.displayName,
       this.avatarUrl,
+      required this.defaultAvatar,
       required this.isVerifiedCreator})
       : super._();
   @override
@@ -43,6 +46,7 @@ class _$UserSummary extends UserSummary {
         handle == other.handle &&
         displayName == other.displayName &&
         avatarUrl == other.avatarUrl &&
+        defaultAvatar == other.defaultAvatar &&
         isVerifiedCreator == other.isVerifiedCreator;
   }
 
@@ -53,6 +57,7 @@ class _$UserSummary extends UserSummary {
     _$hash = $jc(_$hash, handle.hashCode);
     _$hash = $jc(_$hash, displayName.hashCode);
     _$hash = $jc(_$hash, avatarUrl.hashCode);
+    _$hash = $jc(_$hash, defaultAvatar.hashCode);
     _$hash = $jc(_$hash, isVerifiedCreator.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -65,6 +70,7 @@ class _$UserSummary extends UserSummary {
           ..add('handle', handle)
           ..add('displayName', displayName)
           ..add('avatarUrl', avatarUrl)
+          ..add('defaultAvatar', defaultAvatar)
           ..add('isVerifiedCreator', isVerifiedCreator))
         .toString();
   }
@@ -89,6 +95,11 @@ class UserSummaryBuilder implements Builder<UserSummary, UserSummaryBuilder> {
   String? get avatarUrl => _$this._avatarUrl;
   set avatarUrl(String? avatarUrl) => _$this._avatarUrl = avatarUrl;
 
+  DefaultAvatar? _defaultAvatar;
+  DefaultAvatar? get defaultAvatar => _$this._defaultAvatar;
+  set defaultAvatar(DefaultAvatar? defaultAvatar) =>
+      _$this._defaultAvatar = defaultAvatar;
+
   bool? _isVerifiedCreator;
   bool? get isVerifiedCreator => _$this._isVerifiedCreator;
   set isVerifiedCreator(bool? isVerifiedCreator) =>
@@ -105,6 +116,7 @@ class UserSummaryBuilder implements Builder<UserSummary, UserSummaryBuilder> {
       _handle = $v.handle;
       _displayName = $v.displayName;
       _avatarUrl = $v.avatarUrl;
+      _defaultAvatar = $v.defaultAvatar;
       _isVerifiedCreator = $v.isVerifiedCreator;
       _$v = null;
     }
@@ -133,6 +145,8 @@ class UserSummaryBuilder implements Builder<UserSummary, UserSummaryBuilder> {
           displayName: BuiltValueNullFieldError.checkNotNull(
               displayName, r'UserSummary', 'displayName'),
           avatarUrl: avatarUrl,
+          defaultAvatar: BuiltValueNullFieldError.checkNotNull(
+              defaultAvatar, r'UserSummary', 'defaultAvatar'),
           isVerifiedCreator: BuiltValueNullFieldError.checkNotNull(
               isVerifiedCreator, r'UserSummary', 'isVerifiedCreator'),
         );

@@ -6,7 +6,8 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../app/app_icon.dart';
 import '../../app/durations.dart';
 import '../../app/feedback.dart';
-import '../../app/illustrations.dart';
+import '../../app/drawing.dart';
+import '../../app/empty_state.dart';
 import '../../app/motion_widgets.dart';
 import '../../app/palette.dart';
 import '../../app/steam_loader.dart';
@@ -173,6 +174,7 @@ class _Header extends StatelessWidget {
                         child: UserAvatar(
                           name: viewer!.displayName,
                           url: viewer!.avatarUrl,
+                          defaultAvatar: viewer!.defaultAvatar,
                           size: 36,
                         ),
                       ),
@@ -547,7 +549,12 @@ class _RecipeOfTheWeek extends StatelessWidget {
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          UserAvatar(name: recipe.author.displayName, size: 24),
+                          UserAvatar(
+                            name: recipe.author.displayName,
+                            url: recipe.author.avatarUrl,
+                            defaultAvatar: recipe.author.defaultAvatar,
+                            size: 24,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -642,32 +649,15 @@ class _NothingYet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final p = AppPalette.of(Theme.of(context).brightness);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 32, 24, 0),
-      child: Column(
-        children: [
-          const IllustrationView(Illustration.cloche),
-          const SizedBox(height: 12),
-          Text(
-            t.homeEmptyTitle,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(color: p.ink),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            t.homeEmptyBody,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: p.inkMuted),
-          ),
-          const SizedBox(height: 16),
-          ShadButton(
-            enabled: true,
-            onPressed: () => context.push('/drafts'),
-            leading: const AppIcon(TablerIcon.pencil, size: 18),
-            child: Text(t.newRecipe),
-          ),
-        ],
+    return EmptyState(
+      art: EmptyArt.recipes,
+      title: t.homeEmptyTitle,
+      body: t.homeEmptyBody,
+      action: ShadButton(
+        enabled: true,
+        onPressed: () => context.push('/drafts'),
+        leading: const AppIcon(TablerIcon.pencil, size: 18),
+        child: Text(t.newRecipe),
       ),
     );
   }

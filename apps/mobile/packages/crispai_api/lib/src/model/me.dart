@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
+import 'package:crispai_api/src/model/default_avatar.dart';
 import 'package:crispai_api/src/model/profile_link.dart';
 import 'package:crispai_api/src/model/measurement_system.dart';
 import 'package:crispai_api/src/model/role.dart';
@@ -19,6 +20,7 @@ part 'me.g.dart';
 /// * [handle] 
 /// * [displayName] 
 /// * [avatarUrl] 
+/// * [defaultAvatar] - The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars.
 /// * [isVerifiedCreator] 
 /// * [bio] 
 /// * [links] 
@@ -45,6 +47,11 @@ abstract class Me implements Built<Me, MeBuilder> {
 
   @BuiltValueField(wireName: r'avatar_url')
   String? get avatarUrl;
+
+  /// The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars.
+  @BuiltValueField(wireName: r'default_avatar')
+  DefaultAvatar get defaultAvatar;
+  // enum defaultAvatarEnum {  pot,  whisk,  rolling_pin,  bread,  cookie,  egg,  mug,  spoon,  cupcake,  pan,  };
 
   @BuiltValueField(wireName: r'is_verified_creator')
   bool get isVerifiedCreator;
@@ -134,6 +141,11 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
         specifiedType: const FullType.nullable(String),
       );
     }
+    yield r'default_avatar';
+    yield serializers.serialize(
+      object.defaultAvatar,
+      specifiedType: const FullType(DefaultAvatar),
+    );
     yield r'is_verified_creator';
     yield serializers.serialize(
       object.isVerifiedCreator,
@@ -250,6 +262,13 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
           ) as String?;
           if (valueDes == null) continue;
           result.avatarUrl = valueDes;
+          break;
+        case r'default_avatar':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(DefaultAvatar),
+          ) as DefaultAvatar;
+          result.defaultAvatar = valueDes;
           break;
         case r'is_verified_creator':
           final valueDes = serializers.deserialize(

@@ -50,7 +50,11 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  UserAvatar(name: viewer.displayName, url: viewer.avatarUrl),
+                  UserAvatar(
+                    name: viewer.displayName,
+                    url: viewer.avatarUrl,
+                    defaultAvatar: viewer.defaultAvatar,
+                  ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -85,6 +89,7 @@ class ProfileScreen extends ConsumerWidget {
         ),
         load: (cursor) => repo.byAuthor(viewer.handle, cursor: cursor),
         empty: t.emptyRecipes,
+        emptyBody: t.emptyRecipesOwnBody,
       ),
     );
   }

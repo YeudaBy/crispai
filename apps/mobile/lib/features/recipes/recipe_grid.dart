@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
+import '../../app/drawing.dart';
 import '../../app/durations.dart';
+import '../../app/empty_state.dart';
 import '../../app/layout.dart';
 import '../../app/motion_widgets.dart';
 import '../../app/steam_loader.dart';
@@ -15,10 +17,21 @@ typedef PageLoader = Future<Paged<RecipeCardData>> Function(String? cursor);
 
 /// A responsive, paginated grid of recipe cards (1 column on phones, up to 5 on tablets).
 class PagedRecipeGrid extends StatefulWidget {
-  const PagedRecipeGrid({super.key, required this.load, required this.empty, this.header});
+  const PagedRecipeGrid({
+    super.key,
+    required this.load,
+    required this.empty,
+    this.emptyBody,
+    this.emptyArt = EmptyArt.recipes,
+    this.header,
+  });
 
   final PageLoader load;
+
+  /// The empty state's title, its line of help and its drawing.
   final String empty;
+  final String? emptyBody;
+  final EmptyArt emptyArt;
   final Widget? header;
 
   @override
@@ -87,9 +100,10 @@ class _PagedRecipeGridState extends State<PagedRecipeGrid> {
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(widget.empty, textAlign: TextAlign.center),
+                    child: EmptyState(
+                      art: widget.emptyArt,
+                      title: widget.empty,
+                      body: widget.emptyBody,
                     ),
                   ),
                 ),

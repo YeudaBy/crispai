@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
+import 'package:crispai_api/src/model/default_avatar.dart';
 import 'package:crispai_api/src/model/profile_link.dart';
 import 'package:crispai_api/src/model/measurement_system.dart';
 import 'package:built_value/built_value.dart';
@@ -21,6 +22,7 @@ part 'me_update.g.dart';
 /// * [locale] - UI language.
 /// * [measurementSystem] 
 /// * [avatarMediaId] 
+/// * [defaultAvatar] 
 @BuiltValue()
 abstract class MeUpdate implements Built<MeUpdate, MeUpdateBuilder> {
   /// Unique public handle: 3–30 of a–z, 0–9, _
@@ -46,6 +48,10 @@ abstract class MeUpdate implements Built<MeUpdate, MeUpdateBuilder> {
 
   @BuiltValueField(wireName: r'avatar_media_id')
   String? get avatarMediaId;
+
+  @BuiltValueField(wireName: r'default_avatar')
+  DefaultAvatar? get defaultAvatar;
+  // enum defaultAvatarEnum {  pot,  whisk,  rolling_pin,  bread,  cookie,  egg,  mug,  spoon,  cupcake,  pan,  };
 
   MeUpdate._();
 
@@ -117,6 +123,13 @@ class _$MeUpdateSerializer implements PrimitiveSerializer<MeUpdate> {
       yield serializers.serialize(
         object.avatarMediaId,
         specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.defaultAvatar != null) {
+      yield r'default_avatar';
+      yield serializers.serialize(
+        object.defaultAvatar,
+        specifiedType: const FullType.nullable(DefaultAvatar),
       );
     }
   }
@@ -197,6 +210,14 @@ class _$MeUpdateSerializer implements PrimitiveSerializer<MeUpdate> {
           ) as String?;
           if (valueDes == null) continue;
           result.avatarMediaId = valueDes;
+          break;
+        case r'default_avatar':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(DefaultAvatar),
+          ) as DefaultAvatar?;
+          if (valueDes == null) continue;
+          result.defaultAvatar = valueDes;
           break;
         default:
           unhandled.add(key);

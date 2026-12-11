@@ -990,7 +990,7 @@ class RecipesApi {
   /// * [cuisine] - Cuisine slug.
   /// * [diet] - Dietary flag codes (all must match).
   /// * [difficulty] 
-  /// * [maxMinutes] 
+  /// * [maxMinutes] - Hands-on time at most this many minutes: prep time, or cook time when a recipe has no prep time. Waiting and resting time don't count.
   /// * [sort] 
   /// * [cursor] 
   /// * [limit] 

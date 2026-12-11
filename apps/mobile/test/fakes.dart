@@ -138,6 +138,7 @@ const sampleViewer = Viewer(
   handle: 'noa_cooks',
   displayName: 'נועה כהן',
   emailVerified: true,
+  defaultAvatar: 'whisk',
 );
 
 /// A session that is already signed in as [viewer].

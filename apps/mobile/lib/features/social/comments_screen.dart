@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
+import '../../app/drawing.dart';
+import '../../app/empty_state.dart';
 import '../../app/controls.dart';
 import '../../app/palette.dart';
 import '../../app/steam_loader.dart';
@@ -255,9 +257,13 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
         Expanded(
           child: _items.isEmpty && _done
               ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(t.noComments, textAlign: TextAlign.center),
+                  child: SingleChildScrollView(
+                    child: EmptyState(
+                      compact: true,
+                      art: EmptyArt.comments,
+                      title: t.noComments,
+                      body: t.noCommentsBody,
+                    ),
                   ),
                 )
               : ListView(

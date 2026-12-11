@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/controls.dart';
+import '../../app/drawing.dart';
 import '../../app/feedback.dart';
+import '../../app/motion.dart';
 import '../../app/palette.dart';
 import '../../app/toasts.dart';
 import '../../app/user_avatar.dart';
@@ -27,6 +29,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final _handle = TextEditingController();
   final _bio = TextEditingController();
   Viewer? _loaded;
+  String? _avatar;
   String? _nameError;
   String? _handleError;
   bool _busy = false;
@@ -46,7 +49,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _name.text = viewer.displayName;
     _handle.text = viewer.handle;
     _bio.text = viewer.bio ?? '';
+    _avatar = viewer.defaultAvatar;
   }
+
+  String? get _avatarChange => _avatar == _loaded!.defaultAvatar ? null : _avatar;
 
   String? get _nameChange {
     final value = _name.text.trim();
@@ -63,7 +69,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     return value == (_loaded!.bio ?? '') ? null : value;
   }
 
-  bool get _changed => _nameChange != null || _handleChange != null || _bioChange != null;
+  bool get _changed =>
+      _nameChange != null || _handleChange != null || _bioChange != null || _avatarChange != null;
 
   Future<void> _save() async {
     final t = AppLocalizations.of(context);
@@ -84,7 +91,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     try {
       await ref
           .read(sessionProvider.notifier)
-          .updateProfile(displayName: name, handle: handle, bio: bio);
+          .updateProfile(displayName: name, handle: handle, bio: bio, defaultAvatar: _avatarChange);
       AppFeedback.confirm();
       toaster.message(t.profileSaved);
     } catch (error) {
@@ -131,11 +138,17 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           const SizedBox(height: 20),
           Row(
             children: [
-              UserAvatar(name: viewer.displayName, url: viewer.avatarUrl),
+              UserAvatar(name: viewer.displayName, url: viewer.avatarUrl, defaultAvatar: _avatar),
               const SizedBox(width: 16),
               Expanded(child: Text(t.avatarHint, style: muted)),
             ],
           ),
+          const SizedBox(height: 20),
+          Semantics(header: true, child: Text(t.avatarDrawing, style: theme.textTheme.titleSmall)),
+          const SizedBox(height: 4),
+          Text(t.avatarDrawingHint, style: muted),
+          const SizedBox(height: 8),
+          AvatarPicker(value: _avatar ?? 'pot', onChanged: (key) => setState(() => _avatar = key)),
           const SizedBox(height: 24),
           TextField(
             controller: _name,
@@ -194,3 +207,73 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     );
   }
 }
+
+/// The ten kitchen drawings to choose from, shown next to your name when you have no photo.
+class AvatarPicker extends StatelessWidget {
+  const AvatarPicker({super.key, required this.value, required this.onChanged});
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final keys = kitchenAvatars.keys.toList();
+    return SizedBox(
+      height: 60,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        itemCount: keys.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final key = keys[i];
+          return Semantics(
+            inMutuallyExclusiveGroup: true,
+            selected: key == value,
+            button: true,
+            label: avatarName(t, key),
+            excludeSemantics: true,
+            onTap: () => onChanged(key),
+            child: InkResponse(
+              onTap: () {
+                if (key == value) return;
+                AppFeedback.tick();
+                onChanged(key);
+              },
+              radius: 30,
+              child: AnimatedContainer(
+                duration: Motion.of(context),
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: key == value ? p.accentSoft : p.surface2,
+                  border: Border.all(color: key == value ? p.accent : p.line, width: 2),
+                ),
+                padding: const EdgeInsets.all(2),
+                child: DrawingView(kitchenAvatars[key]!, width: 48),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The drawing's name for screen readers ("מערוך").
+String avatarName(AppLocalizations t, String key) => switch (key) {
+  'pot' => t.avatarPot,
+  'whisk' => t.avatarWhisk,
+  'rolling_pin' => t.avatarRollingPin,
+  'bread' => t.avatarBread,
+  'cookie' => t.avatarCookie,
+  'egg' => t.avatarEgg,
+  'mug' => t.avatarMug,
+  'spoon' => t.avatarSpoon,
+  'cupcake' => t.avatarCupcake,
+  'pan' => t.avatarPan,
+  _ => key,
+};
