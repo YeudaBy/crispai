@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { ALL_ON, NotificationsForm } from "@/features/settings/notifications-form";
 import { SettingsForm } from "@/features/settings/settings-form";
 import { saveNotificationSettings, signOutEverywhere } from "@/features/settings/actions";
+import { DeleteAccount } from "@/features/settings/delete-account";
 import { accessToken, getViewer, userApi } from "@/lib/session/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -56,6 +57,7 @@ export default async function SettingsPage() {
             {t("signOutEverywhere")}
           </button>
         </form>
+        <DeleteAccount />
       </section>
     </div>
   );

@@ -15,11 +15,13 @@ describe("LegalDocument", () => {
     expect(headings).toEqual([...text.sections.map((s) => s.heading), text.contactHeading]);
   });
 
-  it("numbers the account deletion steps", () => {
+  it("lists the website, the app and email as ways to delete the account", () => {
     renderWithProviders(<LegalDocument namespace="accountDeletion" />);
-    const steps = screen.getByRole("heading", { name: "איך מבקשים מחיקה" }).parentElement!;
-    const list = within(steps).getByRole("list");
-    expect(list.tagName).toBe("OL");
-    expect(within(list).getAllByRole("listitem")).toHaveLength(3);
+    const steps = screen.getByRole("heading", { name: "איך מוחקים את החשבון" }).parentElement!;
+    const items = within(within(steps).getByRole("list")).getAllByRole("listitem");
+    expect(items).toHaveLength(3);
+    expect(items[0]).toHaveTextContent(/^באתר:/);
+    expect(items[1]).toHaveTextContent(/^באפליקציה:/);
+    expect(items[2]).toHaveTextContent(/אימייל/);
   });
 });
