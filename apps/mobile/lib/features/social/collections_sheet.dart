@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../recipes/recipe_repository.dart';
 import 'social_repository.dart';
+import '../../app/toasts.dart';
 
 /// Lets the viewer put [recipeId] in their collections or start a new one.
 Future<void> showCollectionsSheet(BuildContext context, String recipeId) =>
@@ -61,8 +62,7 @@ class _CollectionsSheetState extends ConsumerState<CollectionsSheet> {
       await _load();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+        AppToaster.of(context).error(AppLocalizations.of(context).errorGeneric);
       }
     } finally {
       if (mounted) setState(() => _busy.remove(entry.id));
@@ -80,8 +80,7 @@ class _CollectionsSheetState extends ConsumerState<CollectionsSheet> {
       await _load();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+        AppToaster.of(context).error(AppLocalizations.of(context).errorGeneric);
       }
     }
   }

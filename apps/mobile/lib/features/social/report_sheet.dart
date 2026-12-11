@@ -6,6 +6,7 @@ import '../../app/app_icon.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import 'social_repository.dart';
+import '../../app/toasts.dart';
 
 /// Asks why [id] is being reported and sends it to the moderators. A signed-out viewer is
 /// sent to sign in first, since reports are tied to an account.
@@ -26,8 +27,7 @@ Future<void> showReportSheet(
     builder: (_) => ReportSheet(target: target, id: id),
   );
   if (sent == true && context.mounted) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).reportThanks)));
+    AppToaster.of(context).message(AppLocalizations.of(context).reportThanks);
   }
 }
 
@@ -63,8 +63,7 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
     } catch (_) {
       if (mounted) {
         setState(() => _sending = false);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+        AppToaster.of(context).error(AppLocalizations.of(context).errorGeneric);
       }
     }
   }

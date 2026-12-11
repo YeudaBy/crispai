@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/toasts.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'update_controller.dart';
 
@@ -17,7 +18,6 @@ class UpdateGate extends ConsumerStatefulWidget {
 
 class _UpdateGateState extends ConsumerState<UpdateGate> {
   late final AppLifecycleListener _lifecycle;
-  bool _promptShown = false;
 
   @override
   void initState() {
@@ -37,24 +37,14 @@ class _UpdateGateState extends ConsumerState<UpdateGate> {
   }
 
   void _showInstallPrompt() {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null || _promptShown) return;
     final t = AppLocalizations.of(context);
-    _promptShown = true;
-    messenger
-        .showSnackBar(
-          SnackBar(
-            content: Text(t.updateReady),
-            action: SnackBarAction(
-              label: t.updateInstall,
-              onPressed: () => ref.read(updateControllerProvider.notifier).install(),
-            ),
-          ),
-        )
-        .closed
-        .then((_) {
-          _promptShown = false;
-        });
+    // Stays until the person installs or swipes it away; coming back to the app shows it again.
+    AppToaster.of(context).message(
+      t.updateReady,
+      action: t.updateInstall,
+      onAction: () => ref.read(updateControllerProvider.notifier).install(),
+      persist: true,
+    );
   }
 
   @override

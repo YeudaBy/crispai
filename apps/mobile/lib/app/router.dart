@@ -14,6 +14,7 @@ import '../features/profile/profile_screen.dart';
 import '../features/recipes/recipe_screen.dart';
 import '../features/saved/saved_screen.dart';
 import '../features/search/search_screen.dart';
+import '../features/settings/settings_screen.dart';
 import '../features/social/comments_screen.dart';
 import '../features/social/user_screen.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -74,6 +75,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/login', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/register', builder: (_, _) => const SignUpScreen()),
     ],
@@ -99,7 +101,21 @@ class AppShell extends StatelessWidget {
     if (context.windowSize == WindowSize.compact) {
       return Scaffold(
         extendBody: true,
-        body: shell,
+        // The nav bar floats over the page, and the Scaffold reports its height only as
+        // padding. A page's floating action button sits above viewPadding, so raise that too,
+        // or the button ends up under the bar.
+        body: Builder(
+          builder: (context) {
+            final media = MediaQuery.of(context);
+            final bottom = media.padding.bottom > media.viewPadding.bottom
+                ? media.padding.bottom
+                : media.viewPadding.bottom;
+            return MediaQuery(
+              data: media.copyWith(viewPadding: media.viewPadding.copyWith(bottom: bottom)),
+              child: shell,
+            );
+          },
+        ),
         bottomNavigationBar: FloatingNavBar(
           selectedIndex: shell.currentIndex,
           onSelected: go,

@@ -2,7 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:shadcn_ui/shadcn_ui.dart';
+
 import '../../app/app_icon.dart';
+import '../../app/controls.dart';
+import '../../app/palette.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../recipes/domain.dart';
 import '../recipes/recipe_grid.dart';
@@ -13,7 +17,7 @@ final _taxonomyProvider = FutureProvider((ref) => ref.watch(recipeRepositoryProv
 
 enum _Mode { recipes, pantry }
 
-/// Search with the same filters as the web (category, diet, difficulty, time, sort), plus a
+/// Search with the same filters as the web (category, diet, difficulty, time), plus a
 /// "what can I make with what I have" mode.
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -37,6 +41,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Future<void> _openFilters() async {
     final result = await showModalBottomSheet<SearchFilters>(
       context: context,
+      // Above the nav bar, which would otherwise cover the sheet's buttons.
+      useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,
@@ -59,23 +65,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: SegmentedButton<_Mode>(
-              segments: [
-                ButtonSegment(
-                  value: _Mode.recipes,
-                  label: Text(t.searchModeRecipes),
-                  icon: const AppIcon(TablerIcon.search, size: 18),
-                ),
-                ButtonSegment(
-                  value: _Mode.pantry,
-                  label: Text(t.searchModePantry),
-                  icon: const AppIcon(TablerIcon.pantry, size: 18),
-                ),
+            child: AppSegmented<_Mode>(
+              value: _mode,
+              options: [
+                (_Mode.recipes, t.searchModeRecipes, const AppIcon(TablerIcon.search, size: 18)),
+                (_Mode.pantry, t.searchModePantry, const AppIcon(TablerIcon.pantry, size: 18)),
               ],
-              selected: {_mode},
-              showSelectedIcon: false,
-              onSelectionChanged: (s) => setState(() {
-                _mode = s.first;
+              onChanged: (mode) => setState(() {
+                _mode = mode;
                 _query = '';
                 _controller.clear();
               }),
@@ -101,19 +98,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ),
                 if (!pantry) ...[
                   const SizedBox(width: 8),
-                  Badge(
-                    isLabelVisible: _filters.activeCount > 0,
-                    label: Text('${_filters.activeCount}'),
-                    child: IconButton.filledTonal(
-                      tooltip: _filters.activeCount > 0
-                          ? t.filtersCount(_filters.activeCount)
-                          : t.filters,
-                      onPressed: _openFilters,
-                      iconSize: 24,
-                      constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
-                      icon: const AppIcon(TablerIcon.filter),
-                    ),
-                  ),
+                  _FilterButton(count: _filters.activeCount, onPressed: _openFilters),
                 ],
               ],
             ),
@@ -156,8 +141,6 @@ class _ActiveFilters extends ConsumerWidget {
         (_difficultyLabel(t, filters.difficulty!), filters.copyWith(difficulty: () => null)),
       if (filters.maxMinutes != null)
         (t.upToMinutes(filters.maxMinutes!), filters.copyWith(maxMinutes: () => null)),
-      if (filters.sort != SortOrder.popular)
-        (_sortLabel(t, filters.sort), filters.copyWith(sort: SortOrder.popular)),
     ];
     return SizedBox(
       height: 56,
@@ -168,11 +151,10 @@ class _ActiveFilters extends ConsumerWidget {
           for (final (label, without) in chips)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
-              child: InputChip(
-                label: Text(label),
-                onDeleted: () => onChanged(without),
-                deleteIcon: const AppIcon(TablerIcon.close, size: 16),
-                deleteButtonTooltipMessage: t.removeFilter(label),
+              child: _RemovableChip(
+                label: label,
+                removeLabel: t.removeFilter(label),
+                onRemove: () => onChanged(without),
               ),
             ),
         ],
@@ -185,12 +167,6 @@ String _difficultyLabel(AppLocalizations t, Difficulty d) => switch (d) {
   Difficulty.easy => t.difficultyEasy,
   Difficulty.medium => t.difficultyMedium,
   Difficulty.hard => t.difficultyHard,
-};
-
-String _sortLabel(AppLocalizations t, SortOrder s) => switch (s) {
-  SortOrder.popular => t.sortPopular,
-  SortOrder.newest => t.sortNewest,
-  SortOrder.trending => t.sortTrending,
 };
 
 class _FilterSheet extends ConsumerStatefulWidget {
@@ -242,33 +218,22 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 Text(t.filters, style: theme.textTheme.headlineSmall),
                 const SizedBox(height: 16),
                 section(
-                  t.filterSort,
-                  chips([
-                    for (final s in SortOrder.values)
-                      ChoiceChip(
-                        label: Text(_sortLabel(t, s)),
-                        selected: _f.sort == s,
-                        onSelected: (_) => _set(_f.copyWith(sort: s)),
-                      ),
-                  ]),
-                ),
-                section(
                   t.filterCategory,
                   taxonomy.when(
                     data: (tx) => chips([
-                      ChoiceChip(
-                        label: Text(t.anyOption),
+                      AppChip(
+                        label: t.anyOption,
                         selected: _f.category == null,
                         onSelected: (_) => _set(_f.copyWith(category: () => null)),
                       ),
                       for (final c in tx.categories)
-                        ChoiceChip(
-                          label: Text(c.label),
+                        AppChip(
+                          label: c.label,
                           selected: _f.category == c.value,
                           onSelected: (_) => _set(_f.copyWith(category: () => c.value)),
                         ),
                     ]),
-                    loading: () => const LinearProgressIndicator(),
+                    loading: () => const SizedBox(height: 36),
                     error: (_, _) => Text(t.errorGeneric),
                   ),
                 ),
@@ -277,9 +242,11 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                   taxonomy.when(
                     data: (tx) => chips([
                       for (final d in tx.diets)
-                        FilterChip(
-                          label: Text(d.label),
+                        AppChip(
+                          label: d.label,
                           selected: _f.diets.contains(d.value),
+                          // Several diets can be on at once; the tick says so.
+                          multiple: true,
                           onSelected: (on) => _set(
                             _f.copyWith(
                               diets: on ? {..._f.diets, d.value} : ({..._f.diets}..remove(d.value)),
@@ -293,31 +260,22 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 ),
                 section(
                   t.filterDifficulty,
-                  chips([
-                    ChoiceChip(
-                      label: Text(t.anyOption),
-                      selected: _f.difficulty == null,
-                      onSelected: (_) => _set(_f.copyWith(difficulty: () => null)),
-                    ),
-                    for (final d in Difficulty.values)
-                      ChoiceChip(
-                        label: Text(_difficultyLabel(t, d)),
-                        selected: _f.difficulty == d,
-                        onSelected: (_) => _set(_f.copyWith(difficulty: () => d)),
-                      ),
-                  ]),
+                  _DifficultySlider(
+                    value: _f.difficulty,
+                    onChanged: (d) => _set(_f.copyWith(difficulty: () => d)),
+                  ),
                 ),
                 section(
                   t.filterTime,
                   chips([
-                    ChoiceChip(
-                      label: Text(t.anyOption),
+                    AppChip(
+                      label: t.anyOption,
                       selected: _f.maxMinutes == null,
                       onSelected: (_) => _set(_f.copyWith(maxMinutes: () => null)),
                     ),
                     for (final m in SearchFilters.times)
-                      ChoiceChip(
-                        label: Text(t.upToMinutes(m)),
+                      AppChip(
+                        label: t.upToMinutes(m),
                         selected: _f.maxMinutes == m,
                         onSelected: (_) => _set(_f.copyWith(maxMinutes: () => m)),
                       ),
@@ -332,14 +290,15 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
               child: Row(
                 children: [
-                  TextButton(
+                  ShadButton.ghost(
+                    foregroundColor: AppPalette.of(Theme.of(context).brightness).inkSoft,
                     onPressed: () => _set(const SearchFilters()),
                     child: Text(t.clearFilters),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                    child: ShadButton(
+                      width: double.infinity,
                       onPressed: () => Navigator.of(context).pop(_f),
                       child: Text(t.showResults),
                     ),
@@ -411,6 +370,187 @@ class _PantryResults extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The filter sheet's button, with the number of active filters on its corner.
+class _FilterButton extends StatelessWidget {
+  const _FilterButton({required this.count, required this.onPressed});
+  final int count;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final label = count > 0 ? t.filtersCount(count) : t.filters;
+    return Semantics(
+      button: true,
+      label: label,
+      onTap: onPressed,
+      excludeSemantics: true,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          ShadButton.outline(
+            width: 52,
+            height: 52,
+            padding: EdgeInsets.zero,
+            onPressed: onPressed,
+            child: AppIcon(TablerIcon.filter, color: p.ink),
+          ),
+          if (count > 0)
+            PositionedDirectional(
+              top: -6,
+              end: -6,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: p.accent,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: p.bg, width: 2),
+                ),
+                child: Text(
+                  '$count',
+                  style: TextStyle(
+                    fontFamily: 'Heebo',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                    color: p.accentInk,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// An active filter under the search field; tapping it removes the filter.
+class _RemovableChip extends StatelessWidget {
+  const _RemovableChip({required this.label, required this.removeLabel, required this.onRemove});
+  final String label;
+  final String removeLabel;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return Semantics(
+      button: true,
+      label: removeLabel,
+      onTap: onRemove,
+      excludeSemantics: true,
+      child: TapTarget(
+        onTap: onRemove,
+        child: Container(
+          height: 36,
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 10, 0),
+          decoration: BoxDecoration(
+            color: p.surface2,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: p.line),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: TextStyle(fontFamily: 'Heebo', fontSize: 14, color: p.ink, height: 1.2),
+              ),
+              const SizedBox(width: 6),
+              AppIcon(TablerIcon.close, size: 16, color: p.inkMuted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+const double _sliderOverlayRadius = 24;
+
+/// Difficulty as a four-stop slider: any, easy, medium, hard. Runs right to left in Hebrew.
+class _DifficultySlider extends StatelessWidget {
+  const _DifficultySlider({required this.value, required this.onChanged});
+  final Difficulty? value;
+  final ValueChanged<Difficulty?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final stops = <Difficulty?>[null, ...Difficulty.values];
+    String labelOf(Difficulty? d) => d == null ? t.anyOption : _difficultyLabel(t, d);
+    final index = stops.indexOf(value);
+    return Column(
+      children: [
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            trackHeight: 4,
+            activeTrackColor: p.ink,
+            inactiveTrackColor: p.line,
+            activeTickMarkColor: p.bg,
+            inactiveTickMarkColor: p.lineStrong,
+            thumbColor: p.ink,
+            overlayColor: p.ink.withValues(alpha: 0.08),
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 11, elevation: 1),
+            overlayShape: const RoundSliderOverlayShape(overlayRadius: _sliderOverlayRadius),
+            tickMarkShape: const RoundSliderTickMarkShape(tickMarkRadius: 2.5),
+            showValueIndicator: ShowValueIndicator.never,
+          ),
+          child: Slider(
+            value: index.toDouble(),
+            max: stops.length - 1,
+            divisions: stops.length - 1,
+            semanticFormatterCallback: (v) => labelOf(stops[v.round()]),
+            onChanged: (v) {
+              final next = stops[v.round()];
+              if (next != value) onChanged(next);
+            },
+          ),
+        ),
+        // Stop labels under the track, each centred on its stop. The track starts and ends
+        // one overlay radius in from the edges.
+        ExcludeSemantics(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              const inset = _sliderOverlayRadius;
+              final step = (constraints.maxWidth - 2 * inset) / (stops.length - 1);
+              return SizedBox(
+                height: 20,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    for (final (i, d) in stops.indexed)
+                      PositionedDirectional(
+                        start: inset + i * step - 40,
+                        width: 80,
+                        child: Text(
+                          labelOf(d),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontFamily: 'Heebo',
+                            fontSize: 13,
+                            height: 1.4,
+                            fontWeight: i == index ? FontWeight.w600 : FontWeight.w400,
+                            color: i == index ? p.ink : p.inkMuted,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

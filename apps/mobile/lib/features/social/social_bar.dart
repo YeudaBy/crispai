@@ -8,6 +8,7 @@ import '../auth/session.dart';
 import '../recipes/domain.dart';
 import 'collections_sheet.dart';
 import 'social_repository.dart';
+import '../../app/toasts.dart';
 
 /// Rating, comments, "cooked this" and collections for a published recipe.
 class RecipeSocialBar extends ConsumerWidget {
@@ -61,13 +62,13 @@ class RecipeSocialBar extends ConsumerWidget {
   }
 
   Future<void> _rate(BuildContext context, WidgetRef ref, int? stars) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final toaster = AppToaster.of(context);
     final t = AppLocalizations.of(context);
     try {
       final rating = await ref.read(socialRepositoryProvider).rate(recipe.id, stars);
       onChanged(recipe.copyWith(rating: rating));
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(t.errorGeneric)));
+      toaster.error(t.errorGeneric);
     }
   }
 }

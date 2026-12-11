@@ -2,6 +2,7 @@ import 'package:crispai/app/app.dart';
 import 'package:crispai/app/router.dart';
 import 'package:crispai/features/search/search_filters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,18 +49,31 @@ void main() {
     container.read(routerProvider).go('/search');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('סינון ומיון'));
+    // Screen readers can press the filter button too, not only fingers.
+    final semantics = tester.ensureSemantics();
+    expect(
+      tester
+          .getSemantics(find.bySemanticsLabel('סינון'))
+          .getSemanticsData()
+          .hasAction(SemanticsAction.tap),
+      isTrue,
+    );
+    semantics.dispose();
+    await tester.tap(find.bySemanticsLabel('סינון'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'מרקים'));
-    await tester.tap(find.widgetWithText(FilterChip, 'טבעוני'));
+    await tester.tap(find.text('מרקים'));
+    await tester.tap(find.text('טבעוני'));
     await tester.pump();
     await tester.tap(find.text('הצגת תוצאות'));
     await tester.pumpAndSettle();
 
     expect(repo.lastFilters?.category, 'soups');
     expect(repo.lastFilters?.diets, {'vegan'});
-    expect(find.widgetWithText(InputChip, 'מרקים'), findsOneWidget);
-    expect(find.byTooltip('סינון (2)'), findsOneWidget);
+    expect(find.text('מרקים'), findsOneWidget);
+    expect(find.bySemanticsLabel('סינון (2)'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('הסרת מרקים'));
+    await tester.pumpAndSettle();
+    expect(repo.lastFilters?.category, isNull);
   });
 
   testWidgets('"what I have" mode lists matching recipes', (tester) async {
@@ -82,5 +96,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('משתמש ב: עגבניות'), findsOneWidget);
     expect(find.textContaining('חסרים 2 מצרכים'), findsOneWidget);
+  });
+
+  testWidgets('difficulty is a slider from "any" to hard', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeRecipeRepository();
+    final container = ProviderContainer(overrides: fakeOverrides(repo));
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const CrispApp()),
+    );
+    await tester.pumpAndSettle();
+    container.read(routerProvider).go('/search');
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('סינון'));
+    await tester.pumpAndSettle();
+
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    expect(slider.value, 0);
+    expect(slider.semanticFormatterCallback!(0), 'הכול');
+    slider.onChanged!(2);
+    await tester.pump();
+    await tester.tap(find.text('הצגת תוצאות'));
+    await tester.pumpAndSettle();
+    expect(repo.lastFilters?.difficulty, Difficulty.medium);
   });
 }

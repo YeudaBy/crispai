@@ -15,6 +15,7 @@ import '../social/social_bar.dart';
 import '../social/social_repository.dart' show ReportTarget;
 import 'domain.dart';
 import 'recipe_repository.dart';
+import '../../app/toasts.dart';
 
 final _recipeProvider = FutureProvider.autoDispose.family<RecipeDetail, (String, double?)>(
   (ref, key) => ref.watch(recipeRepositoryProvider).recipe(key.$1, servings: key.$2),
@@ -176,15 +177,9 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
 
   bool _requireSignIn() {
     if (ref.read(sessionProvider).value != null) return true;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context).signInToAct),
-        action: SnackBarAction(
-          label: AppLocalizations.of(context).signIn,
-          onPressed: () => context.push('/login'),
-        ),
-      ),
-    );
+    final t = AppLocalizations.of(context);
+    AppToaster.of(context)
+        .message(t.signInToAct, action: t.signIn, onAction: () => context.push('/login'));
     return false;
   }
 
@@ -192,13 +187,13 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
   Future<void> _edit(RecipeDetail recipe) async {
     final viewer = ref.read(sessionProvider).value;
     if (viewer == null) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final toaster = AppToaster.of(context);
     final t = AppLocalizations.of(context);
     try {
       final draft = await ref.read(draftActionsProvider).openServerRecipe(viewer.id, recipe.id);
       if (mounted) await context.push('/drafts/${draft.localId}');
     } on SyncFailure {
-      messenger.showSnackBar(SnackBar(content: Text(t.editorOffline)));
+      toaster.error(t.editorOffline);
     }
   }
 

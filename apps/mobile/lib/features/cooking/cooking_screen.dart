@@ -16,6 +16,7 @@ import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
 import 'cooking_progress.dart';
 import 'timers.dart';
+import '../../app/toasts.dart';
 
 final _cookRecipeProvider = FutureProvider.autoDispose.family<RecipeDetail, (String, double?)>(
   (ref, key) => ref.watch(recipeRepositoryProvider).recipe(key.$1, servings: key.$2),
@@ -71,9 +72,7 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
       if (timer.isRunning && timer.isDone(now) && _alerted.add(timer.id)) {
         HapticFeedback.heavyImpact();
         SystemSound.play(SystemSoundType.alert);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${AppLocalizations.of(context).timerDone} ${timer.label}')),
-        );
+        AppToaster.of(context).message('${AppLocalizations.of(context).timerDone} ${timer.label}');
       }
     }
     setState(() {});
@@ -96,7 +95,7 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     if (inClock && mounted) {
       // The Clock app rings, so the in-app alert stays quiet for this timer.
       _alerted.add(id);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.timerInClock)));
+      AppToaster.of(context).message(t.timerInClock);
     }
   }
 
@@ -134,12 +133,7 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
       _alerted.addAll(restored.where((timer) => timer.isDone(now)).map((timer) => timer.id));
     });
     if (page > 0) _pages.jumpToPage(page);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(t.cookResumed),
-        action: SnackBarAction(label: t.cookStartOver, onPressed: _startOver),
-      ),
-    );
+    AppToaster.of(context).message(t.cookResumed, action: t.cookStartOver, onAction: _startOver);
   }
 
   void _startOver() {

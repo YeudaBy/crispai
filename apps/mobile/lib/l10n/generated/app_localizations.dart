@@ -557,7 +557,7 @@ abstract class AppLocalizations {
   /// No description provided for @filters.
   ///
   /// In he, this message translates to:
-  /// **'סינון ומיון'**
+  /// **'סינון'**
   String get filters;
 
   /// No description provided for @filtersCount.
@@ -587,14 +587,8 @@ abstract class AppLocalizations {
   /// No description provided for @filterTime.
   ///
   /// In he, this message translates to:
-  /// **'זמן מקסימלי'**
+  /// **'זמן הכנה'**
   String get filterTime;
-
-  /// No description provided for @filterSort.
-  ///
-  /// In he, this message translates to:
-  /// **'מיון'**
-  String get filterSort;
 
   /// No description provided for @anyOption.
   ///
@@ -625,24 +619,6 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'עד {count} דק׳'**
   String upToMinutes(int count);
-
-  /// No description provided for @sortPopular.
-  ///
-  /// In he, this message translates to:
-  /// **'פופולרי'**
-  String get sortPopular;
-
-  /// No description provided for @sortNewest.
-  ///
-  /// In he, this message translates to:
-  /// **'חדש'**
-  String get sortNewest;
-
-  /// No description provided for @sortTrending.
-  ///
-  /// In he, this message translates to:
-  /// **'חם עכשיו'**
-  String get sortTrending;
 
   /// No description provided for @clearFilters.
   ///
@@ -1100,12 +1076,6 @@ abstract class AppLocalizations {
   /// **'מההתחלה'**
   String get cookStartOver;
 
-  /// No description provided for @accountMenu.
-  ///
-  /// In he, this message translates to:
-  /// **'אפשרויות החשבון'**
-  String get accountMenu;
-
   /// No description provided for @deleteAccount.
   ///
   /// In he, this message translates to:
@@ -1249,6 +1219,66 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'המשתמש חסום. אפשר לבטל את החסימה מהתפריט.'**
   String get blockedNotice;
+
+  /// No description provided for @settings.
+  ///
+  /// In he, this message translates to:
+  /// **'הגדרות'**
+  String get settings;
+
+  /// No description provided for @appearance.
+  ///
+  /// In he, this message translates to:
+  /// **'מראה'**
+  String get appearance;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In he, this message translates to:
+  /// **'בהיר'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In he, this message translates to:
+  /// **'כהה'**
+  String get themeDark;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In he, this message translates to:
+  /// **'אוטומטי'**
+  String get themeSystem;
+
+  /// No description provided for @themeSystemHint.
+  ///
+  /// In he, this message translates to:
+  /// **'במצב אוטומטי הצבעים מתחלפים לבד לפי הגדרות הטלפון.'**
+  String get themeSystemHint;
+
+  /// No description provided for @account.
+  ///
+  /// In he, this message translates to:
+  /// **'חשבון'**
+  String get account;
+
+  /// No description provided for @close.
+  ///
+  /// In he, this message translates to:
+  /// **'סגירה'**
+  String get close;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'הצגת הסיסמה'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In he, this message translates to:
+  /// **'הסתרת הסיסמה'**
+  String get hidePassword;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

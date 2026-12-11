@@ -108,8 +108,14 @@ class _PagedRecipeGridState extends State<PagedRecipeGrid> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  // Clear the floating navigation bar.
-                  padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
+                  // Clear the floating navigation bar, and the page's floating button if it
+                  // has one, so the last card can scroll out from under both.
+                  padding: EdgeInsets.only(
+                    bottom:
+                        24 +
+                        MediaQuery.paddingOf(context).bottom +
+                        ((Scaffold.maybeOf(context)?.hasFloatingActionButton ?? false) ? 72 : 0),
+                  ),
                   child: Center(
                     child: _loading
                         ? const CircularProgressIndicator()
