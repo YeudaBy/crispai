@@ -54,6 +54,7 @@ allowed-confusables = ["–", "ו"]
 "tests/**" = ["S101", "S105", "S106", "N817", "ERA001", "E501"]  # long literal tables
 "migrations/**" = ["ERA"]
 "app/seed/recipes.py" = ["E501"]  # recipe text data
+"app/seed/staging_content.py" = ["E501"]  # recipe and comment text data
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]

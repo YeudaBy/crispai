@@ -68,6 +68,53 @@ def seed_command() -> None:
     asyncio.run(run())
 
 
+@cli.command("seed-staging")
+def seed_staging_command(
+    reset_passwords: Annotated[
+        bool, typer.Option(help="Give every test account a new password and sign it out.")
+    ] = False,
+) -> None:
+    """Fill a staging server with test people who post, comment, like and report (safe to re-run).
+
+    The accounts use reserved example.com addresses, so no mail reaches anyone. Passwords are
+    printed once, here, and never stored in plain text. Refuses to run in production.
+    """
+    from app.seed.staging import seed_staging
+
+    async def run() -> None:
+        engine = create_engine(get_settings())
+        try:
+            r = await seed_staging(
+                create_sessionmaker(engine), get_settings(), reset_passwords=reset_passwords
+            )
+        finally:
+            await engine.dispose()
+        typer.echo(
+            f"users created: {r.users_created}, recipes: {r.recipes_created}, "
+            f"forks: {r.forks_created}"
+        )
+        if r.activity_ran:
+            typer.echo(
+                f"follows: {r.follows}, likes: {r.likes}, saves: {r.saves}, "
+                f"ratings: {r.ratings}, comments: {r.comments}, replies: {r.replies}, "
+                f"cooked posts: {r.cooked_posts}, reports: {r.reports}"
+            )
+        else:
+            typer.echo("activity already seeded; left as is")
+        if r.passwords:
+            typer.echo("test accounts (shown once):")
+            for email, password in r.passwords.items():
+                typer.echo(f"  {email}  {password}")
+        else:
+            typer.echo("passwords unchanged. Use --reset-passwords to set new ones.")
+
+    try:
+        asyncio.run(run())
+    except (RuntimeError, ValueError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+
 @cli.command("create-review-account")
 def create_review_account_command(
     email: Annotated[str, typer.Option(help="Sign-in email for store reviewers.")],
