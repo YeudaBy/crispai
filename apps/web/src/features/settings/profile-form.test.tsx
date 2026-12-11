@@ -5,10 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { renderWithProviders } from "@/test/render";
 
-const saveSettings = vi.fn();
-vi.mock("./actions", () => ({ saveSettings: (...args: unknown[]) => saveSettings(...args) }));
+const saveProfile = vi.fn();
+vi.mock("./actions", () => ({ saveProfile: (...args: unknown[]) => saveProfile(...args) }));
 
-const { SettingsForm } = await import("./settings-form");
+const { ProfileForm } = await import("./profile-form");
 
 const me: Me = {
   id: "00000000-0000-0000-0000-000000000001",
@@ -26,16 +26,17 @@ const me: Me = {
   role: "member",
   locale: "he",
   measurement_system: "metric",
+  sign_in_methods: ["password"],
 };
 
-describe("SettingsForm", () => {
+describe("ProfileForm", () => {
   it("lets people change their username and says when it is taken", async () => {
-    saveSettings.mockResolvedValue({
+    saveProfile.mockResolvedValue({
       status: "error",
       error: "handle_taken",
       values: { display_name: "נועה", handle: "dana" },
     });
-    renderWithProviders(<SettingsForm me={me} />);
+    renderWithProviders(<ProfileForm me={me} />);
 
     const username = screen.getByLabelText("שם משתמש");
     expect(username).toHaveValue("noa_cooks");
@@ -43,9 +44,21 @@ describe("SettingsForm", () => {
     await userEvent.type(username, "dana");
     await userEvent.click(screen.getByRole("button", { name: "שמירה" }));
 
-    const form = saveSettings.mock.calls[0]?.[1] as FormData;
+    const form = saveProfile.mock.calls[0]?.[1] as FormData;
     expect(form.get("handle")).toBe("dana");
     expect(await screen.findAllByText("שם המשתמש הזה תפוס. נסו שם אחר.")).not.toHaveLength(0);
     expect(screen.getByLabelText("שם משתמש")).toHaveValue("dana");
+  });
+
+  it("saves the bio with the profile", async () => {
+    saveProfile.mockResolvedValue({ status: "done" });
+    renderWithProviders(<ProfileForm me={{ ...me, bio: "אופה בשבת" }} />);
+    const bio = screen.getByLabelText("כמה מילים עליכם");
+    expect(bio).toHaveValue("אופה בשבת");
+    await userEvent.type(bio, " ובחגים");
+    await userEvent.click(screen.getByRole("button", { name: "שמירה" }));
+    const form = saveProfile.mock.calls.at(-1)?.[1] as FormData;
+    expect(form.get("bio")).toBe("אופה בשבת ובחגים");
+    expect(form.get("measurement_system")).toBeNull();
   });
 });

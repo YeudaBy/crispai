@@ -72,7 +72,7 @@ test("sign up, switch to imperial units, and see recipes converted", async ({ pa
   await expect(await profileLink(page)).toHaveText("טסטר אוטומטי");
   await expect(page.getByText("אמתו את כתובת המייל")).toBeVisible();
 
-  await (await accountLink(page, "הגדרות")).click();
+  await (await accountLink(page, "הגדרות חשבון")).click();
   await page.getByLabel(/אמריקאי/).check();
   await page.getByRole("button", { name: "שמירה" }).click();
   await expect(toast(page, "נשמר.")).toBeVisible();
@@ -106,19 +106,19 @@ test("sign in returns to the page you came from; wrong password says so", async 
 
   await signIn(page, "noa@demo.crispai.app");
   await expect(page).toHaveURL(/\/settings$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("הגדרות");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("הגדרות חשבון");
 });
 
 test("the session survives an expired access token", async ({ page, context }) => {
   await page.goto("/login");
   await signIn(page, "sam@demo.crispai.app");
-  await expect(await accountLink(page, "הגדרות")).toBeVisible();
+  await expect(await accountLink(page, "הגדרות חשבון")).toBeVisible();
 
   const before = (await context.cookies()).find((c) => c.name === "crispai_rt")?.value;
   await context.clearCookies({ name: "crispai_at" });
   await page.reload();
 
-  await expect(await accountLink(page, "הגדרות")).toBeVisible();
+  await expect(await accountLink(page, "הגדרות חשבון")).toBeVisible();
   const cookies = await context.cookies();
   expect(cookies.find((c) => c.name === "crispai_at")?.httpOnly).toBe(true);
   expect(cookies.find((c) => c.name === "crispai_rt")?.value).not.toBe(before); // rotated
@@ -130,7 +130,7 @@ test("tokens never reach the page, and the API proxy refuses cross-site writes",
 }) => {
   await page.goto("/login");
   await signIn(page, "noa@demo.crispai.app");
-  await expect(await accountLink(page, "הגדרות")).toBeVisible();
+  await expect(await accountLink(page, "הגדרות חשבון")).toBeVisible();
   expect(await page.evaluate(() => document.cookie)).not.toMatch(/crispai_(at|rt)/);
 
   const crossSite = await request.patch("/api/v1/me", {

@@ -4,7 +4,9 @@ import { getTranslations } from "next-intl/server";
 
 import { ALL_ON } from "@/features/settings/notification-settings";
 import { NotificationsForm } from "@/features/settings/notifications-form";
-import { SettingsForm } from "@/features/settings/settings-form";
+import { PasswordForm } from "@/features/settings/password-form";
+import { SettingsNav } from "@/features/settings/settings-nav";
+import { UnitsForm } from "@/features/settings/units-form";
 import { saveNotificationSettings, signOutEverywhere } from "@/features/settings/actions";
 import { DeleteAccount } from "@/features/settings/delete-account";
 import { accessToken, getViewer, userApi } from "@/lib/session/server";
@@ -14,6 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title"), robots: { index: false } };
 }
 
+const card = "flex flex-col gap-4 rounded-card border border-line bg-surface p-6";
+
+/** Account settings, for everyone: sign-in, units, notifications, and closing the account. */
 export default async function SettingsPage() {
   const me = await getViewer();
   if (!me) redirect("/login?next=/settings");
@@ -22,34 +27,60 @@ export default async function SettingsPage() {
   const { data: notifications = ALL_ON } = await userApi(await accessToken())
     .GET("/v1/notifications/settings")
     .catch(() => ({ data: undefined }));
+  const hasPassword = me.sign_in_methods.includes("password");
+  const methods = me.sign_in_methods.map((method) => t(`methods.${method}`));
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-8">
+    <div className="mx-auto flex max-w-md flex-col gap-6">
       <h1 className="text-2xl font-medium">{t("title")}</h1>
-      <section
-        aria-labelledby="settings-profile"
-        className="rounded-card border border-line bg-surface p-6"
-      >
-        <h2 id="settings-profile" className="sr-only">
-          {t("profile")}
+      <SettingsNav />
+
+      <section aria-labelledby="settings-sign-in" className={card}>
+        <h2 id="settings-sign-in" className="text-lg font-medium">
+          {t("signIn")}
         </h2>
-        <SettingsForm me={me} />
+        <dl className="flex flex-col gap-3">
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-sm text-ink-muted">{t("emailLabel")}</dt>
+            <dd>
+              <bdi dir="ltr">{me.email}</bdi>
+            </dd>
+          </div>
+          {methods.length > 0 && (
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-sm text-ink-muted">{t("signInWith")}</dt>
+              <dd>{methods.join(" · ")}</dd>
+            </div>
+          )}
+        </dl>
+        {hasPassword ? (
+          <details className="group border-t border-line pt-4">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center font-medium text-accent">
+              {t("changePassword")}
+            </summary>
+            <div className="pt-3">
+              <PasswordForm />
+            </div>
+          </details>
+        ) : (
+          <p className="border-t border-line pt-4 text-sm text-ink-muted">{t("noPassword")}</p>
+        )}
       </section>
-      <section
-        aria-labelledby="settings-notifications"
-        className="rounded-card border border-line bg-surface p-6"
-      >
+
+      <section className={card}>
+        <UnitsForm system={me.measurement_system} />
+      </section>
+
+      <section aria-labelledby="settings-notifications" className={card}>
         <h2 id="settings-notifications" className="sr-only">
           {t("notifications")}
         </h2>
         <NotificationsForm settings={notifications} action={saveNotificationSettings} />
       </section>
+
       <section aria-labelledby="settings-account" className="flex flex-col gap-3">
         <h2 id="settings-account" className="text-lg font-medium">
           {t("account")}
         </h2>
-        <p className="text-ink-muted">
-          {t("emailLabel")}: <bdi dir="ltr">{me.email}</bdi>
-        </p>
         <form action={signOutEverywhere}>
           <button
             type="submit"

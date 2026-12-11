@@ -4,21 +4,29 @@ import type { Me } from "@crispai/api-client";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
-import { ActionToast, SubmitButton, TextField } from "@/components/form";
+import { ActionToast, SubmitButton, TextareaField, TextField } from "@/components/form";
+import { UserAvatar } from "@/components/user-avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { IDLE } from "@/features/auth/form-state";
 
-import { saveSettings } from "./actions";
+import { saveProfile } from "./actions";
 import { linkFor, NETWORKS } from "./social";
 
-export function SettingsForm({ me }: { me: Me }) {
+/**
+ * The public profile: what other people see on your page. Account details (email, password,
+ * units, notifications) are on the account settings page.
+ */
+export function ProfileForm({ me }: { me: Me }) {
   const t = useTranslations("settings");
   const tAuth = useTranslations("auth");
-  const [state, action] = useActionState(saveSettings, IDLE);
+  const [state, action] = useActionState(saveProfile, IDLE);
   return (
     <form action={action} className="flex flex-col gap-6" noValidate>
+      <div className="flex items-center gap-4">
+        <UserAvatar name={me.display_name} url={me.avatar_url} className="size-16 text-2xl" />
+        <p className="text-sm text-ink-muted">{t("avatarHint")}</p>
+      </div>
       <ActionToast
         state={state}
         error={state.error ? tAuth(`errors.${state.error}`) : null}
@@ -52,28 +60,16 @@ export function SettingsForm({ me }: { me: Me }) {
           state.fields?.handle ?? (state.error === "handle_taken" ? "handle_taken" : undefined)
         }
       />
-      <div role="group" aria-labelledby="units-label" className="flex flex-col gap-2">
-        <p id="units-label" className="font-medium">
-          {t("units")}
-        </p>
-        <p className="text-sm text-muted-foreground">{t("unitsHint")}</p>
-        <RadioGroup
-          name="measurement_system"
-          defaultValue={me.measurement_system}
-          aria-labelledby="units-label"
-          className="gap-2"
-        >
-          {(["metric", "imperial"] as const).map((system) => (
-            <Label
-              key={system}
-              className="min-h-11 cursor-pointer gap-3 rounded-card border border-border bg-card px-4 font-normal transition-colors has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent-soft"
-            >
-              <RadioGroupItem value={system} />
-              {t(system)}
-            </Label>
-          ))}
-        </RadioGroup>
-      </div>
+      <TextareaField
+        name="bio"
+        label={t("bio")}
+        hint={t("bioHint")}
+        rows={3}
+        maxLength={500}
+        dir="auto"
+        defaultValue={state.values?.bio ?? me.bio ?? ""}
+        error={state.fields?.bio}
+      />
       <fieldset className="flex flex-col gap-3">
         <legend className="font-medium">{t("social")}</legend>
         <p className="text-sm text-muted-foreground">{t("socialHint")}</p>
