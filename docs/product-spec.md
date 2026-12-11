@@ -83,7 +83,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 - To leave, use the ✕ button (it asks for confirmation if timers are running) or Esc. Leaving releases the wake lock and saves the session.
 
 ### Display
-- **One step per screen.** The step text is shown at a large size: at least 28 px or sp by default, adjustable in steps from 24 to 48. Line length is at most about 60 characters on tablets.
+- **One step per screen.** The step text is shown at a large size: at least 28 px or sp by default, adjustable in steps from 24 to 48 with the A−/A+ buttons, or freely from 20 to 72 by pinching the step with two fingers. A pinch never turns the page, and the size is kept for next time. Line length is at most about 60 characters on tablets.
 - Under the step: **"You'll need"** lists the linked ingredients with scaled quantities, each tickable.
 - Progress: step *n / N*, plus a section title when the recipe has sections.
 - Themes: *Light*, *Dark* (default at night), *High contrast*. Every theme meets WCAG AAA contrast for step text.

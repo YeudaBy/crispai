@@ -17,7 +17,7 @@ import { useStoredJson, writeStored } from "@/lib/local-store";
 import { useStoredSet } from "@/lib/use-stored-set";
 
 import { keyAction, swipeAction, tapAction, type NavAction } from "./input";
-import { DEFAULT_PREFS, parsePrefs, PREFS_KEY, stepFont, type CookTheme } from "./prefs";
+import { DEFAULT_PREFS, parsePrefs, pinchFont, PREFS_KEY, stepFont, type CookTheme } from "./prefs";
 import { clampStep, FRESH, parseSession, sessionKey, shouldOfferResume } from "./session";
 import { cookingSteps } from "./steps";
 import { useFullscreen } from "./use-fullscreen";
@@ -117,11 +117,49 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
     return () => window.removeEventListener("keydown", onKey);
   }, [dir, navigate, panel]);
 
+  // Two fingers on the reading area pinch the text bigger or smaller. While they move, the size
+  // lives here; it is saved when they lift. A pinch never turns the page.
+  const [liveFont, setLiveFont] = useState<number | null>(null);
+  const fontSize = liveFont ?? prefs.fontSize;
+  const fingers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ spread: number; size: number } | null>(null);
+  const pinched = useRef(false);
+  const spread = () => {
+    const [a, b] = [...fingers.current.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
+
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const onPointerDown = (e: PointerEvent) => {
+    if (fingers.current.size === 0) pinched.current = false;
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.current.size === 2) {
+      pinch.current = { spread: spread(), size: fontSize };
+      pinched.current = true;
+      pointerStart.current = null;
+      return;
+    }
     pointerStart.current = { x: e.clientX, y: e.clientY };
   };
+  const onPointerMove = (e: PointerEvent) => {
+    if (!fingers.current.has(e.pointerId)) return;
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const start = pinch.current;
+    if (start && fingers.current.size >= 2) {
+      setLiveFont(pinchFont(start.size, start.spread, spread()));
+    }
+  };
+  const endPinch = (e: PointerEvent) => {
+    fingers.current.delete(e.pointerId);
+    if (pinch.current && fingers.current.size < 2) {
+      if (liveFont !== null && liveFont !== prefs.fontSize) setPrefs({ fontSize: liveFont });
+      setLiveFont(null);
+      pinch.current = null;
+    }
+  };
   const onPointerUp = (e: PointerEvent<HTMLElement>) => {
+    endPinch(e);
+    if (pinched.current) return;
     const start = pointerStart.current;
     pointerStart.current = null;
     if (!start || panel !== "none" || offerResume) return;
@@ -172,7 +210,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
             />
             <span
               className={checks.values.has(item.id) ? "text-ink-muted line-through" : ""}
-              style={{ fontSize: Math.round(prefs.fontSize * 0.8) }}
+              style={{ fontSize: Math.round(fontSize * 0.8) }}
             >
               <bdi>{item.display}</bdi>
               {item.optional && <span className="text-ink-muted"> ({tr("optional")})</span>}
@@ -257,16 +295,16 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
             <button
               type="button"
               className={icon}
-              onClick={() => setPrefs({ fontSize: stepFont(prefs.fontSize, -1) })}
+              onClick={() => setPrefs({ fontSize: stepFont(fontSize, -1) })}
               aria-label={t("smaller")}
             >
               <TextSmallerIcon size={24} />
             </button>
-            <span className="w-12 text-center tabular-nums">{prefs.fontSize}</span>
+            <span className="w-12 text-center tabular-nums">{fontSize}</span>
             <button
               type="button"
               className={icon}
-              onClick={() => setPrefs({ fontSize: stepFont(prefs.fontSize, 1) })}
+              onClick={() => setPrefs({ fontSize: stepFont(fontSize, 1) })}
               aria-label={t("larger")}
             >
               <TextLargerIcon size={24} />
@@ -301,9 +339,11 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
         id="content"
         dir={dir}
         lang={recipe.language}
-        className="relative flex flex-1 flex-col overflow-y-auto px-5 py-6 sm:px-10"
+        className="relative flex flex-1 touch-pan-y flex-col overflow-y-auto px-5 py-6 sm:px-10"
         onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
+        onPointerCancel={endPinch}
       >
         {offerResume ? (
           <section
@@ -376,10 +416,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
                   {current.sectionTitle}
                 </p>
               )}
-              <p
-                className="max-w-[60ch] text-pretty leading-snug font-medium"
-                style={{ fontSize: prefs.fontSize }}
-              >
+              <p className="max-w-[60ch] text-pretty leading-snug font-medium" style={{ fontSize }}>
                 {current.text}
               </p>
               {current.temperatureC && current.temperatureF && (
