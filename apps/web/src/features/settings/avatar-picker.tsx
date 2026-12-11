@@ -29,7 +29,7 @@ export function AvatarPicker({ value }: { value: DefaultAvatarKey }) {
             aria-label={t(`avatars.${key}`)}
             className="flex aspect-square min-h-12 cursor-pointer items-center justify-center rounded-full border border-line bg-surface-2 p-1 text-ink transition-colors hover:border-ink-muted data-[state=checked]:border-primary data-[state=checked]:bg-accent-soft data-[state=checked]:ring-2 data-[state=checked]:ring-primary/30 sm:size-16"
           >
-            <KitchenDrawing avatar={key} />
+            <KitchenDrawing avatar={key} face="medium" />
           </RadioGroupPrimitive.Item>
         ))}
       </RadioGroupPrimitive.Root>

@@ -281,7 +281,7 @@ function CommentItem({
           href={`/@${comment.author.handle}`}
           className="inline-flex items-center gap-2 font-medium hover:underline"
         >
-          <UserAvatar user={comment.author} className="size-8" />
+          <UserAvatar user={comment.author} face="small" className="size-8" />
           {comment.author.display_name}
         </Link>
         {comment.is_recipe_author && (

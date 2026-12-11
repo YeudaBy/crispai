@@ -160,7 +160,7 @@ export function FeaturedRecipe({ recipe }: { recipe: RecipeSummary }) {
           </p>
         )}
         <p className="flex items-center gap-2 text-sm text-ink-muted">
-          <UserAvatar user={recipe.author} className="size-6" />
+          <UserAvatar user={recipe.author} face="small" className="size-6" />
           <span className="truncate text-ink-soft">{recipe.author.display_name}</span>
           {line && <span className="shrink-0 tabular-nums">· {line}</span>}
         </p>

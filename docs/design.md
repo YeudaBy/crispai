@@ -93,6 +93,22 @@ icon always match:
   `mipmap-*/ic_launcher.png`.
 - Play Store: `docs/brand/play-icon-512.png`.
 
+## Default avatars
+
+People with no photo get one of ten kitchen things in a chef hat (pot, whisk, rolling pin…), picked
+from their user id. The drawings and the picking rule are in `packages/default-avatars`
+(`avatars.json`, built by `build.py`); the web draws them in `kitchen-avatar.tsx`.
+
+- Colours: lines and eyes in `ink` (`#171615` light, `#F4F4F3` dark), the hat band in `accent`
+  (`#B5381F` light, `#E8704F` dark), on a `surface-2` circle (`#F2F1EF` light, `#1F1F1F` dark).
+  Never draw the lines in a colour close to the circle, or the face disappears.
+- Lines stay 1.25 px at every size (non-scaling), so the drawing doesn't get heavy when large.
+- The face is kept apart in the data (`face.strokes`, `face.eyes`, `face.center`). Under about
+  40 px, draw it 1.7× larger around `face.center` with a 1.5 px smile; up to about 64 px, 1.25×.
+  Give each eye a 1 px outline so it stays visible at 24 px. At 24–32 px the face as drawn is
+  only a few pixels wide and reads as no face.
+- Android should follow the same colours and face sizes when it draws them.
+
 ## Motion
 
 Short (150–200 ms), easing out. Controls shrink a little while pressed, and a tap that did
