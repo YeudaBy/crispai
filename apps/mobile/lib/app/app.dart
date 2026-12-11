@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/auth/session.dart';
 import '../features/editor/draft_actions.dart';
 import '../features/library/offline_library.dart';
+import '../features/updates/update_gate.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -36,6 +37,8 @@ class CrispApp extends ConsumerWidget {
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
       routerConfig: ref.watch(routerProvider),
+      // Google Play in-app updates: checks on launch and on return, shows the install prompt.
+      builder: (context, child) => UpdateGate(child: child ?? const SizedBox.shrink()),
       debugShowCheckedModeBanner: false,
     );
   }

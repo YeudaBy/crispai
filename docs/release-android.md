@@ -96,3 +96,28 @@ keyPassword=…
 
 Then `cd apps/mobile && flutter build appbundle --release`. Without `key.properties`,
 release builds are signed with the debug key, which Google Play rejects.
+
+## In-app updates
+
+The app asks Google Play for a newer version on launch and each time it returns to the
+foreground (Play In-App Updates; `apps/mobile/lib/features/updates/`,
+`android/app/src/main/kotlin/com/yeudaby/crispai/InAppUpdates.kt`).
+
+- **Ordinary releases** (priority 0–3) are offered as a *flexible* update: Play asks once, the
+  download runs in the background, and when it finishes the app shows "גרסה חדשה של CrispAI
+  מחכה להתקנה" with an install button (Android restarts the app to install). "Not now" is
+  respected for three days per version, and we ask at most once per launch.
+- **Priority 4–5** releases use the *immediate* flow: a full-screen Play screen until the
+  update is installed. An interrupted immediate update is resumed when the app comes back.
+- The priority is set per release through the Play Developer API (`inAppUpdatePriority`);
+  Play Console has no field for it. Releases from the workflow above don't set it, so they
+  are flexible.
+
+It only works when the app was installed by Google Play. Debug builds and sideloaded APKs
+never see an update. To try it:
+
+1. Upload build N to the internal track (or use **Internal app sharing**) and install it on a
+   phone from the Play Store link.
+2. Upload build N+1 (higher `versionCode`) to the same track.
+3. Open the Play Store page for the app once so it notices the new version (for internal
+   app sharing, open the N+1 link but don't tap Update), then open CrispAI.
