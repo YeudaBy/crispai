@@ -70,6 +70,29 @@ describe("CookingMode", () => {
     expect(progress()).toBe("שלב 3 מתוך 3");
   });
 
+  it("pinches the step text bigger, keeps the size, and does not turn the page", async () => {
+    renderWithProviders(<CookingMode recipe={recipe} backHref="/r/x" />);
+    fireEvent.click(screen.getByRole("button", { name: "יאללה, מתחילים" }));
+    await advance();
+    const main = screen.getByRole("main");
+    main.getBoundingClientRect = () => ({ left: 0, top: 0, width: 900, height: 600 }) as DOMRect;
+    const text = screen.getByText("Heat the oil and simmer the tomatoes 10 minutes.");
+    expect(text).toHaveStyle({ fontSize: "28px" });
+
+    // Two fingers in the left third (the "next" zone in an LTR recipe), moving apart.
+    fireEvent.pointerDown(main, { pointerId: 1, clientX: 100, clientY: 200 });
+    fireEvent.pointerDown(main, { pointerId: 2, clientX: 200, clientY: 200 });
+    fireEvent.pointerMove(main, { pointerId: 2, clientX: 250, clientY: 200 });
+    expect(text).toHaveStyle({ fontSize: "42px" }); // spread 100 -> 150: 28 x 1.5
+    fireEvent.pointerUp(main, { pointerId: 2, clientX: 250, clientY: 200 });
+    fireEvent.pointerUp(main, { pointerId: 1, clientX: 100, clientY: 200 });
+
+    expect(progress()).toBe("שלב 1 מתוך 3");
+    expect(text).toHaveStyle({ fontSize: "42px" });
+    expect(JSON.parse(localStorage.getItem("crispai.cook.prefs")!)).toMatchObject({ fontSize: 42 });
+    localStorage.removeItem("crispai.cook.prefs");
+  });
+
   it("uses mirrored arrow keys for right-to-left recipes", async () => {
     renderWithProviders(<CookingMode recipe={recipeFixture({ language: "he" })} backHref="/r/x" />);
     fireEvent.click(screen.getByRole("button", { name: "יאללה, מתחילים" }));
