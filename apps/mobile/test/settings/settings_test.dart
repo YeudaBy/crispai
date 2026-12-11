@@ -3,6 +3,7 @@ import 'package:crispai/app/appearance.dart';
 import 'package:crispai/app/palette.dart';
 import 'package:crispai/app/router.dart';
 import 'package:crispai/app/toasts.dart';
+import 'package:crispai/features/auth/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +32,7 @@ void main() {
     final container = await _pump(tester);
     container.read(routerProvider).go('/profile');
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('הגדרות'));
+    await tester.tap(find.byTooltip('הגדרות חשבון'));
     await tester.pumpAndSettle();
     expect(find.text('מראה'), findsOneWidget);
     expect(_pageColor(tester), AppPalette.light.bg);
@@ -57,10 +58,43 @@ void main() {
     await tester.pumpAndSettle();
     container.read(routerProvider).go('/profile');
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('הגדרות'));
+    await tester.tap(find.byTooltip('הגדרות חשבון'));
     await tester.pumpAndSettle();
     expect(find.text('מראה'), findsOneWidget);
     expect(find.text('מחיקת החשבון'), findsNothing);
+  });
+
+  testWidgets('the profile tab has its own entries for the profile and the account', (
+    tester,
+  ) async {
+    const viewer = Viewer(
+      id: 'u1',
+      handle: 'noa_cooks',
+      displayName: 'נועה כהן',
+      emailVerified: true,
+      email: 'noa@example.com',
+      bio: 'אופה לחם בשבת',
+    );
+    final container = ProviderContainer(
+      overrides: fakeOverrides(FakeRecipeRepository(), viewer: viewer),
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const CrispApp()),
+    );
+    container.read(routerProvider).go('/profile');
+    await tester.pumpAndSettle();
+    expect(find.text('אופה לחם בשבת'), findsOneWidget);
+
+    await tester.tap(find.text('עריכת פרופיל'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'כמה מילים עליכם'), findsOneWidget);
+    expect(find.text('noa@example.com'), findsNothing); // the email is an account thing
+
+    container.read(routerProvider).go('/settings');
+    await tester.pumpAndSettle();
+    expect(find.text('noa@example.com'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'שם משתמש'), findsNothing); // a profile thing
   });
 
   testWidgets('an error toast can be swiped aside', (tester) async {

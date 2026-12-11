@@ -218,6 +218,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 8),
             child: ShadButton(
+              enabled: !(draft == null || conflict),
               onPressed: draft == null || conflict ? null : _publish,
               child: Text(t.publish),
             ),

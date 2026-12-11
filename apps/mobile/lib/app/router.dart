@@ -14,6 +14,7 @@ import '../features/profile/profile_screen.dart';
 import '../features/recipes/recipe_screen.dart';
 import '../features/saved/saved_screen.dart';
 import '../features/search/search_screen.dart';
+import '../features/profile/edit_profile_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/social/comments_screen.dart';
 import '../features/social/user_screen.dart';
@@ -75,7 +76,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(
+        path: '/settings',
+        builder: (_, _) => const SettingsScreen(),
+        routes: [GoRoute(path: 'profile', builder: (_, _) => const EditProfileScreen())],
+      ),
       GoRoute(path: '/login', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/register', builder: (_, _) => const SignUpScreen()),
     ],
