@@ -27,6 +27,6 @@ void main() {
     container.read(routerProvider).push('/r/r1');
     await tester.pumpAndSettle();
     expect(find.text('אין חיבור לרשת. מוצג העותק השמור במכשיר.'), findsOneWidget);
-    expect(find.text('מתחילים לבשל'), findsOneWidget); // cooking still works
+    expect(find.text('מתחילים להכין'), findsOneWidget); // cooking still works
   });
 }

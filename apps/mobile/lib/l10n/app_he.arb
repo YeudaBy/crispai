@@ -65,7 +65,7 @@
       }
     }
   },
-  "startCooking": "מתחילים לבשל",
+  "startCooking": "מתחילים להכין",
   "like": "לייק",
   "liked": "אהבתי",
   "save": "שמירה",
@@ -100,7 +100,7 @@
   "googleSignInIncomplete": "ההתחברות עם Google לא הושלמה. אפשר לנסות שוב או להיכנס עם אימייל.",
   "googleEmailRequired": "חשבון ה-Google לא שיתף כתובת מייל מאומתת, ולכן אי אפשר להתחבר איתו.",
   "googleUnavailable": "ההתחברות עם Google לא זמינה כרגע. אפשר להתחבר עם אימייל.",
-  "profileSignedOut": "התחברו כדי לשמור מתכונים ולעקוב אחרי בשלנים.",
+  "profileSignedOut": "התחברו כדי לשמור מתכונים ולעקוב אחרי מבשלים ואופים.",
   "savedEmpty": "עוד לא שמרתם מתכונים.",
   "savedSignedOut": "התחברו כדי לראות את המתכונים ששמרתם.",
   "recipesCount": "{count} מתכונים",
@@ -179,8 +179,8 @@
       }
     }
   },
-  "pantryHint": "עגבניות, פסטה, אורז",
-  "pantryIntro": "כתבו מה יש לכם במטבח, מופרד בפסיקים, ונמצא מה אפשר לבשל.",
+  "pantryHint": "עגבניות, קמח, ביצים",
+  "pantryIntro": "כתבו מה יש לכם במטבח, מופרד בפסיקים, ונמצא מה אפשר לבשל או לאפות.",
   "pantryUses": "משתמש ב: {items}",
   "@pantryUses": {
     "placeholders": {
@@ -213,7 +213,7 @@
   "editorServings": "כמות",
   "editorServingsUnit": "יחידה (מנות, עוגיות…)",
   "editorPrep": "הכנה (דק׳)",
-  "editorCook": "בישול (דק׳)",
+  "editorCook": "בישול או אפייה (דק׳)",
   "editorRest": "המתנה (דק׳)",
   "editorIngredientsHint": "מצרך בכל שורה. שורה שמסתיימת בנקודתיים פותחת חלק, למשל ״לרוטב:״",
   "editorStepsHint": "שלב בכל שורה. שורה שמסתיימת בנקודתיים פותחת חלק.",
@@ -243,8 +243,8 @@
       }
     }
   },
-  "cookedThis": "בישלו את זה",
-  "cookedWithCount": "בישלו את זה ({count})",
+  "cookedThis": "הכינו את זה",
+  "cookedWithCount": "הכינו את זה ({count})",
   "@cookedWithCount": {
     "placeholders": {
       "count": {
@@ -274,8 +274,8 @@
   "edited": "נערך",
   "noComments": "אין תגובות עדיין. אפשר להיות הראשונים.",
   "cookedNoteHint": "איך יצא? (לא חובה)",
-  "cookedPost": "בישלתי!",
-  "noCooked": "עוד אף אחד לא סיפר שבישל את המתכון.",
+  "cookedPost": "הכנתי!",
+  "noCooked": "עוד אף אחד לא סיפר שהכין את המתכון.",
   "rating": "דירוג",
   "rateStars": "{stars} כוכבים",
   "@rateStars": {
