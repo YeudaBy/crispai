@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { browserApi } from "@/lib/api/browser";
 
 import { RecipeCard, RecipeGrid, type RecipeSummary } from "./recipe-card";
+import { Button } from "@/components/ui/button";
 
 type Page = { items: RecipeSummary[]; next_cursor: string | null };
 
@@ -99,14 +100,15 @@ export function RecipeList({
         ))}
       </RecipeGrid>
       {cursor && (
-        <button
+        <Button
           type="button"
           onClick={more}
           disabled={loading}
-          className="mx-auto min-h-11 rounded-card border border-line-strong px-6 font-medium text-ink transition-colors hover:border-ink disabled:opacity-60"
+          variant="outline"
+          className="mx-auto px-6"
         >
           {t("loadMore")}
-        </button>
+        </Button>
       )}
       {failed && (
         <p role="alert" className="text-center text-danger">

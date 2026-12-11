@@ -8,6 +8,7 @@ import { useFormatter, useNow, useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/empty-state";
 import { browserApi } from "@/lib/api/browser";
+import { Button } from "@/components/ui/button";
 
 type Notification = Schemas["NotificationOut"];
 type Page = { items: Notification[]; next_cursor: string | null };
@@ -51,13 +52,9 @@ export function NotificationList({ initial }: { initial: Page }) {
   return (
     <div className="flex flex-col gap-4">
       {anyUnread && (
-        <button
-          type="button"
-          onClick={markAll}
-          className="min-h-11 self-start rounded-card border border-line px-4 font-medium"
-        >
+        <Button type="button" onClick={markAll} variant="outline" className="self-start">
           {t("markAll")}
-        </button>
+        </Button>
       )}
       <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
         {items.map((n) => {
@@ -91,13 +88,9 @@ export function NotificationList({ initial }: { initial: Page }) {
         })}
       </ul>
       {cursor && (
-        <button
-          type="button"
-          onClick={more}
-          className="min-h-11 self-center rounded-card border border-line px-6 font-medium"
-        >
+        <Button type="button" onClick={more} variant="outline" className="self-center px-6">
           {th("loadMore")}
-        </button>
+        </Button>
       )}
     </div>
   );

@@ -14,10 +14,9 @@ import { useSignIn } from "./use-sign-in";
 import { PinIcon } from "@/components/icons";
 import { UserAvatar } from "@/components/user-avatar";
 import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 
 type Comment = Schemas["CommentOut"];
-
-const button = "min-h-11 rounded-card px-3 text-sm font-medium hover:bg-surface-2";
 
 export function Comments({
   recipeId,
@@ -123,9 +122,9 @@ export function Comments({
         </ol>
       )}
       {cursor && (
-        <button type="button" onClick={more} className={`${button} self-start border border-line`}>
+        <Button type="button" onClick={more} variant="outline" size="sm" className="self-start">
           {t("loadMore")}
-        </button>
+        </Button>
       )}
     </section>
   );
@@ -135,9 +134,9 @@ function SignInPrompt() {
   const t = useTranslations("comments");
   const signIn = useSignIn();
   return (
-    <button type="button" onClick={signIn} className={`${button} self-start border border-line`}>
+    <Button type="button" onClick={signIn} variant="outline" size="sm" className="self-start">
       {t("signIn")}
-    </button>
+    </Button>
   );
 }
 
@@ -201,17 +200,13 @@ function CommentForm({
         </p>
       )}
       <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={busy || !body.trim()}
-          className="min-h-11 rounded-card bg-accent px-5 font-medium text-accent-ink disabled:opacity-60"
-        >
+        <Button type="submit" disabled={busy || !body.trim()}>
           {t("submit")}
-        </button>
+        </Button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className={button}>
+          <Button type="button" onClick={onCancel} variant="ghost" size="sm">
             {t("cancel")}
-          </button>
+          </Button>
         )}
       </div>
     </form>
@@ -311,12 +306,12 @@ function CommentItem({
             className="p-3 text-base"
           />
           <div className="flex gap-2">
-            <button type="button" onClick={save} className={`${button} bg-accent text-accent-ink`}>
+            <Button type="button" onClick={save} size="sm">
               {t("save")}
-            </button>
-            <button type="button" onClick={() => setEditing(false)} className={button}>
+            </Button>
+            <Button type="button" onClick={() => setEditing(false)} variant="ghost" size="sm">
               {t("cancel")}
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -326,24 +321,24 @@ function CommentItem({
       )}
       <div className="flex flex-wrap gap-1">
         {signedIn && !comment.parent_id && (
-          <button type="button" onClick={() => setReplying((v) => !v)} className={button}>
+          <Button type="button" onClick={() => setReplying((v) => !v)} variant="ghost" size="sm">
             {t("reply")}
-          </button>
+          </Button>
         )}
         {comment.can_edit && !editing && (
-          <button type="button" onClick={() => setEditing(true)} className={button}>
+          <Button type="button" onClick={() => setEditing(true)} variant="ghost" size="sm">
             {t("edit")}
-          </button>
+          </Button>
         )}
         {isAuthor && !comment.parent_id && (
-          <button type="button" onClick={pin} className={button}>
+          <Button type="button" onClick={pin} variant="ghost" size="sm">
             {comment.is_pinned ? t("unpin") : t("pin")}
-          </button>
+          </Button>
         )}
         {comment.can_delete && (
-          <button type="button" onClick={remove} className={`${button} text-danger`}>
+          <Button type="button" onClick={remove} variant="ghost" size="sm" className="text-danger">
             {t("delete")}
-          </button>
+          </Button>
         )}
         {!comment.can_edit && !comment.can_delete && (
           <ReportButton targetType="comment" targetId={comment.id} signedIn={signedIn} />
