@@ -509,6 +509,27 @@ class AppLocalizationsHe extends AppLocalizations {
   String get editorLanguage => 'שפת המתכון';
 
   @override
+  String get coverPhoto => 'תמונת המתכון';
+
+  @override
+  String get coverEmpty => 'תמונה אחת טובה של המנה עוזרת לאחרים לבחור במתכון';
+
+  @override
+  String get coverAlt => 'תמונת המתכון';
+
+  @override
+  String get coverAdd => 'הוספת תמונה';
+
+  @override
+  String get coverChange => 'החלפת התמונה';
+
+  @override
+  String get coverRemove => 'הסרת התמונה';
+
+  @override
+  String get cropCover => 'מיקום התמונה';
+
+  @override
   String get languageHe => 'עברית';
 
   @override

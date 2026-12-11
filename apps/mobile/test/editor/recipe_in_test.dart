@@ -129,10 +129,31 @@ void main() {
     expect(body['step_sections'], isEmpty);
   });
 
+  test('the recipe photo picked in the editor wins over the one the server had', () {
+    Map<String, Object?> body(DraftForm form) => buildRecipeIn(
+      form: form,
+      base: base,
+      parsed: const [],
+      detected: const {},
+      tmpId: () => 'tmp',
+    );
+    // A draft saved before the editor had a photo keeps the server's.
+    expect(body(const DraftForm())['cover_media_id'], 'm1');
+    expect(body(const DraftForm(coverMediaId: 'm2'))['cover_media_id'], 'm2');
+    final removed = body(const DraftForm(coverMediaId: ''));
+    expect(removed.containsKey('cover_media_id'), isTrue);
+    expect(removed['cover_media_id'], isNull);
+  });
+
   test('draft JSON round-trips', () {
     final again = DraftBase.fromJson(base.toJson());
     expect(again.toJson(), base.toJson());
     const form = DraftForm(title: 'x', steps: 'a\nb');
     expect(DraftForm.fromJson(form.toJson()), form);
+    const withPhoto = DraftForm(title: 'x', coverMediaId: 'm2', coverUrl: 'https://media.test/m2');
+    final photoAgain = DraftForm.fromJson(withPhoto.toJson());
+    expect(photoAgain.coverMediaId, 'm2');
+    expect(photoAgain.coverUrl, 'https://media.test/m2');
+    expect(DraftForm.fromJson(form.toJson()).coverMediaId, isNull);
   });
 }

@@ -23,6 +23,8 @@ class DraftForm {
     this.ingredients = '',
     this.steps = '',
     this.tips = '',
+    this.coverMediaId,
+    this.coverUrl,
   });
 
   final String title;
@@ -42,6 +44,14 @@ class DraftForm {
   /// One step per line. A `Title:` line starts a section.
   final String steps;
   final String tips;
+
+  /// The recipe photo picked in the editor: its media id, or `''` once it was removed. Null when
+  /// the form never set one (drafts saved before the editor had a photo), so the photo the server
+  /// had stays as it was.
+  final String? coverMediaId;
+
+  /// Where to show [coverMediaId] from, for the preview.
+  final String? coverUrl;
 
   bool get isRtl => language == 'he';
 
@@ -69,6 +79,8 @@ class DraftForm {
     ingredients: ingredients ?? this.ingredients,
     steps: steps ?? this.steps,
     tips: tips ?? this.tips,
+    coverMediaId: coverMediaId,
+    coverUrl: coverUrl,
   );
 
   Map<String, Object?> toJson() => {
@@ -83,6 +95,8 @@ class DraftForm {
     'ingredients': ingredients,
     'steps': steps,
     'tips': tips,
+    if (coverMediaId != null) 'cover_media_id': coverMediaId,
+    if (coverUrl != null) 'cover_url': coverUrl,
   };
 
   factory DraftForm.fromJson(Map<String, Object?> json) {
@@ -99,6 +113,8 @@ class DraftForm {
       ingredients: s('ingredients', ''),
       steps: s('steps', ''),
       tips: s('tips', ''),
+      coverMediaId: json['cover_media_id'] as String?,
+      coverUrl: json['cover_url'] as String?,
     );
   }
 

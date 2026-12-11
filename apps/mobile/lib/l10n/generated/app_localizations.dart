@@ -980,6 +980,48 @@ abstract class AppLocalizations {
   /// **'שפת המתכון'**
   String get editorLanguage;
 
+  /// No description provided for @coverPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונת המתכון'**
+  String get coverPhoto;
+
+  /// No description provided for @coverEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונה אחת טובה של המנה עוזרת לאחרים לבחור במתכון'**
+  String get coverEmpty;
+
+  /// No description provided for @coverAlt.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונת המתכון'**
+  String get coverAlt;
+
+  /// No description provided for @coverAdd.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת תמונה'**
+  String get coverAdd;
+
+  /// No description provided for @coverChange.
+  ///
+  /// In he, this message translates to:
+  /// **'החלפת התמונה'**
+  String get coverChange;
+
+  /// No description provided for @coverRemove.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת התמונה'**
+  String get coverRemove;
+
+  /// No description provided for @cropCover.
+  ///
+  /// In he, this message translates to:
+  /// **'מיקום התמונה'**
+  String get cropCover;
+
   /// No description provided for @languageHe.
   ///
   /// In he, this message translates to:

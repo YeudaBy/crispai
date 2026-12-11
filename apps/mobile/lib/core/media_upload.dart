@@ -8,9 +8,16 @@ import 'api.dart';
 
 /// Uploads an image the way the website does: ask the API for an upload ticket, put the bytes
 /// where it says, then wait until the server has processed the photo (resized, metadata
-/// stripped). Returns the media id.
+/// stripped).
 abstract class MediaUploader {
-  Future<String> uploadImage(Uint8List bytes, {required String contentType});
+  Future<UploadedImage> uploadImage(Uint8List bytes, {required String contentType});
+}
+
+/// A processed photo: its media id, and the address of its large size for a preview.
+class UploadedImage {
+  const UploadedImage(this.id, {this.url});
+  final String id;
+  final String? url;
 }
 
 class UploadFailed implements Exception {
@@ -42,7 +49,7 @@ class ApiMediaUploader implements MediaUploader {
   };
 
   @override
-  Future<String> uploadImage(Uint8List bytes, {required String contentType}) async {
+  Future<UploadedImage> uploadImage(Uint8List bytes, {required String contentType}) async {
     final type = _types[contentType];
     if (type == null) throw const UploadFailed('unsupported');
     final media = _api.getMediaApi();
@@ -69,6 +76,6 @@ class ApiMediaUploader implements MediaUploader {
       out = (await media.mediaGet(mediaId: ticket.mediaId)).data!;
     }
     if (out.status != api.MediaStatus.ready) throw const UploadFailed('processing timed out');
-    return out.id;
+    return UploadedImage(out.id, url: out.urls['lg'] ?? out.urls.values.firstOrNull);
   }
 }
