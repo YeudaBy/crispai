@@ -545,7 +545,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get cookStartOver => 'מההתחלה';
 
   @override
-  String get updateReady => 'גרסה חדשה של CrispAI ירדה ומוכנה. ההתקנה פותחת את האפליקציה מחדש.';
+  String get updateReady => 'גרסה חדשה של CrispAI מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.';
 
   @override
   String get updateInstall => 'להתקין';

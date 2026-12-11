@@ -30,7 +30,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('גרסה חדשה של CrispAI'), findsOneWidget);
+    expect(
+      find.text('גרסה חדשה של CrispAI מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('להתקין'));
     await tester.pumpAndSettle();
     expect(updates.completes, 1);
@@ -40,6 +43,9 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(updates.checks, 2);
-    expect(find.textContaining('גרסה חדשה של CrispAI'), findsOneWidget);
+    expect(
+      find.text('גרסה חדשה של CrispAI מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.'),
+      findsOneWidget,
+    );
   });
 }

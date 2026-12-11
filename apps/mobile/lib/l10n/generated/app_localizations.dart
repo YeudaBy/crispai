@@ -1067,7 +1067,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateReady.
   ///
   /// In he, this message translates to:
-  /// **'גרסה חדשה של CrispAI ירדה ומוכנה. ההתקנה פותחת את האפליקציה מחדש.'**
+  /// **'גרסה חדשה של CrispAI מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.'**
   String get updateReady;
 
   /// No description provided for @updateInstall.
