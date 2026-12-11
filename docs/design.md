@@ -61,6 +61,8 @@ three themes (light, dark, high contrast), all AAA for step text.
 - Phones and tablets get the same floating nav on the web and in the Android app: a centered
   pill above the safe area. Inactive destinations show only their outline icon; the active one
   fills its icon and grows an `accent-soft` pill with its label.
+- On phones and tablets the header's menu is a Sheet that slides in from the inline end and
+  closes when a link is followed.
 - The site footer is quiet: small muted links in a 2 × 2 grid on phones and one row from
   `sm`, underlined only on hover or focus, with the copyright line. Short pages push it to the
   bottom of the screen, and it leaves room for the floating nav.
