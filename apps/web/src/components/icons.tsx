@@ -21,6 +21,7 @@ import {
   IconChevronDown,
   IconClock,
   IconConfetti,
+  IconDeviceDesktop,
   IconFlag,
   IconFolder,
   IconGripVertical,
@@ -34,6 +35,7 @@ import {
   IconMenu2,
   IconMinimize,
   IconMinus,
+  IconMoon,
   IconPencil,
   IconPin,
   IconPlayerPlay,
@@ -48,6 +50,8 @@ import {
   IconSoup,
   IconStar,
   IconStarFilled,
+  IconSun,
+  IconSunMoon,
   IconTemperature,
   IconTextDecrease,
   IconTextIncrease,
@@ -67,6 +71,10 @@ function thin(Base: Icon) {
 }
 
 export const BellIcon = thin(IconBell);
+export const DeviceIcon = thin(IconDeviceDesktop);
+export const MoonIcon = thin(IconMoon);
+export const SunIcon = thin(IconSun);
+export const SunMoonIcon = thin(IconSunMoon);
 export const BookIcon = thin(IconBook);
 export const BookmarkIcon = thin(IconBookmark);
 export const BookmarkFilledIcon = thin(IconBookmarkFilled);

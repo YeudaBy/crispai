@@ -1,10 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type InputHTMLAttributes, type ReactNode, useId, useState } from "react";
+import { type InputHTMLAttributes, type ReactNode, useEffect, useId, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { toast } from "sonner";
 
-const inputClass = "field min-h-11 w-full px-4 text-lg";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "className"> {
   name: string;
@@ -30,9 +34,7 @@ function FieldShell({
   const t = useTranslations("auth.errors");
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-medium">
-        {label}
-      </label>
+      <Label htmlFor={id}>{label}</Label>
       {children}
       {hint && !error ? (
         <p id={`${id}-hint`} className="text-sm text-ink-muted">
@@ -58,9 +60,8 @@ export function TextField({ label, hint, error, ...input }: FieldProps) {
   const id = useId();
   return (
     <FieldShell id={id} label={label} hint={hint} error={error}>
-      <input
+      <Input
         id={id}
-        className={inputClass}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
         {...input}
@@ -76,23 +77,25 @@ export function PasswordField({ label, hint, error, ...input }: FieldProps) {
   return (
     <FieldShell id={id} label={label} hint={hint} error={error}>
       <div className="relative">
-        <input
+        <Input
           id={id}
           type={visible ? "text" : "password"}
           dir="ltr"
-          className={`${inputClass} ps-24`}
+          className="ps-24"
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(id, hint, error)}
           {...input}
         />
-        <button
+        <Button
           type="button"
+          variant="link"
+          size="sm"
           onClick={() => setVisible((v) => !v)}
           aria-pressed={visible}
-          className="absolute inset-y-0 end-0 min-w-11 px-3 text-sm font-medium text-accent underline"
+          className="absolute inset-y-0 end-0 min-w-11"
         >
           {visible ? t("hidePassword") : t("showPassword")}
-        </button>
+        </Button>
       </div>
     </FieldShell>
   );
@@ -102,29 +105,42 @@ export function SubmitButton({ children }: { children: ReactNode }) {
   const { pending } = useFormStatus();
   const t = useTranslations("auth");
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      aria-disabled={pending}
-      className="min-h-11 w-full rounded-card bg-accent px-6 text-base font-medium text-accent-ink hover:opacity-90 disabled:opacity-60"
-    >
+    <Button type="submit" disabled={pending} aria-disabled={pending} className="w-full px-6">
       {pending ? t("submitting") : children}
-    </button>
+    </Button>
   );
 }
 
 /** Form-level message. `role="alert"` so screen readers hear errors right after submitting. */
 export function FormAlert({ tone, children }: { tone: "error" | "success"; children: ReactNode }) {
   return (
-    <div
+    <Alert
       role={tone === "error" ? "alert" : "status"}
-      className={
-        tone === "error"
-          ? "rounded-xl border border-danger bg-surface p-3 font-medium text-danger"
-          : "rounded-xl bg-fresh-soft p-3 font-medium text-ink"
-      }
+      variant={tone === "error" ? "destructive" : "success"}
     >
       {children}
-    </div>
+    </Alert>
   );
+}
+
+/**
+ * Shows a form action's outcome as a toast that can be swiped away. `state` is the action's
+ * result object: a new one comes back on every submit, so the same error shows again on retry.
+ */
+export function ActionToast({
+  state,
+  error,
+  success,
+}: {
+  state: object;
+  error?: string | null | undefined;
+  success?: string | null | undefined;
+}) {
+  useEffect(() => {
+    if (error) toast.error(error, { duration: 8000 });
+    else if (success) toast.success(success);
+    // Only a new action result shows a toast, not a re-render with the same one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
+  return null;
 }

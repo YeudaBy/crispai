@@ -1,12 +1,15 @@
 import { unwrap } from "@crispai/api-client";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 
 import { signOut } from "@/features/auth/actions";
 import { serverApi } from "@/lib/api/server";
 import { getViewer } from "@/lib/session/server";
+import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 
 import { MobileMenu } from "./mobile-menu";
+import { ThemeMenu } from "./theme-menu";
 import {
   BellIcon,
   BookIcon,
@@ -34,7 +37,8 @@ const primary =
  * Desktop (lg and up): every link inline.
  */
 export async function SiteHeader() {
-  const [t, viewer] = await Promise.all([getTranslations(), getViewer()]);
+  const [t, viewer, jar] = await Promise.all([getTranslations(), getViewer(), cookies()]);
+  const themeMenu = <ThemeMenu initial={parseTheme(jar.get(THEME_COOKIE)?.value)} />;
   const unread = viewer
     ? await serverApi()
         .then((api) => api.GET("/v1/notifications/unread-count"))
@@ -96,6 +100,7 @@ export async function SiteHeader() {
             ))}
           </ul>
         </nav>
+        <div className="hidden lg:block">{themeMenu}</div>
         <nav aria-label={t("nav.account")} className="hidden lg:block">
           {viewer ? (
             <ul className="flex items-center gap-1">
@@ -145,6 +150,7 @@ export async function SiteHeader() {
 
         {/* Phones and tablets */}
         <div className="flex items-center gap-1 lg:hidden">
+          {themeMenu}
           {viewer ? (
             <>{bell}</>
           ) : (

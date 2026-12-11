@@ -1,8 +1,9 @@
 # Design system v2: "cookbook"
 
 Launch track L1 in [PLAN.md](../PLAN.md). The look of a well-made printed cookbook, not an app
-template: paper, ink and one warm accent, an editorial serif for display, generous white space,
-and hairline rules instead of cards, borders and shadows.
+template: near-white or near-black pages, ink and one warm accent, generous white space, and
+hairline rules instead of heavy cards and shadows. Controls come from shadcn/ui (web) and
+shadcn_ui (Flutter), themed with the tokens below.
 
 The visual reference is the design canvas (home, recipe, cooking mode and foundations boards):
 <https://claude.ai/artifact/VoJQMwaMtNDWZCWohDVAd2>. The code is the source of truth:
@@ -14,19 +15,22 @@ Components use semantic tokens only (`bg-bg`, `text-ink-muted`, `border-line`…
 
 | Token         | Light             | Dark            | Use                                  |
 | ------------- | ----------------- | --------------- | ------------------------------------ |
-| `bg`          | `#F6F1E7` paper   | `#15130F` night | page                                 |
-| `surface`     | `#FFFDF8`         | `#1E1B16`       | fields, sheets, menus                |
-| `surface-2`   | `#EFE7D8`         | `#27231C`       | wells, image placeholders            |
-| `ink`         | `#1F1B16`         | `#F2EBDD`       | text                                 |
-| `ink-soft`    | `#4A4238`         | `#D8CFBD`       | long body text                       |
-| `ink-muted`   | `#6A6157`         | `#B3A893`       | meta, captions                       |
-| `line`        | `#E2D8C6`         | `#3A342B`       | hairline rules (decorative)          |
-| `line-strong` | `#8C8070`         | `#766C5B`       | field and control borders (≥ 3:1)    |
+| `bg`          | `#FBFBFA`         | `#0A0A0A`       | page                                 |
+| `surface`     | `#FFFFFF`         | `#141414`       | fields, sheets, menus                |
+| `surface-2`   | `#F2F1EF`         | `#1F1F1F`       | wells, image placeholders, hover     |
+| `ink`         | `#171615`         | `#F4F4F3`       | text                                 |
+| `ink-soft`    | `#3F3C39`         | `#D6D4D1`       | long body text                       |
+| `ink-muted`   | `#68645F`         | `#A8A49F`       | meta, captions                       |
+| `line`        | `#E6E4E1`         | `#2B2B2A`       | hairline rules (decorative)          |
+| `line-strong` | `#8A8580`         | `#77736E`       | field and control borders (≥ 3:1)    |
 | `accent`      | `#B5381F` paprika | `#E8704F` ember | links, primary buttons, step numbers |
 | `fresh`       | `#4E5B31` olive   | `#A9B97A`       | success, "cooked", diet tags         |
 | `danger`      | `#A11B2B`         | `#FF8A80`       | destructive actions, errors          |
 
-Contrast promises are enforced by `apps/web/src/app/tokens.test.ts`. Cooking mode keeps its
+People pick light, dark or the device's setting from the header (a `theme` cookie, so the server
+renders the right one). shadcn's token names (`primary`, `muted-foreground`, `border`, `input`,
+`ring`…) are mapped onto these in `globals.css`. Contrast promises are enforced by
+`apps/web/src/app/tokens.test.ts`. Cooking mode keeps its
 three themes (light, dark, high contrast), all AAA for step text.
 
 ## Type
@@ -46,11 +50,11 @@ three themes (light, dark, high contrast), all AAA for step text.
 - Radius: `rounded-tile` (6 px) for photos, `rounded-card` (10 px) for fields, buttons and
   panels. `rounded-full` only for chips, timers and avatars.
 - Buttons and fields are 44 px tall (48 dp on Android), with medium weight text.
-- No browser-default form controls. Text fields, text areas and selects use the `field` utility
-  (hairline `line-strong` border, `surface` fill, focus ring, red when `aria-invalid`; selects get
-  a chevron at the line's end). Checkboxes and radios are drawn in the base layer and fill with
-  the accent when chosen; the file picker's button matches the secondary buttons. All of it lives
-  in `apps/web/src/app/globals.css`, with no extra library.
+- No browser-default controls. Buttons, fields, selects, checkboxes, radios, switches, menus,
+  dialogs and toasts come from shadcn/ui in `apps/web/src/components/ui` (Radix underneath),
+  and from shadcn_ui in the Flutter app.
+- Form-level errors and confirmations show as a toast (Sonner) that can be swiped away; a
+  field's own error stays under the field.
 - No shadows, except a single soft one on floating layers (menus, the floating nav, sheets).
 - Separate content with space and 1 px `line` rules, not boxes.
 
