@@ -155,6 +155,13 @@ The home page is sectioned, the same order on the web and on Android:
   large (17 px) with what it is under it (12 px, muted), and a hairline between columns.
 - Phones show one column at a time: a segmented pill switches between "מצרכים" and
   "שלבים · N". Wide screens and print show both side by side.
+- Above the title, the recipe's categories and cuisine as small pills; dietary flags and tags as
+  pills under the actions. Each is a link: a category, cuisine or flag opens its browse page, a tag
+  a search for it. Android does the same.
+- A fork says whose recipe it came from ("גרסה של שקשוקה מאת דנה", a link to it), or that the
+  original is no longer available. A recipe that others forked shows how many versions it has.
+- On paper: no menus, popovers or dialogs, and a line at the end with the recipe's address on
+  CrispAI.
 - Phones get a fixed bar at the bottom in place of the main navigation: "מתחילים להכין" filling
   the width, and a round button that adds the missing ingredients to the shopping list. Wide
   screens keep the start button above the ingredients.

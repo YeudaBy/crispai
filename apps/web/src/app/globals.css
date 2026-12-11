@@ -519,4 +519,13 @@
     background: #fff;
     color: #000;
   }
+
+  /* Menus, popovers, dialogs and their dimmed backdrops never belong on paper. */
+  [data-radix-popper-content-wrapper],
+  [data-slot="popover-scrim"],
+  [role="dialog"],
+  [role="alertdialog"],
+  [data-sonner-toaster] {
+    display: none !important;
+  }
 }
