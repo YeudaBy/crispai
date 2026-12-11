@@ -68,5 +68,48 @@ def seed_command() -> None:
     asyncio.run(run())
 
 
+@cli.command("create-review-account")
+def create_review_account_command(
+    email: Annotated[str, typer.Option(help="Sign-in email for store reviewers.")],
+    handle: Annotated[str, typer.Option(help="Public handle.")] = "store_reviewer",
+    display_name: Annotated[str, typer.Option(help="Display name.")] = "App Review",
+    reset_password: Annotated[
+        bool, typer.Option(help="Give an existing account a new password and sign it out.")
+    ] = False,
+) -> None:
+    """Create the pre-verified account that app store reviewers sign in with (safe to re-run).
+
+    The password is printed once and never stored in plain text. Re-run with
+    --reset-password if it is lost.
+    """
+    from app.modules.auth.review_account import ensure_review_account
+
+    async def run() -> None:
+        engine = create_engine(get_settings())
+        try:
+            result = await ensure_review_account(
+                create_sessionmaker(engine),
+                email=email,
+                handle=handle,
+                display_name=display_name,
+                reset_password=reset_password,
+            )
+        finally:
+            await engine.dispose()
+        state = "created" if result.created else "exists"
+        typer.echo(f"review account {state}: {result.email} (@{result.handle})")
+        if result.password is not None:
+            typer.echo(f"password: {result.password}")
+            typer.echo("Copy it into the store console now; it is not shown again.")
+        else:
+            typer.echo("Password unchanged. Use --reset-password to set a new one.")
+
+    try:
+        asyncio.run(run())
+    except ValueError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+
 if __name__ == "__main__":
     cli()

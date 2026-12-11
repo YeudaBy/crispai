@@ -67,9 +67,40 @@ fills and submits them (answers below):
 
 - **Policy links:** App content → Privacy policy: `<site>/privacy`. Data safety → Data deletion:
   `<site>/delete-account`. Terms of use are at `<site>/terms`.
-- **App content:** ads, app access (reviewers need a test account: sign-up is open, so say so),
+- **App content:** ads, app access (see [Review account](#review-account)),
   content rating questionnaire, target audience, data safety.
 - **Category and tags:** Store settings → App category: Food & Drink.
+
+## Review account
+
+Play reviewers need a working sign-in to see the parts of the app behind it (the editor,
+saving, cooking sessions). Give them a dedicated account, never a real user's or your own:
+
+- It is an ordinary member, created with its email already verified, so it can publish
+  without the verification mail reviewers would never receive.
+- It signs in with email and password: no Google sign-in and no one-time code.
+- The password is generated, printed once and stored only as a hash.
+- It must keep working after approval: Google re-reviews updates with the same details.
+
+Create it on the server the app talks to (staging until production exists), with an address
+on a domain you control:
+
+```bash
+cd infra/deploy
+docker compose -f docker-compose.prod.yml --env-file .env.prod \
+  run --rm --no-deps api python -m app.cli create-review-account --email review@yeudaby.com
+```
+
+Re-running it changes nothing. If the password is lost, add `--reset-password`: that sets a
+new one and signs the account out everywhere; then update it in Play Console. The command
+refuses an email that belongs to another account.
+
+In Play Console → App content → App access, choose "All or some functionality is restricted",
+add the email and password, and in the instructions say: open the app, tap sign in, use the
+details above; the account has full access, and there are no payments or two-step codes.
+
+Reviewers judge the app with what they see, so the server they use should have some recipes
+on it. An empty feed can read as an unfinished app.
 
 ## App content answers
 
