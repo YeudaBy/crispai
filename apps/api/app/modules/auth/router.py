@@ -6,6 +6,7 @@ from app.core.auth_deps import AuthUser, Public
 from app.core.errors import problem_responses
 from app.core.rate_limit import AUTH_PER_ACCOUNT, AUTH_PER_IP, client_ip, enforce, rate_limit
 from app.db.session import SessionDep
+from app.modules.auth.mfa import MfaService
 from app.modules.auth.models import AuthProvider, ClientKind
 from app.modules.auth.schemas import (
     Accepted,
@@ -14,10 +15,13 @@ from app.modules.auth.schemas import (
     ForgotPasswordRequest,
     LoginRequest,
     LogoutRequest,
+    MfaCode,
+    MfaStatus,
     OAuthLoginRequest,
     RefreshRequest,
     RegisterRequest,
     ResetPasswordRequest,
+    TotpSetup,
     VerifyEmailRequest,
 )
 from app.modules.auth.service import AuthService, ClientInfo
@@ -40,6 +44,13 @@ def get_auth_service(request: Request, session: SessionDep) -> AuthService:
 
 
 Service = Annotated[AuthService, Depends(get_auth_service)]
+
+
+def get_mfa_service(request: Request, auth: Service) -> MfaService:
+    return MfaService(auth=auth, box=request.app.state.secret_box)
+
+
+Mfa = Annotated[MfaService, Depends(get_mfa_service)]
 
 
 def _client(request: Request, kind: ClientKind) -> ClientInfo:
@@ -182,6 +193,71 @@ async def forgot_password(
 )
 async def reset_password(body: ResetPasswordRequest, service: Service) -> None:
     await service.reset_password(body.token, body.password)
+
+
+# ── Two-step sign-in ───────────────────────────────────────────────────────
+
+
+async def _limit_mfa(request: Request, response: Response, user: AuthUser) -> None:
+    await enforce(request, response, AUTH_PER_ACCOUNT, f"mfa:{user.id}")
+
+
+MfaRateLimit = Depends(_limit_mfa)
+
+
+@router.get(
+    "/mfa",
+    operation_id="auth_mfa_status",
+    summary="Whether two-step sign-in is set up, required and passed in this session",
+    response_model=MfaStatus,
+    responses=problem_responses(401, 403),
+)
+async def mfa_status(user: AuthUser, service: Mfa) -> MfaStatus:
+    return await service.status(user)
+
+
+@router.post(
+    "/mfa/totp/setup",
+    operation_id="auth_mfa_totp_setup",
+    summary="Start setting up an authenticator app",
+    description="Staff only for now. Returns a new key; calling it again replaces an "
+    "unconfirmed key. Nothing changes until `confirm` succeeds.",
+    response_model=TotpSetup,
+    responses=problem_responses(401, 403, 409, 429),
+    dependencies=[AuthRateLimit],
+)
+async def mfa_totp_setup(user: AuthUser, service: Mfa) -> TotpSetup:
+    return await service.setup(user)
+
+
+@router.post(
+    "/mfa/totp/confirm",
+    operation_id="auth_mfa_totp_confirm",
+    summary="Finish the setup with the first code from the app",
+    description="Turns two-step sign-in on and returns a new token pair for this session, "
+    "with the second step passed. The old refresh token stops working.",
+    response_model=AuthResult,
+    responses=problem_responses(401, 403, 409, 422, 429),
+    dependencies=[AuthRateLimit, MfaRateLimit],
+)
+async def mfa_totp_confirm(
+    body: MfaCode, request: Request, user: AuthUser, service: Mfa
+) -> AuthResult:
+    return await service.confirm(user, body.code, _client(request, ClientKind.WEB))
+
+
+@router.post(
+    "/mfa/verify",
+    operation_id="auth_mfa_verify",
+    summary="Pass the second step with a code from the authenticator app",
+    description="Returns a new token pair whose session carries `mfa` in `amr` and lasts up "
+    "to ADMIN_REFRESH_TTL_HOURS. The old refresh token stops working. Each code works once.",
+    response_model=AuthResult,
+    responses=problem_responses(401, 403, 409, 422, 429),
+    dependencies=[AuthRateLimit, MfaRateLimit],
+)
+async def mfa_verify(body: MfaCode, request: Request, user: AuthUser, service: Mfa) -> AuthResult:
+    return await service.verify(user, body.code, _client(request, ClientKind.WEB))
 
 
 @me_router.post(

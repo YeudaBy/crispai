@@ -19,6 +19,7 @@ from app.core.middleware import (
     RequestContextMiddleware,
     SecurityHeadersMiddleware,
 )
+from app.core.security.secretbox import SecretBox
 from app.core.security.tokens import TokenSigner
 from app.db.session import create_engine, create_sessionmaker
 from app.modules.auth.oauth import build_verifiers
@@ -94,6 +95,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.token_signer = TokenSigner(settings)
+    app.state.secret_box = SecretBox.from_settings(settings, app.state.token_signer.signing_key)
     app.state.oauth_verifiers = build_verifiers(settings)
     app.state.storage = build_storage(settings)
 
