@@ -10,7 +10,7 @@ import {
   snippet,
   TRAINING_CRAWLERS,
 } from "./seo";
-import { publicRecipes, sitemapEntries } from "./sitemap";
+import { indexableLandingPaths, publicRecipes, sitemapEntries } from "./sitemap";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -22,12 +22,18 @@ describe("indexing rules", () => {
     expect(isIndexableRecipe({ visibility: "public", status: "draft" })).toBe(false);
   });
 
+  it("hides thin pages but can still follow their links", () => {
+    expect(robotsFor(false)).toEqual({ index: false, follow: false });
+    expect(robotsFor(false, true)).toEqual({ index: false, follow: true });
+  });
+
   it("turns the whole site off with SEARCH_INDEXING=off", () => {
     expect(searchIndexingEnabled()).toBe(true);
     expect(robotsFor(true)).toMatchObject({ index: true, "max-image-preview": "large" });
     vi.stubEnv("SEARCH_INDEXING", "off");
     expect(searchIndexingEnabled()).toBe(false);
     expect(robotsFor(true)).toEqual({ index: false, follow: false });
+    expect(robotsFor(false, true)).toEqual({ index: false, follow: false });
     expect(robots()).toEqual({ rules: [{ userAgent: "*", disallow: "/" }] });
   });
 
@@ -93,5 +99,29 @@ describe("sitemap", () => {
     expect(urls).toContainEqual(["http://localhost:3000/r/1-s-1", "2026-12-01T00:00:00Z"]);
     expect(urls).toContainEqual(["http://localhost:3000/@a", "2026-12-02T00:00:00Z"]);
     expect(urls).toContainEqual(["http://localhost:3000/", undefined]);
+  });
+
+  it("lists the browse hub and the browse pages it is given", () => {
+    const urls = sitemapEntries([], ["/recipes/baking"]).map((e) => e.url);
+    expect(urls).toContain("http://localhost:3000/recipes");
+    expect(urls).toContain("http://localhost:3000/recipes/baking");
+  });
+
+  it("keeps only browse pages with enough recipes, and skips ones that fail", async () => {
+    const counts: Record<string, number> = { baking: 3, soup: 1, vegan: 5 };
+    const paths = await indexableLandingPaths(
+      [
+        { kind: "category", code: "baking" },
+        { kind: "category", code: "soup" },
+        { kind: "diet", code: "vegan" },
+        { kind: "cuisine", code: "middle_eastern" },
+      ],
+      async (_kind, code, limit) => {
+        expect(limit).toBe(3);
+        if (!(code in counts)) throw new Error("api down");
+        return counts[code]!;
+      },
+    );
+    expect(paths).toEqual(["/recipes/baking", "/diets/vegan"]);
   });
 });

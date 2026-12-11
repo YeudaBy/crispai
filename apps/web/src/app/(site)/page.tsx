@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { RecipeList } from "@/features/discover/recipe-list";
 import { SearchBox } from "@/features/discover/search-box";
 import { getTaxonomy } from "@/features/discover/taxonomy";
+import { landingPath } from "@/features/landing/landing";
 import { serverApi } from "@/lib/api/server";
 import { serializeJsonLd, siteJsonLd } from "@/features/recipe/jsonld";
 import { baseOpenGraph } from "@/lib/seo";
@@ -69,7 +70,7 @@ export default async function HomePage() {
               {taxonomy.categories.map((c) => (
                 <li key={c.id}>
                   <Link
-                    href={`/search?category=${encodeURIComponent(c.slug)}`}
+                    href={landingPath("category", c.slug)}
                     className="inline-flex min-h-11 snap-start items-center whitespace-nowrap rounded-full border border-line px-4 text-ink-soft transition-colors hover:border-ink hover:text-ink"
                   >
                     {c.name}
