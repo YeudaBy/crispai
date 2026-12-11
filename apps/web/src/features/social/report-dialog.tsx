@@ -29,10 +29,38 @@ export function ReportButton({
   signedIn: boolean;
   className?: string;
 }) {
-  const t = useTranslations("report");
   const ts = useTranslations("social");
   const signIn = useSignIn();
   const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={() => (signedIn ? setOpen(true) : signIn())}
+        className={className ?? "font-normal text-muted-foreground"}
+      >
+        <FlagIcon size={18} /> {ts("report")}
+      </Button>
+      {open && (
+        <ReportDialog targetType={targetType} targetId={targetId} onClose={() => setOpen(false)} />
+      )}
+    </>
+  );
+}
+
+/** The report form in a dialog. Render it when it should be open; it closes through onClose. */
+export function ReportDialog({
+  targetType,
+  targetId,
+  onClose,
+}: {
+  targetType: Target;
+  targetId: string;
+  onClose: () => void;
+}) {
+  const t = useTranslations("report");
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -58,61 +86,43 @@ export function ReportButton({
   }
 
   return (
-    <>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => (signedIn ? setOpen(true) : signIn())}
-        className={className ?? "font-normal text-muted-foreground"}
-      >
-        <FlagIcon size={18} /> {ts("report")}
-      </Button>
-      {open && (
-        <Dialog title={t("title")} onClose={() => setOpen(false)}>
-          {done ? (
-            <>
-              <p role="status">{t("thanks")}</p>
-              <Button
-                type="button"
-                variant="outline"
-                className="justify-self-start"
-                onClick={() => setOpen(false)}
-              >
-                {t("cancel")}
-              </Button>
-            </>
-          ) : (
-            <form action={submit} className="flex flex-col gap-4">
-              <div role="group" aria-labelledby="report-reason" className="flex flex-col gap-1">
-                <p id="report-reason" className="font-medium">
-                  {t("reason")}
-                </p>
-                <RadioGroup name="reason" defaultValue={REASONS[0]} aria-labelledby="report-reason">
-                  {REASONS.map((r) => (
-                    <Label key={r} className="min-h-11 cursor-pointer gap-3 font-normal">
-                      <RadioGroupItem value={r} />
-                      {t(r)}
-                    </Label>
-                  ))}
-                </RadioGroup>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="report-details">{t("details")}</Label>
-                <Textarea id="report-details" name="details" maxLength={2000} rows={3} />
-              </div>
-              <div className="flex gap-2">
-                <Button type="submit" disabled={busy}>
-                  {t("submit")}
-                </Button>
-                <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
-                  {t("cancel")}
-                </Button>
-              </div>
-            </form>
-          )}
-        </Dialog>
+    <Dialog title={t("title")} onClose={onClose}>
+      {done ? (
+        <>
+          <p role="status">{t("thanks")}</p>
+          <Button type="button" variant="outline" className="justify-self-start" onClick={onClose}>
+            {t("cancel")}
+          </Button>
+        </>
+      ) : (
+        <form action={submit} className="flex flex-col gap-4">
+          <div role="group" aria-labelledby="report-reason" className="flex flex-col gap-1">
+            <p id="report-reason" className="font-medium">
+              {t("reason")}
+            </p>
+            <RadioGroup name="reason" defaultValue={REASONS[0]} aria-labelledby="report-reason">
+              {REASONS.map((r) => (
+                <Label key={r} className="min-h-11 cursor-pointer gap-3 font-normal">
+                  <RadioGroupItem value={r} />
+                  {t(r)}
+                </Label>
+              ))}
+            </RadioGroup>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="report-details">{t("details")}</Label>
+            <Textarea id="report-details" name="details" maxLength={2000} rows={3} />
+          </div>
+          <div className="flex gap-2">
+            <Button type="submit" disabled={busy}>
+              {t("submit")}
+            </Button>
+            <Button type="button" variant="ghost" onClick={onClose}>
+              {t("cancel")}
+            </Button>
+          </div>
+        </form>
       )}
-    </>
+    </Dialog>
   );
 }
