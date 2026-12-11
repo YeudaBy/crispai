@@ -102,6 +102,34 @@
     }
   },
   "startCooking": "מתחילים להכין",
+  "recipePrep": "הכנה",
+  "recipeCook": "בישול/אפייה",
+  "recipeTotal": "סה״כ",
+  "recipeDifficulty": "קושי",
+  "recipeServings": "מנות",
+  "recipeView": "מה להציג",
+  "stepsTab": "שלבים · {count}",
+  "@stepsTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkedCount": "{checked} מתוך {total} מוכנים",
+  "@checkedCount": {
+    "placeholders": {
+      "checked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "clearChecks": "ניקוי סימונים",
+  "copyLink": "העתקת קישור",
+  "linkCopied": "הקישור הועתק",
   "like": "לייק",
   "liked": "אהבתי",
   "save": "שמירה",

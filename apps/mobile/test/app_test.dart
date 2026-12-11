@@ -50,10 +50,20 @@ void main() {
       final container = await pumpApp(tester, size);
       container.read(routerProvider).push('/r/r1');
       await tester.pumpAndSettle();
-      final ingredients = tester.getTopLeft(find.text('מצרכים'));
-      final steps = tester.getTopLeft(find.text('אופן ההכנה'));
-      expect((ingredients.dy - steps.dy).abs() < 1, sideBySide, reason: '$size');
       expect(find.text('מתחילים להכין'), findsOneWidget);
+      if (sideBySide) {
+        final ingredients = tester.getTopLeft(find.text('מצרכים'));
+        final steps = tester.getTopLeft(find.text('אופן ההכנה'));
+        expect((ingredients.dy - steps.dy).abs() < 1, isTrue, reason: '$size');
+        expect(find.text('שלבים · 2'), findsNothing); // no switch on a tablet
+      } else {
+        // A phone shows one half at a time: the ingredients first, the steps a tap away.
+        expect(find.text('אופן ההכנה'), findsNothing);
+        await tester.tap(find.text('שלבים · 2'));
+        await tester.pumpAndSettle();
+        expect(find.text('אופן ההכנה'), findsOneWidget);
+        expect(find.text('2 כפות שמן זית'), findsNothing);
+      }
     }
   });
 

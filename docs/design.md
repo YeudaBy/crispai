@@ -158,6 +158,16 @@ The home page is sectioned, the same order on the web and on Android:
 - Phones get a fixed bar at the bottom in place of the main navigation: "מתחילים להכין" filling
   the width, and a round button that adds the missing ingredients to the shopping list. Wide
   screens keep the start button above the ingredients.
+- Under the photo, the author's avatar (photo or kitchen drawing) sits before their name.
+- Android has the same row of numbers, the same segmented pill and the fixed "מתחילים להכין" bar.
+  It has no shopping list yet, so the bar holds only the start button. Over a photo the back
+  button is a round chip so it reads on any picture.
+- The ingredient count ("2 מתוך 8 מוכנים") turns the fresh green once something is checked, with
+  "ניקוי סימונים" beside it. Suggested for the web too.
+- Tips sit on a soft card with a small kitchen drawing (the spoon) at the start. Suggested for
+  the web, where the tips card is plain.
+- Changing the servings keeps the page as it is while the new amounts load; only the number
+  dims. Nothing jumps back to a loader.
 
 ## Writing
 

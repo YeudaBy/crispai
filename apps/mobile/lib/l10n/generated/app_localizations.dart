@@ -374,6 +374,72 @@ abstract class AppLocalizations {
   /// **'מתחילים להכין'**
   String get startCooking;
 
+  /// No description provided for @recipePrep.
+  ///
+  /// In he, this message translates to:
+  /// **'הכנה'**
+  String get recipePrep;
+
+  /// No description provided for @recipeCook.
+  ///
+  /// In he, this message translates to:
+  /// **'בישול/אפייה'**
+  String get recipeCook;
+
+  /// No description provided for @recipeTotal.
+  ///
+  /// In he, this message translates to:
+  /// **'סה״כ'**
+  String get recipeTotal;
+
+  /// No description provided for @recipeDifficulty.
+  ///
+  /// In he, this message translates to:
+  /// **'קושי'**
+  String get recipeDifficulty;
+
+  /// No description provided for @recipeServings.
+  ///
+  /// In he, this message translates to:
+  /// **'מנות'**
+  String get recipeServings;
+
+  /// No description provided for @recipeView.
+  ///
+  /// In he, this message translates to:
+  /// **'מה להציג'**
+  String get recipeView;
+
+  /// No description provided for @stepsTab.
+  ///
+  /// In he, this message translates to:
+  /// **'שלבים · {count}'**
+  String stepsTab(int count);
+
+  /// No description provided for @checkedCount.
+  ///
+  /// In he, this message translates to:
+  /// **'{checked} מתוך {total} מוכנים'**
+  String checkedCount(int checked, int total);
+
+  /// No description provided for @clearChecks.
+  ///
+  /// In he, this message translates to:
+  /// **'ניקוי סימונים'**
+  String get clearChecks;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In he, this message translates to:
+  /// **'העתקת קישור'**
+  String get copyLink;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In he, this message translates to:
+  /// **'הקישור הועתק'**
+  String get linkCopied;
+
   /// No description provided for @like.
   ///
   /// In he, this message translates to:

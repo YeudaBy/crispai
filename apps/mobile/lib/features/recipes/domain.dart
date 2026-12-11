@@ -95,6 +95,9 @@ class RecipeDetail {
     this.description,
     this.coverUrl,
     this.totalMinutes,
+    this.prepMinutes,
+    this.cookMinutes,
+    this.difficulty,
     this.tips,
     this.likes = 0,
     this.saves = 0,
@@ -119,6 +122,9 @@ class RecipeDetail {
   final double servings;
   final String servingsUnit;
   final int? totalMinutes;
+  final int? prepMinutes;
+  final int? cookMinutes;
+  final Difficulty? difficulty;
   final List<IngredientGroup> ingredients;
   final List<RecipeStep> steps;
   final String? tips;
@@ -165,6 +171,9 @@ class RecipeDetail {
     servings: servings,
     servingsUnit: servingsUnit,
     totalMinutes: totalMinutes,
+    prepMinutes: prepMinutes,
+    cookMinutes: cookMinutes,
+    difficulty: difficulty,
     ingredients: ingredients,
     steps: steps,
     tips: tips,
@@ -199,6 +208,9 @@ class RecipeDetail {
     'servings': servings,
     'servings_unit': servingsUnit,
     'total_minutes': totalMinutes,
+    'prep_minutes': prepMinutes,
+    'cook_minutes': cookMinutes,
+    'difficulty': difficulty?.name,
     'tips': tips,
     'likes': likes,
     'saves': saves,
@@ -256,6 +268,9 @@ class RecipeDetail {
       servings: (json['servings']! as num).toDouble(),
       servingsUnit: json['servings_unit']! as String,
       totalMinutes: json['total_minutes'] as int?,
+      prepMinutes: json['prep_minutes'] as int?,
+      cookMinutes: json['cook_minutes'] as int?,
+      difficulty: Difficulty.values.asNameMap()[json['difficulty']],
       tips: json['tips'] as String?,
       likes: json['likes'] as int? ?? 0,
       saves: json['saves'] as int? ?? 0,
@@ -392,6 +407,9 @@ RecipeDetail detailFrom(api.RecipeDocument d) {
     servings: double.tryParse(d.scaling?.servings ?? d.servings.amount) ?? 4,
     servingsUnit: d.servings.unit,
     totalMinutes: d.times.totalMinutes,
+    prepMinutes: d.times.prepMinutes,
+    cookMinutes: d.times.cookMinutes,
+    difficulty: Difficulty.values.asNameMap()[d.difficulty?.name],
     ingredients: [
       for (final section in d.ingredientSections)
         IngredientGroup(

@@ -31,6 +31,10 @@ final sampleRecipe = RecipeDetail(
   servings: 4,
   servingsUnit: 'servings',
   totalMinutes: 35,
+  prepMinutes: 10,
+  cookMinutes: 25,
+  difficulty: Difficulty.easy,
+  tips: 'אפשר להוסיף פטה בסוף.',
   ingredients: const [
     IngredientGroup(
       items: [

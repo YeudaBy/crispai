@@ -165,6 +165,43 @@ class AppLocalizationsHe extends AppLocalizations {
   String get startCooking => 'מתחילים להכין';
 
   @override
+  String get recipePrep => 'הכנה';
+
+  @override
+  String get recipeCook => 'בישול/אפייה';
+
+  @override
+  String get recipeTotal => 'סה״כ';
+
+  @override
+  String get recipeDifficulty => 'קושי';
+
+  @override
+  String get recipeServings => 'מנות';
+
+  @override
+  String get recipeView => 'מה להציג';
+
+  @override
+  String stepsTab(int count) {
+    return 'שלבים · $count';
+  }
+
+  @override
+  String checkedCount(int checked, int total) {
+    return '$checked מתוך $total מוכנים';
+  }
+
+  @override
+  String get clearChecks => 'ניקוי סימונים';
+
+  @override
+  String get copyLink => 'העתקת קישור';
+
+  @override
+  String get linkCopied => 'הקישור הועתק';
+
+  @override
   String get like => 'לייק';
 
   @override
