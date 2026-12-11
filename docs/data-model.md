@@ -287,4 +287,4 @@ The editor and the viewer exchange **one aggregate document**. A `PUT` replaces 
 }
 ```
 
-Scaling and unit conversion are **pure functions** that live in the API's domain layer and are exposed through `GET /recipes/{id}/scaled`. Clients may port the same algorithm for offline use. A shared test-vector file (`docs/fixtures/scaling-vectors.json`, added in phase 1) makes sure every implementation gives the same answers.
+Scaling and unit conversion are **pure functions** that live in the API's domain layer and are exposed through `GET /recipes/{id}/scaled`. Clients may port the same algorithm for offline use. The web app does: the recipe page scales servings in the browser (`apps/web/src/features/recipe/scaling.ts`), starting from the document the API sent, which is already in the reader's measurement system. Its tests repeat the API's scaling cases. A shared test-vector file (`docs/fixtures/scaling-vectors.json`, added in phase 1) makes sure every implementation gives the same answers.

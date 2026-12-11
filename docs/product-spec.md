@@ -63,7 +63,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 
 - Layout: hero image, title, author (with a follow button), stats, actions (like, save, share, fork, print, **Start cooking**).
 - The meta row shows times, servings, difficulty and dietary badges.
-- **Servings scaler:** ± buttons or direct entry. All quantities update. Quantities are shown as fractions where natural ("1½ cups"). Each unit has its own rounding rules.
+- **Servings scaler:** ± buttons or direct entry. All quantities update at once, without a trip to the server. Quantities are shown as fractions where natural ("1½ cups"). Each unit has its own rounding rules.
 - **Units** follow the reader's settings (metric/imperial). There is no toggle on the page. Anonymous readers see the recipe as written. Amounts already in the reader's system are never altered.
 - **Sections:** ingredients and steps can be grouped under titles ("לרוטב", "לזיגוג"). Pasting a header line such as `לרוטב:` or `# Glaze` starts a new section.
 - **Ingredient checklist:** tick ingredients off. The ticks are kept on the device for the recipe.

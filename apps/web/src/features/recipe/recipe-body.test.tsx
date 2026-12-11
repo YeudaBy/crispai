@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import { recipeFixture } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/render";
 
+import { browserApi } from "@/lib/api/browser";
+
 import { RecipeBody } from "./recipe-body";
 
 vi.mock("next/navigation", () => ({
@@ -31,5 +33,24 @@ describe("RecipeBody", () => {
     renderWithProviders(<RecipeBody initial={recipeFixture()} />);
     expect(screen.getAllByRole("link", { name: /מתחילים להכין/ })).toHaveLength(2);
     expect(screen.getAllByRole("button", { name: "הוספת מה שחסר לרשימה" })).toHaveLength(2);
+  });
+
+  it("scales the amounts in the browser when the servings change", async () => {
+    const base = recipeFixture(); // serves 4
+    const oil = {
+      ...base.ingredient_sections[0]!.items[0]!,
+      quantity: { min: "2", max: null },
+      unit: { code: "tbsp", name: "tbsp" },
+      name: "olive oil",
+    };
+    const initial = { ...base, ingredient_sections: [{ id: "s1", title: null, items: [oil] }] };
+    renderWithProviders(<RecipeBody initial={initial} />);
+    const panel = document.getElementById("ingredients-panel")!;
+    expect(panel).toHaveTextContent("2 tbsp olive oil");
+
+    const more = screen.getByRole("button", { name: "יותר מנות" });
+    for (let i = 0; i < 4; i++) await userEvent.click(more); // 4 -> 8 servings
+    expect(panel).toHaveTextContent("¼ cup olive oil"); // 4 tbsp reads better as a cup measure
+    expect(browserApi.GET).not.toHaveBeenCalled();
   });
 });

@@ -98,8 +98,6 @@
     "startCooking": "מתחילים להכין",
     "print": "הדפסה",
     "stepNumber": "שלב {n}",
-    "loadingScaled": "מעדכנים כמויות…",
-    "scaleError": "לא הצלחנו לעדכן את הכמויות. נסו שוב.",
     "checkedCount": "{checked} מתוך {total} מוכנים",
     "clearChecks": "ניקוי סימונים",
     "startTimer": "הפעלת טיימר ל-{duration}",
