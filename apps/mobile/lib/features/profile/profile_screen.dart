@@ -4,14 +4,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
-import '../../app/user_avatar.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../editor/drafts_screen.dart';
 import '../recipes/recipe_grid.dart';
 import '../recipes/recipe_repository.dart';
 import '../saved/saved_screen.dart';
-import '../social/comments_screen.dart' show textDirectionOf;
+import '../recipes/domain.dart';
+import '../social/profile_header.dart';
+import '../social/user_screen.dart' show profileProvider;
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -27,10 +28,20 @@ class ProfileScreen extends ConsumerWidget {
       );
     }
     final repo = ref.watch(recipeRepositoryProvider);
-    final theme = Theme.of(context);
+    // Links, the join date and the following count come from the public profile; the rest
+    // from the session, so an edit shows at once. Refetched whenever the session changes.
+    ref.listen(sessionProvider, (_, _) => ref.invalidate(profileProvider(viewer.handle)));
+    final public = ref.watch(profileProvider(viewer.handle)).value;
+    final mine = public != null && public.author.id == viewer.id ? public : null;
+    final author = Author(
+      id: viewer.id,
+      handle: viewer.handle,
+      displayName: viewer.displayName,
+      avatarUrl: viewer.avatarUrl,
+      defaultAvatar: viewer.defaultAvatar,
+    );
     return Scaffold(
       appBar: AppBar(
-        title: Text(viewer.displayName),
         actions: [
           IconButton(
             tooltip: t.drafts,
@@ -43,46 +54,30 @@ class ProfileScreen extends ConsumerWidget {
       floatingActionButton: NewRecipeButton(ownerId: viewer.id),
       body: PagedRecipeGrid(
         key: ValueKey(viewer.id),
-        header: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        header: ProfileHeader(
+          author: author,
+          recipeCount: viewer.recipeCount,
+          followerCount: viewer.followerCount,
+          followingCount: mine?.followingCount,
+          verified: mine?.verifiedCreator ?? false,
+          bio: viewer.bio,
+          links: mine?.links ?? const [],
+          joined: mine?.joined,
+          actions: Row(
             children: [
-              Row(
-                children: [
-                  UserAvatar(
-                    name: viewer.displayName,
-                    url: viewer.avatarUrl,
-                    defaultAvatar: viewer.defaultAvatar,
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '@${viewer.handle}',
-                          textDirection: TextDirection.ltr,
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${t.recipesCount(viewer.recipeCount)} · ${t.followersCount(viewer.followerCount)}',
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              Expanded(
+                child: ShadButton.outline(
+                  width: double.infinity,
+                  onPressed: () => context.push('/settings/profile'),
+                  leading: const AppIcon(TablerIcon.pencil, size: 16),
+                  child: Flexible(child: Text(t.editProfile, overflow: TextOverflow.ellipsis)),
+                ),
               ),
-              if (viewer.bio != null && viewer.bio!.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(viewer.bio!, textDirection: textDirectionOf(viewer.bio!)),
-              ],
-              const SizedBox(height: 12),
-              ShadButton.outline(
-                onPressed: () => context.push('/settings/profile'),
-                leading: const AppIcon(TablerIcon.pencil, size: 16),
-                child: Flexible(child: Text(t.editProfile)),
+              const SizedBox(width: 8),
+              ProfileRoundButton(
+                icon: TablerIcon.share,
+                label: t.shareProfile,
+                onPressed: () => shareProfile(context, ref, author),
               ),
             ],
           ),

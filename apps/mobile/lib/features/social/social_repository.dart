@@ -57,6 +57,8 @@ class Profile {
     this.followerCount = 0,
     this.followingCount = 0,
     this.verifiedCreator = false,
+    this.links = const [],
+    this.joined,
   });
 
   final Author author;
@@ -65,6 +67,34 @@ class Profile {
   final int followerCount;
   final int followingCount;
   final bool verifiedCreator;
+
+  /// Their own links (Instagram, a blog…), in the order they set.
+  final List<ProfileLink> links;
+
+  /// When they joined CrispAI.
+  final DateTime? joined;
+}
+
+class ProfileLink {
+  const ProfileLink({required this.label, required this.url});
+
+  /// `instagram`, `tiktok`, `youtube`, `facebook`, `x` or `website`.
+  final String label;
+  final String url;
+}
+
+/// How the viewer and another user stand.
+class Relationship {
+  const Relationship({this.following = false, this.followedBy = false, this.blocked = false});
+
+  /// The viewer follows them.
+  final bool following;
+
+  /// They follow the viewer.
+  final bool followedBy;
+
+  /// The viewer has blocked them.
+  final bool blocked;
 }
 
 class CollectionEntry {
@@ -108,12 +138,9 @@ abstract class SocialRepository {
 
   Future<Profile> profile(String handle);
 
-  /// Whether the viewer follows [userId].
-  Future<bool> following(String userId);
+  /// Whether the viewer follows [userId], is followed by them, or has blocked them.
+  Future<Relationship> relationship(String userId);
   Future<bool> setFollowing(String userId, bool follow);
-
-  /// Whether the viewer has blocked [userId].
-  Future<bool> blocked(String userId);
   Future<bool> setBlocked(String userId, bool block);
 
   /// Sends a report to the moderators. [details] is optional free text.
@@ -199,12 +226,16 @@ class ApiSocialRepository implements SocialRepository {
       followerCount: p.followerCount,
       followingCount: p.followingCount,
       verifiedCreator: p.isVerifiedCreator,
+      links: [for (final l in p.links) ProfileLink(label: l.label, url: l.url)],
+      joined: p.createdAt,
     );
   }
 
   @override
-  Future<bool> following(String userId) async =>
-      (await _social.usersRelationship(userId: userId)).data!.following;
+  Future<Relationship> relationship(String userId) async {
+    final r = (await _social.usersRelationship(userId: userId)).data!;
+    return Relationship(following: r.following, followedBy: r.followedBy, blocked: r.blocked);
+  }
 
   @override
   Future<bool> setFollowing(String userId, bool follow) async {
@@ -213,10 +244,6 @@ class ApiSocialRepository implements SocialRepository {
         : await _social.usersUnfollow(userId: userId);
     return r.data!.following;
   }
-
-  @override
-  Future<bool> blocked(String userId) async =>
-      (await _social.usersRelationship(userId: userId)).data!.blocked;
 
   @override
   Future<bool> setBlocked(String userId, bool block) async {

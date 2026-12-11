@@ -10,8 +10,9 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * Cooking timers are also handed to Android's own Clock app, so they ring with the phone's
- * alarm sound even when CrispAI is closed or the screen is locked. The links channel opens the
- * website's terms and privacy pages in the phone's browser.
+ * alarm sound even when CrispAI is closed or the screen is locked. The links channel opens
+ * https pages (the website's terms, a profile's own links) in the phone's browser, and hands a
+ * link to Android's share sheet.
  *
  * Google Play in-app updates live in [InAppUpdates].
  */
@@ -36,6 +37,7 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "open" -> result.success(openUrl(call.argument<String>("url") ?: ""))
+                    "share" -> result.success(share(call.argument<String>("text") ?: ""))
                     else -> result.notImplemented()
                 }
             }
@@ -47,6 +49,18 @@ class MainActivity : FlutterActivity() {
         if (uri.scheme != "https" || uri.host.isNullOrEmpty()) return false
         return try {
             startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
+        }
+    }
+
+    /** Opens Android's share sheet with [text]. True when the sheet opened. */
+    private fun share(text: String): Boolean {
+        if (text.isBlank()) return false
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        return try {
+            startActivity(Intent.createChooser(send, null))
             true
         } catch (e: ActivityNotFoundException) {
             false
