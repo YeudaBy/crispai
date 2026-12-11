@@ -138,6 +138,15 @@ The home page is sectioned, the same order on the web and on Android:
 - Then the feeds as grids: from people you follow, trending (without the recipe of the week) and
   new.
 - Section headings are small (18 px on a phone) with the "see all" link at the end of the line.
+- Under the categories, quick filters as plain pills in everyday words ("חצי שעה וזהו",
+  "קל להכנה", "צמחוני", "בלי גלוטן"), each opening search with that filter. Android has them; they
+  suit the web too, above the quick row.
+- Android shows the feeds as sideways rows of tiles rather than grids, so home stays short on a
+  phone; "הכל" opens each feed in full as a grid.
+- Cards and pills shrink to 97 % while pressed (docs/motion.md), and loading rows show quiet grey
+  placeholders in the tiles' shape; the steam loader is for the first load only.
+- A brand-new site with no recipes shows a drawing from packages/empty-states and a "מתכון חדש"
+  button instead of empty sections.
 
 ## Recipe page
 

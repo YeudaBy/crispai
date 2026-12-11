@@ -1,5 +1,13 @@
+import '../../l10n/generated/app_localizations.dart';
+
 /// Search filters, mirroring the web's /search page.
 enum Difficulty { easy, medium, hard }
+
+String difficultyLabel(AppLocalizations t, Difficulty d) => switch (d) {
+  Difficulty.easy => t.difficultyEasy,
+  Difficulty.medium => t.difficultyMedium,
+  Difficulty.hard => t.difficultyHard,
+};
 
 enum SortOrder { popular, newest, trending }
 
@@ -39,6 +47,34 @@ class SearchFilters {
       SortOrder.trending => 'trending',
     },
   };
+
+  /// Filters from a link's query (`/search?category=soup&diet=vegan&max_minutes=30`), the same
+  /// names the API and the website use. Null when the link sets no filter.
+  static SearchFilters? fromQuery(Map<String, List<String>> query) {
+    String? one(String key) {
+      final values = query[key];
+      return values == null || values.isEmpty || values.first.isEmpty ? null : values.first;
+    }
+
+    final filters = SearchFilters(
+      category: one('category'),
+      diets: {...?query['diet']?.where((d) => d.isNotEmpty)},
+      difficulty: Difficulty.values.where((d) => d.name == one('difficulty')).firstOrNull,
+      maxMinutes: int.tryParse(one('max_minutes') ?? ''),
+    );
+    return filters.activeCount == 0 ? null : filters;
+  }
+
+  /// The search page's address with these filters, for links from other screens.
+  String get link => Uri(
+    path: '/search',
+    queryParameters: {
+      'category': ?category,
+      if (diets.isNotEmpty) 'diet': diets.toList(),
+      'difficulty': ?difficulty?.name,
+      if (maxMinutes != null) 'max_minutes': '$maxMinutes',
+    },
+  ).toString();
 
   SearchFilters copyWith({
     String? Function()? category,

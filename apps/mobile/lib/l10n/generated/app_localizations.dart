@@ -137,7 +137,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeFollowing.
   ///
   /// In he, this message translates to:
-  /// **'ממי שאני עוקב/ת'**
+  /// **'ממי שאתם עוקבים'**
   String get homeFollowing;
 
   /// No description provided for @homeFollowingEmpty.
@@ -145,6 +145,108 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'עוד לא עקבת אחרי אף אחד.'**
   String get homeFollowingEmpty;
+
+  /// No description provided for @greetingMorning.
+  ///
+  /// In he, this message translates to:
+  /// **'בוקר טוב'**
+  String get greetingMorning;
+
+  /// No description provided for @greetingNoon.
+  ///
+  /// In he, this message translates to:
+  /// **'צהריים טובים'**
+  String get greetingNoon;
+
+  /// No description provided for @greetingEvening.
+  ///
+  /// In he, this message translates to:
+  /// **'ערב טוב'**
+  String get greetingEvening;
+
+  /// No description provided for @greetingNight.
+  ///
+  /// In he, this message translates to:
+  /// **'לילה טוב'**
+  String get greetingNight;
+
+  /// No description provided for @greetingNamed.
+  ///
+  /// In he, this message translates to:
+  /// **'{greeting}, {name}'**
+  String greetingNamed(String greeting, String name);
+
+  /// No description provided for @homeTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מה מבשלים או אופים היום?'**
+  String get homeTitle;
+
+  /// No description provided for @homeSearch.
+  ///
+  /// In he, this message translates to:
+  /// **'מתכון, מצרך או שף'**
+  String get homeSearch;
+
+  /// No description provided for @homeSeeAll.
+  ///
+  /// In he, this message translates to:
+  /// **'הכל'**
+  String get homeSeeAll;
+
+  /// No description provided for @homeSeeAllLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'כל המתכונים: {section}'**
+  String homeSeeAllLabel(String section);
+
+  /// No description provided for @homeQuick.
+  ///
+  /// In he, this message translates to:
+  /// **'מהיר לאמצע השבוע'**
+  String get homeQuick;
+
+  /// No description provided for @homeWeek.
+  ///
+  /// In he, this message translates to:
+  /// **'המתכון של השבוע'**
+  String get homeWeek;
+
+  /// No description provided for @homeEmptyTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד אין כאן מתכונים'**
+  String get homeEmptyTitle;
+
+  /// No description provided for @homeEmptyBody.
+  ///
+  /// In he, this message translates to:
+  /// **'המתכון הראשון יכול להיות שלכם.'**
+  String get homeEmptyBody;
+
+  /// No description provided for @moodQuick.
+  ///
+  /// In he, this message translates to:
+  /// **'חצי שעה וזהו'**
+  String get moodQuick;
+
+  /// No description provided for @moodEasy.
+  ///
+  /// In he, this message translates to:
+  /// **'קל להכנה'**
+  String get moodEasy;
+
+  /// No description provided for @moodVegetarian.
+  ///
+  /// In he, this message translates to:
+  /// **'צמחוני'**
+  String get moodVegetarian;
+
+  /// No description provided for @moodGlutenFree.
+  ///
+  /// In he, this message translates to:
+  /// **'בלי גלוטן'**
+  String get moodGlutenFree;
 
   /// No description provided for @emptyRecipes.
   ///

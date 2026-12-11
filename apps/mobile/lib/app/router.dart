@@ -9,10 +9,13 @@ import '../features/auth/auth_screens.dart';
 import '../features/cooking/cooking_screen.dart';
 import '../features/editor/drafts_screen.dart';
 import '../features/editor/editor_screen.dart';
+import '../features/home/feed_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/recipes/recipe_repository.dart';
 import '../features/recipes/recipe_screen.dart';
 import '../features/saved/saved_screen.dart';
+import '../features/search/search_filters.dart';
 import '../features/search/search_screen.dart';
 import '../features/profile/edit_profile_screen.dart';
 import '../features/settings/change_password_screen.dart';
@@ -33,7 +36,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [GoRoute(path: '/', builder: (_, _) => const HomeScreen())],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/search', builder: (_, _) => const SearchScreen())],
+            routes: [
+              GoRoute(
+                path: '/search',
+                builder: (_, state) =>
+                    SearchScreen(initial: SearchFilters.fromQuery(state.uri.queryParametersAll)),
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: '/saved', builder: (_, _) => const SavedScreen())],
@@ -62,6 +71,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
         ],
+      ),
+      GoRoute(
+        path: '/feed/:kind',
+        builder: (_, state) => FeedScreen(
+          feed: Feed.values.asNameMap()[state.pathParameters['kind']] ?? Feed.trending,
+        ),
       ),
       GoRoute(
         path: '/u/:handle',

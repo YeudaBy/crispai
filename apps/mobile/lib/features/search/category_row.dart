@@ -30,7 +30,11 @@ class CategoryRow extends StatelessWidget {
     required this.anyLabel,
     required this.onChanged,
     this.bleed = 0,
+    this.round = false,
   });
+
+  /// Round tiles, as on home; the filter sheet keeps rounded squares.
+  final bool round;
 
   /// (slug, label) pairs, in the order the API gives them.
   final List<(String, String)> options;
@@ -48,8 +52,9 @@ class CategoryRow extends StatelessWidget {
       (null, anyLabel, TablerIcon.allCategories),
       for (final (slug, label) in options) (slug, label, categoryIcons[slug] ?? TablerIcon.chefHat),
     ];
-    // Two lines of label at the phone's text size under the 56 px tile.
-    final height = 56 + 6 + 8 + 2 * MediaQuery.textScalerOf(context).scale(12) * 1.2;
+    // Two lines of label at the phone's text size under the 56 px tile, and 2 px for the
+    // rounding of large text.
+    final height = 56 + 6 + 8 + 2 * MediaQuery.textScalerOf(context).scale(12) * 1.2 + 2;
     final row = ListView.separated(
       scrollDirection: Axis.horizontal,
       padding: EdgeInsets.symmetric(horizontal: bleed),
@@ -61,6 +66,7 @@ class CategoryRow extends StatelessWidget {
           label: label,
           icon: icon,
           selected: slug == value,
+          round: round,
           onTap: () {
             if (slug == value) return;
             AppFeedback.tick();
@@ -90,11 +96,13 @@ class _Tile extends StatelessWidget {
     required this.icon,
     required this.selected,
     required this.onTap,
+    this.round = false,
   });
 
   final String label;
   final TablerIcon icon;
   final bool selected;
+  final bool round;
   final VoidCallback onTap;
 
   @override
@@ -130,7 +138,7 @@ class _Tile extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: selected ? p.accentSoft : p.surface2,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(round ? 28 : 16),
                       border: Border.all(color: selected ? p.accent : Colors.transparent, width: 2),
                     ),
                     child: AppIcon(icon, size: 26, color: selected ? p.accent : p.inkSoft),

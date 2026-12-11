@@ -60,8 +60,16 @@ class FakeRecipeRepository implements RecipeRepository {
       RecipeCardData(id: 'r$i', title: 'מתכון $i', author: _author, totalMinutes: 20 + i),
   ], null);
 
+  /// A site with no published recipes yet.
+  bool empty = false;
+  final feeds = <Feed>[];
+
   @override
-  Future<Paged<RecipeCardData>> feed(Feed feed, {String? cursor}) async => _page;
+  Future<Paged<RecipeCardData>> feed(Feed feed, {String? cursor}) async {
+    feeds.add(feed);
+    return empty ? const Paged([], null) : _page;
+  }
+
   @override
   Future<Paged<RecipeCardData>> search(
     String query, {

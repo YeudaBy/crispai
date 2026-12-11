@@ -7,8 +7,42 @@
   "tabProfile": "פרופיל",
   "homeTrending": "חם עכשיו",
   "homeNewest": "חדשים",
-  "homeFollowing": "ממי שאני עוקב/ת",
+  "homeFollowing": "ממי שאתם עוקבים",
   "homeFollowingEmpty": "עוד לא עקבת אחרי אף אחד.",
+  "greetingMorning": "בוקר טוב",
+  "greetingNoon": "צהריים טובים",
+  "greetingEvening": "ערב טוב",
+  "greetingNight": "לילה טוב",
+  "greetingNamed": "{greeting}, {name}",
+  "@greetingNamed": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTitle": "מה מבשלים או אופים היום?",
+  "homeSearch": "מתכון, מצרך או שף",
+  "homeSeeAll": "הכל",
+  "homeSeeAllLabel": "כל המתכונים: {section}",
+  "@homeSeeAllLabel": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "homeQuick": "מהיר לאמצע השבוע",
+  "homeWeek": "המתכון של השבוע",
+  "homeEmptyTitle": "עוד אין כאן מתכונים",
+  "homeEmptyBody": "המתכון הראשון יכול להיות שלכם.",
+  "moodQuick": "חצי שעה וזהו",
+  "moodEasy": "קל להכנה",
+  "moodVegetarian": "צמחוני",
+  "moodGlutenFree": "בלי גלוטן",
   "emptyRecipes": "אין כאן מתכונים עדיין.",
   "loadMore": "טעינת עוד",
   "retry": "נסו שוב",
@@ -78,7 +112,7 @@
   "emailOrUsername": "אימייל או שם משתמש",
   "username": "שם משתמש",
   "usernameHint": "3 עד 30 תווים: אותיות באנגלית, ספרות וקו תחתון. אפשר להתחבר איתו, והוא גם הכתובת של הפרופיל שלכם.",
-    "handleTaken": "שם המשתמש הזה תפוס. נסו שם אחר.",
+  "handleTaken": "שם המשתמש הזה תפוס. נסו שם אחר.",
   "invalidHandle": "אפשר להשתמש רק באותיות באנגלית, ספרות וקו תחתון, 3 עד 30 תווים.",
   "password": "סיסמה",
   "displayName": "שם לתצוגה",

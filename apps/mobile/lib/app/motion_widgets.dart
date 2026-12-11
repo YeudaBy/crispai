@@ -134,3 +134,40 @@ class _FadeInOnceState extends State<FadeInOnce> with SingleTickerProviderStateM
     );
   }
 }
+
+/// Shrinks [child] to 97 % while a finger is on it, as docs/motion.md asks of cards and
+/// buttons, then springs back. The tap itself is [onTap]'s; this only adds the feel.
+/// Less motion asked for means no scale.
+class PressScale extends StatefulWidget {
+  const PressScale({super.key, required this.child, required this.onTap, this.borderRadius});
+
+  final Widget child;
+  final VoidCallback onTap;
+  final BorderRadius? borderRadius;
+
+  @override
+  State<PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<PressScale> {
+  bool _down = false;
+
+  void _set(bool down) {
+    if (_down != down) setState(() => _down = down);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: _down && !Motion.reduced(context) ? 0.97 : 1,
+      duration: Motion.fast,
+      curve: Motion.curve,
+      child: InkWell(
+        onTap: widget.onTap,
+        onHighlightChanged: _set,
+        borderRadius: widget.borderRadius,
+        child: widget.child,
+      ),
+    );
+  }
+}
