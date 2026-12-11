@@ -38,7 +38,11 @@ jobs:
       - run: flutter pub get
       - name: Build release APK (debug-signed)
         run: |
-          flutter build apk --release --build-number="$((GITHUB_RUN_NUMBER + 100))" \
+          # versionName tracks versionCode: major.minor from pubspec.yaml, then the build number.
+          code=$((GITHUB_RUN_NUMBER + 100))
+          base=$(sed -n 's/^version: *\([0-9]*\.[0-9]*\).*/\1/p' pubspec.yaml)
+          echo "Version $base.$code ($code)"
+          flutter build apk --release --build-number="$code" --build-name="$base.$code" \
             --dart-define=API_BASE_URL=https://crispai.yeudaby.com \
             --dart-define=WEB_BASE_URL=https://crispai.yeudaby.com
       - name: Signing certificate
