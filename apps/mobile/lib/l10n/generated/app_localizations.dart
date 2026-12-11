@@ -374,6 +374,30 @@ abstract class AppLocalizations {
   /// **'או עם אימייל'**
   String get orEmail;
 
+  /// No description provided for @legalNote.
+  ///
+  /// In he, this message translates to:
+  /// **'כשאתם יוצרים חשבון, אתם מסכימים לתנאי השימוש ומאשרים שקראתם את מדיניות הפרטיות.'**
+  String get legalNote;
+
+  /// No description provided for @termsOfUse.
+  ///
+  /// In he, this message translates to:
+  /// **'תנאי השימוש'**
+  String get termsOfUse;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In he, this message translates to:
+  /// **'מדיניות הפרטיות'**
+  String get privacyPolicy;
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לפתוח את הדף. אפשר לקרוא אותו באתר של CrispAI.'**
+  String get linkOpenFailed;
+
   /// No description provided for @googleSignInFailed.
   ///
   /// In he, this message translates to:

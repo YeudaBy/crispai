@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api.dart';
+import '../../core/web_links.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'google_auth.dart';
 import 'session.dart';
@@ -194,6 +195,9 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
                           context.pushReplacement(widget.register ? '/login' : '/register'),
                       child: Text(widget.register ? t.haveAccount : t.noAccount),
                     ),
+                    // Google sign-in on the login screen can create an account too.
+                    const SizedBox(height: 16),
+                    const _LegalNote(),
                   ],
                 ),
               ),
@@ -239,6 +243,40 @@ class _GoogleButton extends StatelessWidget {
                 Text(t.continueWithGoogle),
               ],
             ),
+    );
+  }
+}
+
+/// The terms and privacy notice shown under every way to create an account.
+class _LegalNote extends ConsumerWidget {
+  const _LegalNote();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    Future<void> open(String path) async {
+      final messenger = ScaffoldMessenger.of(context);
+      if (!await ref.read(webLinksProvider).open(path)) {
+        messenger.showSnackBar(SnackBar(content: Text(t.linkOpenFailed)));
+      }
+    }
+
+    return Column(
+      children: [
+        Text(
+          t.legalNote,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            TextButton(onPressed: () => open('/terms'), child: Text(t.termsOfUse)),
+            TextButton(onPressed: () => open('/privacy'), child: Text(t.privacyPolicy)),
+          ],
+        ),
+      ],
     );
   }
 }

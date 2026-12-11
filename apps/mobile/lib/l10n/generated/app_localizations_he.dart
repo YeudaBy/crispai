@@ -164,6 +164,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get orEmail => 'או עם אימייל';
 
   @override
+  String get legalNote =>
+      'כשאתם יוצרים חשבון, אתם מסכימים לתנאי השימוש ומאשרים שקראתם את מדיניות הפרטיות.';
+
+  @override
+  String get termsOfUse => 'תנאי השימוש';
+
+  @override
+  String get privacyPolicy => 'מדיניות הפרטיות';
+
+  @override
+  String get linkOpenFailed => 'לא הצלחנו לפתוח את הדף. אפשר לקרוא אותו באתר של CrispAI.';
+
+  @override
   String get googleSignInFailed => 'ההתחברות עם Google לא הצליחה. נסו שוב.';
 
   @override

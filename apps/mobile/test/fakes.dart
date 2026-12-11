@@ -9,6 +9,7 @@ import 'package:crispai/core/clock_timers.dart';
 import 'package:crispai/core/image_files.dart';
 import 'package:crispai/core/local_db.dart';
 import 'package:crispai/core/token_store.dart';
+import 'package:crispai/core/web_links.dart';
 import 'package:crispai/features/auth/google_auth.dart';
 import 'package:crispai/features/auth/session.dart';
 import 'package:crispai/features/cooking/cooking_progress.dart';
@@ -101,6 +102,17 @@ class FakeRecipeRepository implements RecipeRepository {
   }
 }
 
+class FakeWebLinks implements WebLinks {
+  final opened = <String>[];
+  bool accept = true;
+
+  @override
+  Future<bool> open(String path) async {
+    opened.add(path);
+    return accept;
+  }
+}
+
 class FakeClockTimers implements ClockTimers {
   final started = <(Duration, String)>[];
   bool accept = true;
@@ -137,6 +149,7 @@ List<Override> fakeOverrides(
   SocialRepository? social,
   CookingSessionRemote? cooking,
   GoogleAuth? google,
+  WebLinks? links,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -153,6 +166,7 @@ List<Override> fakeOverrides(
     if (remote != null) recipeRemoteProvider.overrideWithValue(remote),
     socialRepositoryProvider.overrideWithValue(social ?? FakeSocialRepository()),
     googleAuthProvider.overrideWithValue(google ?? FakeGoogleAuth()),
+    webLinksProvider.overrideWithValue(links ?? FakeWebLinks()),
   ];
 }
 
