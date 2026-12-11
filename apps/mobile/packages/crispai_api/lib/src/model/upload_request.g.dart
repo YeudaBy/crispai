@@ -15,6 +15,15 @@ const UploadRequestContentTypeEnum
 const UploadRequestContentTypeEnum
     _$uploadRequestContentTypeEnum_imageSlashWebp =
     const UploadRequestContentTypeEnum._('imageSlashWebp');
+const UploadRequestContentTypeEnum
+    _$uploadRequestContentTypeEnum_videoSlashMp4 =
+    const UploadRequestContentTypeEnum._('videoSlashMp4');
+const UploadRequestContentTypeEnum
+    _$uploadRequestContentTypeEnum_videoSlashQuicktime =
+    const UploadRequestContentTypeEnum._('videoSlashQuicktime');
+const UploadRequestContentTypeEnum
+    _$uploadRequestContentTypeEnum_videoSlashWebm =
+    const UploadRequestContentTypeEnum._('videoSlashWebm');
 
 UploadRequestContentTypeEnum _$uploadRequestContentTypeEnumValueOf(
     String name) {
@@ -25,6 +34,12 @@ UploadRequestContentTypeEnum _$uploadRequestContentTypeEnumValueOf(
       return _$uploadRequestContentTypeEnum_imageSlashPng;
     case 'imageSlashWebp':
       return _$uploadRequestContentTypeEnum_imageSlashWebp;
+    case 'videoSlashMp4':
+      return _$uploadRequestContentTypeEnum_videoSlashMp4;
+    case 'videoSlashQuicktime':
+      return _$uploadRequestContentTypeEnum_videoSlashQuicktime;
+    case 'videoSlashWebm':
+      return _$uploadRequestContentTypeEnum_videoSlashWebm;
     default:
       throw ArgumentError(name);
   }
@@ -36,6 +51,9 @@ final BuiltSet<UploadRequestContentTypeEnum>
   _$uploadRequestContentTypeEnum_imageSlashJpeg,
   _$uploadRequestContentTypeEnum_imageSlashPng,
   _$uploadRequestContentTypeEnum_imageSlashWebp,
+  _$uploadRequestContentTypeEnum_videoSlashMp4,
+  _$uploadRequestContentTypeEnum_videoSlashQuicktime,
+  _$uploadRequestContentTypeEnum_videoSlashWebm,
 ]);
 
 Serializer<UploadRequestContentTypeEnum>
@@ -48,11 +66,17 @@ class _$UploadRequestContentTypeEnumSerializer
     'imageSlashJpeg': 'image/jpeg',
     'imageSlashPng': 'image/png',
     'imageSlashWebp': 'image/webp',
+    'videoSlashMp4': 'video/mp4',
+    'videoSlashQuicktime': 'video/quicktime',
+    'videoSlashWebm': 'video/webm',
   };
   static const Map<Object, String> _fromWire = const <Object, String>{
     'image/jpeg': 'imageSlashJpeg',
     'image/png': 'imageSlashPng',
     'image/webp': 'imageSlashWebp',
+    'video/mp4': 'videoSlashMp4',
+    'video/quicktime': 'videoSlashQuicktime',
+    'video/webm': 'videoSlashWebm',
   };
 
   @override

@@ -103,8 +103,8 @@ Class | Method | HTTP request | Description
 [*MeApi*](doc/MeApi.md) | [**meLogoutEverywhere**](doc/MeApi.md#melogouteverywhere) | **DELETE** /v1/me/sessions | Sign out on every device
 [*MeApi*](doc/MeApi.md) | [**meUpdate**](doc/MeApi.md#meupdate) | **PATCH** /v1/me | Update my profile and preferences
 [*MediaApi*](doc/MediaApi.md) | [**mediaCompleteUpload**](doc/MediaApi.md#mediacompleteupload) | **POST** /v1/media/{media_id}/complete | Finish an upload and start processing
-[*MediaApi*](doc/MediaApi.md) | [**mediaCreateUpload**](doc/MediaApi.md#mediacreateupload) | **POST** /v1/media/uploads | Start an image upload
-[*MediaApi*](doc/MediaApi.md) | [**mediaGet**](doc/MediaApi.md#mediaget) | **GET** /v1/media/{media_id} | Get an uploaded image&#39;s status and URLs
+[*MediaApi*](doc/MediaApi.md) | [**mediaCreateUpload**](doc/MediaApi.md#mediacreateupload) | **POST** /v1/media/uploads | Start a photo or video upload
+[*MediaApi*](doc/MediaApi.md) | [**mediaGet**](doc/MediaApi.md#mediaget) | **GET** /v1/media/{media_id} | Get an upload&#39;s status and URLs
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsList**](doc/NotificationsApi.md#notificationslist) | **GET** /v1/notifications | Your notifications, newest first
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsMarkRead**](doc/NotificationsApi.md#notificationsmarkread) | **POST** /v1/notifications/read | Mark notifications as read
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsSettingsGet**](doc/NotificationsApi.md#notificationssettingsget) | **GET** /v1/notifications/settings | Which notifications you get
@@ -216,6 +216,7 @@ Class | Method | HTTP request | Description
  - [Me](doc/Me.md)
  - [MeUpdate](doc/MeUpdate.md)
  - [MeasurementSystem](doc/MeasurementSystem.md)
+ - [MediaKind](doc/MediaKind.md)
  - [MediaOut](doc/MediaOut.md)
  - [MediaRef](doc/MediaRef.md)
  - [MediaStatus](doc/MediaStatus.md)

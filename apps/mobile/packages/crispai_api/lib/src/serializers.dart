@@ -64,6 +64,7 @@ import 'package:crispai_api/src/model/max.dart';
 import 'package:crispai_api/src/model/me.dart';
 import 'package:crispai_api/src/model/me_update.dart';
 import 'package:crispai_api/src/model/measurement_system.dart';
+import 'package:crispai_api/src/model/media_kind.dart';
 import 'package:crispai_api/src/model/media_out.dart';
 import 'package:crispai_api/src/model/media_ref.dart';
 import 'package:crispai_api/src/model/media_status.dart';
@@ -211,6 +212,7 @@ part 'serializers.g.dart';
   Me,
   MeUpdate,
   MeasurementSystem,
+  MediaKind,
   MediaOut,
   MediaRef,
   MediaStatus,

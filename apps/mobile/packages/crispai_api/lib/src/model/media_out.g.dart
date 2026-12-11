@@ -10,6 +10,8 @@ class _$MediaOut extends MediaOut {
   @override
   final String id;
   @override
+  final MediaKind kind;
+  @override
   final MediaStatus status;
   @override
   final int? width;
@@ -21,18 +23,22 @@ class _$MediaOut extends MediaOut {
   final String? altText;
   @override
   final BuiltMap<String, String> urls;
+  @override
+  final int? durationMs;
 
   factory _$MediaOut([void Function(MediaOutBuilder)? updates]) =>
       (MediaOutBuilder()..update(updates))._build();
 
   _$MediaOut._(
       {required this.id,
+      required this.kind,
       required this.status,
       this.width,
       this.height,
       this.blurhash,
       this.altText,
-      required this.urls})
+      required this.urls,
+      this.durationMs})
       : super._();
   @override
   MediaOut rebuild(void Function(MediaOutBuilder) updates) =>
@@ -46,24 +52,28 @@ class _$MediaOut extends MediaOut {
     if (identical(other, this)) return true;
     return other is MediaOut &&
         id == other.id &&
+        kind == other.kind &&
         status == other.status &&
         width == other.width &&
         height == other.height &&
         blurhash == other.blurhash &&
         altText == other.altText &&
-        urls == other.urls;
+        urls == other.urls &&
+        durationMs == other.durationMs;
   }
 
   @override
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, id.hashCode);
+    _$hash = $jc(_$hash, kind.hashCode);
     _$hash = $jc(_$hash, status.hashCode);
     _$hash = $jc(_$hash, width.hashCode);
     _$hash = $jc(_$hash, height.hashCode);
     _$hash = $jc(_$hash, blurhash.hashCode);
     _$hash = $jc(_$hash, altText.hashCode);
     _$hash = $jc(_$hash, urls.hashCode);
+    _$hash = $jc(_$hash, durationMs.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -72,12 +82,14 @@ class _$MediaOut extends MediaOut {
   String toString() {
     return (newBuiltValueToStringHelper(r'MediaOut')
           ..add('id', id)
+          ..add('kind', kind)
           ..add('status', status)
           ..add('width', width)
           ..add('height', height)
           ..add('blurhash', blurhash)
           ..add('altText', altText)
-          ..add('urls', urls))
+          ..add('urls', urls)
+          ..add('durationMs', durationMs))
         .toString();
   }
 }
@@ -88,6 +100,10 @@ class MediaOutBuilder implements Builder<MediaOut, MediaOutBuilder> {
   String? _id;
   String? get id => _$this._id;
   set id(String? id) => _$this._id = id;
+
+  MediaKind? _kind;
+  MediaKind? get kind => _$this._kind;
+  set kind(MediaKind? kind) => _$this._kind = kind;
 
   MediaStatus? _status;
   MediaStatus? get status => _$this._status;
@@ -114,6 +130,10 @@ class MediaOutBuilder implements Builder<MediaOut, MediaOutBuilder> {
       _$this._urls ??= MapBuilder<String, String>();
   set urls(MapBuilder<String, String>? urls) => _$this._urls = urls;
 
+  int? _durationMs;
+  int? get durationMs => _$this._durationMs;
+  set durationMs(int? durationMs) => _$this._durationMs = durationMs;
+
   MediaOutBuilder() {
     MediaOut._defaults(this);
   }
@@ -122,12 +142,14 @@ class MediaOutBuilder implements Builder<MediaOut, MediaOutBuilder> {
     final $v = _$v;
     if ($v != null) {
       _id = $v.id;
+      _kind = $v.kind;
       _status = $v.status;
       _width = $v.width;
       _height = $v.height;
       _blurhash = $v.blurhash;
       _altText = $v.altText;
       _urls = $v.urls.toBuilder();
+      _durationMs = $v.durationMs;
       _$v = null;
     }
     return this;
@@ -152,6 +174,8 @@ class MediaOutBuilder implements Builder<MediaOut, MediaOutBuilder> {
       _$result = _$v ??
           _$MediaOut._(
             id: BuiltValueNullFieldError.checkNotNull(id, r'MediaOut', 'id'),
+            kind: BuiltValueNullFieldError.checkNotNull(
+                kind, r'MediaOut', 'kind'),
             status: BuiltValueNullFieldError.checkNotNull(
                 status, r'MediaOut', 'status'),
             width: width,
@@ -159,6 +183,7 @@ class MediaOutBuilder implements Builder<MediaOut, MediaOutBuilder> {
             blurhash: blurhash,
             altText: altText,
             urls: urls.build(),
+            durationMs: durationMs,
           );
     } catch (_) {
       late String _$failedField;
