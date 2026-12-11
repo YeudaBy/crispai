@@ -6,6 +6,8 @@ import { getTranslations } from "next-intl/server";
 import { FormAlert } from "@/components/form";
 import { AuthCard } from "@/features/auth/auth-card";
 import { SignInForm } from "@/features/auth/sign-in-form";
+import { GoogleSignIn } from "@/features/auth/google-sign-in";
+import { GOOGLE_WEB_CLIENT_ID } from "@/lib/env";
 import { safeNextPath } from "@/lib/session/origin";
 import { getViewer } from "@/lib/session/server";
 
@@ -40,6 +42,11 @@ export default async function LoginPage({
       {params.reset ? (
         <div className="mb-5">
           <FormAlert tone="success">{t("resetDone")}</FormAlert>
+        </div>
+      ) : null}
+      {GOOGLE_WEB_CLIENT_ID ? (
+        <div className="mb-5">
+          <GoogleSignIn clientId={GOOGLE_WEB_CLIENT_ID} next={next} context="signin" />
         </div>
       ) : null}
       <SignInForm next={next} />

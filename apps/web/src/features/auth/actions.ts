@@ -66,6 +66,29 @@ export async function signUp(_previous: FormState, form: FormData): Promise<Form
   redirect(safeNextPath(form.get("next")));
 }
 
+/** Called with the ID token from Google's button (see `google-sign-in.tsx`). */
+export async function signInWithGoogle(
+  idToken: string,
+  nonce: string,
+  next: string,
+): Promise<FormState> {
+  let result;
+  try {
+    result = unwrap(
+      await (
+        await api()
+      ).POST("/v1/auth/oauth/{provider}", {
+        params: { path: { provider: "google" } },
+        body: { id_token: idToken, nonce, locale: "he", client: "web" },
+      }),
+    );
+  } catch (error) {
+    return toFormState(error);
+  }
+  writeSession(await cookies(), result);
+  redirect(safeNextPath(next));
+}
+
 export async function signOut(): Promise<void> {
   const store = await cookies();
   const refreshToken = store.get(REFRESH_COOKIE)?.value;
