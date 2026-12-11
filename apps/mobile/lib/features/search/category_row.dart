@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_icon.dart';
+import '../../app/motion.dart';
 import '../../app/palette.dart';
 
 /// One quiet icon per recipe category (by slug), the same set as the website's category row.
@@ -99,9 +100,7 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = AppPalette.of(Theme.of(context).brightness);
-    // No movement when the phone asks for less of it.
-    final still = MediaQuery.disableAnimationsOf(context);
-    final duration = still ? Duration.zero : const Duration(milliseconds: 180);
+    final duration = Motion.of(context);
     return Semantics(
       inMutuallyExclusiveGroup: true,
       selected: selected,
@@ -118,14 +117,14 @@ class _Tile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(
               children: [
-                // A small pop when a tile is picked.
+                // The picked tile grows a little; with reduced motion it only changes colour.
                 AnimatedScale(
-                  scale: selected ? 1.06 : 1,
+                  scale: selected && !Motion.reduced(context) ? 1.06 : 1,
                   duration: duration,
-                  curve: Curves.easeOutBack,
+                  curve: Motion.curve,
                   child: AnimatedContainer(
                     duration: duration,
-                    curve: Curves.easeOut,
+                    curve: Motion.curve,
                     width: 56,
                     height: 56,
                     alignment: Alignment.center,
