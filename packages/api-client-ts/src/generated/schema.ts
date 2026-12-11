@@ -1744,6 +1744,21 @@ export interface components {
       /** Name */
       name: string;
     };
+    /**
+     * DefaultAvatar
+     * @enum {string}
+     */
+    DefaultAvatar:
+      | "pot"
+      | "whisk"
+      | "rolling_pin"
+      | "bread"
+      | "cookie"
+      | "egg"
+      | "mug"
+      | "spoon"
+      | "cupcake"
+      | "pan";
     /** DetectedTimer */
     DetectedTimer: {
       /** Duration Seconds */
@@ -2028,6 +2043,8 @@ export interface components {
       display_name: string;
       /** Avatar Url */
       avatar_url?: string | null;
+      /** @description The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars. */
+      default_avatar: components["schemas"]["DefaultAvatar"];
       /** Is Verified Creator */
       is_verified_creator: boolean;
       /** Bio */
@@ -2075,6 +2092,8 @@ export interface components {
        * @description A processed image you uploaded; null removes the avatar.
        */
       avatar_media_id?: string | null;
+      /** @description The drawing shown when you have no photo; null goes back to the assigned one. */
+      default_avatar?: components["schemas"]["DefaultAvatar"] | null;
     };
     /**
      * MeasurementSystem
@@ -3273,6 +3292,8 @@ export interface components {
       display_name: string;
       /** Avatar Url */
       avatar_url?: string | null;
+      /** @description The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars. */
+      default_avatar: components["schemas"]["DefaultAvatar"];
       /** Is Verified Creator */
       is_verified_creator: boolean;
       /** Bio */
@@ -3307,6 +3328,8 @@ export interface components {
       display_name: string;
       /** Avatar Url */
       avatar_url?: string | null;
+      /** @description The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars. */
+      default_avatar: components["schemas"]["DefaultAvatar"];
       /** Is Verified Creator */
       is_verified_creator: boolean;
     };

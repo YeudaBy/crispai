@@ -5,6 +5,7 @@ from typing import Annotated
 from pydantic import AnyHttpUrl, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
 
 from app.modules.recipes.domain.units import MeasurementSystem
+from app.modules.users.default_avatars import DefaultAvatar
 from app.modules.users.models import HANDLE_PATTERN, Role
 
 
@@ -38,6 +39,10 @@ class UserSummary(BaseModel):
     handle: str
     display_name: str
     avatar_url: str | None = None
+    default_avatar: DefaultAvatar = Field(
+        description="The drawing to show when `avatar_url` is null: the user's pick, or one "
+        "assigned from the user id. Drawings: packages/default-avatars."
+    )
     is_verified_creator: bool
 
 
@@ -71,4 +76,8 @@ class MeUpdate(BaseModel):
     measurement_system: MeasurementSystem | None = None
     avatar_media_id: uuid.UUID | None = Field(
         default=None, description="A processed image you uploaded; null removes the avatar."
+    )
+    default_avatar: DefaultAvatar | None = Field(
+        default=None,
+        description="The drawing shown when you have no photo; null goes back to the assigned one.",
     )

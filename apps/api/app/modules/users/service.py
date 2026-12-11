@@ -14,6 +14,7 @@ from app.core.errors import ConflictError, FieldError, NotFoundError, Validation
 from app.modules.auth.models import RefreshToken
 from app.modules.media.models import Media, MediaStatus
 from app.modules.media.urls import media_url
+from app.modules.users.default_avatars import resolve_avatar
 from app.modules.users.models import User
 from app.modules.users.retention import hide_content_of
 from app.modules.users.schemas import Me, MeUpdate, ProfileLink, UserProfile, UserSummary
@@ -25,6 +26,7 @@ def to_summary(user: User, avatar_url: str | None = None) -> UserSummary:
         handle=user.handle,
         display_name=user.display_name,
         avatar_url=avatar_url,
+        default_avatar=resolve_avatar(user.id, user.default_avatar),
         is_verified_creator=user.is_verified_creator,
     )
 
@@ -152,6 +154,8 @@ async def update_me(
         for field in ("display_name", "locale", "measurement_system"):
             if data.get(field) is not None:
                 setattr(user, field, data[field])
+        if "default_avatar" in data:
+            user.default_avatar = changes.default_avatar.value if changes.default_avatar else None
         if "bio" in data:
             user.bio = data["bio"] or None
         if "links" in data:
