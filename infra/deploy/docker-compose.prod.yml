@@ -146,19 +146,15 @@ services:
     restart: unless-stopped
     environment:
       SITE_HOST: ${SITE_HOST}
-    # Ports 80/443 belong to the bengate nginx-proxy. It forwards ACME HTTP-01 challenges for
-    # SITE_HOST to this container over the `nginx-proxy` network (see nginx-crispai.conf).
-    ports: ["${HTTPS_PORT:-8443}:443"]
+    # Caddy owns the host's ports 80 and 443 (HTTP only redirects and answers ACME challenges).
+    ports: ["80:80", "${HTTPS_PORT:-443}:443"]
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on: [api, web]
     mem_limit: 96m
-    networks:
-      crispai: {}
-      nginx-proxy:
-        aliases: [crispai-caddy]
+    networks: [crispai]
     logging: *logging
 
 secrets:
@@ -175,5 +171,3 @@ networks:
   crispai:
     ipam:
       config: [{ subnet: 172.30.42.0/24 }]
-  nginx-proxy:
-    external: true

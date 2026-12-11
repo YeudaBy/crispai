@@ -3,13 +3,13 @@
 # linux/amd64, then stream them to the VPS over SSH. Nothing goes through a registry.
 #
 #   infra/deploy/build-and-ship.sh <ssh-host> [site-url]
-#   infra/deploy/build-and-ship.sh bengate@51.158.119.107
+#   infra/deploy/build-and-ship.sh <user>@crispai.yeudaby.com
 #
 # Then, on the VPS: ~/crispai/infra/deploy/deploy.sh
 set -euo pipefail
 
 HOST=${1:?usage: build-and-ship.sh <ssh-host> [site-url]}
-SITE_URL=${2:-https://crispai.yeudaby.com:8443}
+SITE_URL=${2:-https://crispai.yeudaby.com}
 PLATFORM=${PLATFORM:-linux/amd64}
 
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"

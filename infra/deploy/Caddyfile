@@ -1,20 +1,12 @@
 {
-	# The host's port 80 belongs to nginx, which redirects plain HTTP itself.
-	auto_https disable_redirects
-	# No HTTP/3: Caddy would advertise h3 on :443, and UDP 8443 is not published.
+	# No HTTP/3: it would need UDP 443 published and open in the firewall. h1 and h2 are enough.
 	servers {
 		protocols h1 h2
 	}
 }
 
+# Caddy owns ports 80 and 443: it gets the certificate and redirects plain HTTP to HTTPS itself.
 {$SITE_HOST} {
-	# Let's Encrypt can only reach us on port 80 (forwarded by nginx), so skip TLS-ALPN.
-	tls {
-		issuer acme {
-			disable_tlsalpn_challenge
-		}
-	}
-
 	encode zstd gzip
 
 	# The API and its local media share the site's origin; everything else is the web app.

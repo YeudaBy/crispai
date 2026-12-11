@@ -5,7 +5,7 @@ class AppConfig {
   /// The API origin (no trailing slash, no `/v1`). Defaults to the staging deployment.
   static const apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://crispai.yeudaby.com:8443',
+    defaultValue: 'https://crispai.yeudaby.com',
   );
 
   /// The public web origin, used for share links.

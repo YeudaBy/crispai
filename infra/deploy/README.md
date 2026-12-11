@@ -1,20 +1,21 @@
 # Single-VPS deployment
 
-Everything runs with Docker Compose on one small VPS (1 vCPU, 1 GB RAM + 2 GB swap):
-postgres, valkey, api, worker, web (Next.js standalone) and Caddy.
+Everything runs with Docker Compose on one dedicated VPS (staging: OVH VPS-1 in Canada,
+2 vCPU, 4 GB RAM): postgres, valkey, api, worker, web (Next.js standalone) and Caddy.
+The memory limits in the compose file still fit a 1 GB host.
 
 ```
-browser ──https :8443──► caddy ─┬─ /v1/* /media/* /healthz /readyz ──► api:8000
-                                └─ everything else ──────────────────► web:3000 ──► api:8000 (API_INTERNAL_URL)
-nginx (bengate, :80) ── /.well-known/acme-challenge/ ──► caddy:80   (all else: 301 to :8443)
+browser ──https :443──► caddy ─┬─ /v1/* /media/* /healthz /readyz ──► api:8000
+                               └─ everything else ──────────────────► web:3000 ──► api:8000 (API_INTERNAL_URL)
+browser ──http :80────► caddy ── 308 to https (and ACME HTTP-01 challenges)
 ```
 
-- **One origin.** Web and API share `https://crispai.yeudaby.com:8443`, so `SITE_URL` is the
+- **One origin.** Web and API share `https://crispai.yeudaby.com`, so `SITE_URL` is the
   web URL, the API URL, the CORS origin and the media base (`/media`).
-- **Ports 80/443 belong to the bengate nginx-proxy.** Caddy publishes only 8443. Let's Encrypt
-  validates over port 80, which nginx forwards to Caddy over the shared `nginx-proxy` network
-  ([nginx-crispai.conf](nginx-crispai.conf)). Port 8443 must be open in the VPS firewall.
-- **`APP_ENV=staging`.** Production turns on HSTS, which would send browsers to port 443.
+- **Caddy owns ports 80 and 443.** Nothing else on the host may listen on them. Caddy gets the
+  Let's Encrypt certificate itself and redirects plain HTTP. Open 80 and 443 (TCP) in the
+  VPS firewall; nothing else besides SSH needs to be open.
+- **`APP_ENV=staging`.** API docs stay on and HSTS stays off. Switch to `production` at launch.
 - **Client IPs.** uvicorn trusts `X-Forwarded-*` only from the compose network `172.30.42.0/24`
   (Caddy and the web BFF), not from `*` (ADR-0008).
 - **Email via Resend** (PLAN D5): SMTP to `smtp.resend.com:587` with STARTTLS, from
@@ -33,7 +34,6 @@ nginx (bengate, :80) ── /.well-known/acme-challenge/ ──► caddy:80   (a
 | `.env.prod.example` | Settings. `deploy.sh` copies it to `.env.prod` and fills in secrets |
 | `deploy.sh` | Generates secrets on first run, starts or updates the stack, `--seed` loads demo data |
 | `build-and-ship.sh` | Builds `linux/amd64` images on a dev machine and streams them over SSH |
-| `nginx-crispai.conf` | Server block for the bengate nginx (`~/bengate/nginx-proxy/conf.d/`) |
 
 Secrets (`.env.prod`, `secrets/jwt_ed25519.pem`) are created on the server and git-ignored.
 
@@ -42,7 +42,7 @@ Secrets (`.env.prod`, `secrets/jwt_ed25519.pem`) are created on the server and g
 On your machine (Docker Desktop with buildx):
 
 ```bash
-infra/deploy/build-and-ship.sh bengate@51.158.119.107
+infra/deploy/build-and-ship.sh <user>@crispai.yeudaby.com
 ```
 
 On the VPS:
@@ -51,12 +51,13 @@ On the VPS:
 cd ~/crispai && git pull && infra/deploy/deploy.sh          # add --seed once for demo data
 ```
 
-First time only, install the nginx block and reload nginx:
+A fresh server needs Docker Engine with the compose plugin, the repo cloned to `~/crispai`,
+and `SMTP_PASSWORD` filled in `.env.prod` (`deploy.sh` creates the file on its first run and
+stops until the `change-me` values are gone).
 
-```bash
-cp ~/crispai/infra/deploy/nginx-crispai.conf ~/bengate/nginx-proxy/conf.d/crispai.conf
-docker exec nginx-proxy-nginx-1 nginx -t && docker exec nginx-proxy-nginx-1 nginx -s reload
-```
+Moving from the older setup, where an nginx container held port 80 and Caddy served 8443: stop
+that nginx, set `HTTPS_PORT=443` and `SITE_URL=https://crispai.yeudaby.com` in `.env.prod`, then
+run `deploy.sh`. The web image bakes in `SITE_URL`, so rebuild it with `build-and-ship.sh` first.
 
 ## Operate
 
