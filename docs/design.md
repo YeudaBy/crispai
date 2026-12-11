@@ -136,7 +136,10 @@ A cook's public page (`/@handle`) reads like a profile on a social network:
 - Tabs under a hairline: Recipes (the recipe grid) and Collections (square covers in a grid), only
   when there are public collections. Tabs are links (`?tab=collections`), so each has an address.
 - No recipes yet: one line, and on your own page a button to start the first one.
-- Android mirrors this order and these sizes.
+- Android mirrors this order and these sizes. Share opens the phone's share sheet, and a social
+  link opens in the browser (copied, with a toast, when no browser takes it). The profile tab uses
+  the same header, with the drafts and settings icons in its app bar. Android has no Collections
+  tab yet, because it has no page for one collection.
 
 ## Home
 

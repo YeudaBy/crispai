@@ -115,13 +115,27 @@ class FakeRecipeRepository implements RecipeRepository {
   }
 }
 
-class FakeWebLinks implements WebLinks {
+class FakeWebLinks extends WebLinks {
+  /// Website paths and outside addresses that were opened.
   final opened = <String>[];
+  final shared = <String>[];
   bool accept = true;
 
   @override
   Future<bool> open(String path) async {
     opened.add(path);
+    return accept;
+  }
+
+  @override
+  Future<bool> openUrl(String url) async {
+    opened.add(url);
+    return accept;
+  }
+
+  @override
+  Future<bool> share(String text) async {
+    shared.add(text);
     return accept;
   }
 }
@@ -247,6 +261,9 @@ class FakeSocialRepository implements SocialRepository {
   ];
   final inCollection = <String>{};
   final follows = <String>{};
+
+  /// Users who follow the viewer.
+  final followers = <String>{};
   final blocks = <String>{};
   final reports = <(ReportTarget, String, ReportReason, String?)>[];
   final sentComments = <(String, String?)>[];
@@ -299,25 +316,28 @@ class FakeSocialRepository implements SocialRepository {
   }
 
   @override
-  Future<Profile> profile(String handle) async => const Profile(
-    author: Author(id: 'u2', handle: 'dana', displayName: 'דנה'),
+  Future<Profile> profile(String handle) async => Profile(
+    author: const Author(id: 'u2', handle: 'dana', displayName: 'דנה'),
     bio: 'אופה בסופי שבוע',
     recipeCount: 3,
     followerCount: 10,
     followingCount: 2,
+    links: [ProfileLink(label: 'instagram', url: 'https://instagram.com/dana')],
+    joined: DateTime(2026, 3, 4),
   );
 
   @override
-  Future<bool> following(String userId) async => follows.contains(userId);
+  Future<Relationship> relationship(String userId) async => Relationship(
+    following: follows.contains(userId),
+    followedBy: followers.contains(userId),
+    blocked: blocks.contains(userId),
+  );
 
   @override
   Future<bool> setFollowing(String userId, bool follow) async {
     follow ? follows.add(userId) : follows.remove(userId);
     return follow;
   }
-
-  @override
-  Future<bool> blocked(String userId) async => blocks.contains(userId);
 
   @override
   Future<bool> setBlocked(String userId, bool block) async {

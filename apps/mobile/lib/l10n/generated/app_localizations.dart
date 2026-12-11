@@ -1316,6 +1316,60 @@ abstract class AppLocalizations {
   /// **'{count} במעקב'**
   String followingCount(int count);
 
+  /// No description provided for @statRecipes.
+  ///
+  /// In he, this message translates to:
+  /// **'מתכונים'**
+  String get statRecipes;
+
+  /// No description provided for @statFollowers.
+  ///
+  /// In he, this message translates to:
+  /// **'עוקבים'**
+  String get statFollowers;
+
+  /// No description provided for @statFollowing.
+  ///
+  /// In he, this message translates to:
+  /// **'נעקבים'**
+  String get statFollowing;
+
+  /// No description provided for @followsYou.
+  ///
+  /// In he, this message translates to:
+  /// **'עוקב/ת אחריך'**
+  String get followsYou;
+
+  /// No description provided for @joinedSince.
+  ///
+  /// In he, this message translates to:
+  /// **'ב-CrispAI מאז {date}'**
+  String joinedSince(String date);
+
+  /// No description provided for @shareProfile.
+  ///
+  /// In he, this message translates to:
+  /// **'שיתוף הפרופיל'**
+  String get shareProfile;
+
+  /// No description provided for @linkWebsite.
+  ///
+  /// In he, this message translates to:
+  /// **'אתר'**
+  String get linkWebsite;
+
+  /// No description provided for @openLinkFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לפתוח את הקישור, אז העתקנו אותו.'**
+  String get openLinkFailed;
+
+  /// No description provided for @profileShareText.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} ב-CrispAI: {url}'**
+  String profileShareText(String name, String url);
+
   /// No description provided for @verifiedCreator.
   ///
   /// In he, this message translates to:
