@@ -167,3 +167,31 @@ test("the terms and deletion pages are public and accessible", async ({ page }) 
     expect(results.violations, name).toEqual([]);
   }
 });
+
+test("sign up, read the terms line, then delete the account from settings", async ({
+  page,
+}, info) => {
+  const email = `e2e-delete-${Date.now()}-${info.project.name}@example.com`;
+  const password = "a passphrase to delete soon 7";
+  await page.goto("/register");
+  await expect(page.getByRole("link", { name: "תנאי השימוש" })).toHaveAttribute("href", "/terms");
+  await expect(page.getByRole("link", { name: "מדיניות הפרטיות" })).toHaveAttribute(
+    "href",
+    "/privacy",
+  );
+  await page.getByLabel("שם לתצוגה").fill("חשבון למחיקה");
+  await page.getByLabel("אימייל").fill(email);
+  await page.getByLabel("סיסמה", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "יצירת חשבון" }).click();
+  await expect(await profileLink(page)).toHaveText("חשבון למחיקה");
+
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "מחיקת החשבון" }).click();
+  await page.getByRole("button", { name: "כן, למחוק את החשבון" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(await accountLink(page, "התחברות")).toBeVisible();
+
+  await page.goto("/login");
+  await signIn(page, email, password);
+  await expect(page.getByRole("alert")).toHaveText("האימייל או הסיסמה שגויים.");
+});

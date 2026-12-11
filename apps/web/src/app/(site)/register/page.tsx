@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { AuthCard } from "@/features/auth/auth-card";
 import { SignUpForm } from "@/features/auth/sign-up-form";
 import { GoogleSignIn } from "@/features/auth/google-sign-in";
+import { LegalNote } from "@/features/auth/legal-note";
 import { GOOGLE_WEB_CLIENT_ID } from "@/lib/env";
 import { safeNextPath } from "@/lib/session/origin";
 import { getViewer } from "@/lib/session/server";
@@ -43,6 +44,7 @@ export default async function RegisterPage({
         </div>
       ) : null}
       <SignUpForm next={next} />
+      <LegalNote />
     </AuthCard>
   );
 }
