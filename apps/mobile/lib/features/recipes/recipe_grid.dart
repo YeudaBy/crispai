@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
+import '../../app/durations.dart';
 import '../../app/layout.dart';
 import '../../app/motion_widgets.dart';
 import '../../app/steam_loader.dart';
@@ -199,7 +200,7 @@ class RecipeCard extends StatelessWidget {
                     spacing: 12,
                     children: [
                       if (recipe.totalMinutes != null)
-                        _Stat(TablerIcon.clock, t.minutes(recipe.totalMinutes!)),
+                        _Stat(TablerIcon.clock, formatMinutes(t, recipe.totalMinutes!)),
                       if (recipe.likes > 0) _Stat(TablerIcon.heart, '${recipe.likes}'),
                       if (recipe.rating != null)
                         _Stat(TablerIcon.star, recipe.rating!.toStringAsFixed(1)),
