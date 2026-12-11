@@ -47,14 +47,13 @@ Please follow the [installation procedure](#installation--usage) and then run th
 import 'package:crispai_api/crispai_api.dart';
 
 
-final api = CrispaiApi().getAuthApi();
-final ForgotPasswordRequest forgotPasswordRequest = ; // ForgotPasswordRequest | 
+final api = CrispaiApi().getAdminApi();
+final RestoreIn restoreIn = ; // RestoreIn | 
 
 try {
-    final response = await api.authForgotPassword(forgotPasswordRequest);
-    print(response);
+    api.adminModerationRestore(restoreIn);
 } catch on DioException (e) {
-    print("Exception when calling AuthApi->authForgotPassword: $e\n");
+    print("Exception when calling AdminApi->adminModerationRestore: $e\n");
 }
 
 ```
@@ -65,9 +64,19 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AdminApi*](doc/AdminApi.md) | [**adminModerationRestore**](doc/AdminApi.md#adminmoderationrestore) | **POST** /v1/admin/moderation/restore | Show hidden content again
+[*AdminApi*](doc/AdminApi.md) | [**adminReportsClaim**](doc/AdminApi.md#adminreportsclaim) | **POST** /v1/admin/reports/{report_id}/claim | Take a report: marks it in review and assigns it to you
+[*AdminApi*](doc/AdminApi.md) | [**adminReportsDismiss**](doc/AdminApi.md#adminreportsdismiss) | **POST** /v1/admin/reports/{report_id}/dismiss | Close a report without acting on it
+[*AdminApi*](doc/AdminApi.md) | [**adminReportsGet**](doc/AdminApi.md#adminreportsget) | **GET** /v1/admin/reports/{report_id} | One report with the reported content
+[*AdminApi*](doc/AdminApi.md) | [**adminReportsList**](doc/AdminApi.md#adminreportslist) | **GET** /v1/admin/reports | The moderation queue
+[*AdminApi*](doc/AdminApi.md) | [**adminReportsResolve**](doc/AdminApi.md#adminreportsresolve) | **POST** /v1/admin/reports/{report_id}/resolve | Act on a report
 [*AuthApi*](doc/AuthApi.md) | [**authForgotPassword**](doc/AuthApi.md#authforgotpassword) | **POST** /v1/auth/password/forgot | Email a password reset link
-[*AuthApi*](doc/AuthApi.md) | [**authLogin**](doc/AuthApi.md#authlogin) | **POST** /v1/auth/login | Sign in with email and password
+[*AuthApi*](doc/AuthApi.md) | [**authLogin**](doc/AuthApi.md#authlogin) | **POST** /v1/auth/login | Sign in with email or username and password
 [*AuthApi*](doc/AuthApi.md) | [**authLogout**](doc/AuthApi.md#authlogout) | **POST** /v1/auth/logout | End this session
+[*AuthApi*](doc/AuthApi.md) | [**authMfaStatus**](doc/AuthApi.md#authmfastatus) | **GET** /v1/auth/mfa | Whether two-step sign-in is set up, required and passed in this session
+[*AuthApi*](doc/AuthApi.md) | [**authMfaTotpConfirm**](doc/AuthApi.md#authmfatotpconfirm) | **POST** /v1/auth/mfa/totp/confirm | Finish the setup with the first code from the app
+[*AuthApi*](doc/AuthApi.md) | [**authMfaTotpSetup**](doc/AuthApi.md#authmfatotpsetup) | **POST** /v1/auth/mfa/totp/setup | Start setting up an authenticator app
+[*AuthApi*](doc/AuthApi.md) | [**authMfaVerify**](doc/AuthApi.md#authmfaverify) | **POST** /v1/auth/mfa/verify | Pass the second step with a code from the authenticator app
 [*AuthApi*](doc/AuthApi.md) | [**authOauthLogin**](doc/AuthApi.md#authoauthlogin) | **POST** /v1/auth/oauth/{provider} | Sign in with Google or Apple
 [*AuthApi*](doc/AuthApi.md) | [**authRefresh**](doc/AuthApi.md#authrefresh) | **POST** /v1/auth/refresh | Exchange a refresh token for a new token pair
 [*AuthApi*](doc/AuthApi.md) | [**authRegister**](doc/AuthApi.md#authregister) | **POST** /v1/auth/register | Create an account with email and password
@@ -158,6 +167,8 @@ Class | Method | HTTP request | Description
 ## Documentation For Models
 
  - [Accepted](doc/Accepted.md)
+ - [AdminReport](doc/AdminReport.md)
+ - [AdminReportPage](doc/AdminReportPage.md)
  - [Amount](doc/Amount.md)
  - [AuthProvider](doc/AuthProvider.md)
  - [AuthResult](doc/AuthResult.md)
@@ -182,6 +193,7 @@ Class | Method | HTTP request | Description
  - [DietaryFlagOut](doc/DietaryFlagOut.md)
  - [Difficulty](doc/Difficulty.md)
  - [Dimension](doc/Dimension.md)
+ - [DismissReportIn](doc/DismissReportIn.md)
  - [Equipment](doc/Equipment.md)
  - [EquipmentIn](doc/EquipmentIn.md)
  - [FieldError](doc/FieldError.md)
@@ -206,8 +218,11 @@ Class | Method | HTTP request | Description
  - [MediaOut](doc/MediaOut.md)
  - [MediaRef](doc/MediaRef.md)
  - [MediaStatus](doc/MediaStatus.md)
+ - [MfaCode](doc/MfaCode.md)
+ - [MfaStatus](doc/MfaStatus.md)
  - [Min](doc/Min.md)
  - [ModelSource](doc/ModelSource.md)
+ - [ModerationState](doc/ModerationState.md)
  - [NotificationOut](doc/NotificationOut.md)
  - [NotificationSettings](doc/NotificationSettings.md)
  - [NotificationType](doc/NotificationType.md)
@@ -241,9 +256,15 @@ Class | Method | HTTP request | Description
  - [Relationship](doc/Relationship.md)
  - [ReportIn](doc/ReportIn.md)
  - [ReportOut](doc/ReportOut.md)
+ - [ReportQueue](doc/ReportQueue.md)
  - [ReportReason](doc/ReportReason.md)
+ - [ReportStatus](doc/ReportStatus.md)
  - [ReportTarget](doc/ReportTarget.md)
+ - [ReportedContent](doc/ReportedContent.md)
  - [ResetPasswordRequest](doc/ResetPasswordRequest.md)
+ - [ResolveAction](doc/ResolveAction.md)
+ - [ResolveReportIn](doc/ResolveReportIn.md)
+ - [RestoreIn](doc/RestoreIn.md)
  - [Revision](doc/Revision.md)
  - [RevisionDetail](doc/RevisionDetail.md)
  - [Role](doc/Role.md)
@@ -273,6 +294,7 @@ Class | Method | HTTP request | Description
  - [TimerState](doc/TimerState.md)
  - [Times](doc/Times.md)
  - [TimesIn](doc/TimesIn.md)
+ - [TotpSetup](doc/TotpSetup.md)
  - [UnitOut](doc/UnitOut.md)
  - [UnitRef](doc/UnitRef.md)
  - [UnitSystem](doc/UnitSystem.md)

@@ -141,10 +141,16 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
                     ],
                     TextFormField(
                       controller: _email,
-                      decoration: InputDecoration(labelText: t.email),
+                      // Signing in takes the username too; signing up needs the email.
+                      decoration: InputDecoration(
+                        labelText: widget.register ? t.email : t.emailOrUsername,
+                      ),
                       keyboardType: TextInputType.emailAddress,
                       textDirection: TextDirection.ltr,
-                      autofillHints: const [AutofillHints.email],
+                      autocorrect: false,
+                      autofillHints: widget.register
+                          ? const [AutofillHints.email]
+                          : const [AutofillHints.username, AutofillHints.email],
                       validator: required,
                     ),
                     const SizedBox(height: 12),
