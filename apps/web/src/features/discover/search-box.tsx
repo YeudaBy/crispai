@@ -20,11 +20,11 @@ export function SearchBox({
         type="search"
         defaultValue={defaultValue}
         placeholder={placeholder}
-        className="min-h-12 min-w-0 flex-1 rounded-full border border-line bg-surface px-4 text-base sm:px-5 sm:text-lg"
+        className="min-h-12 min-w-0 flex-1 rounded-card border border-line-strong bg-surface px-4 text-base placeholder:text-ink-muted sm:text-lg"
       />
       <button
         type="submit"
-        className="min-h-12 shrink-0 rounded-full bg-accent px-4 font-semibold text-accent-ink hover:opacity-90 sm:px-6"
+        className="min-h-12 shrink-0 rounded-card bg-accent px-5 font-semibold text-accent-ink transition-colors hover:bg-accent/90 sm:px-6"
       >
         {t("submit")}
       </button>

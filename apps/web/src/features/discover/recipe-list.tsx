@@ -84,7 +84,7 @@ export function RecipeList({
 
   if (!items.length) return <p className="py-6 text-ink-muted">{empty}</p>;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <RecipeGrid>
         {items.map((recipe) => (
           <li key={recipe.id}>
@@ -101,7 +101,7 @@ export function RecipeList({
           type="button"
           onClick={more}
           disabled={loading}
-          className="mx-auto min-h-11 rounded-full border border-line bg-surface px-6 font-semibold hover:border-accent disabled:opacity-60"
+          className="mx-auto min-h-11 rounded-card border border-line-strong px-6 font-semibold text-ink transition-colors hover:border-ink disabled:opacity-60"
         >
           {t("loadMore")}
         </button>

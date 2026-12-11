@@ -8,7 +8,10 @@ import { ClockIcon, HeartIcon, SoupIcon, StarIcon } from "@/components/icons";
 
 export type RecipeSummary = Schemas["RecipeSummary"];
 
-/** A recipe in a grid: cover, title, author and a few numbers. Works on server and client. */
+/**
+ * A recipe in a list: photo, title, author and a few numbers. No box around it; the grid
+ * separates items with space (and hairlines on phones). Works on server and client.
+ */
 export function RecipeCard({
   recipe,
   showStatus = false,
@@ -30,8 +33,8 @@ export function RecipeCard({
             ? t("unlisted")
             : null;
   return (
-    <article className="group relative flex h-full flex-row items-center gap-1 overflow-hidden rounded-card border border-line bg-surface p-2 transition-colors duration-200 focus-within:ring-2 focus-within:ring-focus hover:border-accent sm:flex-col sm:items-stretch sm:gap-0 sm:p-0">
-      <div className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-tile bg-surface-2 sm:aspect-[4/3] sm:w-auto sm:rounded-none">
+    <article className="group relative flex h-full flex-row items-start gap-4 rounded-tile focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-4 focus-within:ring-offset-bg sm:flex-col sm:gap-3">
+      <div className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-tile bg-surface-2 sm:aspect-[4/3] sm:w-full">
         {recipe.cover?.url ? (
           <Image
             src={recipe.cover.url}
@@ -46,13 +49,16 @@ export function RecipeCard({
           </div>
         )}
         {showStatus && status && (
-          <span className="absolute start-1 top-1 rounded-full bg-surface px-2 py-0.5 text-xs font-semibold sm:start-2 sm:top-2 sm:px-3 sm:py-1 sm:text-sm">
+          <span className="absolute start-1 top-1 rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-ink sm:start-2 sm:top-2 sm:px-3 sm:py-1 sm:text-sm">
             {status}
           </span>
         )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1 p-3 sm:p-4">
-        <h3 className="line-clamp-2 text-base font-bold leading-snug sm:text-lg" dir="auto">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <h3
+          className="line-clamp-2 font-display text-lg font-bold leading-snug text-ink transition-colors duration-200 group-hover:text-accent sm:text-xl"
+          dir="auto"
+        >
           <Link
             href={href ?? recipePath(recipe)}
             className="outline-none after:absolute after:inset-0"
@@ -63,7 +69,7 @@ export function RecipeCard({
         <p className="truncate text-sm text-ink-muted">
           {t("by", { name: recipe.author.display_name })}
         </p>
-        <p className="mt-auto flex flex-wrap gap-x-3 pt-1 text-sm text-ink-muted sm:pt-2">
+        <p className="flex flex-wrap gap-x-3 text-sm text-ink-muted tabular-nums">
           {recipe.total_minutes ? (
             <span className="inline-flex items-center gap-1">
               <ClockIcon size={16} /> {t("minutes", { count: recipe.total_minutes })}
@@ -86,5 +92,9 @@ export function RecipeCard({
 }
 
 export function RecipeGrid({ children }: { children: React.ReactNode }) {
-  return <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">{children}</ul>;
+  return (
+    <ul className="grid divide-y divide-line sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 sm:divide-y-0 lg:grid-cols-3 [&>li]:py-4 sm:[&>li]:py-0">
+      {children}
+    </ul>
+  );
 }
