@@ -32,17 +32,25 @@ import {
 } from "@/lib/crop";
 import { cn } from "@/lib/utils";
 
-export type CropShape = "circle" | "wide";
+export type CropShape = "circle" | "wide" | "photo";
 
-/** Output size in pixels: a square for a profile photo, 3:1 for a banner. */
+/** Output size in pixels: a square for a profile photo, 3:1 for a banner, 4:3 for a recipe. */
 const OUTPUT: Record<CropShape, Size> = {
   circle: { width: 640, height: 640 },
   wide: { width: 1800, height: 600 },
+  photo: { width: 1600, height: 1200 },
+};
+
+const FRAME: Record<CropShape, string> = {
+  circle: "aspect-square max-w-80",
+  wide: "aspect-[3/1]",
+  photo: "aspect-[4/3] max-w-lg",
 };
 
 /**
  * Crop a photo before it is uploaded: drag (or use the arrow keys) to position it, and pinch,
- * scroll or use the slider to zoom. A circle crops a profile photo, `wide` a 3:1 banner. Returns
+ * scroll or use the slider to zoom. A circle crops a profile photo, `wide` a 3:1 banner, `photo` a
+ * 4:3 recipe photo. Returns
  * a JPEG of the framed part.
  */
 export function ImageCropper({
@@ -208,9 +216,7 @@ function Cropper({
         canvas.toBlob(resolve, "image/jpeg", 0.9),
       );
       if (!blob) throw new Error("no image");
-      onDone(
-        new File([blob], shape === "circle" ? "avatar.jpg" : "banner.jpg", { type: "image/jpeg" }),
-      );
+      onDone(new File([blob], `${shape}.jpg`, { type: "image/jpeg" }));
     } catch {
       setFailed(true);
       setBusy(false);
@@ -237,7 +243,8 @@ function Cropper({
         onKeyDown={onKeyDown}
         className={cn(
           "relative mx-auto w-full cursor-grab touch-none overflow-hidden bg-surface-2 outline-none select-none focus-visible:ring-4 focus-visible:ring-ring/40 active:cursor-grabbing",
-          shape === "circle" ? "aspect-square max-w-80 rounded-card" : "aspect-[3/1] rounded-card",
+          FRAME[shape],
+          "rounded-card",
         )}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- a local file being cropped */}
