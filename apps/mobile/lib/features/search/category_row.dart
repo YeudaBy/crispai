@@ -1,7 +1,7 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_icon.dart';
+import '../../app/feedback.dart';
 import '../../app/motion.dart';
 import '../../app/palette.dart';
 
@@ -63,7 +63,7 @@ class CategoryRow extends StatelessWidget {
           selected: slug == value,
           onTap: () {
             if (slug == value) return;
-            HapticFeedback.selectionClick();
+            AppFeedback.tick();
             onChanged(slug);
           },
         );

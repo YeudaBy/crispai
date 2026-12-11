@@ -1,7 +1,7 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_icon.dart';
+import 'feedback.dart';
 
 class FloatingNavItem {
   const FloatingNavItem(this.icon, this.selectedIcon, this.label);
@@ -47,7 +47,7 @@ class FloatingNavBar extends StatelessWidget {
                     item: item,
                     selected: i == selectedIndex,
                     onTap: () {
-                      HapticFeedback.selectionClick();
+                      AppFeedback.tick();
                       onSelected(i);
                     },
                   ),

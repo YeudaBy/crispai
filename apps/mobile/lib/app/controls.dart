@@ -1,9 +1,9 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../l10n/generated/app_localizations.dart';
 import 'app_icon.dart';
+import 'feedback.dart';
 import 'palette.dart';
 import 'theme.dart';
 
@@ -53,7 +53,7 @@ class AppChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     void toggle(bool on) {
-      HapticFeedback.selectionClick();
+      AppFeedback.tick();
       onSelected?.call(on);
     }
 
@@ -117,7 +117,7 @@ class AppSegmented<T> extends StatelessWidget {
           variant: ShadToggleVariant.outline,
           onChanged: (selected) {
             if (selected == null || selected == value) return;
-            HapticFeedback.selectionClick();
+            AppFeedback.tick();
             onChanged(selected);
           },
           items: [
@@ -165,7 +165,7 @@ class AppCheckRow extends StatelessWidget {
         onTap: onChanged == null
             ? null
             : () {
-                HapticFeedback.selectionClick();
+                AppFeedback.tick();
                 onChanged!(!value);
               },
         borderRadius: BorderRadius.circular(kRadius),

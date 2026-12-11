@@ -1,17 +1,17 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 import '../../app/controls.dart';
+import '../../app/feedback.dart';
 import '../../app/palette.dart';
+import '../../app/steam_loader.dart';
 import '../../l10n/generated/app_localizations.dart';
-import 'category_row.dart';
 import '../recipes/domain.dart';
 import '../recipes/recipe_grid.dart';
 import '../recipes/recipe_repository.dart';
+import 'category_row.dart';
 import 'search_filters.dart';
 
 final _taxonomyProvider = FutureProvider((ref) => ref.watch(recipeRepositoryProvider).taxonomy());
@@ -182,7 +182,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
   late SearchFilters _f = widget.initial;
 
   void _set(SearchFilters f) {
-    HapticFeedback.selectionClick();
+    AppFeedback.tick();
     setState(() => _f = f);
   }
 
@@ -332,7 +332,7 @@ class _PantryResults extends ConsumerWidget {
       builder: (context, snapshot) {
         if (snapshot.hasError) return Center(child: Text(t.errorGeneric));
         final page = snapshot.data;
-        if (page == null) return const Center(child: CircularProgressIndicator());
+        if (page == null) return const CenteredLoader();
         if (page.items.isEmpty) return Center(child: Text(t.pantryNone));
         return LayoutBuilder(
           builder: (context, constraints) => GridView.builder(
