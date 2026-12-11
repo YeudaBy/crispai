@@ -1,5 +1,11 @@
-from httpx import AsyncClient
+import uuid
 
+from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.modules.recipes.models import RecipeStatus, Visibility
+from app.modules.users.models import User
+from tests.factories import make_recipe
 from tests.helpers import bearer, register
 
 
@@ -76,6 +82,26 @@ async def test_delete_account(client: AsyncClient) -> None:
         json={"email": "dana@example.com", "password": "correct horse battery staple"},
     )
     assert login.status_code == 401
+
+
+async def test_deleted_account_content_disappears_at_once(
+    client: AsyncClient, db: AsyncSession
+) -> None:
+    session = await register(client)
+    author = await db.get(User, uuid.UUID(session["user"]["id"]))
+    assert author is not None
+    recipe = await make_recipe(
+        db, author, status=RecipeStatus.PUBLISHED, visibility=Visibility.PUBLIC
+    )
+    await db.commit()
+    assert (await client.get(f"/v1/recipes/{recipe.id}")).status_code == 200
+
+    headers = bearer(session["access_token"])
+    assert (await client.delete("/v1/me", headers=headers)).status_code == 204
+
+    assert (await client.get(f"/v1/recipes/{recipe.id}")).status_code == 404
+    listing = await client.get("/v1/recipes", params={"sort": "new"})
+    assert str(recipe.id) not in listing.text
 
 
 async def test_unknown_profile(client: AsyncClient) -> None:
