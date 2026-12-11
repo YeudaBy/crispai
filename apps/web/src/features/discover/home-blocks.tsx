@@ -1,0 +1,173 @@
+import Image from "next/image";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+
+import { AllCategoriesIcon, CATEGORY_ICONS, ChefHatIcon, SoupIcon } from "@/components/icons";
+import { UserAvatar } from "@/components/user-avatar";
+import { landingPath } from "@/features/landing/landing";
+import { recipePath } from "@/features/recipe/params";
+import { useDuration } from "@/lib/use-duration";
+
+import type { RecipeSummary } from "./recipe-card";
+
+/** "35 דק׳ · קל": the two facts people pick a recipe by at a glance. */
+function useQuickFacts() {
+  const duration = useDuration();
+  const t = useTranslations("recipe");
+  return (recipe: RecipeSummary) =>
+    [
+      recipe.total_minutes ? duration.minutes(recipe.total_minutes) : null,
+      recipe.difficulty ? t(`difficulty.${recipe.difficulty}`) : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+}
+
+/** Section heading with an optional "see all" link at the end of the line. */
+export function HomeSection({
+  title,
+  more,
+  moreLabel,
+  children,
+}: {
+  title: string;
+  more?: string;
+  moreLabel?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3 sm:gap-5">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-xl sm:text-3xl">{title}</h2>
+        {more && (
+          <Link
+            href={more}
+            className="inline-flex min-h-11 items-center font-medium text-accent underline-offset-4 hover:underline"
+          >
+            {moreLabel}
+          </Link>
+        )}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Categories as round icons that scroll sideways on phones and wrap on wider screens. */
+export function CategoryCircles({
+  label,
+  allLabel,
+  categories,
+}: {
+  label: string;
+  allLabel: string;
+  categories: readonly { id: string; slug: string; name: string }[];
+}) {
+  const items = [
+    { key: "all", href: "/search", name: allLabel, Icon: AllCategoriesIcon },
+    ...categories.map((c) => ({
+      key: c.id,
+      href: landingPath("category", c.slug),
+      name: c.name,
+      Icon: CATEGORY_ICONS[c.slug] ?? ChefHatIcon,
+    })),
+  ];
+  return (
+    <nav aria-label={label} className="-mx-3 sm:mx-0">
+      <ul className="flex snap-x scroll-px-3 gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:flex-wrap sm:gap-3 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+        {items.map(({ key, href, name, Icon }) => (
+          <li key={key} className="shrink-0 snap-start">
+            <Link
+              href={href}
+              className="group flex w-[4.5rem] flex-col items-center gap-1.5 rounded-tile py-1 outline-none sm:w-20"
+            >
+              <span className="grid size-[3.75rem] place-items-center rounded-full bg-surface-2 text-ink-soft transition-colors duration-200 group-hover:bg-accent-soft group-hover:text-accent group-focus-visible:ring-2 group-focus-visible:ring-focus">
+                <Icon size={26} />
+              </span>
+              <span className="line-clamp-2 text-center text-xs leading-tight text-ink-soft group-hover:text-ink">
+                {name}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function Cover({ recipe, sizes }: { recipe: RecipeSummary; sizes: string }) {
+  return recipe.cover?.url ? (
+    <Image src={recipe.cover.url} alt="" fill sizes={sizes} className="object-cover" />
+  ) : (
+    <div className="flex h-full items-center justify-center text-ink-muted/60">
+      <SoupIcon size={40} stroke={1} />
+    </div>
+  );
+}
+
+/** A row of small recipe tiles that scrolls sideways (snapping to each tile). */
+export function RecipeRow({ recipes, label }: { recipes: RecipeSummary[]; label: string }) {
+  const facts = useQuickFacts();
+  return (
+    <ul
+      aria-label={label}
+      className="-mx-3 flex snap-x scroll-px-3 gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:mx-0 sm:gap-5 sm:px-0 [&::-webkit-scrollbar]:hidden"
+    >
+      {recipes.map((recipe) => (
+        <li key={recipe.id} className="w-40 shrink-0 snap-start sm:w-56">
+          <article className="group relative flex flex-col gap-2 rounded-tile focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-4 focus-within:ring-offset-bg">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-tile bg-surface-2">
+              <Cover recipe={recipe} sizes="(min-width: 640px) 224px, 160px" />
+            </div>
+            <h3
+              dir="auto"
+              className="line-clamp-2 text-sm font-medium leading-snug text-ink transition-colors group-hover:text-accent sm:text-base"
+            >
+              <Link href={recipePath(recipe)} className="outline-none after:absolute after:inset-0">
+                {recipe.title}
+              </Link>
+            </h3>
+            <p className="text-xs text-ink-muted tabular-nums sm:text-sm">{facts(recipe)}</p>
+          </article>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One recipe given the whole width: a big photo, then the title and who made it. */
+export function FeaturedRecipe({ recipe }: { recipe: RecipeSummary }) {
+  const facts = useQuickFacts();
+  const line = facts(recipe);
+  return (
+    <article className="group relative overflow-hidden rounded-tile border border-line bg-surface focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-4 focus-within:ring-offset-bg sm:grid sm:grid-cols-[3fr_2fr]">
+      <div className="relative aspect-[16/9] bg-surface-2 sm:aspect-auto sm:min-h-72">
+        <Cover recipe={recipe} sizes="(min-width: 640px) 60vw, 100vw" />
+      </div>
+      <div className="flex flex-col gap-2 p-4 sm:justify-center sm:gap-3 sm:p-8">
+        <h3
+          dir="auto"
+          className="text-balance font-display text-xl font-medium leading-snug text-ink transition-colors group-hover:text-accent sm:text-3xl"
+        >
+          <Link href={recipePath(recipe)} className="outline-none after:absolute after:inset-0">
+            {recipe.title}
+          </Link>
+        </h3>
+        {recipe.description && (
+          <p dir="auto" className="line-clamp-2 hidden text-ink-soft sm:block">
+            {recipe.description}
+          </p>
+        )}
+        <p className="flex items-center gap-2 text-sm text-ink-muted">
+          <UserAvatar
+            name={recipe.author.display_name}
+            url={recipe.author.avatar_url}
+            className="size-6 text-xs"
+          />
+          <span className="truncate text-ink-soft">{recipe.author.display_name}</span>
+          {line && <span className="shrink-0 tabular-nums">· {line}</span>}
+        </p>
+      </div>
+    </article>
+  );
+}
