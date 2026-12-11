@@ -17,14 +17,17 @@ export function SignInForm({ next }: { next: string }) {
       <ActionToast state={state} error={state.error ? t(`errors.${state.error}`) : null} />
       <input type="hidden" name="next" value={next} />
       <TextField
-        name="email"
-        type="email"
-        label={t("email")}
-        autoComplete="email"
+        name="login"
+        type="text"
+        label={t("emailOrUsername")}
+        autoComplete="username"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
         dir="ltr"
         required
-        defaultValue={state.values?.email}
-        error={state.fields?.email}
+        defaultValue={state.values?.login}
+        error={state.fields?.login}
       />
       <PasswordField
         name="password"

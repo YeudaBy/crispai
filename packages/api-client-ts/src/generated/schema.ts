@@ -73,7 +73,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Sign in with email and password */
+    /** Sign in with email or username and password */
     post: operations["auth_login"];
     delete?: never;
     options?: never;
@@ -1995,10 +1995,16 @@ export interface components {
     /** LoginRequest */
     LoginRequest: {
       /**
-       * Email
-       * Format: email
+       * Login
+       * @description Email address or username (the handle, with or without a leading @).
+       * @example yeuda_cooks
        */
-      email: string;
+      login?: string | null;
+      /**
+       * Email
+       * @description Deprecated: send `login` instead. Kept for older apps.
+       */
+      email?: string | null;
       /** Password */
       password: string;
       /** @default web */

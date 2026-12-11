@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { ChipSelect } from "@/components/chip-select";
 import { ClockIcon } from "@/components/icons";
 import { humanDuration } from "@/features/recipe/format";
 import { recipePath } from "@/features/recipe/params";
@@ -459,17 +460,17 @@ export function RecipeEditor({
             </span>
           </label>
         </div>
-        <Checkboxes
+        <ChipSelect
           legend={t("categories")}
           options={taxonomy.categories.map((c) => ({ value: c.id, label: c.name }))}
-          selected={form.categoryIds}
+          value={form.categoryIds}
           max={3}
           onChange={(v) => update("categoryIds", v)}
         />
-        <Checkboxes
+        <ChipSelect
           legend={t("diet")}
           options={taxonomy.diets.map((d) => ({ value: d.code, label: d.name }))}
-          selected={form.diets}
+          value={form.diets}
           onChange={(v) => update("diets", v)}
         />
       </Section>
@@ -639,46 +640,6 @@ function Section({
       </div>
       {children}
     </section>
-  );
-}
-
-function Checkboxes({
-  legend,
-  options,
-  selected,
-  max,
-  onChange,
-}: {
-  legend: string;
-  options: { value: string; label: string }[];
-  selected: string[];
-  max?: number;
-  onChange: (value: string[]) => void;
-}) {
-  return (
-    <fieldset className="flex flex-wrap gap-2">
-      <legend className="mb-2 font-medium">{legend}</legend>
-      {options.map((o) => {
-        const checked = selected.includes(o.value);
-        const full = max !== undefined && !checked && selected.length >= max;
-        return (
-          <label
-            key={o.value}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line px-3 has-[:checked]:border-fresh has-[:checked]:bg-fresh-soft has-[:disabled]:opacity-50"
-          >
-            <input
-              type="checkbox"
-              checked={checked}
-              disabled={full}
-              onChange={() =>
-                onChange(checked ? selected.filter((v) => v !== o.value) : [...selected, o.value])
-              }
-            />
-            {o.label}
-          </label>
-        );
-      })}
-    </fieldset>
   );
 }
 

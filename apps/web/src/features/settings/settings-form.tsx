@@ -34,6 +34,24 @@ export function SettingsForm({ me }: { me: Me }) {
         defaultValue={state.values?.display_name ?? me.display_name}
         error={state.fields?.display_name}
       />
+      <TextField
+        name="handle"
+        label={tAuth("username")}
+        hint={tAuth("usernameHint")}
+        autoComplete="username"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        dir="ltr"
+        required
+        minLength={3}
+        maxLength={30}
+        pattern="@?[A-Za-z0-9_]{3,30}"
+        defaultValue={state.values?.handle ?? me.handle}
+        error={
+          state.fields?.handle ?? (state.error === "handle_taken" ? "handle_taken" : undefined)
+        }
+      />
       <div role="group" aria-labelledby="units-label" className="flex flex-col gap-2">
         <p id="units-label" className="font-medium">
           {t("units")}
