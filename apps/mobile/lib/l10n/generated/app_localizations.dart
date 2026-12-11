@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_he.dart';
@@ -75,13 +75,19 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[delegate, ...GlobalMaterialLocalizations.delegates];
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('he')];
@@ -1093,6 +1099,30 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'מההתחלה'**
   String get cookStartOver;
+
+  /// No description provided for @accountMenu.
+  ///
+  /// In he, this message translates to:
+  /// **'אפשרויות החשבון'**
+  String get accountMenu;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקת החשבון'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את החשבון? הפרופיל והמתכונים שלכם ייעלמו מיד, והפרטים האישיים יימחקו תוך 30 יום. אי אפשר לבטל את זה.'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In he, this message translates to:
+  /// **'החשבון נמחק.'**
+  String get accountDeleted;
 
   /// No description provided for @updateReady.
   ///

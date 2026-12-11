@@ -562,6 +562,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get cookStartOver => 'מההתחלה';
 
   @override
+  String get accountMenu => 'אפשרויות החשבון';
+
+  @override
+  String get deleteAccount => 'מחיקת החשבון';
+
+  @override
+  String get deleteAccountConfirm =>
+      'למחוק את החשבון? הפרופיל והמתכונים שלכם ייעלמו מיד, והפרטים האישיים יימחקו תוך 30 יום. אי אפשר לבטל את זה.';
+
+  @override
+  String get accountDeleted => 'החשבון נמחק.';
+
+  @override
   String get updateReady => 'גרסה חדשה של CrispAI מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.';
 
   @override
