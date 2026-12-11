@@ -20,6 +20,8 @@ class _$UserProfile extends UserProfile {
   @override
   final bool isVerifiedCreator;
   @override
+  final String? bannerUrl;
+  @override
   final String? bio;
   @override
   final BuiltList<ProfileLink> links;
@@ -42,6 +44,7 @@ class _$UserProfile extends UserProfile {
       this.avatarUrl,
       required this.defaultAvatar,
       required this.isVerifiedCreator,
+      this.bannerUrl,
       this.bio,
       required this.links,
       required this.recipeCount,
@@ -66,6 +69,7 @@ class _$UserProfile extends UserProfile {
         avatarUrl == other.avatarUrl &&
         defaultAvatar == other.defaultAvatar &&
         isVerifiedCreator == other.isVerifiedCreator &&
+        bannerUrl == other.bannerUrl &&
         bio == other.bio &&
         links == other.links &&
         recipeCount == other.recipeCount &&
@@ -83,6 +87,7 @@ class _$UserProfile extends UserProfile {
     _$hash = $jc(_$hash, avatarUrl.hashCode);
     _$hash = $jc(_$hash, defaultAvatar.hashCode);
     _$hash = $jc(_$hash, isVerifiedCreator.hashCode);
+    _$hash = $jc(_$hash, bannerUrl.hashCode);
     _$hash = $jc(_$hash, bio.hashCode);
     _$hash = $jc(_$hash, links.hashCode);
     _$hash = $jc(_$hash, recipeCount.hashCode);
@@ -102,6 +107,7 @@ class _$UserProfile extends UserProfile {
           ..add('avatarUrl', avatarUrl)
           ..add('defaultAvatar', defaultAvatar)
           ..add('isVerifiedCreator', isVerifiedCreator)
+          ..add('bannerUrl', bannerUrl)
           ..add('bio', bio)
           ..add('links', links)
           ..add('recipeCount', recipeCount)
@@ -140,6 +146,10 @@ class UserProfileBuilder implements Builder<UserProfile, UserProfileBuilder> {
   bool? get isVerifiedCreator => _$this._isVerifiedCreator;
   set isVerifiedCreator(bool? isVerifiedCreator) =>
       _$this._isVerifiedCreator = isVerifiedCreator;
+
+  String? _bannerUrl;
+  String? get bannerUrl => _$this._bannerUrl;
+  set bannerUrl(String? bannerUrl) => _$this._bannerUrl = bannerUrl;
 
   String? _bio;
   String? get bio => _$this._bio;
@@ -181,6 +191,7 @@ class UserProfileBuilder implements Builder<UserProfile, UserProfileBuilder> {
       _avatarUrl = $v.avatarUrl;
       _defaultAvatar = $v.defaultAvatar;
       _isVerifiedCreator = $v.isVerifiedCreator;
+      _bannerUrl = $v.bannerUrl;
       _bio = $v.bio;
       _links = $v.links.toBuilder();
       _recipeCount = $v.recipeCount;
@@ -220,6 +231,7 @@ class UserProfileBuilder implements Builder<UserProfile, UserProfileBuilder> {
                 defaultAvatar, r'UserProfile', 'defaultAvatar'),
             isVerifiedCreator: BuiltValueNullFieldError.checkNotNull(
                 isVerifiedCreator, r'UserProfile', 'isVerifiedCreator'),
+            bannerUrl: bannerUrl,
             bio: bio,
             links: links.build(),
             recipeCount: BuiltValueNullFieldError.checkNotNull(

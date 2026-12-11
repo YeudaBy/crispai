@@ -31,8 +31,10 @@ import {
   stepsNeedingTimers,
   timerMinutes,
   toForm,
+  withStepMedia,
   withStepTime,
 } from "./model";
+import { StepMediaControl } from "./step-media";
 import { StepTimeControl } from "./step-time";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -406,6 +408,11 @@ export function RecipeEditor({
               name={name}
               value={form.stepTimes[stepKey(line.text)]}
               onChange={(time) => change((f) => withStepTime(f, line.text, time))}
+            />
+            <StepMediaControl
+              name={name}
+              value={form.stepMedia[stepKey(line.text)]}
+              onChange={(media) => change((f) => withStepMedia(f, line.text, media))}
             />
             <StepTimers doc={doc} text={line.text} />
           </div>

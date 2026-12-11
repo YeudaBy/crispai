@@ -218,6 +218,9 @@ Map<String, Object?> _step(
       'text': text,
       'temperature_c': old.temperatureC,
       'media_id': old.mediaId,
+      // Both or neither, as the API requires.
+      'minutes': old.timeKind == null ? null : old.minutes,
+      'time_kind': old.minutes == null ? null : old.timeKind,
       'timers': [
         for (final t in old.timers) {'id': t.id, 'label': t.label, 'duration_seconds': t.seconds},
       ],

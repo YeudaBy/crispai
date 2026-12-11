@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Any
 
 from httpx import AsyncClient
@@ -5,6 +6,7 @@ from httpx import AsyncClient
 from tests.conftest import RunJobs
 from tests.helpers import bearer, register
 from tests.images import jpeg_bytes
+from tests.videos import mp4_bytes
 
 
 async def _start(
@@ -204,3 +206,106 @@ async def test_set_profile_banner(client: AsyncClient, run_jobs: RunJobs) -> Non
 
     cleared = await client.patch("/v1/me", json={"banner_media_id": None}, headers=bearer(token))
     assert cleared.json()["banner_url"] is None
+
+
+async def _ready_video(
+    client: AsyncClient, run_jobs: RunJobs, token: str, data: bytes
+) -> dict[str, Any]:
+    ticket = await _start(client, token, data, content_type="video/mp4")
+    assert await _put(client, ticket, data) == 204
+    completed = await client.post(f"/v1/media/{ticket['media_id']}/complete", headers=bearer(token))
+    assert completed.json()["kind"] == "video"
+    await run_jobs()
+    media: dict[str, Any] = (
+        await client.get(f"/v1/media/{ticket['media_id']}", headers=bearer(token))
+    ).json()
+    return media
+
+
+async def test_step_video_upload_process_and_serve(
+    client: AsyncClient, run_jobs: RunJobs, tmp_path: Path
+) -> None:
+    token = (await register(client))["access_token"]
+    media = await _ready_video(
+        client, run_jobs, token, mp4_bytes(tmp_path, seconds=2, location="+31.77+035.23/")
+    )
+    assert media["status"] == "ready"
+    assert media["kind"] == "video"
+    assert (media["width"], media["height"]) == (640, 360)
+    assert 1900 <= media["duration_ms"] <= 2100
+    assert set(media["urls"]) == {"thumb", "md", "lg", "video"}
+    assert media["urls"]["video"].endswith("/video.mp4")
+
+    path = media["urls"]["video"].removeprefix("http://testserver")
+    served = await client.get(path)
+    assert served.status_code == 200
+    assert b"31.77" not in served.content
+    ranged = await client.get(path, headers={"Range": "bytes=0-99"})
+    assert ranged.status_code == 206
+    assert len(ranged.content) == 100
+    poster = await client.get(media["urls"]["md"].removeprefix("http://testserver"))
+    assert poster.content[:4] == b"RIFF"
+
+    recipe = await client.post(
+        "/v1/recipes",
+        json={
+            "title": "Folding the dough",
+            "step_sections": [{"steps": [{"text": "Fold the edges in.", "media_id": media["id"]}]}],
+        },
+        headers=bearer(token),
+    )
+    assert recipe.status_code == 201, recipe.text
+    step_media = recipe.json()["step_sections"][0]["steps"][0]["media"]
+    assert step_media["kind"] == "video"
+    assert step_media["video_url"] == media["urls"]["video"]
+    assert step_media["url"].endswith("/lg.webp")  # the poster
+    assert "video" not in step_media["urls"]
+    assert step_media["duration_ms"] == media["duration_ms"]
+
+
+async def test_videos_only_go_on_steps(
+    client: AsyncClient, run_jobs: RunJobs, tmp_path: Path
+) -> None:
+    token = (await register(client))["access_token"]
+    media = await _ready_video(client, run_jobs, token, mp4_bytes(tmp_path, seconds=1))
+
+    cover = await client.post(
+        "/v1/recipes", json={"title": "x", "cover_media_id": media["id"]}, headers=bearer(token)
+    )
+    assert cover.status_code == 422
+    assert cover.json()["errors"][0]["code"] == "video_not_allowed"
+    gallery = await client.post(
+        "/v1/recipes",
+        json={"title": "x", "gallery_media_ids": [media["id"]]},
+        headers=bearer(token),
+    )
+    assert gallery.json()["errors"][0]["code"] == "video_not_allowed"
+    for field in ("avatar_media_id", "banner_media_id"):
+        me = await client.patch("/v1/me", json={field: media["id"]}, headers=bearer(token))
+        assert me.status_code == 422
+
+
+async def test_video_upload_limits(client: AsyncClient, run_jobs: RunJobs, tmp_path: Path) -> None:
+    token = (await register(client))["access_token"]
+    too_big = await client.post(
+        "/v1/media/uploads",
+        json={"content_type": "video/mp4", "size": 101 * 1024 * 1024},
+        headers=bearer(token),
+    )
+    assert too_big.status_code == 413
+    assert "Videos" in too_big.json()["detail"]
+    # Video sizes are for videos only: a big "photo" is still refused.
+    big_photo = await client.post(
+        "/v1/media/uploads",
+        json={"content_type": "image/jpeg", "size": 50 * 1024 * 1024},
+        headers=bearer(token),
+    )
+    assert big_photo.status_code == 413
+
+    long_clip = await _ready_video(
+        client, run_jobs, token, mp4_bytes(tmp_path, seconds=63, width=64, height=64, audio=False)
+    )
+    assert long_clip["status"] == "rejected"
+    not_a_clip = await _ready_video(client, run_jobs, token, jpeg_bytes())
+    assert not_a_clip["status"] == "rejected"
+    assert not_a_clip["urls"] == {}

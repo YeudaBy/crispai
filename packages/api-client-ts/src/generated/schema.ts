@@ -711,8 +711,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Start an image upload
-     * @description Returns a short-lived URL. PUT the file there with the given headers, then call `POST /media/{media_id}/complete`. JPEG, PNG and WebP up to 15 MB.
+     * Start a photo or video upload
+     * @description Returns a short-lived URL. PUT the file there with the given headers, then call `POST /media/{media_id}/complete`. Photos: JPEG, PNG and WebP up to 15 MB. Videos (recipe steps only): MP4, MOV and WebM up to 100 MB and one minute.
      */
     post: operations["media_create_upload"];
     delete?: never;
@@ -748,7 +748,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Get an uploaded image's status and URLs */
+    /** Get an upload's status and URLs */
     get: operations["media_get"];
     put?: never;
     post?: never;
@@ -2116,6 +2116,11 @@ export interface components {
      * @enum {string}
      */
     MeasurementSystem: "metric" | "imperial";
+    /**
+     * MediaKind
+     * @enum {string}
+     */
+    MediaKind: "image" | "video";
     /** MediaOut */
     MediaOut: {
       /**
@@ -2123,6 +2128,7 @@ export interface components {
        * Format: uuid
        */
       id: string;
+      kind: components["schemas"]["MediaKind"];
       status: components["schemas"]["MediaStatus"];
       /** Width */
       width: number | null;
@@ -2134,11 +2140,16 @@ export interface components {
       alt_text: string | null;
       /**
        * Urls
-       * @description Variant name -> URL (thumb, md, lg) once ready.
+       * @description Variant name -> URL (thumb, md, lg) once ready. For a video these are its poster frame, and `video` is the clip itself.
        */
       urls: {
         [key: string]: string;
       };
+      /**
+       * Duration Ms
+       * @description Videos only: the clip's length.
+       */
+      duration_ms?: number | null;
     };
     /** MediaRef */
     MediaRef: {
@@ -2147,15 +2158,27 @@ export interface components {
        * Format: uuid
        */
       media_id: string;
+      /** @default image */
+      kind: components["schemas"]["MediaKind"];
       /** Url */
       url: string | null;
       /**
        * Urls
-       * @description Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg.
+       * @description Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg. For a video these are its poster frame.
        */
       urls?: {
         [key: string]: string;
       };
+      /**
+       * Video Url
+       * @description Videos only: the clip (H.264 MP4, at most 720p, one minute).
+       */
+      video_url?: string | null;
+      /**
+       * Duration Ms
+       * @description Videos only: the clip's length.
+       */
+      duration_ms?: number | null;
       /** Blurhash */
       blurhash?: string | null;
       /** Width */
@@ -3293,11 +3316,10 @@ export interface components {
     };
     /** UploadRequest */
     UploadRequest: {
-      /**
-       * Content Type
-       * @enum {string}
-       */
-      content_type: "image/jpeg" | "image/png" | "image/webp";
+      /** Content Type */
+      content_type:
+        | ("image/jpeg" | "image/png" | "image/webp")
+        | ("video/mp4" | "video/quicktime" | "video/webm");
       /**
        * Size
        * @description Exact file size in bytes.

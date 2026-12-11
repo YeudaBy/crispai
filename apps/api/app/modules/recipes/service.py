@@ -27,7 +27,7 @@ from app.core.errors import (
 )
 from app.core.ids import new_id
 from app.core.pagination import Page, decode_cursor, encode_cursor
-from app.modules.media.models import Media
+from app.modules.media.models import Media, MediaKind
 from app.modules.recipes import repository
 from app.modules.recipes.domain.quantities import format_number
 from app.modules.recipes.domain.scaling import scale_factor
@@ -352,20 +352,22 @@ class _Builder:
                 if step.media_id:
                     refs.append((["step_sections", si, "steps", ti, "media_id"], step.media_id))
         ids = {m for _, m in refs}
-        owned = (
-            set(
-                (
-                    await self.session.execute(
-                        select(Media.id).where(Media.id.in_(ids), Media.owner_id == self.author_id)
-                    )
-                ).scalars()
+        kinds: dict[uuid.UUID, MediaKind] = {}
+        if ids:
+            rows = await self.session.execute(
+                select(Media.id, Media.kind).where(
+                    Media.id.in_(ids), Media.owner_id == self.author_id
+                )
             )
-            if ids
-            else set()
-        )
+            kinds = dict(rows.all())
+        owned = set(kinds)
         for loc, media_id in refs:
             if media_id not in owned:
                 self.error(loc, "unknown_media", "Upload the image before attaching it.")
+            elif loc[0] != "step_sections" and kinds[media_id] is not MediaKind.IMAGE:
+                # Videos explain a single step; covers and galleries are photos.
+                owned.discard(media_id)
+                self.error(loc, "video_not_allowed", "Only a recipe step can have a video.")
 
         r = self.recipe
         r.cover_media_id = data.cover_media_id if data.cover_media_id in owned else None

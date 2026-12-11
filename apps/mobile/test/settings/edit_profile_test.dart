@@ -18,7 +18,8 @@ Future<ProviderContainer> _pump(
   String path = '/settings/profile',
   Viewer? viewer = sampleViewer,
 }) async {
-  tester.view.physicalSize = const Size(390, 844);
+  // Tall enough that the whole form, under the photos, is built.
+  tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))..httpClientAdapter = http;
@@ -184,5 +185,26 @@ void main() {
     expect(sent['login'], 'noa_cooks');
     expect(sent.containsKey('email'), isFalse);
     expect(container.read(sessionProvider).value?.handle, 'noa_cooks');
+  });
+
+  testWidgets('removing a photo sends null, and the banner comes back from the API', (
+    tester,
+  ) async {
+    final http = FakeHttp([
+      (200, {...meJson(), 'banner_url': 'https://media.test/b.webp'}),
+      (200, meJson()),
+    ]);
+    final container = await _pump(tester, http);
+    final session = container.read(sessionProvider.notifier);
+
+    await tester.runAsync(() => session.setPhoto(ProfilePhoto.banner, 'm7'));
+    expect(http.requests.last.$2, '/v1/me');
+    expect(http.requests.last.$3, {'banner_media_id': 'm7'});
+    expect(container.read(sessionProvider).value?.bannerUrl, 'https://media.test/b.webp');
+
+    await tester.runAsync(() => session.setPhoto(ProfilePhoto.avatar, null));
+    expect(http.requests.last.$1, 'PATCH');
+    expect(http.requests.last.$3, {'avatar_media_id': null});
+    expect(container.read(sessionProvider).value?.bannerUrl, isNull);
   });
 }

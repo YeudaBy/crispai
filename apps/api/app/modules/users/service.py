@@ -13,7 +13,7 @@ from app.core.clock import now
 from app.core.config import Settings
 from app.core.errors import ConflictError, FieldError, NotFoundError, ValidationFailedError
 from app.modules.auth.models import AuthIdentity, RefreshToken
-from app.modules.media.models import Media, MediaStatus
+from app.modules.media.models import Media, MediaKind, MediaStatus
 from app.modules.media.urls import media_url
 from app.modules.users.default_avatars import resolve_avatar
 from app.modules.users.models import User
@@ -220,7 +220,12 @@ async def _checked_image(
     if media_id is None:
         return None
     media = await session.get(Media, media_id)
-    if media is None or media.owner_id != viewer.id or media.status is not MediaStatus.READY:
+    if (
+        media is None
+        or media.owner_id != viewer.id
+        or media.status is not MediaStatus.READY
+        or media.kind is not MediaKind.IMAGE
+    ):
         raise ValidationFailedError(
             "Upload and process the image first.",
             errors=[

@@ -121,7 +121,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         BodySizeLimitMiddleware,
         max_bytes=settings.max_request_body_bytes,
-        overrides=((f"{API_PREFIX}/media/local-upload/", settings.media_max_upload_bytes),),
+        overrides=(
+            (
+                f"{API_PREFIX}/media/local-upload/",
+                max(settings.media_max_upload_bytes, settings.media_max_video_bytes),
+            ),
+        ),
     )
     app.add_middleware(SecurityHeadersMiddleware, hsts=settings.is_production)
     app.add_middleware(RequestContextMiddleware)

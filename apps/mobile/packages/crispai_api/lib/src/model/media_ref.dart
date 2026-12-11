@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:crispai_api/src/model/media_kind.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -13,8 +14,11 @@ part 'media_ref.g.dart';
 ///
 /// Properties:
 /// * [mediaId] 
+/// * [kind] 
 /// * [url] 
-/// * [urls] - Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg.
+/// * [urls] - Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg. For a video these are its poster frame.
+/// * [videoUrl] 
+/// * [durationMs] 
 /// * [blurhash] 
 /// * [width] 
 /// * [height] 
@@ -24,12 +28,22 @@ abstract class MediaRef implements Built<MediaRef, MediaRefBuilder> {
   @BuiltValueField(wireName: r'media_id')
   String get mediaId;
 
+  @BuiltValueField(wireName: r'kind')
+  MediaKind? get kind;
+  // enum kindEnum {  image,  video,  };
+
   @BuiltValueField(wireName: r'url')
   String? get url;
 
-  /// Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg.
+  /// Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg. For a video these are its poster frame.
   @BuiltValueField(wireName: r'urls')
   BuiltMap<String, String>? get urls;
+
+  @BuiltValueField(wireName: r'video_url')
+  String? get videoUrl;
+
+  @BuiltValueField(wireName: r'duration_ms')
+  int? get durationMs;
 
   @BuiltValueField(wireName: r'blurhash')
   String? get blurhash;
@@ -48,7 +62,8 @@ abstract class MediaRef implements Built<MediaRef, MediaRefBuilder> {
   factory MediaRef([void updates(MediaRefBuilder b)]) = _$MediaRef;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(MediaRefBuilder b) => b;
+  static void _defaults(MediaRefBuilder b) => b
+      ..kind = MediaKind.image;
 
   @BuiltValueSerializer(custom: true)
   static Serializer<MediaRef> get serializer => _$MediaRefSerializer();
@@ -71,6 +86,13 @@ class _$MediaRefSerializer implements PrimitiveSerializer<MediaRef> {
       object.mediaId,
       specifiedType: const FullType(String),
     );
+    if (object.kind != null) {
+      yield r'kind';
+      yield serializers.serialize(
+        object.kind,
+        specifiedType: const FullType(MediaKind),
+      );
+    }
     yield r'url';
     yield object.url == null ? null : serializers.serialize(
       object.url,
@@ -81,6 +103,20 @@ class _$MediaRefSerializer implements PrimitiveSerializer<MediaRef> {
       yield serializers.serialize(
         object.urls,
         specifiedType: const FullType(BuiltMap, [FullType(String), FullType(String)]),
+      );
+    }
+    if (object.videoUrl != null) {
+      yield r'video_url';
+      yield serializers.serialize(
+        object.videoUrl,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.durationMs != null) {
+      yield r'duration_ms';
+      yield serializers.serialize(
+        object.durationMs,
+        specifiedType: const FullType.nullable(int),
       );
     }
     if (object.blurhash != null) {
@@ -141,6 +177,13 @@ class _$MediaRefSerializer implements PrimitiveSerializer<MediaRef> {
           ) as String;
           result.mediaId = valueDes;
           break;
+        case r'kind':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(MediaKind),
+          ) as MediaKind;
+          result.kind = valueDes;
+          break;
         case r'url':
           final valueDes = serializers.deserialize(
             value,
@@ -155,6 +198,22 @@ class _$MediaRefSerializer implements PrimitiveSerializer<MediaRef> {
             specifiedType: const FullType(BuiltMap, [FullType(String), FullType(String)]),
           ) as BuiltMap<String, String>;
           result.urls.replace(valueDes);
+          break;
+        case r'video_url':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.videoUrl = valueDes;
+          break;
+        case r'duration_ms':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.durationMs = valueDes;
           break;
         case r'blurhash':
           final valueDes = serializers.deserialize(

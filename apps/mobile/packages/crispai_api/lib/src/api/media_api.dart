@@ -104,8 +104,8 @@ class MediaApi {
     );
   }
 
-  /// Start an image upload
-  /// Returns a short-lived URL. PUT the file there with the given headers, then call &#x60;POST /media/{media_id}/complete&#x60;. JPEG, PNG and WebP up to 15 MB.
+  /// Start a photo or video upload
+  /// Returns a short-lived URL. PUT the file there with the given headers, then call &#x60;POST /media/{media_id}/complete&#x60;. Photos: JPEG, PNG and WebP up to 15 MB. Videos (recipe steps only): MP4, MOV and WebM up to 100 MB and one minute.
   ///
   /// Parameters:
   /// * [uploadRequest] 
@@ -205,7 +205,7 @@ class MediaApi {
     );
   }
 
-  /// Get an uploaded image&#39;s status and URLs
+  /// Get an upload&#39;s status and URLs
   /// 
   ///
   /// Parameters:

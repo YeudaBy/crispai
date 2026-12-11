@@ -23,6 +23,7 @@ part 'me_update.g.dart';
 /// * [measurementSystem] 
 /// * [avatarMediaId] 
 /// * [defaultAvatar] 
+/// * [bannerMediaId] 
 @BuiltValue()
 abstract class MeUpdate implements Built<MeUpdate, MeUpdateBuilder> {
   /// Unique public handle: 3–30 of a–z, 0–9, _
@@ -52,6 +53,9 @@ abstract class MeUpdate implements Built<MeUpdate, MeUpdateBuilder> {
   @BuiltValueField(wireName: r'default_avatar')
   DefaultAvatar? get defaultAvatar;
   // enum defaultAvatarEnum {  pot,  whisk,  rolling_pin,  bread,  cookie,  egg,  mug,  spoon,  cupcake,  pan,  };
+
+  @BuiltValueField(wireName: r'banner_media_id')
+  String? get bannerMediaId;
 
   MeUpdate._();
 
@@ -130,6 +134,13 @@ class _$MeUpdateSerializer implements PrimitiveSerializer<MeUpdate> {
       yield serializers.serialize(
         object.defaultAvatar,
         specifiedType: const FullType.nullable(DefaultAvatar),
+      );
+    }
+    if (object.bannerMediaId != null) {
+      yield r'banner_media_id';
+      yield serializers.serialize(
+        object.bannerMediaId,
+        specifiedType: const FullType.nullable(String),
       );
     }
   }
@@ -218,6 +229,14 @@ class _$MeUpdateSerializer implements PrimitiveSerializer<MeUpdate> {
           ) as DefaultAvatar?;
           if (valueDes == null) continue;
           result.defaultAvatar = valueDes;
+          break;
+        case r'banner_media_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.bannerMediaId = valueDes;
           break;
         default:
           unhandled.add(key);

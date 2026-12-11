@@ -2,7 +2,8 @@
 
 Everything runs with Docker Compose on one dedicated VPS (staging: OVH VPS-1 in Canada,
 2 vCPU, 4 GB RAM): postgres, valkey, api, worker, web (Next.js standalone) and Caddy.
-The memory limits in the compose file still fit a 1 GB host.
+The memory limits in the compose file add up to about 1.5 GB (the worker has 512 MB for
+re-encoding step videos with ffmpeg).
 
 ```
 browser ──https :443──► caddy ─┬─ /v1/* /media/* /healthz /readyz ──► api:8000

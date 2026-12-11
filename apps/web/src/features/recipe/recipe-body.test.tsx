@@ -60,4 +60,20 @@ describe("RecipeBody", () => {
     expect(panel).toHaveTextContent("¼ cup olive oil"); // 4 tbsp reads better as a cup measure
     expect(browserApi.GET).not.toHaveBeenCalled();
   });
+
+  it("shows a step's photo under its text, described for screen readers", () => {
+    const recipe = recipeFixture();
+    recipe.step_sections[0]!.steps[1]!.media = {
+      media_id: "media-2",
+      kind: "image",
+      url: "/media/u/a/c/lg.webp",
+      urls: { md: "/media/u/a/c/md.webp", lg: "/media/u/a/c/lg.webp" },
+      width: 1600,
+      height: 1200,
+    };
+    renderWithProviders(<RecipeBody initial={recipe} />);
+    const photo = screen.getByRole("img", { name: "תמונה לשלב 2" });
+    expect(photo).toHaveAttribute("src", "/media/u/a/c/md.webp");
+    expect(document.querySelector("video")).toBeNull();
+  });
 });

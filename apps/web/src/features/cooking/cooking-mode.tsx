@@ -8,6 +8,7 @@ import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } 
 import { useConfirm } from "@/components/confirm";
 import { checksKey, timersKey } from "@/features/recipe/recipe-body";
 import { cleanNumber } from "@/features/recipe/format";
+import { StepMedia } from "@/features/recipe/step-media";
 import { TimerTray } from "@/features/timers/timer-tray";
 import { useTimers } from "@/features/timers/use-timers";
 import { primeAudio } from "@/features/timers/alarm";
@@ -35,7 +36,9 @@ import {
 } from "@/components/icons";
 
 const DEBOUNCE_MS = 300;
-const INTERACTIVE = "button, a, input, label, select, textarea, [role='dialog']";
+// Taps here never turn the page. A step's photo or video counts, so its controls work.
+const INTERACTIVE =
+  "button, a, input, label, select, textarea, video, [role='dialog'], [data-step-media]";
 
 export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; backHref: string }) {
   const t = useTranslations("cook");
@@ -99,7 +102,8 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       // The target is not always an element (e.g. the document when nothing has focus).
       const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest("input, textarea, select")) return;
+      // A focused video keeps its own keys (space plays, arrows seek).
+      if (target?.closest("input, textarea, select, video")) return;
       // Enter/Space on a focused button must activate the button, not turn the page.
       if ((event.key === " " || event.key === "Enter") && target?.closest("button, a")) return;
       if (event.key === "Escape") {
@@ -419,6 +423,14 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
               <p className="max-w-[60ch] text-pretty leading-snug font-medium" style={{ fontSize }}>
                 {current.text}
               </p>
+              {current.media && (
+                <StepMedia
+                  key={current.id}
+                  media={current.media}
+                  stepName={tr("stepNumber", { n: current.number })}
+                  className="max-w-2xl"
+                />
+              )}
               {current.temperatureC && current.temperatureF && (
                 <p className="inline-flex items-center gap-2 text-xl font-medium text-ink-muted">
                   <TemperatureIcon size={24} />

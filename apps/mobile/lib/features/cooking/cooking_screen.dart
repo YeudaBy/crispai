@@ -8,6 +8,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../app/app_icon.dart';
+import '../../app/durations.dart';
 import '../../app/feedback.dart';
 import '../../app/layout.dart';
 import '../../app/motion.dart';
@@ -341,6 +342,23 @@ class _StepPage extends StatelessWidget {
           if (step.section != null) Text(step.section!, style: theme.textTheme.titleSmall),
           const SizedBox(height: 16),
           Text(step.text, style: theme.textTheme.headlineSmall?.copyWith(height: 1.5)),
+          if (formatStepTime(t, step.minutes, step.timeKind) case final time?) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                AppIcon(TablerIcon.clock, size: 20, color: theme.colorScheme.onSurfaceVariant),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    time,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 24),
           Wrap(
             spacing: 12,
