@@ -68,5 +68,74 @@ def seed_command() -> None:
     asyncio.run(run())
 
 
+@cli.command("create-review-account")
+def create_review_account_command(
+    email: Annotated[str, typer.Option(help="Sign-in email for store reviewers.")],
+    handle: Annotated[str, typer.Option(help="Public handle.")] = "store_reviewer",
+    display_name: Annotated[str, typer.Option(help="Display name.")] = "App Review",
+    reset_password: Annotated[
+        bool, typer.Option(help="Give an existing account a new password and sign it out.")
+    ] = False,
+) -> None:
+    """Create the pre-verified account that app store reviewers sign in with (safe to re-run).
+
+    The password is printed once and never stored in plain text. Re-run with
+    --reset-password if it is lost.
+    """
+    from app.modules.auth.review_account import ensure_review_account
+
+    async def run() -> None:
+        engine = create_engine(get_settings())
+        try:
+            result = await ensure_review_account(
+                create_sessionmaker(engine),
+                email=email,
+                handle=handle,
+                display_name=display_name,
+                reset_password=reset_password,
+            )
+        finally:
+            await engine.dispose()
+        state = "created" if result.created else "exists"
+        typer.echo(f"review account {state}: {result.email} (@{result.handle})")
+        if result.password is not None:
+            typer.echo(f"password: {result.password}")
+            typer.echo("Copy it into the store console now; it is not shown again.")
+        else:
+            typer.echo("Password unchanged. Use --reset-password to set a new one.")
+
+    try:
+        asyncio.run(run())
+    except ValueError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+
+@cli.command("send-test-email")
+def send_test_email_command(
+    to: Annotated[str, typer.Option(help="Address to send the test email to.")],
+    locale: Annotated[str, typer.Option(help="he or en.")] = "he",
+    name: Annotated[
+        str | None, typer.Option(help="Name in the greeting (default: the part before @).")
+    ] = None,
+) -> None:
+    """Send one test email right now through the configured SMTP server (no worker, no queue).
+
+    Use it after setting SMTP_* and EMAIL_FROM to check that mail goes out and lands in the inbox.
+    """
+    from app.modules.emails.sender import SmtpEmailSender
+    from app.modules.emails.templates import render
+
+    settings = get_settings()
+    greeting = name or to.partition("@")[0]
+    email = render("test", locale, to=to, params={"name": greeting, "link": settings.web_base_url})
+    try:
+        asyncio.run(SmtpEmailSender(settings).send(email))
+    except Exception as exc:  # report any SMTP or network failure plainly; secrets are not in it
+        typer.echo(f"error: {type(exc).__name__}: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"sent to {to} from {settings.email_from} via {settings.smtp_host}")
+
+
 if __name__ == "__main__":
     cli()

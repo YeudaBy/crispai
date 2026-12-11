@@ -1,3 +1,4 @@
+import logging
 from dataclasses import dataclass, field
 
 import pytest
@@ -78,3 +79,19 @@ async def test_rejects_invalid_token_and_unconfigured_provider(
     assert apple.json()["code"] == "oauth_provider_unsupported"
     unknown = await client.post("/v1/auth/oauth/facebook", json={"id_token": "x" * 40})
     assert unknown.status_code == 422
+
+
+async def test_logs_why_a_sign_in_was_rejected_without_the_token(
+    client: AsyncClient, google: FakeVerifier, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO)
+    bad = await client.post("/v1/auth/oauth/google", json={"id_token": "x" * 40})
+    short = await client.post("/v1/auth/oauth/google", json={"id_token": "zq7"})
+    assert (bad.status_code, short.status_code) == (401, 422)
+    events = {r.msg["event"]: r.msg for r in caplog.records if isinstance(r.msg, dict)}
+    rejected = events["oauth_rejected"]
+    assert (rejected["provider"], rejected["reason"]) == ("google", "bad token")
+    invalid = events["request_validation_failed"]
+    assert invalid["fields"] == [{"loc": "body.id_token", "code": "string_too_short"}]
+    assert "x" * 40 not in caplog.text
+    assert "zq7" not in caplog.text

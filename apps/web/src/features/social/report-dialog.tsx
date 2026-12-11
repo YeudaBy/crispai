@@ -59,7 +59,7 @@ export function ReportButton({
         onClick={() => (signedIn ? setOpen(true) : signIn())}
         className={
           className ??
-          "inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm text-ink-muted hover:bg-surface-2"
+          "inline-flex min-h-11 items-center gap-2 rounded-card px-3 text-sm text-ink-muted hover:bg-surface-2"
         }
       >
         <FlagIcon size={18} /> {ts("report")}
@@ -71,7 +71,7 @@ export function ReportButton({
               <p role="status">{t("thanks")}</p>
               <button
                 type="button"
-                className="min-h-11 rounded-full border border-line px-4 font-semibold"
+                className="min-h-11 rounded-card border border-line px-4 font-medium"
                 onClick={() => setOpen(false)}
               >
                 {t("cancel")}
@@ -80,7 +80,7 @@ export function ReportButton({
           ) : (
             <form action={submit} className="flex flex-col gap-4">
               <fieldset className="flex flex-col gap-2">
-                <legend className="mb-1 font-semibold">{t("reason")}</legend>
+                <legend className="mb-1 font-medium">{t("reason")}</legend>
                 {REASONS.map((r, i) => (
                   <label key={r} className="flex min-h-11 items-center gap-3">
                     <input type="radio" name="reason" value={r} defaultChecked={i === 0} />
@@ -88,7 +88,7 @@ export function ReportButton({
                   </label>
                 ))}
               </fieldset>
-              <label className="flex flex-col gap-1 font-semibold">
+              <label className="flex flex-col gap-1 font-medium">
                 {t("details")}
                 <textarea
                   name="details"
@@ -101,14 +101,14 @@ export function ReportButton({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="min-h-11 rounded-full bg-accent px-5 font-semibold text-accent-ink disabled:opacity-60"
+                  className="min-h-11 rounded-card bg-accent px-5 font-medium text-accent-ink disabled:opacity-60"
                 >
                   {t("submit")}
                 </button>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="min-h-11 rounded-full px-4 font-semibold"
+                  className="min-h-11 rounded-card px-4 font-medium"
                 >
                   {t("cancel")}
                 </button>

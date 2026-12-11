@@ -44,6 +44,17 @@ export async function signOutEverywhere(): Promise<void> {
   redirect("/");
 }
 
+/** Closes the account (`DELETE /v1/me`): content is hidden now, personal data purged in 30 days. */
+export async function deleteAccount(): Promise<FormState> {
+  try {
+    unwrap(await userApi(await accessToken()).DELETE("/v1/me"));
+  } catch (error) {
+    return toFormState(error);
+  }
+  clearSession(await cookies());
+  redirect("/");
+}
+
 export async function saveNotificationSettings(
   _previous: FormState,
   form: FormData,

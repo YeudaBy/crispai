@@ -9,6 +9,8 @@ import 'package:crispai/core/clock_timers.dart';
 import 'package:crispai/core/image_files.dart';
 import 'package:crispai/core/local_db.dart';
 import 'package:crispai/core/token_store.dart';
+import 'package:crispai/core/web_links.dart';
+import 'package:crispai/features/auth/google_auth.dart';
 import 'package:crispai/features/auth/session.dart';
 import 'package:crispai/features/cooking/cooking_progress.dart';
 import 'package:crispai/features/editor/recipe_remote.dart';
@@ -100,6 +102,17 @@ class FakeRecipeRepository implements RecipeRepository {
   }
 }
 
+class FakeWebLinks implements WebLinks {
+  final opened = <String>[];
+  bool accept = true;
+
+  @override
+  Future<bool> open(String path) async {
+    opened.add(path);
+    return accept;
+  }
+}
+
 class FakeClockTimers implements ClockTimers {
   final started = <(Duration, String)>[];
   bool accept = true;
@@ -135,6 +148,8 @@ List<Override> fakeOverrides(
   RecipeRemote? remote,
   SocialRepository? social,
   CookingSessionRemote? cooking,
+  GoogleAuth? google,
+  WebLinks? links,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -150,7 +165,31 @@ List<Override> fakeOverrides(
     cookingSessionRemoteProvider.overrideWithValue(cooking ?? FakeCookingSessionRemote()),
     if (remote != null) recipeRemoteProvider.overrideWithValue(remote),
     socialRepositoryProvider.overrideWithValue(social ?? FakeSocialRepository()),
+    googleAuthProvider.overrideWithValue(google ?? FakeGoogleAuth()),
+    webLinksProvider.overrideWithValue(links ?? FakeWebLinks()),
   ];
+}
+
+/// Google's account picker: returns [token] (null = the person backed out) or throws [error].
+class FakeGoogleAuth implements GoogleAuth {
+  FakeGoogleAuth({this.token, this.error, this.supported = true});
+
+  final GoogleIdToken? token;
+  final Object? error;
+  @override
+  final bool supported;
+  int signIns = 0;
+  int signOuts = 0;
+
+  @override
+  Future<GoogleIdToken?> signIn() async {
+    signIns++;
+    if (error != null) throw error!;
+    return token;
+  }
+
+  @override
+  Future<void> signOut() async => signOuts++;
 }
 
 /// Records image downloads without touching the network or the disk.
@@ -193,6 +232,8 @@ class FakeSocialRepository implements SocialRepository {
   ];
   final inCollection = <String>{};
   final follows = <String>{};
+  final blocks = <String>{};
+  final reports = <(ReportTarget, String, ReportReason, String?)>[];
   final sentComments = <(String, String?)>[];
   int? rated;
   int _ids = 0;
@@ -259,6 +300,24 @@ class FakeSocialRepository implements SocialRepository {
     follow ? follows.add(userId) : follows.remove(userId);
     return follow;
   }
+
+  @override
+  Future<bool> blocked(String userId) async => blocks.contains(userId);
+
+  @override
+  Future<bool> setBlocked(String userId, bool block) async {
+    block ? blocks.add(userId) : blocks.remove(userId);
+    if (block) follows.remove(userId);
+    return block;
+  }
+
+  @override
+  Future<void> report(
+    ReportTarget target,
+    String id,
+    ReportReason reason, {
+    String? details,
+  }) async => reports.add((target, id, reason, details));
 
   @override
   Future<List<CollectionEntry>> collections(String recipeId) async => [

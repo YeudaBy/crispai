@@ -72,7 +72,8 @@ apps/mobile/android/key.properties
 # ── Local data ────────────────────────────────
 .data/
 *.log
-*.rdb            # Redis/Valkey snapshots
+# Redis/Valkey snapshots (git has no inline comments, so this sits on its own line)
+*.rdb
 
 # ── Deployment (generated on the server) ──
 infra/deploy/secrets/

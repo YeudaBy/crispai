@@ -31,6 +31,9 @@ x-api-env: &api-env
   SMTP_PASSWORD: ${SMTP_PASSWORD:?set SMTP_PASSWORD (Resend API key) in .env.prod}
   SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
   EMAIL_FROM: ${EMAIL_FROM:-CrispAI <crispai@yeudaby.com>}
+  # Google sign-in: ID tokens must be issued for one of these client IDs (comma-separated: web,
+  # then Android and iOS when the apps get theirs). Client IDs are public; there is no secret.
+  GOOGLE_OAUTH_CLIENT_IDS: ${GOOGLE_OAUTH_CLIENT_IDS:-525274055415-p930cp7fd3e6pu6gmjeprl0em2a02gn2.apps.googleusercontent.com}
 
 services:
   postgres:
@@ -134,6 +137,8 @@ services:
       # NEXT_PUBLIC_* are baked into the image at build time; repeated here for server code.
       NEXT_PUBLIC_SITE_URL: ${SITE_URL}
       NEXT_PUBLIC_API_URL: ${SITE_URL}
+      # "Continue with Google" (Google Cloud project crispai-517401, client "CrispAI web").
+      GOOGLE_WEB_CLIENT_ID: ${GOOGLE_WEB_CLIENT_ID:-525274055415-p930cp7fd3e6pu6gmjeprl0em2a02gn2.apps.googleusercontent.com}
       NODE_OPTIONS: --max-old-space-size=192
     depends_on:
       api: { condition: service_healthy }

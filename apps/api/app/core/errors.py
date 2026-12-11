@@ -240,6 +240,12 @@ async def _handle_validation_error(request: Request, exc: Exception) -> JSONResp
         for err in exc.errors()
     ]
     count = len(errors)
+    # Field paths and error codes only: never the submitted values.
+    log.info(
+        "request_validation_failed",
+        path=request.url.path,
+        fields=[{"loc": ".".join(str(part) for part in e.loc), "code": e.code} for e in errors],
+    )
     return problem_response(
         request,
         status=ValidationFailedError.status,

@@ -368,6 +368,66 @@ abstract class AppLocalizations {
   /// **'מצטרפים ל-CrispAI'**
   String get signUpTitle;
 
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In he, this message translates to:
+  /// **'המשך עם Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @orEmail.
+  ///
+  /// In he, this message translates to:
+  /// **'או עם אימייל'**
+  String get orEmail;
+
+  /// No description provided for @legalNote.
+  ///
+  /// In he, this message translates to:
+  /// **'כשאתם יוצרים חשבון, אתם מסכימים לתנאי השימוש ומאשרים שקראתם את מדיניות הפרטיות.'**
+  String get legalNote;
+
+  /// No description provided for @termsOfUse.
+  ///
+  /// In he, this message translates to:
+  /// **'תנאי השימוש'**
+  String get termsOfUse;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In he, this message translates to:
+  /// **'מדיניות הפרטיות'**
+  String get privacyPolicy;
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לפתוח את הדף. אפשר לקרוא אותו באתר של CrispAI.'**
+  String get linkOpenFailed;
+
+  /// No description provided for @googleSignInFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'ההתחברות עם Google לא הצליחה. נסו שוב.'**
+  String get googleSignInFailed;
+
+  /// No description provided for @googleSignInIncomplete.
+  ///
+  /// In he, this message translates to:
+  /// **'ההתחברות עם Google לא הושלמה. אפשר לנסות שוב או להיכנס עם אימייל.'**
+  String get googleSignInIncomplete;
+
+  /// No description provided for @googleEmailRequired.
+  ///
+  /// In he, this message translates to:
+  /// **'חשבון ה-Google לא שיתף כתובת מייל מאומתת, ולכן אי אפשר להתחבר איתו.'**
+  String get googleEmailRequired;
+
+  /// No description provided for @googleUnavailable.
+  ///
+  /// In he, this message translates to:
+  /// **'ההתחברות עם Google לא זמינה כרגע. אפשר להתחבר עם אימייל.'**
+  String get googleUnavailable;
+
   /// No description provided for @profileSignedOut.
   ///
   /// In he, this message translates to:
@@ -1063,6 +1123,132 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'החשבון נמחק.'**
   String get accountDeleted;
+
+  /// No description provided for @updateReady.
+  ///
+  /// In he, this message translates to:
+  /// **'גרסה חדשה של CrispAI מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.'**
+  String get updateReady;
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In he, this message translates to:
+  /// **'להתקין'**
+  String get updateInstall;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד פעולות'**
+  String get moreActions;
+
+  /// No description provided for @report.
+  ///
+  /// In he, this message translates to:
+  /// **'דיווח'**
+  String get report;
+
+  /// No description provided for @reportRecipe.
+  ///
+  /// In he, this message translates to:
+  /// **'דיווח על המתכון'**
+  String get reportRecipe;
+
+  /// No description provided for @reportUser.
+  ///
+  /// In he, this message translates to:
+  /// **'דיווח על המשתמש'**
+  String get reportUser;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'דיווח על תוכן'**
+  String get reportTitle;
+
+  /// No description provided for @reportReason.
+  ///
+  /// In he, this message translates to:
+  /// **'סיבה'**
+  String get reportReason;
+
+  /// No description provided for @reportSpam.
+  ///
+  /// In he, this message translates to:
+  /// **'ספאם'**
+  String get reportSpam;
+
+  /// No description provided for @reportAbuse.
+  ///
+  /// In he, this message translates to:
+  /// **'פוגעני'**
+  String get reportAbuse;
+
+  /// No description provided for @reportCopyright.
+  ///
+  /// In he, this message translates to:
+  /// **'זכויות יוצרים'**
+  String get reportCopyright;
+
+  /// No description provided for @reportDangerous.
+  ///
+  /// In he, this message translates to:
+  /// **'מסוכן'**
+  String get reportDangerous;
+
+  /// No description provided for @reportNsfw.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הולם'**
+  String get reportNsfw;
+
+  /// No description provided for @reportOther.
+  ///
+  /// In he, this message translates to:
+  /// **'אחר'**
+  String get reportOther;
+
+  /// No description provided for @reportDetails.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטים (לא חובה)'**
+  String get reportDetails;
+
+  /// No description provided for @reportSubmit.
+  ///
+  /// In he, this message translates to:
+  /// **'שליחת דיווח'**
+  String get reportSubmit;
+
+  /// No description provided for @reportThanks.
+  ///
+  /// In he, this message translates to:
+  /// **'תודה, הדיווח התקבל ויטופל.'**
+  String get reportThanks;
+
+  /// No description provided for @block.
+  ///
+  /// In he, this message translates to:
+  /// **'חסימה'**
+  String get block;
+
+  /// No description provided for @unblock.
+  ///
+  /// In he, this message translates to:
+  /// **'ביטול חסימה'**
+  String get unblock;
+
+  /// No description provided for @blockConfirm.
+  ///
+  /// In he, this message translates to:
+  /// **'לחסום את המשתמש? לא תראו את התוכן שלו והוא לא יראה את שלכם.'**
+  String get blockConfirm;
+
+  /// No description provided for @blockedNotice.
+  ///
+  /// In he, this message translates to:
+  /// **'המשתמש חסום. אפשר לבטל את החסימה מהתפריט.'**
+  String get blockedNotice;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

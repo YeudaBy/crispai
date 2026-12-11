@@ -18,6 +18,7 @@ from app.core.errors import (
     ValidationFailedError,
 )
 from app.core.ids import new_id
+from app.core.logging import get_logger
 from app.core.security.passwords import hash_password, is_breached, needs_rehash, verify_password
 from app.core.security.tokens import TokenSigner, hash_opaque_token, new_opaque_token
 from app.modules.auth.models import (
@@ -34,6 +35,8 @@ from app.modules.emails.jobs import SEND_EMAIL
 from app.modules.jobs.outbox import enqueue
 from app.modules.users.models import User, UserStatus
 from app.modules.users.service import avatar_url, generate_handle, handle_taken, to_me
+
+log = get_logger(__name__)
 
 
 @dataclass(frozen=True, slots=True)
@@ -125,6 +128,8 @@ class AuthService:
         try:
             ident = await verifier.verify(id_token, nonce=nonce)
         except OAuthVerificationError as exc:
+            # The reason (expired, wrong audience, nonce mismatch…) never holds token contents.
+            log.warning("oauth_rejected", provider=str(provider), reason=str(exc))
             raise UnauthorizedError(
                 "Sign-in with this provider failed.", code="oauth_invalid"
             ) from exc

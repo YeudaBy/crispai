@@ -31,15 +31,21 @@ three themes (light, dark, high contrast), all AAA for step text.
 
 ## Type
 
-- **Display:** Frank Ruhl Libre (variable), for `h1`/`h2`, recipe titles and step numerals.
-- **UI and body:** IBM Plex Sans Hebrew 400/500/600/700.
-- Both are OFL-1.1 and self-hosted at build time by `next/font`; the browser never calls Google.
+- **One family:** Heebo (variable, OFL-1.1) for display, UI and body. It is light and modern,
+  and its Latin letters follow Roboto, so mixed Hebrew and English reads evenly.
+- **Weights:** 400 for text, 500 for headings, buttons and labels, 600 only for the wordmark.
+  Nothing heavier.
+- **Scale (compact):** body 15 px with 1.55 line height; `h1` 24 px, `h2` 17–20 px. Form fields
+  stay at 16 px so iOS does not zoom on focus.
+- Self-hosted at build time by `next/font`; the browser never calls Google. The Android app
+  bundles the same Heebo files.
 - Quantities use `tabular-nums`. Recipe content keeps its own `lang`/`dir`.
 
 ## Shape and depth
 
 - Radius: `rounded-tile` (6 px) for photos, `rounded-card` (10 px) for fields, buttons and
   panels. `rounded-full` only for chips, timers and avatars.
+- Buttons and fields are 44 px tall (48 dp on Android), with medium weight text.
 - No shadows, except a single soft one on floating layers (menus, the floating nav, sheets).
 - Separate content with space and 1 px `line` rules, not boxes.
 

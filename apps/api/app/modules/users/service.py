@@ -15,6 +15,7 @@ from app.modules.auth.models import RefreshToken
 from app.modules.media.models import Media, MediaStatus
 from app.modules.media.urls import media_url
 from app.modules.users.models import User
+from app.modules.users.retention import hide_content_of
 from app.modules.users.schemas import Me, MeUpdate, ProfileLink, UserProfile, UserSummary
 
 
@@ -159,10 +160,11 @@ async def _checked_avatar(
 
 
 async def delete_me(session: AsyncSession, viewer: CurrentUser) -> None:
-    """Soft delete now; personal data is purged by a scheduled job after 30 days."""
+    """Close the account and hide its content now; `retention` purges it after 30 days."""
     async with session.begin():
         user = await get_active_user(session, viewer.id)
         user.deleted_at = now()
+        await hide_content_of(session, user.id, user.deleted_at)
         await session.execute(
             update(RefreshToken)
             .where(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))

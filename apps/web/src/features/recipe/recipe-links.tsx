@@ -32,7 +32,7 @@ export function RecipeLinks({ links, title }: { links: RecipeLink[]; title: stri
       dir="rtl"
       lang="he"
     >
-      <h2 id="links-title" className="text-2xl font-bold">
+      <h2 id="links-title" className="text-2xl font-medium">
         {t("videos")}
       </h2>
       {embeds.length > 0 && (
@@ -61,7 +61,7 @@ export function RecipeLinks({ links, title }: { links: RecipeLink[]; title: stri
                 href={l.url}
                 target="_blank"
                 rel="noopener noreferrer nofollow ugc"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 font-semibold hover:border-accent"
+                className="inline-flex min-h-11 items-center gap-2 rounded-card border border-line bg-surface px-4 font-medium hover:border-accent"
               >
                 <Icon />
                 {l.platform === "other"

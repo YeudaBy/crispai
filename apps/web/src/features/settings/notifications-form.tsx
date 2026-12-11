@@ -65,12 +65,12 @@ export function NotificationsForm({
       {state.status === "done" ? <FormAlert tone="success">{t("saved")}</FormAlert> : null}
       {state.status === "error" ? <FormAlert tone="error">{t("saveFailed")}</FormAlert> : null}
       <fieldset className="flex flex-col gap-2">
-        <legend className="font-semibold">{t("notifications")}</legend>
+        <legend className="font-medium">{t("notifications")}</legend>
         <p className="text-sm text-ink-muted">{t("notificationsHint")}</p>
         {NOTIFICATION_TYPES.map((type) => (
           <label
             key={type}
-            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface px-4"
+            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface px-4"
           >
             <input
               type="checkbox"

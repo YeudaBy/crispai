@@ -40,7 +40,7 @@ export function NewCollectionForm() {
       <button
         type="submit"
         disabled={busy}
-        className="min-h-11 rounded-full bg-accent px-5 font-semibold text-accent-ink disabled:opacity-60"
+        className="min-h-11 rounded-card bg-accent px-5 font-medium text-accent-ink disabled:opacity-60"
       >
         {t("create")}
       </button>

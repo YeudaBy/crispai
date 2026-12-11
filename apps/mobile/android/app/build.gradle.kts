@@ -72,3 +72,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Google Play In-App Updates (see InAppUpdates.kt). 2.1.0 is required for targetSdk 34+.
+    implementation("com.google.android.play:app-update:2.1.0")
+}

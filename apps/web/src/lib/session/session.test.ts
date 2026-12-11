@@ -174,6 +174,15 @@ describe("toFormState", () => {
     expect(state.error).toBeUndefined();
   });
 
+  it("keeps a known code on a field, such as a breached password", () => {
+    const state = toFormState(
+      problem(422, "validation_error", {
+        errors: [{ loc: ["body", "password"], code: "password_breached", message: "" }],
+      }),
+    );
+    expect(state.fields).toEqual({ password: "password_breached" });
+  });
+
   it("treats any 429 as rate limited and anything else as generic", () => {
     expect(toFormState(problem(429, "auth_ip")).error).toBe("rate_limited");
     expect(toFormState(problem(500, "internal")).error).toBe("generic");

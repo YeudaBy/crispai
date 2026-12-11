@@ -12,10 +12,12 @@ from app.core.clock import now
 from app.core.logging import get_logger
 from app.modules.jobs.models import OutboxMessage
 from app.modules.jobs.outbox import HANDLERS, JobContext
+from app.modules.users.retention import run_housekeeping
 
 MAX_ATTEMPTS = 8
 BATCH_SIZE = 20
 POLL_INTERVAL_SECONDS = 1.0
+HOUSEKEEPING_INTERVAL = timedelta(hours=1)
 
 log = get_logger(__name__)
 
@@ -74,7 +76,14 @@ async def run_forever(ctx: JobContext) -> None:
         with contextlib.suppress(NotImplementedError):
             loop.add_signal_handler(sig, stop.set)
     log.info("worker_started", handlers=sorted(HANDLERS))
+    next_housekeeping = now()
     while not stop.is_set():
+        if now() >= next_housekeeping:
+            next_housekeeping = now() + HOUSEKEEPING_INTERVAL
+            try:
+                await run_housekeeping(ctx.sessionmaker, ctx.storage)
+            except Exception as exc:  # retention must never stop the job queue
+                log.error("housekeeping_failed", error=type(exc).__name__)
         processed = await run_once(ctx)
         if processed == 0:
             with contextlib.suppress(TimeoutError):

@@ -10,6 +10,7 @@ GitHub → **Actions** → **Mobile release (Android)** → **Run workflow**.
 | `status` | `completed` rolls the release out immediately; `draft` leaves it in Play Console for you to review and roll out |
 | `release_notes` | Optional "What's new" text (Hebrew, up to 500 characters) |
 | `upload` | Turn off to only build the signed `.aab` and attach it to the run (used for the first upload) |
+| `update_priority` | In-app update priority, `0` (default) to `5`. `4`–`5` show the app's full-screen update; see [In-app updates](#in-app-updates) |
 
 Each run runs `flutter analyze` and `flutter test`, builds a signed app bundle and uploads it.
 `versionName` comes from `version:` in `apps/mobile/pubspec.yaml` (bump it for user-visible
@@ -96,3 +97,27 @@ keyPassword=…
 
 Then `cd apps/mobile && flutter build appbundle --release`. Without `key.properties`,
 release builds are signed with the debug key, which Google Play rejects.
+
+## In-app updates
+
+The app asks Google Play for a newer version on launch and each time it returns to the
+foreground (Play In-App Updates; `apps/mobile/lib/features/updates/`,
+`android/app/src/main/kotlin/com/yeudaby/crispai/InAppUpdates.kt`).
+
+- **Ordinary releases** (priority 0–3) are offered as a *flexible* update: Play asks once, the
+  download runs in the background, and when it finishes the app shows "גרסה חדשה של CrispAI
+  מחכה להתקנה" with an install button (Android restarts the app to install). "Not now" is
+  respected for three days per version, and we ask at most once per launch.
+- **Priority 4–5** releases use the *immediate* flow: a full-screen Play screen until the
+  update is installed. An interrupted immediate update is resumed when the app comes back.
+- The priority is set per release with the workflow's `update_priority` input (it is sent to
+  Play as `inAppUpdatePriority`; Play Console has no field for it). It defaults to `0`.
+
+It only works when the app was installed by Google Play. Debug builds and sideloaded APKs
+never see an update. To try it:
+
+1. Upload build N to the internal track (or use **Internal app sharing**) and install it on a
+   phone from the Play Store link.
+2. Upload build N+1 (higher `versionCode`) to the same track.
+3. Open the Play Store page for the app once so it notices the new version (for internal
+   app sharing, open the N+1 link but don't tap Update), then open CrispAI.

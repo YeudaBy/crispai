@@ -57,7 +57,8 @@ Jobs are rows in the `outbox` table, written in the same transaction as the chan
 |---|---|
 | `email.send` (verification, password reset) | ✅ |
 | `media.process` (validate, re-encode WebP variants, strip EXIF/GPS, blurhash) | ✅ |
-| notification fan-out, counter reconciliation, trending score, soft-delete purge, digest | Later phases |
+| Housekeeping, hourly in the worker loop (`users/retention.py`): purge accounts deleted over 30 days ago with their image files, delete refresh tokens 7 days after expiry | ✅ |
+| notification fan-out, counter reconciliation, trending score, digest | Later phases |
 
 All jobs are **idempotent** and safe to retry. Their payloads hold ids, never ORM objects.
 

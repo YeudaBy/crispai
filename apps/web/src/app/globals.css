@@ -2,7 +2,7 @@
 
 /*
  * Design system v2, "cookbook" (PLAN launch track L1, canvas in docs/design.md).
- * Paper, ink and one warm accent; a Hebrew serif for display and a Hebrew sans for UI.
+ * Paper, ink and one warm accent; one light Hebrew sans (Heebo) and a compact type scale.
  * Hairline rules instead of borders and shadows. Components use the semantic tokens
  * (bg, surface, ink, accent…), never raw hex values.
  */
@@ -31,11 +31,26 @@
 
   /* Self-hosted by next/font in the root layout. */
   --font-sans:
-    var(--font-plex), system-ui, -apple-system, "Segoe UI", "Noto Sans Hebrew", Arial, sans-serif;
-  --font-display: var(--font-frank), "Frank Ruhl Libre", "David Libre", Georgia, serif;
+    var(--font-heebo), system-ui, -apple-system, "Segoe UI", "Noto Sans Hebrew", Arial, sans-serif;
+  --font-display: var(--font-sans);
 }
 
 @theme {
+  /*
+   * A compact scale: body text is 15 px, headings step up gently and stay at weight 500.
+   * Form controls stay at 16 px (see the base layer) so iOS does not zoom into them.
+   */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.25rem;
+  --text-3xl: 1.5rem;
+  --text-4xl: 1.75rem;
+  --text-5xl: 2.125rem;
+  --text-6xl: 2.5rem;
+
   /* Fields, buttons and panels; photos are a touch tighter. Pills only for chips and timers. */
   --radius-card: 0.625rem;
   --radius-tile: 0.375rem;
@@ -159,18 +174,27 @@
 
   body {
     font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.55;
     background: var(--bg);
     color: var(--ink);
     font-feature-settings: "kern";
   }
 
-  /* Editorial headings; utilities on the element still win. */
+  /* Headings carry size, not weight; utilities on the element still win. */
   h1,
   h2 {
     font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 500;
     letter-spacing: -0.01em;
     text-wrap: balance;
+  }
+
+  /* 16 px keeps iOS from zooming into a field on focus. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
   }
 
   :focus-visible {
