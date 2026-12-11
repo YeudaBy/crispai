@@ -15,6 +15,7 @@ import {
   BookIcon,
   BookmarkIcon,
   CartIcon,
+  FlagIcon,
   HomeIcon,
   LogoutIcon,
   PantryIcon,
@@ -57,6 +58,8 @@ export async function SiteHeader() {
         ]
       : []),
   ];
+  // Moderators and up see the reports queue. The page and the API check the role again.
+  const isStaff = Boolean(viewer && viewer.role !== "member");
   const bell = viewer && (
     <Link
       href="/notifications"
@@ -119,6 +122,13 @@ export async function SiteHeader() {
                   <span className="truncate">{viewer.display_name}</span>
                 </Link>
               </li>
+              {isStaff ? (
+                <li>
+                  <Link href="/staff" className={navLink}>
+                    {t("nav.staff")}
+                  </Link>
+                </li>
+              ) : null}
               <li>
                 <Link href="/settings" className={navLink}>
                   {t("nav.settings")}
@@ -182,6 +192,13 @@ export async function SiteHeader() {
                         <span className="truncate">{viewer.display_name}</span>
                       </Link>
                     </li>
+                    {isStaff ? (
+                      <li>
+                        <Link href="/staff" className={menuLink}>
+                          <FlagIcon /> {t("nav.staff")}
+                        </Link>
+                      </li>
+                    ) : null}
                     <li>
                       <Link href="/settings" className={menuLink}>
                         <SettingsIcon /> {t("nav.settings")}
