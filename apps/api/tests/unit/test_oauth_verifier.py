@@ -60,7 +60,7 @@ async def test_apple_style_string_boolean(verifier: JwksVerifier, key: RSAPrivat
     [
         ({"aud": "someone-else"}, None),
         ({"iss": "https://evil.example"}, None),
-        ({"exp": int(time.time()) - 10}, None),
+        ({"exp": int(time.time()) - 120}, None),  # past the 60 s clock leeway
         ({}, "different-nonce"),
     ],
 )
@@ -83,3 +83,12 @@ async def test_unconfigured_provider_rejects_everything(key: RSAPrivateKey) -> N
     )
     with pytest.raises(OAuthVerificationError, match="not configured"):
         await v.verify(_token(key), nonce=None)
+
+
+async def test_tolerates_a_server_clock_slightly_behind(
+    verifier: JwksVerifier, key: RSAPrivateKey
+) -> None:
+    # Regression: a VPS clock a few seconds behind Google's rejected fresh tokens ("iat" in the future).
+    ahead = int(time.time()) + 30
+    identity = await verifier.verify(_token(key, iat=ahead, nbf=ahead), nonce="n-1")
+    assert identity.subject == "123"
