@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'google_auth.dart';
 import 'session.dart';
 
 class SignInScreen extends StatelessWidget {
@@ -34,6 +36,7 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
   final _password = TextEditingController();
   final _name = TextEditingController();
   bool _busy = false;
+  bool _googleBusy = false;
   String? _error;
 
   @override
@@ -72,9 +75,36 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
     }
   }
 
+  Future<void> _continueWithGoogle() async {
+    final t = AppLocalizations.of(context);
+    setState(() {
+      _googleBusy = true;
+      _error = null;
+    });
+    try {
+      final signedIn = await ref.read(sessionProvider.notifier).signInWithGoogle();
+      if (signedIn && mounted) context.go('/');
+    } on GoogleAuthUnavailable {
+      if (mounted) setState(() => _error = t.googleUnavailable);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = switch (problemCode(error)) {
+          'oauth_invalid' => t.googleSignInFailed,
+          'oauth_email_required' => t.googleEmailRequired,
+          _ => t.errorGeneric,
+        };
+      });
+    } finally {
+      if (mounted) setState(() => _googleBusy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final busy = _busy || _googleBusy;
+    final google = ref.watch(googleAuthProvider);
     String? required(String? v) => (v == null || v.trim().isEmpty) ? '' : null;
     return Scaffold(
       appBar: AppBar(title: Text(widget.register ? t.signUp : t.signIn)),
@@ -94,6 +124,15 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                     const SizedBox(height: 24),
+                    if (google.supported) ...[
+                      _GoogleButton(
+                        busy: _googleBusy,
+                        onPressed: busy ? null : _continueWithGoogle,
+                      ),
+                      const SizedBox(height: 20),
+                      _OrDivider(label: t.orEmail),
+                      const SizedBox(height: 20),
+                    ],
                     if (widget.register) ...[
                       TextFormField(
                         controller: _name,
@@ -129,15 +168,17 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 12),
-                      Text(
-                        _error!,
-                        style: TextStyle(color: Theme.of(context).colorScheme.error),
-                        semanticsLabel: _error,
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _error!,
+                          style: TextStyle(color: Theme.of(context).colorScheme.error),
+                        ),
                       ),
                     ],
                     const SizedBox(height: 24),
                     FilledButton(
-                      onPressed: _busy ? null : _submit,
+                      onPressed: busy ? null : _submit,
                       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                       child: _busy
                           ? const SizedBox.square(
@@ -158,6 +199,68 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "Continue with Google", with Google's own "G" mark as its brand guidelines ask.
+class _GoogleButton extends StatelessWidget {
+  const _GoogleButton({required this.busy, required this.onPressed});
+
+  final bool busy;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+      child: busy
+          ? SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                semanticsLabel: t.continueWithGoogle,
+              ),
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SvgPicture.asset(
+                  'assets/brand/google-g.svg',
+                  width: 20,
+                  height: 20,
+                  excludeFromSemantics: true,
+                ),
+                const SizedBox(width: 12),
+                Text(t.continueWithGoogle),
+              ],
+            ),
+    );
+  }
+}
+
+class _OrDivider extends StatelessWidget {
+  const _OrDivider({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        const Expanded(child: Divider()),
+        Padding(
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
+          child: Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ),
+        const Expanded(child: Divider()),
+      ],
     );
   }
 }

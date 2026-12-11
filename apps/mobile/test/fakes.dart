@@ -9,6 +9,7 @@ import 'package:crispai/core/clock_timers.dart';
 import 'package:crispai/core/image_files.dart';
 import 'package:crispai/core/local_db.dart';
 import 'package:crispai/core/token_store.dart';
+import 'package:crispai/features/auth/google_auth.dart';
 import 'package:crispai/features/auth/session.dart';
 import 'package:crispai/features/cooking/cooking_progress.dart';
 import 'package:crispai/features/editor/recipe_remote.dart';
@@ -135,6 +136,7 @@ List<Override> fakeOverrides(
   RecipeRemote? remote,
   SocialRepository? social,
   CookingSessionRemote? cooking,
+  GoogleAuth? google,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -150,7 +152,30 @@ List<Override> fakeOverrides(
     cookingSessionRemoteProvider.overrideWithValue(cooking ?? FakeCookingSessionRemote()),
     if (remote != null) recipeRemoteProvider.overrideWithValue(remote),
     socialRepositoryProvider.overrideWithValue(social ?? FakeSocialRepository()),
+    googleAuthProvider.overrideWithValue(google ?? FakeGoogleAuth()),
   ];
+}
+
+/// Google's account picker: returns [token] (null = the person backed out) or throws [error].
+class FakeGoogleAuth implements GoogleAuth {
+  FakeGoogleAuth({this.token, this.error, this.supported = true});
+
+  final GoogleIdToken? token;
+  final Object? error;
+  @override
+  final bool supported;
+  int signIns = 0;
+  int signOuts = 0;
+
+  @override
+  Future<GoogleIdToken?> signIn() async {
+    signIns++;
+    if (error != null) throw error!;
+    return token;
+  }
+
+  @override
+  Future<void> signOut() async => signOuts++;
 }
 
 /// Records image downloads without touching the network or the disk.

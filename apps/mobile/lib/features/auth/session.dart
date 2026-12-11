@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
+import 'google_auth.dart';
 
 class Viewer {
   const Viewer({
@@ -93,6 +94,28 @@ class SessionController extends AsyncNotifier<Viewer?> {
     await _remember(response.data);
   }
 
+  /// Signs in (or signs up) with Google's account picker. Returns false when the person backs
+  /// out of the picker. Throws [GoogleAuthUnavailable], or an API error for `problemCode`.
+  Future<bool> signInWithGoogle() async {
+    final token = await ref.read(googleAuthProvider).signIn();
+    if (token == null) return false;
+    final response = await ref
+        .read(apiProvider)
+        .getAuthApi()
+        .authOauthLogin(
+          provider: api.AuthProvider.google,
+          oAuthLoginRequest: api.OAuthLoginRequest(
+            (b) => b
+              ..idToken = token.idToken
+              ..nonce = token.nonce
+              ..locale = 'he'
+              ..client = _clientKind,
+          ),
+        );
+    await _remember(response.data);
+    return true;
+  }
+
   Future<void> signOut() async {
     final store = ref.read(tokenStoreProvider);
     final tokens = await store.read();
@@ -107,6 +130,11 @@ class SessionController extends AsyncNotifier<Viewer?> {
       }
     }
     await store.clear();
+    try {
+      await ref.read(googleAuthProvider).signOut();
+    } catch (_) {
+      // Only stops Google from picking the same account automatically next time.
+    }
     state = const AsyncData(null);
   }
 }

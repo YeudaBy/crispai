@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_he.dart';
@@ -75,19 +75,13 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+      <LocalizationsDelegate<dynamic>>[delegate, ...GlobalMaterialLocalizations.delegates];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('he')];
@@ -367,6 +361,36 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'מצטרפים ל-CrispAI'**
   String get signUpTitle;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In he, this message translates to:
+  /// **'המשך עם Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @orEmail.
+  ///
+  /// In he, this message translates to:
+  /// **'או עם אימייל'**
+  String get orEmail;
+
+  /// No description provided for @googleSignInFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'ההתחברות עם Google לא הצליחה. נסו שוב.'**
+  String get googleSignInFailed;
+
+  /// No description provided for @googleEmailRequired.
+  ///
+  /// In he, this message translates to:
+  /// **'חשבון ה-Google לא שיתף כתובת מייל מאומתת, ולכן אי אפשר להתחבר איתו.'**
+  String get googleEmailRequired;
+
+  /// No description provided for @googleUnavailable.
+  ///
+  /// In he, this message translates to:
+  /// **'ההתחברות עם Google לא זמינה כרגע. אפשר להתחבר עם אימייל.'**
+  String get googleUnavailable;
 
   /// No description provided for @profileSignedOut.
   ///
