@@ -10,6 +10,7 @@ import { VerifyBanner } from "@/features/auth/verify-banner";
 import { OfflineSync } from "@/features/offline/offline-sync";
 import { getViewer } from "@/lib/session/server";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
+import { aboutHref } from "@/lib/hosts";
 
 /** Regular pages: header + content. Cooking mode lives outside this group (full screen). */
 export default async function SiteLayout({ children }: { children: ReactNode }) {
@@ -31,7 +32,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
             <ul className="flex flex-wrap justify-center">
               {(
                 [
-                  ["/about", "about"],
+                  [aboutHref(), "about"],
                   ["/recipes", "recipes"],
                   ["/beta", "beta"],
                   ["/privacy", "privacy"],

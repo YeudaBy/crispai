@@ -67,6 +67,15 @@ endpoint is left out of the OpenAPI schema: only the web route uses it and it re
 Recipes without any photo can't get a recipe rich result (Google requires `image`). We never
 fill it with the site logo, because the image has to show the dish.
 
+## Hosts
+
+With `LANDING_HOST` set (infra/deploy/README.md "Hosts"), the page about the project is the
+landing host's root and its canonical URL; `/about` on any host redirects there (308), and the
+app's sitemap leaves `/about` out. The landing host has its own `robots.txt` and a one-page
+`sitemap.xml`. Every other path on it redirects to the same path in the app, so links shared
+before the split keep their place. Hosts in `SITE_ALIASES` (staging) send `X-Robots-Tag: noindex`
+and a `robots.txt` that disallows everything.
+
 ## Crawler policy
 
 - Allowed: Googlebot, Bingbot and every search or answer crawler that links back

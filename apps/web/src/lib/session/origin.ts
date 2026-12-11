@@ -1,11 +1,16 @@
-import { SITE_URL } from "@/lib/env";
+import { appOrigins } from "@/lib/hosts";
 
-const SITE_ORIGIN = new URL(SITE_URL).origin;
-
-/** Cookie-authenticated writes must come from our own pages (CSRF defence beyond SameSite). */
-export function isSameOrigin(request: Request, siteOrigin = SITE_ORIGIN): boolean {
+/**
+ * Cookie-authenticated writes must come from our own pages (CSRF defence beyond SameSite). Our
+ * pages are the app's origin and its aliases (SITE_ALIASES, such as staging on the same server).
+ */
+export function isSameOrigin(
+  request: Request,
+  siteOrigins: string | string[] = appOrigins(),
+): boolean {
   const origin = request.headers.get("origin");
-  if (origin) return origin === siteOrigin || origin === new URL(request.url).origin;
+  const allowed = Array.isArray(siteOrigins) ? siteOrigins : [siteOrigins];
+  if (origin) return allowed.includes(origin) || origin === new URL(request.url).origin;
   return request.headers.get("sec-fetch-site") === "same-origin";
 }
 
