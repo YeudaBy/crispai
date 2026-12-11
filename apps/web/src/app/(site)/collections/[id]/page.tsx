@@ -54,7 +54,7 @@ export default async function CollectionPage({ params }: Props) {
           {collection.is_default ? t("default") : collection.name}
         </h1>
         <p className="text-ink-muted">
-          <Link href={`/@${collection.owner.handle}`} className="font-medium hover:underline">
+          <Link href={`/@${collection.owner.handle}`} className="font-medium hover:text-accent">
             {collection.owner.display_name}
           </Link>{" "}
           · {t("items", { count: collection.item_count })} ·{" "}

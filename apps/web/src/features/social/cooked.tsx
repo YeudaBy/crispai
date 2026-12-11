@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { browserApi } from "@/lib/api/browser";
 import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 
+import { ReportButton } from "./report-dialog";
 import { useSignIn } from "./use-sign-in";
 import { ChefHatIcon } from "@/components/icons";
 import { UserAvatar } from "@/components/user-avatar";
@@ -162,7 +163,7 @@ export function Cooked({
               <div className="flex flex-col gap-1 p-3">
                 <Link
                   href={`/@${p.user.handle}`}
-                  className="inline-flex items-center gap-2 font-medium hover:underline"
+                  className="inline-flex items-center gap-2 font-medium hover:text-accent"
                 >
                   <UserAvatar user={p.user} face="small" className="size-7" />
                   {p.user.display_name}
@@ -172,7 +173,7 @@ export function Cooked({
                     {p.note}
                   </p>
                 )}
-                {viewerId === p.user.id && (
+                {viewerId === p.user.id ? (
                   <button
                     type="button"
                     onClick={() => remove(p)}
@@ -180,6 +181,13 @@ export function Cooked({
                   >
                     {t("delete")}
                   </button>
+                ) : (
+                  <ReportButton
+                    targetType="cooked_post"
+                    targetId={p.id}
+                    signedIn={signedIn}
+                    className="self-start px-2 font-normal text-muted-foreground"
+                  />
                 )}
               </div>
             </li>

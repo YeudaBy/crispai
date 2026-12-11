@@ -35,7 +35,7 @@ export default async function VerifyEmailPage({
     <AuthCard
       title={t("verifyTitle")}
       footer={
-        <Link href="/" className="font-medium underline">
+        <Link href="/" className="font-medium text-accent hover:text-ink">
           {t("backHome")}
         </Link>
       }

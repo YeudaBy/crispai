@@ -36,7 +36,10 @@ export function SignInForm({ next }: { next: string }) {
         required
         error={state.fields?.password}
       />
-      <Link href="/forgot-password" className="min-h-11 self-start py-2 text-sm underline">
+      <Link
+        href="/forgot-password"
+        className="min-h-11 self-start py-2 text-sm font-medium text-accent hover:text-ink"
+      >
         {t("forgotLink")}
       </Link>
       <SubmitButton>{t("submitSignIn")}</SubmitButton>

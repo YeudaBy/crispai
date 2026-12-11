@@ -117,7 +117,7 @@ export default async function StaffPage({
           {page > 1 ? (
             <Link
               href={href(queue, page - 1)}
-              className="inline-flex min-h-11 items-center px-3 font-medium underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center rounded-full px-3 font-medium text-accent hover:bg-secondary hover:text-ink"
             >
               {t("pages.previous")}
             </Link>
@@ -128,7 +128,7 @@ export default async function StaffPage({
           {page < pages ? (
             <Link
               href={href(queue, page + 1)}
-              className="inline-flex min-h-11 items-center px-3 font-medium underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center rounded-full px-3 font-medium text-accent hover:bg-secondary hover:text-ink"
             >
               {t("pages.next")}
             </Link>

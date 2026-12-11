@@ -83,7 +83,7 @@ export function StarRating({
             <button
               type="button"
               onClick={() => rate(null)}
-              className="min-h-11 px-2 text-sm text-ink-muted underline"
+              className="min-h-11 rounded-full px-3 text-sm font-medium text-ink-muted hover:bg-secondary hover:text-ink"
             >
               {t("removeRating")}
             </button>

@@ -104,7 +104,7 @@ export default async function HomePage() {
         )}
         <Link
           href="/beta"
-          className="inline-flex min-h-11 items-center self-start text-sm text-accent underline underline-offset-4 hover:text-ink"
+          className="inline-flex min-h-11 items-center self-start rounded-full border border-line px-4 text-sm font-medium text-accent hover:bg-secondary hover:text-ink"
         >
           {t("betaLink")}
         </Link>

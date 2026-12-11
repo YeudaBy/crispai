@@ -26,7 +26,7 @@ export default async function ResetPasswordPage({
       ) : (
         <FormAlert tone="error">
           {t("resetMissingToken")}{" "}
-          <Link href="/forgot-password" className="underline">
+          <Link href="/forgot-password" className="font-medium text-accent hover:text-ink">
             {t("requestNewLink")}
           </Link>
         </FormAlert>

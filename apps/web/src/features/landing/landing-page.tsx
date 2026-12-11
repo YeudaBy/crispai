@@ -88,7 +88,7 @@ export function LandingPage({ kind }: { kind: LandingKind }) {
           <nav aria-label={t("breadcrumb")}>
             <Link
               href={HUB_PATH}
-              className="inline-flex min-h-11 items-center text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+              className="inline-flex min-h-11 items-center text-sm text-ink-muted hover:text-ink"
             >
               {t("hubShort")}
             </Link>

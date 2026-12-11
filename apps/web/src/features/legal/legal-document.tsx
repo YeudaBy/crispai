@@ -45,7 +45,7 @@ export function LegalDocument({ namespace }: { namespace: LegalNamespace }) {
           <a
             href={`mailto:${email}`}
             dir="ltr"
-            className="inline-flex min-h-11 items-center font-medium underline"
+            className="inline-flex min-h-11 items-center font-medium text-accent hover:text-ink"
           >
             {email}
           </a>
