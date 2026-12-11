@@ -122,6 +122,23 @@ A cook's public page (`/@handle`) reads like a profile on a social network:
 - No recipes yet: one line, and on your own page a button to start the first one.
 - Android mirrors this order and these sizes.
 
+## Home
+
+The home page is sectioned, the same order on the web and on Android:
+
+- A muted greeting by the part of the day in Israel ("ערב טוב, יהודה", the first name when signed
+  in), then the question as the heading: "מה מבשלים או אופים היום?". Signed-out visitors also get
+  one line on what CrispAI does.
+- Search (placeholder "מתכון, מצרך או שף"), then the categories as round icons with the name under
+  each: "הכל" first, scrolling sideways on a phone and wrapping on wider screens.
+- "מהיר לאמצע השבוע": a sideways row of small tiles (photo, title, time · difficulty), popular
+  recipes of 30 minutes or less hands-on, with "הכל" opening that search.
+- "המתכון של השבוע": the top trending recipe, given the whole width, with a big photo and its
+  author.
+- Then the feeds as grids: from people you follow, trending (without the recipe of the week) and
+  new.
+- Section headings are small (18 px on a phone) with the "see all" link at the end of the line.
+
 ## Writing
 
 Product text (UI strings in `messages/he.json` and `app_he.arb`, empty states, emails, the
