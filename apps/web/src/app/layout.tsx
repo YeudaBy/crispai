@@ -11,6 +11,7 @@ import { Providers } from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
 import { UI_LOCALE } from "@/lib/direction";
 import { SITE_URL } from "@/lib/env";
+import { baseOpenGraph, robotsFor } from "@/lib/seo";
 import { parseTheme, THEME_COOKIE, themeAttribute } from "@/lib/theme";
 
 // Self-hosted at build time by next/font: no requests to Google from the browser.
@@ -26,6 +27,12 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE_URL),
     title: { default: t("siteName"), template: `%s · ${t("siteName")}` },
     description: t("tagline"),
+    applicationName: t("siteName"),
+    // Pages that must stay out of search set their own `robots`; this is the site default.
+    robots: robotsFor(true),
+    openGraph: { ...baseOpenGraph(), title: t("siteName"), description: t("tagline") },
+    twitter: { card: "summary_large_image" },
+    formatDetection: { telephone: false, address: false, email: false },
   };
 }
 

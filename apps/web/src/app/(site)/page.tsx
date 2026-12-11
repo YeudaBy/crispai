@@ -1,4 +1,5 @@
 import { unwrap } from "@crispai/api-client";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -6,9 +7,22 @@ import { RecipeList } from "@/features/discover/recipe-list";
 import { SearchBox } from "@/features/discover/search-box";
 import { getTaxonomy } from "@/features/discover/taxonomy";
 import { serverApi } from "@/lib/api/server";
+import { serializeJsonLd, siteJsonLd } from "@/features/recipe/jsonld";
+import { baseOpenGraph } from "@/lib/seo";
 import { getViewer } from "@/lib/session/server";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [tm, t] = await Promise.all([getTranslations("meta"), getTranslations("home")]);
+  const title = `${tm("siteName")} · ${t("title")}`;
+  return {
+    title: { absolute: title },
+    description: tm("homeDescription"),
+    alternates: { canonical: "/" },
+    openGraph: { ...baseOpenGraph(), url: "/", title, description: tm("homeDescription") },
+  };
+}
 
 export default async function HomePage() {
   const [t, viewer, api, taxonomy] = await Promise.all([
@@ -26,8 +40,14 @@ export default async function HomePage() {
       : Promise.resolve(null),
   ]);
 
+  const tm = await getTranslations("meta");
+
   return (
     <div className="flex flex-col gap-12 sm:gap-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteJsonLd(tm("homeDescription"))) }}
+      />
       <section className="flex flex-col gap-5 border-b border-line pb-8 sm:gap-6 sm:pb-12 sm:pt-6">
         <h1 className="max-w-3xl text-balance text-4xl leading-[1.1] tracking-tight sm:text-6xl">
           {t("title")}

@@ -52,7 +52,7 @@ describe("JSON-LD", () => {
       prepTime: "PT10M",
       cookTime: "PT1H25M",
       totalTime: "PT1H35M",
-      recipeYield: "4 servings",
+      recipeYield: ["4", "4 servings"],
       recipeCuisine: "Israeli",
       recipeIngredient: ["2 tbsp olive oil", "800 g tomatoes", "6 eggs", "parsley"],
     });
