@@ -3562,6 +3562,104 @@
         }
       }
     },
+    "/v1/feed/activity": {
+      "get": {
+        "tags": [
+          "feed"
+        ],
+        "summary": "What people cooked, published and commented on, newest first",
+        "description": "`following`: people you follow (sign-in required), plus your own activity. `everyone`: all members who share their activity. Each member chooses who sees theirs (`activity_visibility` on `/me`); anonymous activity comes with `actor: null`.",
+        "operationId": "feed_activity",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ActivityScope",
+              "default": "everyone"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ActivityItem_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/shopping-list": {
       "get": {
         "tags": [
@@ -7687,6 +7785,143 @@
         "type": "object",
         "title": "Accepted"
       },
+      "ActivityItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Stable key for lists: the kind and the id of what happened."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ActivityKind"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who did it. Null when they chose to appear as \"someone\"."
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/ActivityRecipe"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The \"I cooked this\" photo. Null for other kinds or when there is none; clients may fall back to the recipe cover."
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text",
+            "description": "The cooked note or the comment, cut to 280 characters. Null when empty."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "actor",
+          "recipe",
+          "photo",
+          "text",
+          "created_at"
+        ],
+        "title": "ActivityItem"
+      },
+      "ActivityKind": {
+        "type": "string",
+        "enum": [
+          "cooked",
+          "published",
+          "commented"
+        ],
+        "title": "ActivityKind"
+      },
+      "ActivityRecipe": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language",
+            "description": "Render the title with this `lang` and its direction."
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "author": {
+            "$ref": "#/components/schemas/UserSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "language",
+          "cover",
+          "author"
+        ],
+        "title": "ActivityRecipe"
+      },
+      "ActivityScope": {
+        "type": "string",
+        "enum": [
+          "following",
+          "everyone"
+        ],
+        "title": "ActivityScope"
+      },
+      "ActivityVisibility": {
+        "type": "string",
+        "enum": [
+          "public",
+          "followers",
+          "anonymous"
+        ],
+        "title": "ActivityVisibility",
+        "description": "Who sees your activity (cooked, published, commented) in the activity feed."
+      },
       "AdminReport": {
         "properties": {
           "id": {
@@ -9358,6 +9593,10 @@
           "measurement_system": {
             "$ref": "#/components/schemas/MeasurementSystem"
           },
+          "activity_visibility": {
+            "$ref": "#/components/schemas/ActivityVisibility",
+            "description": "Who sees what you cook, publish and comment in the activity feed: `public` (everyone, with your name), `followers` (only people who follow you) or `anonymous` (everyone, as \"someone\"). Followers only until you change it."
+          },
           "sign_in_methods": {
             "items": {
               "type": "string",
@@ -9390,6 +9629,7 @@
           "role",
           "locale",
           "measurement_system",
+          "activity_visibility",
           "sign_in_methods"
         ],
         "title": "Me"
@@ -9471,6 +9711,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/MeasurementSystem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "activity_visibility": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActivityVisibility"
               },
               {
                 "type": "null"
@@ -9982,6 +10232,35 @@
           "id_token"
         ],
         "title": "OAuthLoginRequest"
+      },
+      "Page_ActivityItem_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Pass as `cursor` to get the next page."
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[ActivityItem]"
       },
       "Page_CommentOut_": {
         "properties": {

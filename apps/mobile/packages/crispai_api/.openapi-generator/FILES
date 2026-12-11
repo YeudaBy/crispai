@@ -28,6 +28,11 @@ lib/src/auth/bearer_auth.dart
 lib/src/auth/oauth.dart
 lib/src/date_serializer.dart
 lib/src/model/accepted.dart
+lib/src/model/activity_item.dart
+lib/src/model/activity_kind.dart
+lib/src/model/activity_recipe.dart
+lib/src/model/activity_scope.dart
+lib/src/model/activity_visibility.dart
 lib/src/model/admin_report.dart
 lib/src/model/admin_report_page.dart
 lib/src/model/amount.dart
@@ -92,6 +97,7 @@ lib/src/model/notification_settings.dart
 lib/src/model/notification_type.dart
 lib/src/model/notifications_read_in.dart
 lib/src/model/o_auth_login_request.dart
+lib/src/model/page_activity_item.dart
 lib/src/model/page_comment_out.dart
 lib/src/model/page_cooked_out.dart
 lib/src/model/page_ingredient_match.dart

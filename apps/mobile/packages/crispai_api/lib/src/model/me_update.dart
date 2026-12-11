@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
+import 'package:crispai_api/src/model/activity_visibility.dart';
 import 'package:crispai_api/src/model/default_avatar.dart';
 import 'package:crispai_api/src/model/profile_link.dart';
 import 'package:crispai_api/src/model/measurement_system.dart';
@@ -21,6 +22,7 @@ part 'me_update.g.dart';
 /// * [links] 
 /// * [locale] - UI language.
 /// * [measurementSystem] 
+/// * [activityVisibility] 
 /// * [avatarMediaId] 
 /// * [defaultAvatar] 
 /// * [bannerMediaId] 
@@ -46,6 +48,10 @@ abstract class MeUpdate implements Built<MeUpdate, MeUpdateBuilder> {
   @BuiltValueField(wireName: r'measurement_system')
   MeasurementSystem? get measurementSystem;
   // enum measurementSystemEnum {  metric,  imperial,  };
+
+  @BuiltValueField(wireName: r'activity_visibility')
+  ActivityVisibility? get activityVisibility;
+  // enum activityVisibilityEnum {  public,  followers,  anonymous,  };
 
   @BuiltValueField(wireName: r'avatar_media_id')
   String? get avatarMediaId;
@@ -120,6 +126,13 @@ class _$MeUpdateSerializer implements PrimitiveSerializer<MeUpdate> {
       yield serializers.serialize(
         object.measurementSystem,
         specifiedType: const FullType.nullable(MeasurementSystem),
+      );
+    }
+    if (object.activityVisibility != null) {
+      yield r'activity_visibility';
+      yield serializers.serialize(
+        object.activityVisibility,
+        specifiedType: const FullType.nullable(ActivityVisibility),
       );
     }
     if (object.avatarMediaId != null) {
@@ -213,6 +226,14 @@ class _$MeUpdateSerializer implements PrimitiveSerializer<MeUpdate> {
           ) as MeasurementSystem?;
           if (valueDes == null) continue;
           result.measurementSystem = valueDes;
+          break;
+        case r'activity_visibility':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(ActivityVisibility),
+          ) as ActivityVisibility?;
+          if (valueDes == null) continue;
+          result.activityVisibility = valueDes;
           break;
         case r'avatar_media_id':
           final valueDes = serializers.deserialize(

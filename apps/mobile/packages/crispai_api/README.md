@@ -94,6 +94,7 @@ Class | Method | HTTP request | Description
 [*CookingApi*](doc/CookingApi.md) | [**cookingSessionsDelete**](doc/CookingApi.md#cookingsessionsdelete) | **DELETE** /v1/cooking-sessions/{recipe_id} | Forget your cooking progress for a recipe
 [*CookingApi*](doc/CookingApi.md) | [**cookingSessionsGet**](doc/CookingApi.md#cookingsessionsget) | **GET** /v1/cooking-sessions/{recipe_id} | Your saved cooking progress for a recipe
 [*CookingApi*](doc/CookingApi.md) | [**cookingSessionsPut**](doc/CookingApi.md#cookingsessionsput) | **PUT** /v1/cooking-sessions/{recipe_id} | Save your cooking progress (resume on any device)
+[*FeedApi*](doc/FeedApi.md) | [**feedActivity**](doc/FeedApi.md#feedactivity) | **GET** /v1/feed/activity | What people cooked, published and commented on, newest first
 [*FeedApi*](doc/FeedApi.md) | [**feedDiscover**](doc/FeedApi.md#feeddiscover) | **GET** /v1/feed/discover | Newest public recipes
 [*FeedApi*](doc/FeedApi.md) | [**feedFollowing**](doc/FeedApi.md#feedfollowing) | **GET** /v1/feed/following | New recipes from people you follow
 [*FeedApi*](doc/FeedApi.md) | [**feedTrending**](doc/FeedApi.md#feedtrending) | **GET** /v1/feed/trending | Recipes people are cooking, saving and liking right now
@@ -167,6 +168,11 @@ Class | Method | HTTP request | Description
 ## Documentation For Models
 
  - [Accepted](doc/Accepted.md)
+ - [ActivityItem](doc/ActivityItem.md)
+ - [ActivityKind](doc/ActivityKind.md)
+ - [ActivityRecipe](doc/ActivityRecipe.md)
+ - [ActivityScope](doc/ActivityScope.md)
+ - [ActivityVisibility](doc/ActivityVisibility.md)
  - [AdminReport](doc/AdminReport.md)
  - [AdminReportPage](doc/AdminReportPage.md)
  - [Amount](doc/Amount.md)
@@ -230,6 +236,7 @@ Class | Method | HTTP request | Description
  - [NotificationType](doc/NotificationType.md)
  - [NotificationsReadIn](doc/NotificationsReadIn.md)
  - [OAuthLoginRequest](doc/OAuthLoginRequest.md)
+ - [PageActivityItem](doc/PageActivityItem.md)
  - [PageCommentOut](doc/PageCommentOut.md)
  - [PageCookedOut](doc/PageCookedOut.md)
  - [PageIngredientMatch](doc/PageIngredientMatch.md)

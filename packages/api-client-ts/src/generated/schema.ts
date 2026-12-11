@@ -809,6 +809,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/feed/activity": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * What people cooked, published and commented on, newest first
+     * @description `following`: people you follow (sign-in required), plus your own activity. `everyone`: all members who share their activity. Each member chooses who sees theirs (`activity_visibility` on `/me`); anonymous activity comes with `actor: null`.
+     */
+    get: operations["feed_activity"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/shopping-list": {
     parameters: {
       query?: never;
@@ -1424,6 +1444,65 @@ export interface components {
        */
       status: "accepted";
     };
+    /** ActivityItem */
+    ActivityItem: {
+      /**
+       * Id
+       * @description Stable key for lists: the kind and the id of what happened.
+       */
+      id: string;
+      kind: components["schemas"]["ActivityKind"];
+      /** @description Who did it. Null when they chose to appear as "someone". */
+      actor: components["schemas"]["UserSummary"] | null;
+      recipe: components["schemas"]["ActivityRecipe"];
+      /** @description The "I cooked this" photo. Null for other kinds or when there is none; clients may fall back to the recipe cover. */
+      photo: components["schemas"]["MediaRef"] | null;
+      /**
+       * Text
+       * @description The cooked note or the comment, cut to 280 characters. Null when empty.
+       */
+      text: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /**
+     * ActivityKind
+     * @enum {string}
+     */
+    ActivityKind: "cooked" | "published" | "commented";
+    /** ActivityRecipe */
+    ActivityRecipe: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Slug */
+      slug: string;
+      /** Title */
+      title: string;
+      /**
+       * Language
+       * @description Render the title with this `lang` and its direction.
+       */
+      language: string;
+      cover: components["schemas"]["MediaRef"] | null;
+      author: components["schemas"]["UserSummary"];
+    };
+    /**
+     * ActivityScope
+     * @enum {string}
+     */
+    ActivityScope: "following" | "everyone";
+    /**
+     * ActivityVisibility
+     * @description Who sees your activity (cooked, published, commented) in the activity feed.
+     * @enum {string}
+     */
+    ActivityVisibility: "public" | "followers" | "anonymous";
     /** AdminReport */
     AdminReport: {
       /**
@@ -2075,6 +2154,8 @@ export interface components {
       /** Locale */
       locale: string;
       measurement_system: components["schemas"]["MeasurementSystem"];
+      /** @description Who sees what you cook, publish and comment in the activity feed: `public` (everyone, with your name), `followers` (only people who follow you) or `anonymous` (everyone, as "someone"). Followers only until you change it. */
+      activity_visibility: components["schemas"]["ActivityVisibility"];
       /**
        * Sign In Methods
        * @description How this account can sign in. Without `password` there is no password to change, so clients hide that form.
@@ -2097,6 +2178,7 @@ export interface components {
       /** Locale */
       locale?: string | null;
       measurement_system?: components["schemas"]["MeasurementSystem"] | null;
+      activity_visibility?: components["schemas"]["ActivityVisibility"] | null;
       /**
        * Avatar Media Id
        * @description A processed image you uploaded; null removes the avatar.
@@ -2298,6 +2380,16 @@ export interface components {
       locale: string;
       /** @default web */
       client: components["schemas"]["ClientKind"];
+    };
+    /** Page[ActivityItem] */
+    Page_ActivityItem_: {
+      /** Items */
+      items: components["schemas"]["ActivityItem"][];
+      /**
+       * Next Cursor
+       * @description Pass as `cursor` to get the next page.
+       */
+      next_cursor: string | null;
     };
     /** Page[CommentOut] */
     Page_CommentOut_: {
@@ -5872,6 +5964,59 @@ export interface operations {
       };
       /** @description Bad Request */
       400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  feed_activity: {
+    parameters: {
+      query?: {
+        scope?: components["schemas"]["ActivityScope"];
+        cursor?: string | null;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_ActivityItem_"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
         headers: {
           [name: string]: unknown;
         };
