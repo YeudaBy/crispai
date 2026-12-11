@@ -632,6 +632,12 @@ abstract class AppLocalizations {
   /// **'הכול'**
   String get anyOption;
 
+  /// No description provided for @anyCategory.
+  ///
+  /// In he, this message translates to:
+  /// **'כל הקטגוריות'**
+  String get anyCategory;
+
   /// No description provided for @difficultyEasy.
   ///
   /// In he, this message translates to:

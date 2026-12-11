@@ -81,7 +81,7 @@ class FakeRecipeRepository implements RecipeRepository {
 
   @override
   Future<({List<TaxonomyOption> categories, List<TaxonomyOption> diets})> taxonomy() async => (
-    categories: const [TaxonomyOption('soups', 'מרקים'), TaxonomyOption('breakfast', 'ארוחת בוקר')],
+    categories: const [TaxonomyOption('soup', 'מרקים'), TaxonomyOption('breakfast', 'ארוחת בוקר')],
     diets: const [TaxonomyOption('vegan', 'טבעוני')],
   );
   @override

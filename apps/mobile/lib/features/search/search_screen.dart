@@ -8,6 +8,7 @@ import '../../app/app_icon.dart';
 import '../../app/controls.dart';
 import '../../app/palette.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'category_row.dart';
 import '../recipes/domain.dart';
 import '../recipes/recipe_grid.dart';
 import '../recipes/recipe_repository.dart';
@@ -220,20 +221,15 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 section(
                   t.filterCategory,
                   taxonomy.when(
-                    data: (tx) => chips([
-                      AppChip(
-                        label: t.anyOption,
-                        selected: _f.category == null,
-                        onSelected: (_) => _set(_f.copyWith(category: () => null)),
-                      ),
-                      for (final c in tx.categories)
-                        AppChip(
-                          label: c.label,
-                          selected: _f.category == c.value,
-                          onSelected: (_) => _set(_f.copyWith(category: () => c.value)),
-                        ),
-                    ]),
-                    loading: () => const SizedBox(height: 36),
+                    data: (tx) => CategoryRow(
+                      options: [for (final c in tx.categories) (c.value, c.label)],
+                      value: _f.category,
+                      anyLabel: t.anyCategory,
+                      bleed: 20,
+                      // The row gives its own haptic tick.
+                      onChanged: (slug) => setState(() => _f = _f.copyWith(category: () => slug)),
+                    ),
+                    loading: () => const SizedBox(height: 108),
                     error: (_, _) => Text(t.errorGeneric),
                   ),
                 ),

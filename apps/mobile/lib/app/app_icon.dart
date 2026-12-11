@@ -54,7 +54,18 @@ enum TablerIcon {
   eye('eye'),
   eyeOff('eye-off'),
   arrowRight('arrow-right'),
-  arrowLeft('arrow-left');
+  arrowLeft('arrow-left'),
+  // Recipe categories, matching the website's category row.
+  breakfast('egg-fried'),
+  meat('meat'),
+  salad('salad'),
+  bowl('bowl'),
+  bread('bread'),
+  cake('cake'),
+  cookie('cookie'),
+  drink('glass-full'),
+  bottle('bottle'),
+  allCategories('layout-grid');
 
   const TablerIcon(this.file);
   final String file;

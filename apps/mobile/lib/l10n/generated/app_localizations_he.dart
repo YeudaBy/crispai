@@ -302,6 +302,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get anyOption => 'הכול';
 
   @override
+  String get anyCategory => 'כל הקטגוריות';
+
+  @override
   String get difficultyEasy => 'קל';
 
   @override
