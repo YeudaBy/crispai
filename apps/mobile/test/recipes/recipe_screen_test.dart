@@ -1,9 +1,11 @@
 import 'package:crispai/app/app.dart';
 import 'package:crispai/app/router.dart';
 import 'package:crispai/features/auth/session.dart';
+import 'package:crispai/features/recipes/domain.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../fakes.dart';
 
@@ -43,6 +45,19 @@ void main() {
     ]) {
       expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
     }
+  });
+
+  testWidgets('the bar over a cover photo has a soft shade and no line', (tester) async {
+    final repo = FakeRecipeRepository()
+      ..detail = RecipeDetail.fromJson({
+        ...sampleRecipe.toJson(),
+        'cover_url': 'https://cdn.example/r1.webp',
+      });
+    await _pump(tester, repo: repo);
+    final bar = tester.widget<AppBar>(find.byType(AppBar).last);
+    expect(bar.shape, const Border());
+    expect(bar.flexibleSpace, isNotNull);
+    expect(bar.systemOverlayStyle, SystemUiOverlayStyle.light);
   });
 
   testWidgets('a reader saves from the labelled pill', (tester) async {

@@ -9293,6 +9293,18 @@
             "type": "boolean",
             "title": "Is Verified Creator"
           },
+          "banner_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Banner Url",
+            "description": "A wide photo (about 3:1) for the top of the profile page."
+          },
           "bio": {
             "anyOf": [
               {
@@ -9488,6 +9500,19 @@
               }
             ],
             "description": "The drawing shown when you have no photo; null goes back to the assigned one."
+          },
+          "banner_media_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Banner Media Id",
+            "description": "A processed wide image you uploaded for your profile page; null removes it."
           }
         },
         "additionalProperties": false,
@@ -12901,6 +12926,18 @@
           "is_verified_creator": {
             "type": "boolean",
             "title": "Is Verified Creator"
+          },
+          "banner_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Banner Url",
+            "description": "A wide photo (about 3:1) for the top of the profile page."
           },
           "bio": {
             "anyOf": [
