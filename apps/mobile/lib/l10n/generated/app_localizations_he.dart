@@ -299,6 +299,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get filterTime => 'זמן הכנה';
 
   @override
+  String get loading => 'טוען…';
+
+  @override
   String get anyOption => 'הכול';
 
   @override

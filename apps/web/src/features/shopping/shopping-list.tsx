@@ -7,7 +7,12 @@ import { useTranslations } from "next-intl";
 
 import { CloseIcon, PlusIcon } from "@/components/icons";
 import { useConfirm } from "@/components/confirm";
+import { Checkbox } from "@/components/ui/checkbox";
 import { browserApi } from "@/lib/api/browser";
+import { haptic } from "@/lib/haptics";
+import { cn } from "@/lib/utils";
+
+import { ItemSource } from "./item-source";
 
 type Item = Schemas["ShoppingItemOut"];
 
@@ -18,8 +23,11 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
   const confirm = useConfirm();
   const [items, setItems] = useState(initial);
   const [text, setText] = useState("");
+  // Rows added on this page fade in; the ones already there do not.
+  const [fresh, setFresh] = useState<Set<string>>(new Set());
 
   async function toggle(item: Item) {
+    if (!item.checked) haptic("tick");
     setItems((all) => all.map((i) => (i.id === item.id ? { ...i, checked: !i.checked } : i)));
     try {
       unwrap(
@@ -48,6 +56,7 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
       await browserApi.POST("/v1/shopping-list/items", { body: { items: [{ text: value }] } }),
     );
     setItems((all) => [...all, ...added]);
+    setFresh(new Set(added.map((i) => i.id)));
     setText("");
   }
 
@@ -120,21 +129,32 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
               {[...group.items]
                 .sort((a, b) => Number(a.checked) - Number(b.checked))
                 .map((item) => (
-                  <li key={item.id} className="flex items-center gap-2 pe-1">
-                    <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-3 px-4">
-                      <input
-                        type="checkbox"
-                        checked={item.checked}
-                        onChange={() => toggle(item)}
-                        className="size-5 shrink-0"
-                      />
-                      <span
-                        className={item.checked ? "text-ink-muted line-through" : ""}
-                        dir="auto"
-                      >
-                        {item.text}
-                      </span>
-                    </label>
+                  <li
+                    key={item.id}
+                    className={cn(
+                      "flex items-center gap-1 pe-1",
+                      fresh.has(item.id) && "animate-rise-in",
+                    )}
+                  >
+                    {item.recipe_id ? (
+                      <>
+                        <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center ms-1">
+                          <Checkbox
+                            checked={item.checked}
+                            onCheckedChange={() => toggle(item)}
+                            aria-label={item.text}
+                          />
+                        </label>
+                        <ItemSource item={item}>
+                          <ItemText item={item} />
+                        </ItemSource>
+                      </>
+                    ) : (
+                      <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-3 ps-4">
+                        <Checkbox checked={item.checked} onCheckedChange={() => toggle(item)} />
+                        <ItemText item={item} />
+                      </label>
+                    )}
                     <button
                       type="button"
                       onClick={() => remove(item)}
@@ -171,5 +191,19 @@ export function ShoppingList({ initial }: { initial: Item[] }) {
         </div>
       )}
     </div>
+  );
+}
+
+function ItemText({ item }: { item: Item }) {
+  return (
+    <span
+      className={cn(
+        "transition-colors duration-(--duration-base)",
+        item.checked && "text-ink-muted line-through",
+      )}
+      dir="auto"
+    >
+      {item.text}
+    </span>
   );
 }

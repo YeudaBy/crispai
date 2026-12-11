@@ -5,8 +5,11 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 import '../../app/controls.dart';
-
+import '../../app/feedback.dart';
 import '../../app/layout.dart';
+import '../../app/motion_widgets.dart';
+import '../../app/steam_loader.dart';
+import '../../app/toasts.dart';
 import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
@@ -17,7 +20,6 @@ import '../social/social_bar.dart';
 import '../social/social_repository.dart' show ReportTarget;
 import 'domain.dart';
 import 'recipe_repository.dart';
-import '../../app/toasts.dart';
 
 final _recipeProvider = FutureProvider.autoDispose.family<RecipeDetail, (String, double?)>(
   (ref, key) => ref.watch(recipeRepositoryProvider).recipe(key.$1, servings: key.$2),
@@ -57,7 +59,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                     ),
                   ],
                 )
-              : const CircularProgressIndicator(),
+              : const SteamLoader(),
         ),
       );
     }
@@ -244,15 +246,23 @@ class _ToggleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ShadButton.ghost(
-    onPressed: onPressed,
+    onPressed: onPressed == null
+        ? null
+        : () {
+            AppFeedback.confirm();
+            onPressed!();
+          },
     padding: const EdgeInsets.symmetric(horizontal: 10),
     gap: 6,
-    leading: AppIcon(
-      on ? onIcon : icon,
-      semanticLabel: label,
-      color: on ? Theme.of(context).colorScheme.primary : null,
+    leading: PopOnToggle(
+      on: on,
+      child: AppIcon(
+        on ? onIcon : icon,
+        semanticLabel: label,
+        color: on ? Theme.of(context).colorScheme.primary : null,
+      ),
     ),
-    child: Text('$count'),
+    child: RollingCount(count),
   );
 }
 

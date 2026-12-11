@@ -626,6 +626,12 @@ abstract class AppLocalizations {
   /// **'זמן הכנה'**
   String get filterTime;
 
+  /// No description provided for @loading.
+  ///
+  /// In he, this message translates to:
+  /// **'טוען…'**
+  String get loading;
+
   /// No description provided for @anyOption.
   ///
   /// In he, this message translates to:

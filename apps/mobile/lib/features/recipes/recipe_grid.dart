@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
-
 import '../../app/layout.dart';
+import '../../app/motion_widgets.dart';
+import '../../app/steam_loader.dart';
 import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'domain.dart';
@@ -25,6 +26,7 @@ class PagedRecipeGrid extends StatefulWidget {
 
 class _PagedRecipeGridState extends State<PagedRecipeGrid> {
   final _items = <RecipeCardData>[];
+  final _shown = <String>{};
   String? _cursor;
   bool _loading = false;
   bool _done = false;
@@ -61,6 +63,7 @@ class _PagedRecipeGridState extends State<PagedRecipeGrid> {
   Future<void> _refresh() async {
     setState(() {
       _items.clear();
+      _shown.clear();
       _cursor = null;
       _done = false;
     });
@@ -103,7 +106,13 @@ class _PagedRecipeGridState extends State<PagedRecipeGrid> {
                     if (index >= _items.length - 4) {
                       WidgetsBinding.instance.addPostFrameCallback((_) => _more());
                     }
-                    return RecipeCard(recipe: _items[index]);
+                    final recipe = _items[index];
+                    // Fade a card in the first time it arrives, not again when it scrolls back.
+                    return FadeInOnce(
+                      key: ValueKey(recipe.id),
+                      animate: _shown.add(recipe.id),
+                      child: RecipeCard(recipe: recipe),
+                    );
                   },
                 ),
               ),
@@ -119,7 +128,7 @@ class _PagedRecipeGridState extends State<PagedRecipeGrid> {
                   ),
                   child: Center(
                     child: _loading
-                        ? const CircularProgressIndicator()
+                        ? const SteamLoader()
                         : _error != null
                         ? Column(
                             children: [
