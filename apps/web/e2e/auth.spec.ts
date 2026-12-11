@@ -189,9 +189,14 @@ test("sign up, read the terms line, then delete the account from settings", asyn
   await page.getByRole("button", { name: "מחיקת החשבון" }).click();
   await page.getByRole("button", { name: "כן, למחוק את החשבון" }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(await accountLink(page, "התחברות")).toBeVisible();
+  // Signed out: a sign-in link shows in the header on every screen size.
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "התחברות", exact: true }),
+  ).toBeVisible();
 
   await page.goto("/login");
   await signIn(page, email, password);
-  await expect(page.getByRole("alert")).toHaveText("האימייל או הסיסמה שגויים.");
+  await expect(page.getByRole("alert").filter({ hasText: /./ })).toHaveText(
+    "האימייל או הסיסמה שגויים.",
+  );
 });
