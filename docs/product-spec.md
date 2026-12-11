@@ -5,7 +5,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 1. [Accounts and profiles](#1-accounts-and-profiles)
 2. [Recipe editor](#2-recipe-editor)
 3. [Recipe viewer](#3-recipe-viewer)
-4. [Cooking mode](#4-cooking-mode)
+4. [Cooking mode](#4-cooking-mode-מצב-שף-in-the-ui)
 5. [Social](#5-social)
 6. [Discovery and search](#6-discovery-and-search)
 7. [Notifications](#7-notifications)
@@ -72,7 +72,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 - SEO: server-rendered, with schema.org `Recipe` JSON-LD, a canonical URL and an OG image (the cover with the title overlaid).
 - Print view: a single column, no chrome, with a QR code linking back to the recipe.
 
-## 4. Cooking mode
+## 4. Cooking mode ("מצב שף" in the UI)
 
 > **Goal:** a phone or tablet leaning on the backsplash is easier to follow than paper, even with flour on your hands.
 
@@ -145,7 +145,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 ## 6. Discovery and search
 
 - A single search box with suggestions as you type (recipes, users, tags).
-- Filters: category, cuisine, total time (≤ 15, 30, 60 min), difficulty, dietary flags, "has ingredient" / "without ingredient".
+- Filters: category, cuisine, hands-on time (prep time, or cook time when there is no prep time; waiting does not count; ≤ 15, 30, 45 min, 1 h, 2 h), difficulty, dietary flags, "has ingredient" / "without ingredient".
 - Sort by relevance, newest, most saved or top rated.
 - Hebrew and English are tokenized with the right Postgres FTS configuration, plus trigram matching to handle typos.
 

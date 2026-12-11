@@ -7,10 +7,10 @@ import { useState } from "react";
 
 import { TimerTray } from "@/features/timers/timer-tray";
 import { useTimers } from "@/features/timers/use-timers";
-import { UI_LOCALE } from "@/lib/direction";
+import { useDuration } from "@/lib/use-duration";
 import { useStoredSet } from "@/lib/use-stored-set";
 
-import { cleanNumber, humanDuration } from "./format";
+import { cleanNumber } from "./format";
 import { recipePath } from "./params";
 import { ServingsControl } from "./servings-control";
 import { useScaledRecipe } from "./use-scaled-recipe";
@@ -37,6 +37,7 @@ export function RecipeBody({
   const ts = useTranslations("shopping");
   const shopping = useAddToShoppingList(initial.id, signedIn);
   const tc = useTranslations("cook");
+  const duration = useDuration();
   const [servings, setServings] = useState(() =>
     Math.max(1, Math.round(Number(initial.servings.amount))),
   );
@@ -207,7 +208,7 @@ export function RecipeBody({
                       {step.timers.length > 0 && (
                         <div className="flex flex-wrap gap-2 print:hidden">
                           {step.timers.map((timer) => {
-                            const duration = humanDuration(timer.duration_seconds, UI_LOCALE);
+                            const label = duration.seconds(timer.duration_seconds);
                             return (
                               <button
                                 key={timer.id}
@@ -217,15 +218,15 @@ export function RecipeBody({
                                     sourceId: timer.id,
                                     label:
                                       timer.label ??
-                                      `${t("stepNumber", { n: stepNumber })} · ${duration}`,
+                                      `${t("stepNumber", { n: stepNumber })} · ${label}`,
                                     durationMs: timer.duration_seconds * 1000,
                                   })
                                 }
-                                aria-label={t("startTimer", { duration })}
+                                aria-label={t("startTimer", { duration: label })}
                                 className="inline-flex min-h-11 items-center gap-2 rounded-card border border-fresh px-4 text-sm font-medium text-fresh hover:bg-fresh-soft"
                               >
                                 <ClockIcon size={18} /> {timer.label ? `${timer.label} · ` : ""}
-                                {duration}
+                                {label}
                               </button>
                             );
                           })}

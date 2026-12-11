@@ -84,9 +84,9 @@ test("sign up, verify, create a recipe, publish it and cook it", async ({ page }
   await anonymous.close();
 
   // Cook it: check off the mise en place, then both steps (with the detected timer) to the end.
-  await page.getByRole("link", { name: "מתחילים לבשל" }).click();
+  await page.getByRole("link", { name: "מתחילים להכין" }).click();
   await page.getByRole("checkbox", { name: "200 גרם תרד" }).check();
-  await page.getByRole("button", { name: "יאללה מבשלים" }).click();
+  await page.getByRole("button", { name: "יאללה, מתחילים" }).click();
   await expect(page.getByText("שלב 1 מתוך 2")).toBeVisible();
   await expect(page.getByRole("button", { name: /5 דק/ })).toBeVisible();
   await page.getByRole("button", { name: "לשלב הבא" }).click();

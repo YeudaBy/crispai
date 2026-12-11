@@ -4,7 +4,6 @@ import { recipeFixture } from "@/test/fixtures";
 
 import {
   buildRecipeIn,
-  formatHoursMinutes,
   isSectionHeader,
   parseLinks,
   splitSteps,
@@ -136,8 +135,6 @@ describe("editor model", () => {
   it("adds up step timers for the time estimate", () => {
     // fixture: 600 s + 360 s
     expect(timerMinutes(recipeFixture())).toBe(16);
-    expect(formatHoursMinutes(84)).toBe("1:24");
-    expect(formatHoursMinutes(25)).toBe("0:25");
   });
 
   it("keeps up to five distinct web links", () => {

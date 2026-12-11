@@ -1,14 +1,11 @@
 import type { RecipeDocument } from "@crispai/api-client";
 import { useTranslations } from "next-intl";
 
-import { splitMinutes } from "./format";
+import { useDuration } from "@/lib/use-duration";
 
 export function MetaRow({ recipe }: { recipe: RecipeDocument }) {
   const t = useTranslations("recipe");
-  const time = (minutes: number) => {
-    const { h, m } = splitMinutes(minutes);
-    return h ? t("hoursMinutes", { h, m }) : t("minutes", { count: m });
-  };
+  const time = useDuration().minutes;
   const items: Array<[string, string]> = [];
   if (recipe.times.prep_minutes) items.push([t("prep"), time(recipe.times.prep_minutes)]);
   if (recipe.times.cook_minutes) items.push([t("cook"), time(recipe.times.cook_minutes)]);
