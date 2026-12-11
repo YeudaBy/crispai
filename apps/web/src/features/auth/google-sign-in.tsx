@@ -31,6 +31,15 @@ declare global {
 
 let loading: Promise<GoogleIdentity> | undefined;
 
+const DARK = "(prefers-color-scheme: dark)";
+
+/** Match the page: an explicit `data-theme` on <html> wins, else the system setting. */
+function pageIsDark(): boolean {
+  const forced = document.documentElement.dataset.theme;
+  if (forced === "dark" || forced === "light") return forced === "dark";
+  return window.matchMedia(DARK).matches;
+}
+
 /** Load Google's script once per page, on the pages that show the button. */
 function loadGoogleIdentity(): Promise<GoogleIdentity> {
   const ready = window.google?.accounts?.id;
@@ -74,6 +83,7 @@ export function GoogleSignIn({
 
   useEffect(() => {
     let cancelled = false;
+    let stopWatching = () => {};
     // A fresh nonce per page view: the API rejects an ID token minted for another one.
     const nonce = crypto.randomUUID();
     loadGoogleIdentity()
@@ -92,33 +102,44 @@ export function GoogleSignIn({
             });
           },
         });
-        id.renderButton(parent, {
-          type: "standard",
-          theme: "outline",
-          size: "large",
-          shape: "rectangular",
-          text: "continue_with",
-          logo_alignment: "center",
-          locale: "he",
-          // Google's button is 200 to 400 px wide.
-          width: Math.max(200, Math.min(parent.clientWidth || 400, 400)),
-        });
+        const render = () => {
+          parent.replaceChildren();
+          id.renderButton(parent, {
+            type: "standard",
+            // Google's dark button on the dark theme, its outlined one on the light theme.
+            theme: pageIsDark() ? "filled_black" : "outline",
+            size: "large",
+            shape: "rectangular",
+            text: "continue_with",
+            logo_alignment: "center",
+            locale: "he",
+            // Google's button is 200 to 400 px wide.
+            width: Math.max(200, Math.min(parent.clientWidth || 400, 400)),
+          });
+        };
+        render();
+        const scheme = window.matchMedia(DARK);
+        scheme.addEventListener("change", render);
+        stopWatching = () => scheme.removeEventListener("change", render);
       })
       .catch(() => {
         if (!cancelled) setState({ status: "error", error: "google_unavailable" });
       });
     return () => {
       cancelled = true;
+      stopWatching();
     };
   }, [clientId, next, context]);
 
   return (
     <div className="flex flex-col gap-5">
       {state.error ? <FormAlert tone="error">{t(`errors.${state.error}`)}</FormAlert> : null}
+      {/* Google's iframe is a light-scheme page. On our dark scheme the browser would paint an
+          opaque white backdrop behind it, so the slot declares the iframe's own scheme. */}
       <div
         ref={slot}
         aria-busy={pending}
-        className="flex min-h-11 items-center justify-center aria-busy:opacity-60"
+        className="flex min-h-11 items-center justify-center [color-scheme:light] aria-busy:opacity-60"
       />
       <div className="flex items-center gap-3 text-sm text-ink-muted" aria-hidden="true">
         <span className="h-px flex-1 bg-line" />
