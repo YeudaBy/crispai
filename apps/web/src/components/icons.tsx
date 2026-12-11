@@ -2,22 +2,14 @@
  * The only icon set in the app: Tabler (https://tabler.io/icons), outline style.
  * Thin 1.5 strokes and 20 px by default so icons stay quiet next to text. Icons are decorative
  * (aria-hidden): every control that shows one also has a text label or an aria-label.
- * Never use emoji in the UI.
+ * Never use emoji in the UI. Categories, cuisines, diets and difficulty use our own drawings
+ * instead (`taxonomy-icon.tsx`).
  */
 import {
   type Icon,
   type IconProps,
   IconBell,
-  IconBowl,
-  IconBottle,
-  IconBread,
-  IconCake,
-  IconCookie,
-  IconEggFried,
-  IconGlassFull,
   IconLayoutGrid,
-  IconMeat,
-  IconSalad,
   IconBook,
   IconBookmark,
   IconBookmarkFilled,
@@ -156,17 +148,4 @@ export const XBrandIcon = thin(IconBrandX);
 export const EyeIcon = thin(IconEye);
 export const EyeOffIcon = thin(IconEyeOff);
 
-/** One quiet icon per recipe category (by slug), for the category row in search. */
-export const CATEGORY_ICONS: Record<string, typeof BellIcon> = {
-  breakfast: thin(IconEggFried),
-  main: thin(IconMeat),
-  soup: thin(IconSoup),
-  salad: thin(IconSalad),
-  side: thin(IconBowl),
-  baking: thin(IconBread),
-  dessert: thin(IconCake),
-  snack: thin(IconCookie),
-  drink: thin(IconGlassFull),
-  sauce: thin(IconBottle),
-};
 export const AllCategoriesIcon = thin(IconLayoutGrid);

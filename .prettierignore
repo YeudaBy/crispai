@@ -15,3 +15,4 @@ infra/
 docs/
 packages/default-avatars/avatars.json
 packages/empty-states/empty-states.json
+packages/taxonomy-icons/icons.json

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
+import { hasTaxonomyIcon, TaxonomyIcon } from "@/components/taxonomy-icon";
 import { landingPath } from "@/features/landing/landing";
 
 const KNOWN = new Set([
@@ -24,8 +25,11 @@ export function DietBadges({ flags, tags = [] }: { flags: string[]; tags?: strin
         <li key={flag}>
           <Link href={landingPath("diet", flag)} className={pill}>
             <span
-              className={`${inner} bg-fresh-soft text-fresh group-hover:bg-fresh group-hover:text-bg`}
+              className={`${inner} inline-flex items-center gap-1 bg-fresh-soft text-fresh group-hover:bg-fresh group-hover:text-bg`}
             >
+              {hasTaxonomyIcon(flag) ? (
+                <TaxonomyIcon name={flag} mono className="-ms-1 size-5" />
+              ) : null}
               {KNOWN.has(flag) ? t(flag as "vegan") : flag}
             </span>
           </Link>

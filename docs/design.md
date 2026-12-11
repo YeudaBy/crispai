@@ -109,6 +109,24 @@ from their user id. The drawings and the picking rule are in `packages/default-a
   only a few pixels wide and reads as no face.
 - Android should follow the same colours and face sizes when it draws them.
 
+## Taxonomy icons
+
+Every category, cuisine, dietary flag and difficulty has a small drawing in the same line as the
+default avatars. They replace stock icons wherever a category, cuisine or diet is shown next to
+its name: the category tiles and circles, the diet chips in search and the editor, and the
+category, cuisine and diet pills on a recipe. The drawings are in `packages/taxonomy-icons`
+(`icons.json` and `svg/`, built by `build.py`); the web draws them in `taxonomy-icon.tsx`.
+
+- Keys are the API's codes: category and cuisine slugs, dietary flag codes, difficulty values,
+  plus `all` for "every category". A code with no drawing falls back to the chef hat.
+- On a 32 grid: `ink` paths in the text colour, `accent` paths in `accent`, `fill` shapes filled
+  in `accent` (only difficulty uses them, filling one, two or three bars).
+- Diets that leave something out (gluten, dairy, nuts, eggs) cross the thing with an accent
+  slash. Meat, dairy and parve carry a small accent seal with a check.
+- Lines stay 1.5 px at every size. Show them at 20–28 px, always next to the name.
+- On a coloured pill (the green diet pills) draw the accent parts in the text colour too.
+- Android should use the same drawings and keys.
+
 ## Motion
 
 Short (150–200 ms), easing out. Controls shrink a little while pressed, and a tap that did
