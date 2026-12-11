@@ -1,0 +1,171 @@
+name: Deploy
+
+# Builds the api and web images for a commit on main, pushes them to ghcr.io, and deploys them
+# over SSH with infra/deploy/remote-deploy.sh, which backs up the database first, checks the site
+# answers and rolls back if it doesn't. Setup and secrets: infra/deploy/README.md "Automatic deploys".
+#
+# - staging: automatically after CI passes on main, once the repository variable
+#   AUTO_DEPLOY_STAGING is "true". Until then, only by hand (Run workflow).
+# - production: only by hand, and the "production" environment can require an approval.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        type: choice
+        options: [staging, production]
+        default: staging
+      ref:
+        description: Commit on main to deploy (empty for the newest)
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       vars.AUTO_DEPLOY_STAGING == 'true')
+    runs-on: ubuntu-latest
+    outputs:
+      environment: ${{ steps.pick.outputs.environment }}
+      sha: ${{ steps.pick.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main, fetch-depth: 0 }
+      - id: pick
+        env:
+          INPUT_ENV: ${{ inputs.environment }}
+          INPUT_REF: ${{ inputs.ref }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          env_name=${INPUT_ENV:-staging}
+          ref=${INPUT_REF:-${RUN_SHA:-origin/main}}
+          sha=$(git rev-parse --verify "${ref}^{commit}")
+          git merge-base --is-ancestor "$sha" origin/main || { echo "::error::$ref is not on main"; exit 1; }
+          echo "Deploying ${sha} to ${env_name}" >> "$GITHUB_STEP_SUMMARY"
+          echo "environment=$env_name" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: plan
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ needs.plan.outputs.environment }}
+      url: ${{ vars.SITE_URL }}
+    # One deploy per environment at a time; a newer one waits instead of cutting this one off.
+    concurrency:
+      group: deploy-${{ needs.plan.outputs.environment }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    env:
+      ENVIRONMENT: ${{ needs.plan.outputs.environment }}
+      SHA: ${{ needs.plan.outputs.sha }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      REGISTRY: ghcr.io/yeudaby
+      SOURCE: https://github.com/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: "${{ needs.plan.outputs.sha }}" }
+
+      - name: Check settings
+        env:
+          HAS_HOST: ${{ secrets.DEPLOY_HOST != '' }}
+          HAS_KEY: ${{ secrets.DEPLOY_SSH_KEY != '' }}
+          HAS_KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS != '' }}
+        run: |
+          missing=()
+          [[ "$SITE_URL" == https://* ]] || missing+=("variable SITE_URL")
+          [[ "$HAS_HOST" == true ]] || missing+=("secret DEPLOY_HOST")
+          [[ "$HAS_KEY" == true ]] || missing+=("secret DEPLOY_SSH_KEY")
+          [[ "$HAS_KNOWN" == true ]] || missing+=("secret DEPLOY_KNOWN_HOSTS")
+          if ((${#missing[@]})); then
+            echo "::error::Environment $ENVIRONMENT is missing: ${missing[*]}"
+            exit 1
+          fi
+
+      # A builder that can read and write the layer cache in the registry.
+      - name: Set up buildx
+        run: docker buildx create --use --name crispai > /dev/null
+
+      - name: Log in to ghcr.io
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      # The api image is the same for every environment: reuse it when this commit already has one,
+      # so production runs the exact image staging ran.
+      - name: Build the api image
+        run: |
+          image="$REGISTRY/crispai-api:$SHA"
+          if docker buildx imagetools inspect "$image" > /dev/null 2>&1; then
+            echo "$image already exists"
+            exit 0
+          fi
+          docker buildx build --platform linux/amd64 --push \
+            -f infra/docker/api.Dockerfile -t "$image" \
+            --label "org.opencontainers.image.source=$SOURCE" \
+            --label "org.opencontainers.image.revision=$SHA" \
+            --cache-from "type=registry,ref=$REGISTRY/crispai-api:buildcache" \
+            --cache-to "type=registry,ref=$REGISTRY/crispai-api:buildcache,mode=max" \
+            apps/api
+
+      # The web image bakes in its site URL, so each environment gets its own.
+      - name: Build the web image
+        run: |
+          image="$REGISTRY/crispai-web:$SHA-$ENVIRONMENT"
+          if docker buildx imagetools inspect "$image" > /dev/null 2>&1; then
+            echo "$image already exists"
+            exit 0
+          fi
+          docker buildx build --platform linux/amd64 --push \
+            -f infra/docker/web.Dockerfile -t "$image" \
+            --build-arg "NEXT_PUBLIC_SITE_URL=$SITE_URL" \
+            --build-arg "NEXT_PUBLIC_API_URL=$SITE_URL" \
+            --label "org.opencontainers.image.source=$SOURCE" \
+            --label "org.opencontainers.image.revision=$SHA" \
+            --cache-from "type=registry,ref=$REGISTRY/crispai-web:buildcache-$ENVIRONMENT" \
+            --cache-to "type=registry,ref=$REGISTRY/crispai-web:buildcache-$ENVIRONMENT,mode=max" \
+            .
+
+      - name: Deploy over SSH
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER_NAME: ${{ secrets.DEPLOY_USER || 'ubuntu' }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "$KEY" > "$dir/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$dir/known_hosts"
+          chmod 600 "$dir/key"
+          # The server's authorized_keys pins this key to remote-deploy.sh; the token on stdin lets
+          # it pull this run's images and expires when the job ends.
+          printf '%s\n' "$TOKEN" | ssh -i "$dir/key" -o IdentitiesOnly=yes \
+            -o UserKnownHostsFile="$dir/known_hosts" -o StrictHostKeyChecking=yes \
+            -o ServerAliveInterval=30 "$USER_NAME@$HOST" \
+            "deploy $ENVIRONMENT $SHA $GITHUB_ACTOR"
+
+      - name: Check from outside
+        run: |
+          for _ in $(seq 1 10); do
+            if curl -fsS --max-time 10 "$SITE_URL/readyz" > /dev/null; then
+              echo "$SITE_URL is up on ${SHA:0:12}" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "::error::$SITE_URL/readyz did not answer from outside"
+          exit 1

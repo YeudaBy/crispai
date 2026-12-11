@@ -4,6 +4,7 @@
 !.env.example
 !infra/deploy/.env.prod.example
 !infra/monitoring/.env.monitoring.example
+!infra/backup/.env.backup.example
 *.pem
 *.key
 *.p12
@@ -79,6 +80,7 @@ apps/mobile/android/key.properties
 # ── Deployment (generated on the server) ──
 infra/deploy/secrets/
 infra/monitoring/secrets/
+infra/backup/secrets/
 
 # ── Server-local config ───────────────────────
 infra/deploy/conf.d/*.caddy

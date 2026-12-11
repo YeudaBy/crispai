@@ -1,0 +1,12 @@
+[Unit]
+Description=CrispAI restore drill (scratch database, live data untouched)
+Wants=network-online.target docker.service
+After=network-online.target docker.service crispai-backup.service
+
+[Service]
+Type=oneshot
+User=@USER@
+Group=@GROUP@
+ExecStart=@REPO@/infra/backup/restore.sh drill
+Nice=10
+IOSchedulingClass=idle

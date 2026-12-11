@@ -277,9 +277,9 @@ Phases 0–4 are largely done. What stands between today and a public launch, in
 | L2 | Web redesign, screen by screen on the new tokens: shell and navigation, home, recipe card, recipe page, cooking mode, search, profiles, editor, auth, settings, social widgets | Pending |
 | L3 | Admin console MVP (phase 5): staff sign-in with TOTP, moderation queue, users, content, audit log viewer. Needed before opening sign-ups to the public | In progress: moderation queue, audit log and staff two-step sign-in (TOTP) done, with the screens on the website under `/staff` instead of a separate admin app for now. Still to do: users, content and audit log screens |
 | L4 | CI: E2E job (2.7), Dependabot policy (`@types/node` follows the Node runtime; TypeScript 7 waits for openapi-typescript) | In progress |
-| L5 | Hardening (6.1–6.3): load test, security review, backups with a restore drill, alerting, error reporting | Pending |
+| L5 | Hardening (6.1–6.3): load test, security review, backups with a restore drill, alerting, error reporting | In progress: nightly encrypted backups with an R2 copy and a monthly restore drill (`infra/backup`). Still to do: load test, security review, error reporting, a backup-missing alert |
 | L6 | Legal (6.4): terms of service and content policy next to the existing privacy policy | Pending |
-| L7 | Production environment (6.6): **owner decisions** on hosting (D1), the production domain on port 443, and a paid email plan (D5) | Waiting for the owner |
+| L7 | Production environment (6.6): **owner decisions** on hosting (D1), the production domain on port 443, and a paid email plan (D5) | In progress: deploy workflow from main with backup, health check and rollback (`.github/workflows/deploy.yml`, off until its secrets are set). Waiting for the owner on hosting, domain and email plan |
 | L8 | Mobile release (4.7–4.9, 6.8): push, TestFlight and Play | After web launch |
 
 ### Phase 0: Foundation (week 1–2)
