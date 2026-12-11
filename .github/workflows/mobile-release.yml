@@ -23,6 +23,11 @@ on:
         description: Upload to Google Play (off = only build the .aab and attach it to the run)
         type: boolean
         default: true
+      update_priority:
+        description: "In-app update priority: 0-3 = background (flexible) update, 4-5 = urgent full-screen update"
+        type: choice
+        options: ['0', '1', '2', '3', '4', '5']
+        default: '0'
 
 concurrency:
   group: mobile-release-android
@@ -126,4 +131,5 @@ jobs:
           releaseFiles: apps/mobile/build/app/outputs/bundle/release/app-release.aab
           track: ${{ inputs.track }}
           status: ${{ inputs.status }}
+          inAppUpdatePriority: ${{ inputs.update_priority }}
           whatsNewDirectory: ${{ inputs.release_notes != '' && format('{0}/whatsnew', runner.temp) || '' }}

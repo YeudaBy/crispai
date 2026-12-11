@@ -10,6 +10,7 @@ GitHub → **Actions** → **Mobile release (Android)** → **Run workflow**.
 | `status` | `completed` rolls the release out immediately; `draft` leaves it in Play Console for you to review and roll out |
 | `release_notes` | Optional "What's new" text (Hebrew, up to 500 characters) |
 | `upload` | Turn off to only build the signed `.aab` and attach it to the run (used for the first upload) |
+| `update_priority` | In-app update priority, `0` (default) to `5`. `4`–`5` show the app's full-screen update; see [In-app updates](#in-app-updates) |
 
 Each run runs `flutter analyze` and `flutter test`, builds a signed app bundle and uploads it.
 `versionName` comes from `version:` in `apps/mobile/pubspec.yaml` (bump it for user-visible
@@ -109,9 +110,8 @@ foreground (Play In-App Updates; `apps/mobile/lib/features/updates/`,
   respected for three days per version, and we ask at most once per launch.
 - **Priority 4–5** releases use the *immediate* flow: a full-screen Play screen until the
   update is installed. An interrupted immediate update is resumed when the app comes back.
-- The priority is set per release through the Play Developer API (`inAppUpdatePriority`);
-  Play Console has no field for it. Releases from the workflow above don't set it, so they
-  are flexible.
+- The priority is set per release with the workflow's `update_priority` input (it is sent to
+  Play as `inAppUpdatePriority`; Play Console has no field for it). It defaults to `0`.
 
 It only works when the app was installed by Google Play. Debug builds and sideloaded APKs
 never see an update. To try it:
