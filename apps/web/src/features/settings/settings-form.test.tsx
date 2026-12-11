@@ -15,6 +15,7 @@ const me: Me = {
   handle: "noa_cooks",
   display_name: "נועה",
   bio: null,
+  default_avatar: "pot",
   links: [],
   is_verified_creator: false,
   recipe_count: 0,
@@ -47,5 +48,18 @@ describe("SettingsForm", () => {
     expect(form.get("handle")).toBe("dana");
     expect(await screen.findAllByText("שם המשתמש הזה תפוס. נסו שם אחר.")).not.toHaveLength(0);
     expect(screen.getByLabelText("שם משתמש")).toHaveValue("dana");
+  });
+
+  it("lets people pick a drawing for their picture", async () => {
+    saveSettings.mockResolvedValue({ status: "done" });
+    renderWithProviders(<SettingsForm me={me} />);
+
+    expect(screen.getByRole("radio", { name: "סיר" })).toBeChecked();
+    await userEvent.click(screen.getByRole("radio", { name: "מטרפה" }));
+    await userEvent.click(screen.getByRole("button", { name: "שמירה" }));
+
+    const form = saveSettings.mock.calls.at(-1)?.[1] as FormData;
+    expect(form.get("default_avatar")).toBe("whisk");
+    expect(form.get("default_avatar_was")).toBe("pot");
   });
 });

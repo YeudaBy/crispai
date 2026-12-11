@@ -6,11 +6,13 @@ import { useEffect, useState } from "react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
 
 import { useConfirm } from "@/components/confirm";
+import { EmptyState } from "@/components/empty-state";
 import { browserApi } from "@/lib/api/browser";
 
 import { ReportButton } from "./report-dialog";
 import { useSignIn } from "./use-sign-in";
 import { PinIcon } from "@/components/icons";
+import { UserAvatar } from "@/components/kitchen-avatar";
 
 type Comment = Schemas["CommentOut"];
 
@@ -101,7 +103,7 @@ export function Comments({
           …
         </p>
       ) : items.length === 0 ? (
-        <p className="text-ink-muted">{t("empty")}</p>
+        <EmptyState compact art="comments" title={t("emptyTitle")} body={t("emptyBody")} />
       ) : (
         <ol className="flex flex-col gap-4">
           {items.map((c) => (
@@ -275,7 +277,11 @@ function CommentItem({
   return (
     <article className="flex flex-col gap-2 rounded-card border border-line bg-surface p-4">
       <header className="flex flex-wrap items-center gap-2 text-sm">
-        <Link href={`/@${comment.author.handle}`} className="font-medium hover:underline">
+        <Link
+          href={`/@${comment.author.handle}`}
+          className="inline-flex items-center gap-2 font-medium hover:underline"
+        >
+          <UserAvatar user={comment.author} className="size-8" />
           {comment.author.display_name}
         </Link>
         {comment.is_recipe_author && (

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { EmptyState } from "@/components/empty-state";
+import { UserAvatar } from "@/components/kitchen-avatar";
 import { RecipeCard, RecipeGrid } from "@/features/discover/recipe-card";
 import { profileJsonLd, serializeJsonLd } from "@/features/recipe/jsonld";
 import { FollowButton } from "@/features/social/follow-button";
@@ -103,7 +105,7 @@ export default async function ProfilePage({ params }: Props) {
       .catch(() => []),
   ]);
   const publicCollections = collections.filter((c) => c.visibility === "public");
-  const tHome = await getTranslations("home");
+  const te = await getTranslations("emptyStates.profile");
 
   return (
     <div className="flex flex-col gap-10">
@@ -113,17 +115,7 @@ export default async function ProfilePage({ params }: Props) {
       />
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-4">
-          <div
-            aria-hidden
-            className="flex size-24 rounded-full items-center justify-center overflow-hidden bg-accent-soft text-3xl font-medium text-accent"
-          >
-            {profile.avatar_url ? (
-              // eslint-disable-next-line @next/next/no-img-element -- small avatar, already resized
-              <img src={profile.avatar_url} alt="" className="size-full object-cover" />
-            ) : (
-              profile.display_name.slice(0, 1)
-            )}
-          </div>
+          <UserAvatar user={profile} className="size-24" />
           <div className="flex flex-col gap-1">
             <h1 className="text-2xl font-semibold sm:text-3xl">
               {profile.display_name}
@@ -187,7 +179,11 @@ export default async function ProfilePage({ params }: Props) {
       <section className="flex flex-col gap-4">
         <h2 className="text-2xl font-medium">{t("recipes")}</h2>
         {recipes.items.length === 0 ? (
-          <p className="text-ink-muted">{tHome("empty")}</p>
+          <EmptyState
+            art="recipes"
+            title={te("title")}
+            body={isMe ? te("bodyMine") : te("bodyOther")}
+          />
         ) : (
           <RecipeGrid>
             {recipes.items.map((recipe) => (

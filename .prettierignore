@@ -13,3 +13,5 @@ test-results/
 .github/
 infra/
 docs/
+packages/default-avatars/avatars.json
+packages/empty-states/empty-states.json

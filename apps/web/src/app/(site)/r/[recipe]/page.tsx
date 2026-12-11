@@ -26,6 +26,7 @@ import {
   snippet,
 } from "@/lib/seo";
 import { ForkIcon } from "@/components/icons";
+import { UserAvatar } from "@/components/kitchen-avatar";
 
 type Props = { params: Promise<{ recipe: string }> };
 
@@ -111,8 +112,9 @@ export default async function RecipePage({ params }: Props) {
         <p className="text-ink-muted">
           <Link
             href={`/@${recipe.author.handle}`}
-            className="font-medium text-accent underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center gap-2 font-medium text-accent underline-offset-4 hover:underline"
           >
+            <UserAvatar user={recipe.author} className="size-8" />
             {t("by", { name: recipe.author.display_name })}
           </Link>
         </p>

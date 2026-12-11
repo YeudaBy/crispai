@@ -5,7 +5,7 @@ ink colour; the hat band uses the accent. Writes, next to this file:
 
 - svg/<key>.svg      standalone files (ink = currentColor, accent = the light theme accent)
 - avatars.json       ordered keys and path data, for the API, web and Android
-- src/paths.ts       the same path data for the web app
+- apps/web/src/generated/default-avatars.ts  the same path data for the web app
 
 Run from the repo root (standard library only):
 
@@ -15,7 +15,7 @@ Run from the repo root (standard library only):
 import json
 from pathlib import Path
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parent
 ACCENT_LIGHT = "#b5381f"
 STROKE = 1.25  # grid units in the files; renderers keep lines about 1.25 px on screen
 
@@ -225,8 +225,9 @@ def main() -> None:
         + ";",
         "",
     ]
-    (HERE / "src").mkdir(exist_ok=True)
-    (HERE / "src" / "paths.ts").write_text("\n".join(ts))
+    out = HERE.parent.parent / "apps" / "web" / "src" / "generated"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "default-avatars.ts").write_text("\n".join(ts))
 
 
 if __name__ == "__main__":

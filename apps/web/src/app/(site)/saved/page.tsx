@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { NewCollectionForm } from "@/features/collections/new-collection-form";
 import { serverApi } from "@/lib/api/server";
 import { getViewer } from "@/lib/session/server";
+import { EmptyState } from "@/components/empty-state";
 import { BookmarkIcon } from "@/components/icons";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,13 +18,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SavedPage() {
   if (!(await getViewer())) redirect("/login?next=/saved");
-  const [t, api] = await Promise.all([getTranslations("collections"), serverApi()]);
+  const [t, te, api] = await Promise.all([
+    getTranslations("collections"),
+    getTranslations("emptyStates.saved"),
+    serverApi(),
+  ]);
   const collections = unwrap(await api.GET("/v1/collections"));
   const empty = collections.every((c) => c.item_count === 0);
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold sm:text-3xl">{t("title")}</h1>
-      {empty && <p className="text-ink-muted">{t("empty")}</p>}
+      {empty && <EmptyState art="saved" title={te("title")} body={te("body")} />}
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {collections.map((c) => (
           <li key={c.id}>

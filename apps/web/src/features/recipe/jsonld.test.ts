@@ -108,6 +108,7 @@ describe("profile and site JSON-LD", () => {
       handle: "noa_cooks",
       display_name: "Noa Cohen",
       avatar_url: null,
+      default_avatar: "pot",
       is_verified_creator: false,
       bio: "Home cook",
       links: [{ label: "instagram", url: "https://instagram.com/noa" }],

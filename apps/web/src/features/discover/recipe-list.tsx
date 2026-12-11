@@ -1,7 +1,7 @@
 "use client";
 
 import { unwrap } from "@crispai/api-client";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { browserApi } from "@/lib/api/browser";
@@ -54,7 +54,8 @@ export function RecipeList({
 }: {
   initial: Page;
   source: ListSource;
-  empty: string;
+  /** Text, or a whole empty state, to show when the list has nothing in it. */
+  empty: ReactNode;
   showStatus?: boolean;
   editLinks?: boolean;
 }) {
@@ -82,7 +83,8 @@ export function RecipeList({
     }
   }
 
-  if (!items.length) return <p className="py-6 text-ink-muted">{empty}</p>;
+  if (!items.length)
+    return typeof empty === "string" ? <p className="py-6 text-ink-muted">{empty}</p> : empty;
   return (
     <div className="flex flex-col gap-8">
       <RecipeGrid>

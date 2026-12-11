@@ -7,18 +7,26 @@ import { redirect } from "next/navigation";
 
 import { type FormState, text, toFormState } from "@/features/auth/form-state";
 import { clearSession } from "@/lib/session/cookies";
+import { DEFAULT_AVATAR_KEYS, type DefaultAvatarKey } from "@/generated/default-avatars";
 import { accessToken, userApi } from "@/lib/session/server";
 
 import { settingsFromForm } from "./notification-settings";
 import { NETWORKS, socialUrl } from "./social";
 
 const SYSTEMS = new Set(["metric", "imperial"]);
+const AVATARS: ReadonlySet<string> = new Set(DEFAULT_AVATAR_KEYS);
 
 export async function saveSettings(_previous: FormState, form: FormData): Promise<FormState> {
   const display_name = text(form, "display_name");
   const handle = text(form, "handle").replace(/^@+/, "").toLowerCase();
   const system = text(form, "measurement_system");
   const measurement_system = SYSTEMS.has(system) ? (system as "metric" | "imperial") : undefined;
+  // Only send the drawing when it changed, so people who never picked keep the assigned one.
+  const avatar = text(form, "default_avatar");
+  const default_avatar =
+    AVATARS.has(avatar) && avatar !== text(form, "default_avatar_was")
+      ? (avatar as DefaultAvatarKey)
+      : undefined;
   const links = NETWORKS.flatMap((network) => {
     const url = socialUrl(network, text(form, `link_${network}`));
     return url ? [{ label: network, url }] : [];
@@ -31,6 +39,7 @@ export async function saveSettings(_previous: FormState, form: FormData): Promis
           ...(handle ? { handle } : {}),
           links,
           ...(measurement_system ? { measurement_system } : {}),
+          ...(default_avatar ? { default_avatar } : {}),
         },
       }),
     );

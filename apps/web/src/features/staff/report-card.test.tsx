@@ -13,6 +13,7 @@ const author = {
   handle: "dana",
   display_name: "דנה",
   avatar_url: null,
+  default_avatar: "pot" as const,
   is_verified_creator: false,
 };
 

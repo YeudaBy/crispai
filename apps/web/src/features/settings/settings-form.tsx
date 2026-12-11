@@ -11,6 +11,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { IDLE } from "@/features/auth/form-state";
 
 import { saveSettings } from "./actions";
+import { AvatarPicker } from "./avatar-picker";
 import { linkFor, NETWORKS } from "./social";
 
 export function SettingsForm({ me }: { me: Me }) {
@@ -24,6 +25,7 @@ export function SettingsForm({ me }: { me: Me }) {
         error={state.error ? tAuth(`errors.${state.error}`) : null}
         success={state.status === "done" ? t("saved") : null}
       />
+      <AvatarPicker value={me.default_avatar} />
       <TextField
         name="display_name"
         label={tAuth("displayName")}
