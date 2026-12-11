@@ -22,6 +22,8 @@ const KNOWN = new Set([
   "invalid_token",
   "invalid_password",
   "rate_limited",
+  "oauth_invalid",
+  "oauth_email_required",
 ]);
 
 /** Field-level message key for one API validation error. */
