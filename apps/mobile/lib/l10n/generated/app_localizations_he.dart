@@ -101,7 +101,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get startCooking => 'מתחילים לבשל';
+  String get startCooking => 'מתחילים להכין';
 
   @override
   String get like => 'לייק';
@@ -210,7 +210,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get googleUnavailable => 'ההתחברות עם Google לא זמינה כרגע. אפשר להתחבר עם אימייל.';
 
   @override
-  String get profileSignedOut => 'התחברו כדי לשמור מתכונים ולעקוב אחרי בשלנים.';
+  String get profileSignedOut => 'התחברו כדי לשמור מתכונים ולעקוב אחרי מבשלים ואופים.';
 
   @override
   String get savedEmpty => 'עוד לא שמרתם מתכונים.';
@@ -333,10 +333,10 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get pantryHint => 'עגבניות, פסטה, אורז';
+  String get pantryHint => 'עגבניות, קמח, ביצים';
 
   @override
-  String get pantryIntro => 'כתבו מה יש לכם במטבח, מופרד בפסיקים, ונמצא מה אפשר לבשל.';
+  String get pantryIntro => 'כתבו מה יש לכם במטבח, מופרד בפסיקים, ונמצא מה אפשר לבשל או לאפות.';
 
   @override
   String pantryUses(String items) {
@@ -403,7 +403,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get editorPrep => 'הכנה (דק׳)';
 
   @override
-  String get editorCook => 'בישול (דק׳)';
+  String get editorCook => 'בישול או אפייה (דק׳)';
 
   @override
   String get editorRest => 'המתנה (דק׳)';
@@ -475,11 +475,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get cookedThis => 'בישלו את זה';
+  String get cookedThis => 'הכינו את זה';
 
   @override
   String cookedWithCount(int count) {
-    return 'בישלו את זה ($count)';
+    return 'הכינו את זה ($count)';
   }
 
   @override
@@ -530,10 +530,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get cookedNoteHint => 'איך יצא? (לא חובה)';
 
   @override
-  String get cookedPost => 'בישלתי!';
+  String get cookedPost => 'הכנתי!';
 
   @override
-  String get noCooked => 'עוד אף אחד לא סיפר שבישל את המתכון.';
+  String get noCooked => 'עוד אף אחד לא סיפר שהכין את המתכון.';
 
   @override
   String get rating => 'דירוג';

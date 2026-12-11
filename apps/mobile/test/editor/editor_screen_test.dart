@@ -77,7 +77,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(remote.calls, ['create', 'publish r1@1']);
     // The published recipe replaces the editor.
-    expect(find.text('מתחילים לבשל'), findsOneWidget);
+    expect(find.text('מתחילים להכין'), findsOneWidget);
     expect(await container.read(draftStoreProvider).list(sampleViewer.id), isEmpty);
     await finish(tester);
   });

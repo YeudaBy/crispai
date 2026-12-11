@@ -100,7 +100,7 @@ void main() {
     expect(find.textContaining('עוד אף אחד'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'הוספתי פלפל חריף');
     await tester.pump();
-    await tester.tap(find.text('בישלתי!'));
+    await tester.tap(find.text('הכנתי!'));
     await tester.pumpAndSettle();
     expect(find.text('הוספתי פלפל חריף'), findsOneWidget);
   });
