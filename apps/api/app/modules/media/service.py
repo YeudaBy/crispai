@@ -19,7 +19,7 @@ from app.modules.jobs.outbox import enqueue
 from app.modules.media.models import Media, MediaStatus
 from app.modules.media.schemas import MediaOut, UploadInstructions, UploadRequest, UploadTicket
 from app.modules.media.storage import Storage
-from app.modules.media.urls import media_url
+from app.modules.media.urls import media_urls
 
 PROCESS_MEDIA = "media.process"
 
@@ -33,11 +33,7 @@ def variant_key(owner_id: uuid.UUID, media_id: uuid.UUID, name: str) -> str:
 
 
 def to_out(settings: Settings, media: Media) -> MediaOut:
-    urls = {
-        name: url
-        for name in media.variants
-        if (url := media_url(settings, media, name)) is not None
-    }
+    urls = media_urls(settings, media)
     return MediaOut(
         id=media.id,
         status=media.status,
