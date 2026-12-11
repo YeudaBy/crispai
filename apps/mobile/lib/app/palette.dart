@@ -49,6 +49,7 @@ class AppPalette {
   final Color accent;
   final Color accentInk;
   final Color accentSoft;
+
   /// The logo's leaf green (the web's `leaf` token): success, "cooked", diet chips.
   final Color fresh;
   final Color danger;
