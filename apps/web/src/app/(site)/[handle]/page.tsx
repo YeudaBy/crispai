@@ -5,8 +5,10 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { RecipeCard, RecipeGrid } from "@/features/discover/recipe-card";
+import { profileJsonLd, serializeJsonLd } from "@/features/recipe/jsonld";
 import { FollowButton } from "@/features/social/follow-button";
 import { serverApi } from "@/lib/api/server";
+import { baseOpenGraph, DEFAULT_OG_IMAGE, robotsFor, snippet } from "@/lib/seo";
 import { getViewer } from "@/lib/session/server";
 import {
   FacebookIcon,
@@ -51,10 +53,31 @@ async function load(params: Props["params"]) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { profile } = await load(params);
+  const [{ profile }, t] = await Promise.all([load(params), getTranslations("meta")]);
+  const path = `/@${profile.handle}`;
+  const title = `${profile.display_name} (@${profile.handle})`;
+  const description = profile.bio
+    ? snippet(profile.bio)
+    : t("profileDescription", { name: profile.display_name });
+  const image = profile.avatar_url
+    ? { url: profile.avatar_url, alt: profile.display_name }
+    : DEFAULT_OG_IMAGE;
   return {
-    title: `${profile.display_name} (@${profile.handle})`,
-    description: profile.bio ?? undefined,
+    title,
+    description,
+    alternates: { canonical: path },
+    // A profile without public recipes has nothing worth finding in search yet.
+    robots: robotsFor(profile.recipe_count > 0),
+    openGraph: {
+      ...baseOpenGraph(),
+      type: "profile",
+      url: path,
+      title,
+      description,
+      username: profile.handle,
+      images: [image],
+    },
+    twitter: { card: profile.avatar_url ? "summary" : "summary_large_image", title, description },
   };
 }
 
@@ -84,6 +107,10 @@ export default async function ProfilePage({ params }: Props) {
 
   return (
     <div className="flex flex-col gap-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(profileJsonLd(profile)) }}
+      />
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-4">
           <div

@@ -1,0 +1,136 @@
+import { describe, expect, it } from "vitest";
+
+import { recipeFixture } from "@/test/fixtures";
+
+import {
+  profileJsonLd,
+  recipeBreadcrumbJsonLd,
+  recipeImages,
+  recipeJsonLd,
+  siteJsonLd,
+} from "./jsonld";
+
+const URL = "http://localhost:3000/r/x-shakshuka";
+const media = (url: string) => ({
+  media_id: url,
+  url,
+  blurhash: null,
+  width: 1600,
+  height: 1067,
+  alt: null,
+});
+
+describe("recipe JSON-LD for Google and AI answers", () => {
+  it("lists the cover and gallery as absolute image URLs, cover first", () => {
+    const doc = recipeFixture({
+      cover: media("/media/cover.webp"),
+      gallery: [media("https://cdn.test/a.webp"), media("/media/cover.webp")],
+    });
+    expect(recipeImages(doc)).toEqual([
+      "http://localhost:3000/media/cover.webp",
+      "https://cdn.test/a.webp",
+    ]);
+  });
+
+  it("falls back to the last step photo when there is no cover", () => {
+    const doc = recipeFixture();
+    doc.step_sections[1]!.steps[0]!.media = media("/media/plated.webp");
+    expect(recipeJsonLd(doc, URL).image).toEqual(["http://localhost:3000/media/plated.webp"]);
+  });
+
+  it("leaves image out rather than inventing one", () => {
+    expect(recipeJsonLd(recipeFixture(), URL)).not.toHaveProperty("image");
+  });
+
+  it("links the author, publisher and dates", () => {
+    const ld = recipeJsonLd(recipeFixture(), URL);
+    expect(ld).toMatchObject({
+      "@id": `${URL}#recipe`,
+      author: { "@type": "Person", name: "Noa Cohen", url: "http://localhost:3000/@noa_cooks" },
+      publisher: { "@id": "http://localhost:3000/#organization" },
+      datePublished: "2026-11-30T10:00:00Z",
+      dateModified: "2026-11-30T10:00:00Z",
+      suitableForDiet: ["https://schema.org/VegetarianDiet"],
+      tool: [{ "@type": "HowToTool", name: "Skillet" }],
+    });
+  });
+
+  it("uses plain steps unless every section has a name", () => {
+    const flat = recipeJsonLd(recipeFixture(), URL).recipeInstructions as { "@type": string }[];
+    expect(flat.map((s) => s["@type"])).toEqual(["HowToStep", "HowToStep", "HowToStep"]);
+
+    const doc = recipeFixture();
+    doc.step_sections[0]!.title = "Sauce";
+    const sections = recipeJsonLd(doc, URL).recipeInstructions as {
+      "@type": string;
+      name: string;
+      itemListElement: unknown[];
+    }[];
+    expect(sections.map((s) => [s["@type"], s.name, s.itemListElement.length])).toEqual([
+      ["HowToSection", "Sauce", 2],
+      ["HowToSection", "To serve", 1],
+    ]);
+  });
+
+  it("credits the original of a fork or an adapted source", () => {
+    expect(recipeJsonLd(recipeFixture({ forked_from_id: "abc" }), URL).isBasedOn).toBe(
+      "http://localhost:3000/r/abc",
+    );
+    const adapted = recipeFixture({
+      source: { type: "url", url: "https://example.com/r", name: "Example" },
+    });
+    expect(recipeJsonLd(adapted, URL).isBasedOn).toBe("https://example.com/r");
+  });
+
+  it("adds a rating only when readers rated it", () => {
+    const base = recipeFixture();
+    const rated = recipeFixture({
+      stats: { ...base.stats, rating_avg: "4.50", rating_count: 8, comments: 2 },
+    });
+    expect(recipeJsonLd(rated, URL)).toMatchObject({
+      aggregateRating: { ratingValue: 4.5, ratingCount: 8, bestRating: 5, worstRating: 1 },
+      commentCount: 2,
+    });
+  });
+
+  it("places the recipe under its author in breadcrumbs", () => {
+    const crumbs = recipeBreadcrumbJsonLd(recipeFixture(), "CrispAI").itemListElement as {
+      name: string;
+    }[];
+    expect(crumbs.map((c) => c.name)).toEqual(["CrispAI", "Noa Cohen", "Shakshuka"]);
+  });
+});
+
+describe("profile and site JSON-LD", () => {
+  it("describes a creator page", () => {
+    const ld = profileJsonLd({
+      id: "u1",
+      handle: "noa_cooks",
+      display_name: "Noa Cohen",
+      avatar_url: null,
+      is_verified_creator: false,
+      bio: "Home cook",
+      links: [{ label: "instagram", url: "https://instagram.com/noa" }],
+      recipe_count: 3,
+      follower_count: 10,
+      following_count: 1,
+      created_at: "2026-11-01T00:00:00Z",
+    });
+    expect(ld).toMatchObject({
+      "@type": "ProfilePage",
+      mainEntity: {
+        "@type": "Person",
+        name: "Noa Cohen",
+        alternateName: "@noa_cooks",
+        description: "Home cook",
+        sameAs: ["https://instagram.com/noa"],
+      },
+    });
+    expect(ld.mainEntity).not.toHaveProperty("image");
+  });
+
+  it("names the site and its publisher", () => {
+    const graph = siteJsonLd("Recipes")["@graph"] as { "@type": string }[];
+    expect(graph.map((n) => n["@type"])).toEqual(["WebSite", "Organization"]);
+  });
+});
