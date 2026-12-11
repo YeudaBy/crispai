@@ -164,7 +164,7 @@ export function Cooked({
                   href={`/@${p.user.handle}`}
                   className="inline-flex items-center gap-2 font-medium hover:underline"
                 >
-                  <UserAvatar user={p.user} className="size-7" />
+                  <UserAvatar user={p.user} face="small" className="size-7" />
                   {p.user.display_name}
                 </Link>
                 {p.note && (

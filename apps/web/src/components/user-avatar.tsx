@@ -1,4 +1,4 @@
-import { KitchenDrawing } from "@/components/kitchen-avatar";
+import { type FaceSize, KitchenDrawing } from "@/components/kitchen-avatar";
 import type { DefaultAvatarKey } from "@/generated/default-avatars";
 import { cn } from "@/lib/utils";
 
@@ -10,9 +10,18 @@ type AvatarUser = {
 
 /**
  * A person's picture: their photo if they uploaded one, otherwise their kitchen drawing. Decorative,
- * because the name always sits next to it.
+ * because the name always sits next to it. Pass `face="small"` for avatars under about 40px, so the
+ * drawing's face stays visible.
  */
-export function UserAvatar({ user, className }: { user: AvatarUser; className?: string }) {
+export function UserAvatar({
+  user,
+  face = "large",
+  className,
+}: {
+  user: AvatarUser;
+  face?: FaceSize;
+  className?: string;
+}) {
   return (
     <span
       aria-hidden
@@ -25,7 +34,7 @@ export function UserAvatar({ user, className }: { user: AvatarUser; className?: 
         // eslint-disable-next-line @next/next/no-img-element -- already resized by the API
         <img src={user.avatar_url} alt="" className="size-full object-cover" />
       ) : (
-        <KitchenDrawing avatar={user.default_avatar ?? "pot"} />
+        <KitchenDrawing avatar={user.default_avatar ?? "pot"} face={face} />
       )}
     </span>
   );
