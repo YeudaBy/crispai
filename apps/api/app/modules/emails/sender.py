@@ -4,6 +4,7 @@ import asyncio
 import smtplib
 from dataclasses import dataclass, field
 from email.message import EmailMessage
+from email.utils import formatdate, make_msgid, parseaddr
 from typing import Protocol
 
 from app.core.config import Settings
@@ -30,6 +31,10 @@ class SmtpEmailSender:
         message["From"] = self._settings.email_from
         message["To"] = email.to
         message["Subject"] = email.subject
+        # Spam filters score mail without these; most SMTP relays don't add them for us.
+        message["Date"] = formatdate(localtime=False, usegmt=True)
+        domain = parseaddr(self._settings.email_from)[1].rpartition("@")[2] or None
+        message["Message-ID"] = make_msgid(domain=domain)
         message.set_content(email.text)
         message.add_alternative(email.html, subtype="html")
         with smtplib.SMTP(self._settings.smtp_host, self._settings.smtp_port, timeout=10) as smtp:
