@@ -7,14 +7,22 @@ import { useState } from "react";
 
 import { TimerTray } from "@/features/timers/timer-tray";
 import { useTimers } from "@/features/timers/use-timers";
-import { UI_LOCALE } from "@/lib/direction";
+import { useDuration } from "@/lib/use-duration";
 import { useStoredSet } from "@/lib/use-stored-set";
 
-import { cleanNumber, humanDuration } from "./format";
+import { cn } from "@/lib/utils";
+
+import { cleanNumber } from "./format";
 import { recipePath } from "./params";
 import { ServingsControl } from "./servings-control";
 import { useScaledRecipe } from "./use-scaled-recipe";
-import { CartPlusIcon, ChefHatIcon, ClockIcon, TemperatureIcon } from "@/components/icons";
+import {
+  CartPlusIcon,
+  CheckIcon,
+  ChefHatIcon,
+  ClockIcon,
+  TemperatureIcon,
+} from "@/components/icons";
 import { useAddToShoppingList } from "@/features/shopping/use-add-to-list";
 
 export const timersKey = (recipeId: string) => `crispai.timers.${recipeId}`;
@@ -31,6 +39,7 @@ export function RecipeBody({
   const ts = useTranslations("shopping");
   const shopping = useAddToShoppingList(initial.id, signedIn);
   const tc = useTranslations("cook");
+  const duration = useDuration();
   const [servings, setServings] = useState(() =>
     Math.max(1, Math.round(Number(initial.servings.amount))),
   );
@@ -43,25 +52,53 @@ export function RecipeBody({
   const steps = recipe.step_sections.flatMap((s) => s.steps);
   const stepNumbers = new Map(steps.map((step, i) => [step.id, i + 1]));
 
+  // Phones show one of the two columns at a time; wide screens show both side by side.
+  const [view, setView] = useState<"ingredients" | "steps">("ingredients");
+
   const cookQuery: Record<string, string> = {};
   if (servings !== Number(initial.servings.amount)) cookQuery.servings = String(servings);
 
+  const cookHref = { pathname: `${recipePath(initial)}/cook`, query: cookQuery };
+  const addMissing = () =>
+    shopping.add(
+      items.filter((i) => !checks.values.has(i.id) && !i.optional).map((i) => i.display),
+      "missing",
+    );
+  const tabs = [
+    { id: "ingredients", label: t("ingredients") },
+    { id: "steps", label: t("stepsTab", { count: steps.length }) },
+  ] as const;
+
   return (
     <div className="mt-6 grid gap-8 sm:mt-8 sm:gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className="flex flex-wrap items-center gap-3 lg:col-span-2 print:hidden">
+      <div className="hidden flex-wrap items-center gap-3 lg:col-span-2 lg:flex print:hidden">
         <Link
-          href={{ pathname: `${recipePath(initial)}/cook`, query: cookQuery }}
+          href={cookHref}
           className="inline-flex min-h-11 items-center gap-2 rounded-card bg-accent px-6 text-base font-medium text-accent-ink hover:opacity-90"
         >
           <ChefHatIcon size={22} /> {t("startCooking")}
         </Link>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="min-h-11 rounded-card border border-line px-5 font-medium hover:bg-surface-2"
-        >
-          {t("print")}
-        </button>
+      </div>
+
+      <div
+        role="tablist"
+        aria-label={t("viewLabel")}
+        className="grid grid-cols-2 rounded-full bg-surface-2 p-1 lg:hidden print:hidden"
+      >
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            id={`${tab.id}-tab`}
+            aria-selected={view === tab.id}
+            aria-controls={`${tab.id}-panel`}
+            onClick={() => setView(tab.id)}
+            className="min-h-11 rounded-full px-3 text-sm font-medium text-ink-soft transition-colors duration-(--duration-fast) aria-selected:bg-surface aria-selected:text-ink aria-selected:shadow-sm"
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {timers.timers.length > 0 && (
@@ -70,7 +107,11 @@ export function RecipeBody({
         </div>
       )}
 
-      <section aria-labelledby="ingredients-title" className="flex flex-col gap-4">
+      <section
+        id="ingredients-panel"
+        aria-labelledby="ingredients-title"
+        className={cn("flex flex-col gap-4", view !== "ingredients" && "max-lg:hidden print:flex")}
+      >
         <h2 id="ingredients-title" className="text-2xl font-medium">
           {t("ingredients")}
         </h2>
@@ -110,13 +151,14 @@ export function RecipeBody({
                   </label>
                   <button
                     type="button"
-                    onClick={() => shopping.add([item.display])}
+                    onClick={() => shopping.add([item.display], item.id)}
                     disabled={shopping.busy}
                     aria-label={ts("addOne", { item: item.display })}
                     title={ts("add")}
-                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-surface-2 hover:text-accent print:hidden"
+                    data-added={shopping.added === item.id || undefined}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-[color,background-color,transform] duration-(--duration-fast) ease-out hover:bg-surface-2 hover:text-accent active:scale-90 data-added:animate-pop data-added:bg-primary data-added:text-primary-foreground print:hidden"
                   >
-                    <CartPlusIcon />
+                    {shopping.added === item.id ? <CheckIcon /> : <CartPlusIcon />}
                   </button>
                 </li>
               ))}
@@ -128,27 +170,20 @@ export function RecipeBody({
             <button
               type="button"
               disabled={shopping.busy}
-              onClick={() =>
-                shopping.add(
-                  items
-                    .filter((i) => !checks.values.has(i.id) && !i.optional)
-                    .map((i) => i.display),
-                )
-              }
-              className="inline-flex min-h-11 items-center gap-2 self-start rounded-card border border-line px-4 font-medium hover:border-accent disabled:opacity-60"
+              onClick={addMissing}
+              data-added={shopping.added === "missing" || undefined}
+              className="inline-flex min-h-11 items-center gap-2 self-start rounded-card border border-line px-4 font-medium transition-[color,background-color,border-color,transform] duration-(--duration-fast) ease-out hover:border-accent active:scale-[0.97] disabled:opacity-60 data-added:animate-pop data-added:border-primary data-added:bg-primary data-added:text-primary-foreground data-added:disabled:opacity-100"
             >
-              <CartPlusIcon /> {ts("addMissing")}
-            </button>
-            <p role="status" aria-live="polite" className="min-h-5 text-sm text-ink-muted">
-              {shopping.message && (
+              {shopping.added === "missing" ? (
                 <>
-                  {shopping.message} ·{" "}
-                  <Link href="/shopping" className="font-medium text-accent underline">
-                    {ts("view")}
-                  </Link>
+                  <CheckIcon /> {ts("addedState")}
+                </>
+              ) : (
+                <>
+                  <CartPlusIcon /> {ts("addMissing")}
                 </>
               )}
-            </p>
+            </button>
           </div>
         )}
         {items.length > 0 && (
@@ -174,7 +209,11 @@ export function RecipeBody({
         )}
       </section>
 
-      <section aria-labelledby="steps-title" className="flex flex-col gap-6">
+      <section
+        id="steps-panel"
+        aria-labelledby="steps-title"
+        className={cn("flex flex-col gap-6", view !== "steps" && "max-lg:hidden print:flex")}
+      >
         <h2 id="steps-title" className="text-2xl font-medium">
           {t("steps")}
         </h2>
@@ -207,7 +246,7 @@ export function RecipeBody({
                       {step.timers.length > 0 && (
                         <div className="flex flex-wrap gap-2 print:hidden">
                           {step.timers.map((timer) => {
-                            const duration = humanDuration(timer.duration_seconds, UI_LOCALE);
+                            const label = duration.seconds(timer.duration_seconds);
                             return (
                               <button
                                 key={timer.id}
@@ -217,15 +256,15 @@ export function RecipeBody({
                                     sourceId: timer.id,
                                     label:
                                       timer.label ??
-                                      `${t("stepNumber", { n: stepNumber })} · ${duration}`,
+                                      `${t("stepNumber", { n: stepNumber })} · ${label}`,
                                     durationMs: timer.duration_seconds * 1000,
                                   })
                                 }
-                                aria-label={t("startTimer", { duration })}
+                                aria-label={t("startTimer", { duration: label })}
                                 className="inline-flex min-h-11 items-center gap-2 rounded-card border border-fresh px-4 text-sm font-medium text-fresh hover:bg-fresh-soft"
                               >
                                 <ClockIcon size={18} /> {timer.label ? `${timer.label} · ` : ""}
-                                {duration}
+                                {label}
                               </button>
                             );
                           })}
@@ -246,6 +285,28 @@ export function RecipeBody({
           </aside>
         )}
       </section>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-line bg-bg/95 px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden print:hidden">
+        <Link
+          href={cookHref}
+          className="inline-flex min-h-13 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-6 text-base font-medium text-accent-ink hover:opacity-90"
+        >
+          <ChefHatIcon size={22} /> {t("startCooking")}
+        </Link>
+        {items.length > 0 && (
+          <button
+            type="button"
+            disabled={shopping.busy}
+            onClick={addMissing}
+            aria-label={ts("addMissing")}
+            title={ts("addMissing")}
+            data-added={shopping.added === "missing" || undefined}
+            className="flex size-13 shrink-0 items-center justify-center rounded-full border border-line text-ink transition-[color,background-color,border-color,transform] duration-(--duration-fast) ease-out hover:border-accent active:scale-90 disabled:opacity-60 data-added:animate-pop data-added:border-primary data-added:bg-primary data-added:text-primary-foreground data-added:disabled:opacity-100"
+          >
+            {shopping.added === "missing" ? <CheckIcon /> : <CartPlusIcon />}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

@@ -3,8 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
-
+import '../../app/drawing.dart';
+import '../../app/durations.dart';
+import '../../app/empty_state.dart';
 import '../../app/layout.dart';
+import '../../app/motion_widgets.dart';
+import '../../app/steam_loader.dart';
 import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'domain.dart';
@@ -13,10 +17,21 @@ typedef PageLoader = Future<Paged<RecipeCardData>> Function(String? cursor);
 
 /// A responsive, paginated grid of recipe cards (1 column on phones, up to 5 on tablets).
 class PagedRecipeGrid extends StatefulWidget {
-  const PagedRecipeGrid({super.key, required this.load, required this.empty, this.header});
+  const PagedRecipeGrid({
+    super.key,
+    required this.load,
+    required this.empty,
+    this.emptyBody,
+    this.emptyArt = EmptyArt.recipes,
+    this.header,
+  });
 
   final PageLoader load;
+
+  /// The empty state's title, its line of help and its drawing.
   final String empty;
+  final String? emptyBody;
+  final EmptyArt emptyArt;
   final Widget? header;
 
   @override
@@ -25,6 +40,7 @@ class PagedRecipeGrid extends StatefulWidget {
 
 class _PagedRecipeGridState extends State<PagedRecipeGrid> {
   final _items = <RecipeCardData>[];
+  final _shown = <String>{};
   String? _cursor;
   bool _loading = false;
   bool _done = false;
@@ -61,6 +77,7 @@ class _PagedRecipeGridState extends State<PagedRecipeGrid> {
   Future<void> _refresh() async {
     setState(() {
       _items.clear();
+      _shown.clear();
       _cursor = null;
       _done = false;
     });
@@ -83,9 +100,10 @@ class _PagedRecipeGridState extends State<PagedRecipeGrid> {
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(widget.empty, textAlign: TextAlign.center),
+                    child: EmptyState(
+                      art: widget.emptyArt,
+                      title: widget.empty,
+                      body: widget.emptyBody,
                     ),
                   ),
                 ),
@@ -103,7 +121,13 @@ class _PagedRecipeGridState extends State<PagedRecipeGrid> {
                     if (index >= _items.length - 4) {
                       WidgetsBinding.instance.addPostFrameCallback((_) => _more());
                     }
-                    return RecipeCard(recipe: _items[index]);
+                    final recipe = _items[index];
+                    // Fade a card in the first time it arrives, not again when it scrolls back.
+                    return FadeInOnce(
+                      key: ValueKey(recipe.id),
+                      animate: _shown.add(recipe.id),
+                      child: RecipeCard(recipe: recipe),
+                    );
                   },
                 ),
               ),
@@ -119,7 +143,7 @@ class _PagedRecipeGridState extends State<PagedRecipeGrid> {
                   ),
                   child: Center(
                     child: _loading
-                        ? const CircularProgressIndicator()
+                        ? const SteamLoader()
                         : _error != null
                         ? Column(
                             children: [
@@ -190,7 +214,7 @@ class RecipeCard extends StatelessWidget {
                     spacing: 12,
                     children: [
                       if (recipe.totalMinutes != null)
-                        _Stat(TablerIcon.clock, t.minutes(recipe.totalMinutes!)),
+                        _Stat(TablerIcon.clock, formatMinutes(t, recipe.totalMinutes!)),
                       if (recipe.likes > 0) _Stat(TablerIcon.heart, '${recipe.likes}'),
                       if (recipe.rating != null)
                         _Stat(TablerIcon.star, recipe.rating!.toStringAsFixed(1)),

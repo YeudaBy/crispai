@@ -27,6 +27,7 @@
   --color-accent-soft: var(--accent-soft);
   --color-fresh: var(--fresh);
   --color-fresh-soft: var(--fresh-soft);
+  --color-leaf: var(--leaf);
   --color-danger: var(--danger);
   --color-focus: var(--focus);
 
@@ -77,6 +78,41 @@
   /* Fields, buttons and panels; photos are a touch tighter. Pills only for chips and timers. */
   --radius-card: 0.625rem;
   --radius-tile: 0.375rem;
+
+  /*
+   * Motion (docs/motion.md). Most movement takes 150-200 ms and eases out; "spring" overshoots a
+   * little for feedback on a tap. Reduced motion turns every animation off (see below), so a
+   * state change must still read through colour or an icon.
+   */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-pop: pop 320ms var(--ease-spring);
+  --animate-fade-in: fade-in 200ms var(--ease-out);
+  --animate-rise-in: rise-in 200ms var(--ease-out);
+
+  @keyframes pop {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.16);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.375rem);
+    }
+  }
 }
 
 /*
@@ -99,10 +135,17 @@
   --accent-soft: #fbe8e2;
   --fresh: #4e5b31;
   --fresh-soft: #ecefe1;
+  /* The leaf in the logo: a small green touch beside the warm accent (>= 3:1 on bg as a graphic). */
+  --leaf: #55702e;
   --danger: #a11b2b;
   --focus: #1d4ed8;
   /* The tick inside a checked checkbox, drawn in accent-ink. */
   --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* Motion durations (the easings are in @theme above). */
+  --duration-instant: 100ms;
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -121,6 +164,7 @@
     --accent-soft: #341a12;
     --fresh: #a9b97a;
     --fresh-soft: #1d2116;
+    --leaf: #8fae5e;
     --danger: #ff8a80;
     --focus: #93c5fd;
     --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230a0a0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -142,6 +186,7 @@
   --accent-soft: #341a12;
   --fresh: #a9b97a;
   --fresh-soft: #1d2116;
+  --leaf: #8fae5e;
   --danger: #ff8a80;
   --focus: #93c5fd;
   --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230a0a0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -364,6 +409,80 @@
   }
 }
 
+/* The loading animation (components/steam-loader.tsx). */
+.steam-loader [data-steam] {
+  animation: steam-rise 2.4s var(--ease-in-out) infinite both;
+}
+.steam-loader [data-steam]:nth-child(2) {
+  animation-delay: 0.8s;
+}
+.steam-loader [data-steam]:nth-child(3) {
+  animation-delay: 1.6s;
+}
+.steam-loader [data-dish] {
+  animation: dish-cycle 8s linear infinite both;
+}
+.steam-loader [data-dish]:nth-of-type(2) {
+  animation-delay: 1.6s;
+}
+.steam-loader [data-dish]:nth-of-type(3) {
+  animation-delay: 3.2s;
+}
+.steam-loader [data-dish]:nth-of-type(4) {
+  animation-delay: 4.8s;
+}
+.steam-loader [data-dish]:nth-of-type(5) {
+  animation-delay: 6.4s;
+}
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+/* Each dish shows for a fifth of the loop, fading in and out over 0.3 s. */
+@keyframes dish-cycle {
+  0% {
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 1;
+  }
+  24% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* A still pot under still steam. */
+  .steam-loader [data-steam],
+  .steam-loader [data-dish] {
+    animation: none !important;
+  }
+  .steam-loader [data-steam] {
+    opacity: 0.6;
+  }
+  .steam-loader [data-dish] {
+    opacity: 0;
+  }
+  .steam-loader [data-dish]:first-of-type {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -391,6 +510,7 @@
     --accent-soft: #fbe8e2;
     --fresh: #4e5b31;
     --fresh-soft: #ecefe1;
+    --leaf: #55702e;
     --danger: #a11b2b;
   }
 
@@ -398,5 +518,14 @@
   body {
     background: #fff;
     color: #000;
+  }
+
+  /* Menus, popovers, dialogs and their dimmed backdrops never belong on paper. */
+  [data-radix-popper-content-wrapper],
+  [data-slot="popover-scrim"],
+  [role="dialog"],
+  [role="alertdialog"],
+  [data-sonner-toaster] {
+    display: none !important;
   }
 }

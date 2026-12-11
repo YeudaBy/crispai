@@ -33,9 +33,9 @@ test("browse to an English recipe, scale it and cook it to the end", async ({ pa
   await page.getByRole("button", { name: "יותר מנות" }).click();
   await expect(page.locator("#ingredients-title ~ div li").first()).toContainText("chicken");
 
-  await page.getByRole("link", { name: /מתחילים לבשל/ }).click();
+  await page.getByRole("link", { name: /מתחילים להכין/ }).click();
   await expect(page).toHaveURL(/\/cook\?servings=5$/);
-  await page.getByRole("button", { name: "יאללה מבשלים" }).click();
+  await page.getByRole("button", { name: "יאללה, מתחילים" }).click();
   await expect(progress(page, 1, 4)).toBeVisible();
 
   for (let step = 2; step <= 4; step++) {
@@ -52,6 +52,9 @@ test("ingredient sections show in the viewer and in cooking mode", async ({ page
   const ingredients = page.locator("section[aria-labelledby='ingredients-title']");
   await expect(ingredients.getByRole("heading", { name: "לעוגה" })).toBeVisible();
   await expect(ingredients.getByRole("heading", { name: "לציפוי" })).toBeVisible();
+  // Phones show one column at a time: switch to the steps.
+  const stepsTab = page.getByRole("tab", { name: /שלבים/ });
+  if (await stepsTab.isVisible()) await stepsTab.click();
   const method = page.locator("section[aria-labelledby='steps-title']");
   await expect(method.getByRole("heading", { name: "הציפוי" })).toBeVisible();
 
@@ -62,7 +65,7 @@ test("ingredient sections show in the viewer and in cooking mode", async ({ page
 test("Hebrew recipe navigates right-to-left and resumes after reload", async ({ page }) => {
   const recipe = await seededRecipe("noa_cooks", "שקשוקה");
   await page.goto(`${path(recipe)}/cook`);
-  await page.getByRole("button", { name: "יאללה מבשלים" }).click();
+  await page.getByRole("button", { name: "יאללה, מתחילים" }).click();
   await page.keyboard.press("ArrowLeft"); // forward in RTL
   await expect(progress(page, 2, 4)).toBeVisible();
   await page

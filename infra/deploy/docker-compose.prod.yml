@@ -16,10 +16,17 @@ x-api-env: &api-env
   DATABASE_POOL_SIZE: "5"
   REDIS_URL: redis://valkey:6379/0
   JWT_PRIVATE_KEY_PATH: /run/secrets/jwt_key
-  STORAGE_BACKEND: local
+  # Media: local disk by default. To use Cloudflare R2, set STORAGE_BACKEND=s3 and the S3_* values
+  # in .env.prod; /media then redirects to signed bucket links. See README "Media on R2".
+  STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
   STORAGE_LOCAL_PATH: /data/media
   STORAGE_LOCAL_SIGNING_KEY: ${STORAGE_LOCAL_SIGNING_KEY}
-  MEDIA_PUBLIC_BASE_URL: ${SITE_URL}/media
+  S3_BUCKET: ${S3_BUCKET:-}
+  S3_REGION: ${S3_REGION:-auto}
+  S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+  MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-${SITE_URL}/media}
   # Email goes through Resend over SMTP (PLAN D5), so new users can verify their address and
   # publishing requires a verified email again (PLAN D8).
   PUBLISH_REQUIRES_VERIFIED_EMAIL: ${PUBLISH_REQUIRES_VERIFIED_EMAIL:-true}
@@ -155,6 +162,8 @@ services:
     ports: ["80:80", "${HTTPS_PORT:-443}:443"]
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Extra sites (the monitoring dashboard). May be empty.
+      - ./conf.d:/etc/caddy/conf.d:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on: [api, web]

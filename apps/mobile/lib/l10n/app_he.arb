@@ -7,14 +7,50 @@
   "tabProfile": "פרופיל",
   "homeTrending": "חם עכשיו",
   "homeNewest": "חדשים",
-  "homeFollowing": "ממי שאני עוקב/ת",
-  "homeFollowingEmpty": "עוד לא עקבת אחרי אף אחד.",
-  "emptyRecipes": "אין כאן מתכונים עדיין.",
+  "homeFollowing": "ממי שאתם עוקבים",
+  "homeFollowingEmpty": "עקבו אחרי בשלנים ואופים, והמתכונים החדשים שלהם יופיעו כאן.",
+  "greetingMorning": "בוקר טוב",
+  "greetingNoon": "צהריים טובים",
+  "greetingEvening": "ערב טוב",
+  "greetingNight": "לילה טוב",
+  "greetingNamed": "{greeting}, {name}",
+  "@greetingNamed": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTitle": "מה מבשלים או אופים היום?",
+  "homeSearch": "מתכון, מצרך או שף",
+  "homeSeeAll": "הכל",
+  "homeSeeAllLabel": "כל המתכונים: {section}",
+  "@homeSeeAllLabel": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "homeQuick": "מהיר לאמצע השבוע",
+  "homeWeek": "המתכון של השבוע",
+  "homeEmptyTitle": "עוד אין כאן מתכונים",
+  "homeEmptyBody": "המתכון הראשון יכול להיות שלכם.",
+  "moodQuick": "חצי שעה וזהו",
+  "moodEasy": "קל להכנה",
+  "moodVegetarian": "צמחוני",
+  "moodGlutenFree": "בלי גלוטן",
+  "emptyRecipes": "אין כאן מתכונים עדיין",
+  "emptyRecipesOwnBody": "גם מתכון פשוט לארוחת ערב הוא התחלה טובה.",
   "loadMore": "טעינת עוד",
   "retry": "נסו שוב",
   "errorGeneric": "משהו השתבש. בדקו את החיבור ונסו שוב.",
   "searchHint": "מתכון, מצרך או תגית",
-  "searchEmpty": "לא מצאנו מתכונים שמתאימים.",
+  "searchEmpty": "לא מצאנו מתכון כזה",
+  "searchEmptyBody": "נסו מילים אחרות או פחות סינונים.",
   "minutes": "{count} דק׳",
   "@minutes": {
     "placeholders": {
@@ -65,7 +101,35 @@
       }
     }
   },
-  "startCooking": "מתחילים לבשל",
+  "startCooking": "מתחילים להכין",
+  "recipePrep": "הכנה",
+  "recipeCook": "בישול/אפייה",
+  "recipeTotal": "סה״כ",
+  "recipeDifficulty": "קושי",
+  "recipeServings": "מנות",
+  "recipeView": "מה להציג",
+  "stepsTab": "שלבים · {count}",
+  "@stepsTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkedCount": "{checked} מתוך {total} מוכנים",
+  "@checkedCount": {
+    "placeholders": {
+      "checked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "clearChecks": "ניקוי סימונים",
+  "copyLink": "העתקת קישור",
+  "linkCopied": "הקישור הועתק",
   "like": "לייק",
   "liked": "אהבתי",
   "save": "שמירה",
@@ -78,7 +142,6 @@
   "emailOrUsername": "אימייל או שם משתמש",
   "username": "שם משתמש",
   "usernameHint": "3 עד 30 תווים: אותיות באנגלית, ספרות וקו תחתון. אפשר להתחבר איתו, והוא גם הכתובת של הפרופיל שלכם.",
-  "usernameSaved": "שם המשתמש עודכן.",
   "handleTaken": "שם המשתמש הזה תפוס. נסו שם אחר.",
   "invalidHandle": "אפשר להשתמש רק באותיות באנגלית, ספרות וקו תחתון, 3 עד 30 תווים.",
   "password": "סיסמה",
@@ -100,8 +163,9 @@
   "googleSignInIncomplete": "ההתחברות עם Google לא הושלמה. אפשר לנסות שוב או להיכנס עם אימייל.",
   "googleEmailRequired": "חשבון ה-Google לא שיתף כתובת מייל מאומתת, ולכן אי אפשר להתחבר איתו.",
   "googleUnavailable": "ההתחברות עם Google לא זמינה כרגע. אפשר להתחבר עם אימייל.",
-  "profileSignedOut": "התחברו כדי לשמור מתכונים ולעקוב אחרי בשלנים.",
-  "savedEmpty": "עוד לא שמרתם מתכונים.",
+  "profileSignedOut": "התחברו כדי לשמור מתכונים ולעקוב אחרי מבשלים ואופים.",
+  "savedEmpty": "הספר עוד ריק",
+  "savedEmptyBody": "לחצו על „שמירה” במתכון שאהבתם, והוא יחכה לכם כאן.",
   "savedSignedOut": "התחברו כדי לראות את המתכונים ששמרתם.",
   "recipesCount": "{count} מתכונים",
   "@recipesCount": {
@@ -119,7 +183,7 @@
       }
     }
   },
-  "cookExit": "יציאה ממצב בישול",
+  "cookExit": "יציאה ממצב שף",
   "cookNext": "הבא",
   "cookPrevious": "הקודם",
   "cookDone": "בתיאבון!",
@@ -155,18 +219,40 @@
   "filterDiet": "תזונה",
   "filterDifficulty": "רמת קושי",
   "filterTime": "זמן הכנה",
+  "loading": "טוען…",
   "anyOption": "הכול",
+  "anyCategory": "כל הקטגוריות",
   "difficultyEasy": "קל",
   "difficultyMedium": "בינוני",
   "difficultyHard": "מאתגר",
-  "upToMinutes": "עד {count} דק׳",
-  "@upToMinutes": {
+  "upTo": "עד {duration}",
+  "@upTo": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "hours": "{count, plural, =1{שעה} =2{שעתיים} other{{count} שעות}}",
+  "@hours": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
+  "hoursAndMinutes": "{hours} ו־{minutes} דק׳",
+  "@hoursAndMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "filterTimeHint": "רק זמן העבודה עצמה, בלי ההמתנה באמצע.",
   "clearFilters": "ניקוי",
   "showResults": "הצגת תוצאות",
   "removeFilter": "הסרת {name}",
@@ -177,8 +263,8 @@
       }
     }
   },
-  "pantryHint": "עגבניות, פסטה, אורז",
-  "pantryIntro": "כתבו מה יש לכם במטבח, מופרד בפסיקים, ונמצא מה אפשר לבשל.",
+  "pantryHint": "עגבניות, קמח, ביצים",
+  "pantryIntro": "כתבו מה יש לכם במטבח, מופרד בפסיקים, ונמצא מה אפשר לבשל או לאפות.",
   "pantryUses": "משתמש ב: {items}",
   "@pantryUses": {
     "placeholders": {
@@ -199,7 +285,8 @@
   "pantryNone": "לא מצאנו מתכון עם המצרכים האלה.",
   "timerInClock": "הטיימר נוסף גם לשעון של הטלפון, ויצלצל גם אם האפליקציה סגורה.",
   "drafts": "טיוטות",
-  "draftsEmpty": "אין טיוטות. מתכון חדש נשמר כאן גם בלי חיבור לרשת.",
+  "draftsEmptyTitle": "עוד אין טיוטות",
+  "draftsEmpty": "מתכון חדש נשמר כאן גם בלי חיבור לרשת.",
   "draftUntitled": "מתכון בלי שם",
   "newRecipe": "מתכון חדש",
   "editRecipe": "עריכה",
@@ -211,7 +298,7 @@
   "editorServings": "כמות",
   "editorServingsUnit": "יחידה (מנות, עוגיות…)",
   "editorPrep": "הכנה (דק׳)",
-  "editorCook": "בישול (דק׳)",
+  "editorCook": "בישול או אפייה (דק׳)",
   "editorRest": "המתנה (דק׳)",
   "editorIngredientsHint": "מצרך בכל שורה. שורה שמסתיימת בנקודתיים פותחת חלק, למשל ״לרוטב:״",
   "editorStepsHint": "שלב בכל שורה. שורה שמסתיימת בנקודתיים פותחת חלק.",
@@ -241,8 +328,8 @@
       }
     }
   },
-  "cookedThis": "בישלו את זה",
-  "cookedWithCount": "בישלו את זה ({count})",
+  "cookedThis": "הכינו את זה",
+  "cookedWithCount": "הכינו את זה ({count})",
   "@cookedWithCount": {
     "placeholders": {
       "count": {
@@ -270,10 +357,11 @@
   "recipeAuthorBadge": "כותב/ת המתכון",
   "pinned": "נעוץ",
   "edited": "נערך",
-  "noComments": "אין תגובות עדיין. אפשר להיות הראשונים.",
+  "noComments": "עוד אין תגובות",
+  "noCommentsBody": "אפשר לשאול כאן שאלה או לספר איך יצא לכם.",
   "cookedNoteHint": "איך יצא? (לא חובה)",
-  "cookedPost": "בישלתי!",
-  "noCooked": "עוד אף אחד לא סיפר שבישל את המתכון.",
+  "cookedPost": "הכנתי!",
+  "noCooked": "עוד אף אחד לא סיפר שהכין את המתכון.",
   "rating": "דירוג",
   "rateStars": "{stars} כוכבים",
   "@rateStars": {
@@ -333,7 +421,7 @@
   "unblock": "ביטול חסימה",
   "blockConfirm": "לחסום את המשתמש? לא תראו את התוכן שלו והוא לא יראה את שלכם.",
   "blockedNotice": "המשתמש חסום. אפשר לבטל את החסימה מהתפריט.",
-  "settings": "הגדרות",
+  "settings": "הגדרות חשבון",
   "appearance": "מראה",
   "themeLight": "בהיר",
   "themeDark": "כהה",
@@ -341,6 +429,39 @@
   "themeSystemHint": "במצב אוטומטי הצבעים מתחלפים לבד לפי הגדרות הטלפון.",
   "account": "חשבון",
   "close": "סגירה",
+  "signInWith": "מתחברים עם",
+  "methodPassword": "אימייל וסיסמה",
+  "methodGoogle": "Google",
+  "methodApple": "Apple",
+  "changePassword": "שינוי סיסמה",
+  "currentPassword": "הסיסמה הנוכחית",
+  "newPassword": "סיסמה חדשה",
+  "passwordChanged": "הסיסמה עודכנה.",
+  "invalidPassword": "הסיסמה הנוכחית שגויה.",
+  "passwordBreached": "הסיסמה הזו נחשפה בדליפת מידע. בחרו סיסמה אחרת.",
+  "passwordTooShort": "צריך לפחות 10 תווים.",
+  "noPassword": "לחשבון הזה אין סיסמה. אפשר להגדיר אחת באתר, דרך ״שכחתי סיסמה״ במסך ההתחברות.",
   "showPassword": "הצגת הסיסמה",
-  "hidePassword": "הסתרת הסיסמה"
+  "hidePassword": "הסתרת הסיסמה",
+  "editProfile": "עריכת פרופיל",
+  "profileIntro": "מה שאחרים רואים בעמוד שלכם ולצד המתכונים שאתם משתפים.",
+  "viewProfile": "לעמוד הפרופיל",
+  "avatarHint": "כך תופיעו ליד המתכונים והתגובות שלכם.",
+  "avatarDrawing": "הציור שלכם",
+  "avatarDrawingHint": "הציור מופיע ליד השם שלכם כשאין תמונת פרופיל.",
+  "avatarPot": "סיר",
+  "avatarWhisk": "מטרפה",
+  "avatarRollingPin": "מערוך",
+  "avatarBread": "לחם",
+  "avatarCookie": "עוגייה",
+  "avatarEgg": "ביצה",
+  "avatarMug": "ספל",
+  "avatarSpoon": "כף",
+  "avatarCupcake": "קאפקייק",
+  "avatarPan": "מחבת",
+  "bio": "כמה מילים עליכם",
+  "bioHint": "מופיע בעמוד הפרופיל. עד 500 תווים.",
+  "profileSaved": "הפרופיל עודכן.",
+  "displayNameRequired": "צריך שם לתצוגה.",
+  "signedInAs": "מחובר/ת בתור"
 }

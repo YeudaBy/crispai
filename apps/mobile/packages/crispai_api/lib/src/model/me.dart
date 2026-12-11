@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
+import 'package:crispai_api/src/model/default_avatar.dart';
 import 'package:crispai_api/src/model/profile_link.dart';
 import 'package:crispai_api/src/model/measurement_system.dart';
 import 'package:crispai_api/src/model/role.dart';
@@ -19,6 +20,7 @@ part 'me.g.dart';
 /// * [handle] 
 /// * [displayName] 
 /// * [avatarUrl] 
+/// * [defaultAvatar] - The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars.
 /// * [isVerifiedCreator] 
 /// * [bio] 
 /// * [links] 
@@ -31,6 +33,7 @@ part 'me.g.dart';
 /// * [role] 
 /// * [locale] 
 /// * [measurementSystem] 
+/// * [signInMethods] - How this account can sign in. Without `password` there is no password to change, so clients hide that form.
 @BuiltValue()
 abstract class Me implements Built<Me, MeBuilder> {
   @BuiltValueField(wireName: r'id')
@@ -44,6 +47,11 @@ abstract class Me implements Built<Me, MeBuilder> {
 
   @BuiltValueField(wireName: r'avatar_url')
   String? get avatarUrl;
+
+  /// The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars.
+  @BuiltValueField(wireName: r'default_avatar')
+  DefaultAvatar get defaultAvatar;
+  // enum defaultAvatarEnum {  pot,  whisk,  rolling_pin,  bread,  cookie,  egg,  mug,  spoon,  cupcake,  pan,  };
 
   @BuiltValueField(wireName: r'is_verified_creator')
   bool get isVerifiedCreator;
@@ -82,6 +90,11 @@ abstract class Me implements Built<Me, MeBuilder> {
   @BuiltValueField(wireName: r'measurement_system')
   MeasurementSystem get measurementSystem;
   // enum measurementSystemEnum {  metric,  imperial,  };
+
+  /// How this account can sign in. Without `password` there is no password to change, so clients hide that form.
+  @BuiltValueField(wireName: r'sign_in_methods')
+  BuiltList<MeSignInMethodsEnum> get signInMethods;
+  // enum signInMethodsEnum {  password,  google,  apple,  };
 
   Me._();
 
@@ -128,6 +141,11 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
         specifiedType: const FullType.nullable(String),
       );
     }
+    yield r'default_avatar';
+    yield serializers.serialize(
+      object.defaultAvatar,
+      specifiedType: const FullType(DefaultAvatar),
+    );
     yield r'is_verified_creator';
     yield serializers.serialize(
       object.isVerifiedCreator,
@@ -188,6 +206,11 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
       object.measurementSystem,
       specifiedType: const FullType(MeasurementSystem),
     );
+    yield r'sign_in_methods';
+    yield serializers.serialize(
+      object.signInMethods,
+      specifiedType: const FullType(BuiltList, [FullType(MeSignInMethodsEnum)]),
+    );
   }
 
   @override
@@ -239,6 +262,13 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
           ) as String?;
           if (valueDes == null) continue;
           result.avatarUrl = valueDes;
+          break;
+        case r'default_avatar':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(DefaultAvatar),
+          ) as DefaultAvatar;
+          result.defaultAvatar = valueDes;
           break;
         case r'is_verified_creator':
           final valueDes = serializers.deserialize(
@@ -325,6 +355,13 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
           ) as MeasurementSystem;
           result.measurementSystem = valueDes;
           break;
+        case r'sign_in_methods':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(MeSignInMethodsEnum)]),
+          ) as BuiltList<MeSignInMethodsEnum>;
+          result.signInMethods.replace(valueDes);
+          break;
         default:
           unhandled.add(key);
           unhandled.add(value);
@@ -352,5 +389,22 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
     );
     return result.build();
   }
+}
+
+class MeSignInMethodsEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'password')
+  static const MeSignInMethodsEnum password = _$meSignInMethodsEnum_password;
+  @BuiltValueEnumConst(wireName: r'google')
+  static const MeSignInMethodsEnum google = _$meSignInMethodsEnum_google;
+  @BuiltValueEnumConst(wireName: r'apple')
+  static const MeSignInMethodsEnum apple = _$meSignInMethodsEnum_apple;
+
+  static Serializer<MeSignInMethodsEnum> get serializer => _$meSignInMethodsEnumSerializer;
+
+  const MeSignInMethodsEnum._(String name): super(name);
+
+  static BuiltSet<MeSignInMethodsEnum> get values => _$meSignInMethodsEnumValues;
+  static MeSignInMethodsEnum valueOf(String name) => _$meSignInMethodsEnumValueOf(name);
 }
 

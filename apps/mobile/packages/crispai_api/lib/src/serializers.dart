@@ -37,6 +37,7 @@ import 'package:crispai_api/src/model/cooked_out.dart';
 import 'package:crispai_api/src/model/cooking_session_in.dart';
 import 'package:crispai_api/src/model/cooking_session_out.dart';
 import 'package:crispai_api/src/model/cuisine_out.dart';
+import 'package:crispai_api/src/model/default_avatar.dart';
 import 'package:crispai_api/src/model/detected_timer.dart';
 import 'package:crispai_api/src/model/dietary_flag_out.dart';
 import 'package:crispai_api/src/model/difficulty.dart';
@@ -183,6 +184,7 @@ part 'serializers.g.dart';
   CookingSessionIn,
   CookingSessionOut,
   CuisineOut,
+  DefaultAvatar,
   DetectedTimer,
   DietaryFlagOut,
   Difficulty,

@@ -3,16 +3,17 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../app/app_icon.dart';
+import '../../app/controls.dart';
+import '../../app/steam_loader.dart';
+import '../../app/toasts.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../recipes/recipe_grid.dart';
 import '../recipes/recipe_repository.dart';
-import '../../app/controls.dart';
-import '../../app/app_icon.dart';
 import 'comments_screen.dart' show textDirectionOf;
 import 'report_sheet.dart';
 import 'social_repository.dart';
-import '../../app/toasts.dart';
 
 final _profileProvider = FutureProvider.autoDispose.family<Profile, String>(
   (ref, handle) => ref.watch(socialRepositoryProvider).profile(handle),
@@ -42,7 +43,7 @@ class UserScreen extends ConsumerWidget {
                   onPressed: () => ref.invalidate(_profileProvider(handle)),
                   child: Text(t.retry),
                 )
-              : const CircularProgressIndicator(),
+              : const SteamLoader(),
         ),
       );
     }
@@ -204,9 +205,14 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
     final t = AppLocalizations.of(context);
     final following = _following;
     if (following == true) {
-      return ShadButton.outline(onPressed: _busy ? null : _toggle, child: Text(t.followingState));
+      return ShadButton.outline(
+        enabled: !_busy,
+        onPressed: _busy ? null : _toggle,
+        child: Text(t.followingState),
+      );
     }
     return ShadButton(
+      enabled: !(following == null || _busy),
       onPressed: following == null || _busy ? null : _toggle,
       child: Text(t.follow),
     );

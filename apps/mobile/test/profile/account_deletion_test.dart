@@ -120,7 +120,7 @@ void main() {
     container.read(routerProvider).go('/profile');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('הגדרות'));
+    await tester.tap(find.byTooltip('הגדרות חשבון'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('מחיקת החשבון'));
     await tester.pumpAndSettle();

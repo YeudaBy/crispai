@@ -33,7 +33,7 @@ describe("CookingMode", () => {
     expect(screen.getByRole("heading", { name: "מכינים הכול מראש" })).toBeInTheDocument();
     expect(screen.getAllByRole("checkbox")).toHaveLength(4);
 
-    fireEvent.click(screen.getByRole("button", { name: "יאללה מבשלים" }));
+    fireEvent.click(screen.getByRole("button", { name: "יאללה, מתחילים" }));
     expect(progress()).toBe("שלב 1 מתוך 3");
     expect(
       screen.getByText("Heat the oil and simmer the tomatoes 10 minutes."),
@@ -51,7 +51,7 @@ describe("CookingMode", () => {
 
   it("ignores an accidental second tap on the reading area within 300 ms", async () => {
     renderWithProviders(<CookingMode recipe={recipe} backHref="/r/x" />);
-    fireEvent.click(screen.getByRole("button", { name: "יאללה מבשלים" }));
+    fireEvent.click(screen.getByRole("button", { name: "יאללה, מתחילים" }));
     const main = screen.getByRole("main");
     main.getBoundingClientRect = () => ({ left: 0, top: 0, width: 900, height: 600 }) as DOMRect;
     const tapRight = () => {
@@ -72,7 +72,7 @@ describe("CookingMode", () => {
 
   it("uses mirrored arrow keys for right-to-left recipes", async () => {
     renderWithProviders(<CookingMode recipe={recipeFixture({ language: "he" })} backHref="/r/x" />);
-    fireEvent.click(screen.getByRole("button", { name: "יאללה מבשלים" }));
+    fireEvent.click(screen.getByRole("button", { name: "יאללה, מתחילים" }));
     await advance();
     fireEvent.keyDown(window, { key: "ArrowLeft" });
     expect(screen.getByText("שלב 2 מתוך 3")).toBeInTheDocument();
@@ -101,7 +101,7 @@ describe("CookingMode", () => {
 
   it("runs a step timer that rings when it ends", async () => {
     renderWithProviders(<CookingMode recipe={recipe} backHref="/r/x" />);
-    fireEvent.click(screen.getByRole("button", { name: "יאללה מבשלים" }));
+    fireEvent.click(screen.getByRole("button", { name: "יאללה, מתחילים" }));
     fireEvent.click(screen.getByRole("button", { name: /הפעלת טיימר/ }));
     expect(screen.getByRole("timer")).toHaveTextContent("10:00");
     expect(screen.getByRole("button", { name: /הפעלת טיימר/ })).toBeDisabled();
@@ -122,13 +122,13 @@ describe("CookingMode", () => {
   it("asks before leaving while a timer runs", async () => {
     const user = userEvent.setup();
     renderWithProviders(<CookingMode recipe={recipe} backHref="/r/x" />);
-    await user.click(screen.getByRole("button", { name: "יאללה מבשלים" }));
+    await user.click(screen.getByRole("button", { name: "יאללה, מתחילים" }));
     await user.click(screen.getByRole("button", { name: /הפעלת טיימר/ }));
-    await user.click(screen.getByRole("button", { name: "יציאה ממצב בישול" }));
+    await user.click(screen.getByRole("button", { name: "יציאה ממצב שף" }));
     const dialog = await screen.findByRole("alertdialog", { name: /יש טיימרים פעילים/ });
     await user.click(within(dialog).getByRole("button", { name: "ביטול" }));
     expect(push).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "יציאה ממצב בישול" }));
+    await user.click(screen.getByRole("button", { name: "יציאה ממצב שף" }));
     await user.click(await screen.findByRole("button", { name: "אישור" }));
     expect(push).toHaveBeenCalledWith("/r/x");
   });

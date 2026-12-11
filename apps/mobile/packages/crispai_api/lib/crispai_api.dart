@@ -50,6 +50,7 @@ export 'package:crispai_api/src/model/cooked_out.dart';
 export 'package:crispai_api/src/model/cooking_session_in.dart';
 export 'package:crispai_api/src/model/cooking_session_out.dart';
 export 'package:crispai_api/src/model/cuisine_out.dart';
+export 'package:crispai_api/src/model/default_avatar.dart';
 export 'package:crispai_api/src/model/detected_timer.dart';
 export 'package:crispai_api/src/model/dietary_flag_out.dart';
 export 'package:crispai_api/src/model/difficulty.dart';

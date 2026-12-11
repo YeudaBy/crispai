@@ -1744,6 +1744,21 @@ export interface components {
       /** Name */
       name: string;
     };
+    /**
+     * DefaultAvatar
+     * @enum {string}
+     */
+    DefaultAvatar:
+      | "pot"
+      | "whisk"
+      | "rolling_pin"
+      | "bread"
+      | "cookie"
+      | "egg"
+      | "mug"
+      | "spoon"
+      | "cupcake"
+      | "pan";
     /** DetectedTimer */
     DetectedTimer: {
       /** Duration Seconds */
@@ -2028,6 +2043,8 @@ export interface components {
       display_name: string;
       /** Avatar Url */
       avatar_url?: string | null;
+      /** @description The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars. */
+      default_avatar: components["schemas"]["DefaultAvatar"];
       /** Is Verified Creator */
       is_verified_creator: boolean;
       /** Bio */
@@ -2053,6 +2070,11 @@ export interface components {
       /** Locale */
       locale: string;
       measurement_system: components["schemas"]["MeasurementSystem"];
+      /**
+       * Sign In Methods
+       * @description How this account can sign in. Without `password` there is no password to change, so clients hide that form.
+       */
+      sign_in_methods: ("password" | "google" | "apple")[];
     };
     /**
      * MeUpdate
@@ -2075,6 +2097,8 @@ export interface components {
        * @description A processed image you uploaded; null removes the avatar.
        */
       avatar_media_id?: string | null;
+      /** @description The drawing shown when you have no photo; null goes back to the assigned one. */
+      default_avatar?: components["schemas"]["DefaultAvatar"] | null;
     };
     /**
      * MeasurementSystem
@@ -2115,6 +2139,13 @@ export interface components {
       media_id: string;
       /** Url */
       url: string | null;
+      /**
+       * Urls
+       * @description Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg.
+       */
+      urls?: {
+        [key: string]: string;
+      };
       /** Blurhash */
       blurhash?: string | null;
       /** Width */
@@ -3273,6 +3304,8 @@ export interface components {
       display_name: string;
       /** Avatar Url */
       avatar_url?: string | null;
+      /** @description The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars. */
+      default_avatar: components["schemas"]["DefaultAvatar"];
       /** Is Verified Creator */
       is_verified_creator: boolean;
       /** Bio */
@@ -3307,6 +3340,8 @@ export interface components {
       display_name: string;
       /** Avatar Url */
       avatar_url?: string | null;
+      /** @description The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars. */
+      default_avatar: components["schemas"]["DefaultAvatar"];
       /** Is Verified Creator */
       is_verified_creator: boolean;
     };
@@ -4479,6 +4514,7 @@ export interface operations {
         /** @description Dietary flag codes (all must match). */
         diet?: string[] | null;
         difficulty?: components["schemas"]["Difficulty"] | null;
+        /** @description Hands-on time at most this many minutes: prep time, or cook time when a recipe has no prep time. Waiting and resting time don't count. */
         max_minutes?: number | null;
         sort?: string;
         cursor?: string | null;

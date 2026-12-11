@@ -651,12 +651,10 @@ class RecipeService:
         if q.difficulty:
             query = query.where(Recipe.difficulty == q.difficulty)
         if q.max_minutes:
-            total = (
-                func.coalesce(Recipe.prep_minutes, 0)
-                + func.coalesce(Recipe.cook_minutes, 0)
-                + func.coalesce(Recipe.rest_minutes, 0)
-            )
-            query = query.where(total > 0, total <= q.max_minutes)
+            # Hands-on time only: waiting (rising, chilling, the oven) doesn't count. Prep time
+            # is the hands-on part we have today; a recipe without one falls back to cook time.
+            hands_on = func.coalesce(Recipe.prep_minutes, Recipe.cook_minutes)
+            query = query.where(hands_on > 0, hands_on <= q.max_minutes)
         if q.author_ids is not None:
             query = query.where(Recipe.author_id.in_(q.author_ids))
         if q.sort == "new":

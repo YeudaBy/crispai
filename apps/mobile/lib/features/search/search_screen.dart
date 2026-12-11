@@ -1,26 +1,33 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 import '../../app/controls.dart';
+import '../../app/drawing.dart';
+import '../../app/durations.dart';
+import '../../app/feedback.dart';
 import '../../app/palette.dart';
+import '../../app/steam_loader.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../recipes/domain.dart';
 import '../recipes/recipe_grid.dart';
 import '../recipes/recipe_repository.dart';
+import 'category_row.dart';
 import 'search_filters.dart';
 
-final _taxonomyProvider = FutureProvider((ref) => ref.watch(recipeRepositoryProvider).taxonomy());
+/// Categories and diets, loaded once and shared by search and home.
+final taxonomyProvider = FutureProvider((ref) => ref.watch(recipeRepositoryProvider).taxonomy());
 
 enum _Mode { recipes, pantry }
 
 /// Search with the same filters as the web (category, diet, difficulty, time), plus a
 /// "what can I make with what I have" mode.
 class SearchScreen extends ConsumerStatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, this.initial});
+
+  /// Filters from the link that opened the page (a category or a quick filter on home).
+  final SearchFilters? initial;
 
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
@@ -30,7 +37,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _controller = TextEditingController();
   _Mode _mode = _Mode.recipes;
   String _query = '';
-  SearchFilters _filters = const SearchFilters();
+  late SearchFilters _filters = widget.initial ?? const SearchFilters();
+
+  // The search tab stays alive in the background, so a new link from home arrives here.
+  @override
+  void didUpdateWidget(SearchScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final initial = widget.initial;
+    if (initial != null && initial != oldWidget.initial) {
+      _mode = _Mode.recipes;
+      _query = '';
+      _controller.clear();
+      _filters = initial;
+    }
+  }
 
   @override
   void dispose() {
@@ -112,6 +132,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     key: ValueKey((_query, _filters)),
                     load: (cursor) => repo.search(_query, filters: _filters, cursor: cursor),
                     empty: t.searchEmpty,
+                    emptyBody: t.searchEmptyBody,
+                    emptyArt: EmptyArt.search,
                   ),
           ),
         ],
@@ -129,7 +151,7 @@ class _ActiveFilters extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final taxonomy = ref.watch(_taxonomyProvider).value;
+    final taxonomy = ref.watch(taxonomyProvider).value;
     String labelOf(List<TaxonomyOption>? options, String value) =>
         options?.where((o) => o.value == value).firstOrNull?.label ?? value;
     final chips = <(String, SearchFilters)>[
@@ -138,9 +160,9 @@ class _ActiveFilters extends ConsumerWidget {
       for (final d in filters.diets)
         (labelOf(taxonomy?.diets, d), filters.copyWith(diets: {...filters.diets}..remove(d))),
       if (filters.difficulty != null)
-        (_difficultyLabel(t, filters.difficulty!), filters.copyWith(difficulty: () => null)),
+        (difficultyLabel(t, filters.difficulty!), filters.copyWith(difficulty: () => null)),
       if (filters.maxMinutes != null)
-        (t.upToMinutes(filters.maxMinutes!), filters.copyWith(maxMinutes: () => null)),
+        (t.upTo(formatMinutes(t, filters.maxMinutes!)), filters.copyWith(maxMinutes: () => null)),
     ];
     return SizedBox(
       height: 56,
@@ -163,12 +185,6 @@ class _ActiveFilters extends ConsumerWidget {
   }
 }
 
-String _difficultyLabel(AppLocalizations t, Difficulty d) => switch (d) {
-  Difficulty.easy => t.difficultyEasy,
-  Difficulty.medium => t.difficultyMedium,
-  Difficulty.hard => t.difficultyHard,
-};
-
 class _FilterSheet extends ConsumerStatefulWidget {
   const _FilterSheet({required this.initial});
   final SearchFilters initial;
@@ -181,7 +197,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
   late SearchFilters _f = widget.initial;
 
   void _set(SearchFilters f) {
-    HapticFeedback.selectionClick();
+    AppFeedback.tick();
     setState(() => _f = f);
   }
 
@@ -189,13 +205,22 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final taxonomy = ref.watch(_taxonomyProvider);
-    Widget section(String title, Widget child) => Padding(
+    final taxonomy = ref.watch(taxonomyProvider);
+    Widget section(String title, Widget child, {String? hint}) => Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: theme.textTheme.titleMedium),
+          if (hint != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              hint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppPalette.of(theme.brightness).inkMuted,
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           child,
         ],
@@ -220,20 +245,15 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 section(
                   t.filterCategory,
                   taxonomy.when(
-                    data: (tx) => chips([
-                      AppChip(
-                        label: t.anyOption,
-                        selected: _f.category == null,
-                        onSelected: (_) => _set(_f.copyWith(category: () => null)),
-                      ),
-                      for (final c in tx.categories)
-                        AppChip(
-                          label: c.label,
-                          selected: _f.category == c.value,
-                          onSelected: (_) => _set(_f.copyWith(category: () => c.value)),
-                        ),
-                    ]),
-                    loading: () => const SizedBox(height: 36),
+                    data: (tx) => CategoryRow(
+                      options: [for (final c in tx.categories) (c.value, c.label)],
+                      value: _f.category,
+                      anyLabel: t.anyCategory,
+                      bleed: 20,
+                      // The row gives its own haptic tick.
+                      onChanged: (slug) => setState(() => _f = _f.copyWith(category: () => slug)),
+                    ),
+                    loading: () => const SizedBox(height: 108),
                     error: (_, _) => Text(t.errorGeneric),
                   ),
                 ),
@@ -275,11 +295,12 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                     ),
                     for (final m in SearchFilters.times)
                       AppChip(
-                        label: t.upToMinutes(m),
+                        label: t.upTo(formatMinutes(t, m)),
                         selected: _f.maxMinutes == m,
                         onSelected: (_) => _set(_f.copyWith(maxMinutes: () => m)),
                       ),
                   ]),
+                  hint: t.filterTimeHint,
                 ),
               ],
             ),
@@ -336,7 +357,7 @@ class _PantryResults extends ConsumerWidget {
       builder: (context, snapshot) {
         if (snapshot.hasError) return Center(child: Text(t.errorGeneric));
         final page = snapshot.data;
-        if (page == null) return const Center(child: CircularProgressIndicator());
+        if (page == null) return const CenteredLoader();
         if (page.items.isEmpty) return Center(child: Text(t.pantryNone));
         return LayoutBuilder(
           builder: (context, constraints) => GridView.builder(
@@ -486,7 +507,7 @@ class _DifficultySlider extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final p = AppPalette.of(Theme.of(context).brightness);
     final stops = <Difficulty?>[null, ...Difficulty.values];
-    String labelOf(Difficulty? d) => d == null ? t.anyOption : _difficultyLabel(t, d);
+    String labelOf(Difficulty? d) => d == null ? t.anyOption : difficultyLabel(t, d);
     final index = stops.indexOf(value);
     return Column(
       children: [

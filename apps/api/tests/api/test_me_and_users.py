@@ -4,6 +4,7 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.recipes.models import RecipeStatus, Visibility
+from app.modules.users.default_avatars import assigned_avatar
 from app.modules.users.models import User
 from tests.factories import make_recipe
 from tests.helpers import bearer, register
@@ -30,6 +31,7 @@ async def test_update_profile(client: AsyncClient) -> None:
     assert me["handle"] == "danacooks"
     assert me["links"] == [{"label": "Blog", "url": "https://dana.example.com/"}]
     assert me["measurement_system"] == "imperial"
+    assert me["sign_in_methods"] == ["password"]
 
     profile = await client.get("/v1/users/DanaCooks")
     assert profile.status_code == 200
@@ -125,3 +127,40 @@ async def test_deleted_account_content_disappears_at_once(
 async def test_unknown_profile(client: AsyncClient) -> None:
     response = await client.get("/v1/users/nobody_here")
     assert response.status_code == 404
+
+
+async def test_default_avatar_is_assigned_and_can_be_picked(client: AsyncClient) -> None:
+    session = await register(client)
+    headers = bearer(session["access_token"])
+    me = (await client.get("/v1/me", headers=headers)).json()
+    assigned = me["default_avatar"]
+    assert assigned == assigned_avatar(uuid.UUID(me["id"])).value
+    # The same drawing everywhere the user appears.
+    profile = (await client.get(f"/v1/users/{me['handle']}")).json()
+    assert profile["default_avatar"] == assigned
+
+    picked = "whisk" if assigned != "whisk" else "egg"
+    response = await client.patch("/v1/me", json={"default_avatar": picked}, headers=headers)
+    assert response.status_code == 200, response.text
+    assert response.json()["default_avatar"] == picked
+    profile = (await client.get(f"/v1/users/{me['handle']}")).json()
+    assert profile["default_avatar"] == picked
+
+    # Other fields leave the pick alone; null goes back to the assigned drawing.
+    response = await client.patch("/v1/me", json={"bio": "Hi"}, headers=headers)
+    assert response.json()["default_avatar"] == picked
+    response = await client.patch("/v1/me", json={"default_avatar": None}, headers=headers)
+    assert response.json()["default_avatar"] == assigned
+
+
+async def test_default_avatar_must_be_a_known_drawing(client: AsyncClient) -> None:
+    session = await register(client)
+    response = await client.patch(
+        "/v1/me", json={"default_avatar": "toaster"}, headers=bearer(session["access_token"])
+    )
+    assert response.status_code == 422
+
+
+async def test_default_avatar_needs_sign_in(client: AsyncClient) -> None:
+    response = await client.patch("/v1/me", json={"default_avatar": "egg"})
+    assert response.status_code == 401

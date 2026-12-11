@@ -54,6 +54,11 @@ describe.each([
     expect(contrast(t.accent!, t["accent-soft"]!)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("the logo's leaf stands out from the page (3:1 for graphics)", () => {
+    expect(contrast(t.leaf!, t.bg!)).toBeGreaterThanOrEqual(3);
+    expect(contrast(t.leaf!, t.surface!)).toBeGreaterThanOrEqual(3);
+  });
+
   it("fresh and danger are AA text", () => {
     expect(contrast(t.fresh!, t.bg!)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(t.fresh!, t["fresh-soft"]!)).toBeGreaterThanOrEqual(4.5);

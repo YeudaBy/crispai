@@ -304,8 +304,3 @@ export function timerMinutes(doc: RecipeDocument): number {
   );
   return Math.round(seconds / 60);
 }
-
-/** 84 -> "1:24", 25 -> "0:25". */
-export function formatHoursMinutes(minutes: number): string {
-  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
-}

@@ -31,13 +31,71 @@ class AppLocalizationsHe extends AppLocalizations {
   String get homeNewest => 'חדשים';
 
   @override
-  String get homeFollowing => 'ממי שאני עוקב/ת';
+  String get homeFollowing => 'ממי שאתם עוקבים';
 
   @override
-  String get homeFollowingEmpty => 'עוד לא עקבת אחרי אף אחד.';
+  String get homeFollowingEmpty => 'עקבו אחרי בשלנים ואופים, והמתכונים החדשים שלהם יופיעו כאן.';
 
   @override
-  String get emptyRecipes => 'אין כאן מתכונים עדיין.';
+  String get greetingMorning => 'בוקר טוב';
+
+  @override
+  String get greetingNoon => 'צהריים טובים';
+
+  @override
+  String get greetingEvening => 'ערב טוב';
+
+  @override
+  String get greetingNight => 'לילה טוב';
+
+  @override
+  String greetingNamed(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String get homeTitle => 'מה מבשלים או אופים היום?';
+
+  @override
+  String get homeSearch => 'מתכון, מצרך או שף';
+
+  @override
+  String get homeSeeAll => 'הכל';
+
+  @override
+  String homeSeeAllLabel(String section) {
+    return 'כל המתכונים: $section';
+  }
+
+  @override
+  String get homeQuick => 'מהיר לאמצע השבוע';
+
+  @override
+  String get homeWeek => 'המתכון של השבוע';
+
+  @override
+  String get homeEmptyTitle => 'עוד אין כאן מתכונים';
+
+  @override
+  String get homeEmptyBody => 'המתכון הראשון יכול להיות שלכם.';
+
+  @override
+  String get moodQuick => 'חצי שעה וזהו';
+
+  @override
+  String get moodEasy => 'קל להכנה';
+
+  @override
+  String get moodVegetarian => 'צמחוני';
+
+  @override
+  String get moodGlutenFree => 'בלי גלוטן';
+
+  @override
+  String get emptyRecipes => 'אין כאן מתכונים עדיין';
+
+  @override
+  String get emptyRecipesOwnBody => 'גם מתכון פשוט לארוחת ערב הוא התחלה טובה.';
 
   @override
   String get loadMore => 'טעינת עוד';
@@ -52,7 +110,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get searchHint => 'מתכון, מצרך או תגית';
 
   @override
-  String get searchEmpty => 'לא מצאנו מתכונים שמתאימים.';
+  String get searchEmpty => 'לא מצאנו מתכון כזה';
+
+  @override
+  String get searchEmptyBody => 'נסו מילים אחרות או פחות סינונים.';
 
   @override
   String minutes(int count) {
@@ -101,7 +162,44 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get startCooking => 'מתחילים לבשל';
+  String get startCooking => 'מתחילים להכין';
+
+  @override
+  String get recipePrep => 'הכנה';
+
+  @override
+  String get recipeCook => 'בישול/אפייה';
+
+  @override
+  String get recipeTotal => 'סה״כ';
+
+  @override
+  String get recipeDifficulty => 'קושי';
+
+  @override
+  String get recipeServings => 'מנות';
+
+  @override
+  String get recipeView => 'מה להציג';
+
+  @override
+  String stepsTab(int count) {
+    return 'שלבים · $count';
+  }
+
+  @override
+  String checkedCount(int checked, int total) {
+    return '$checked מתוך $total מוכנים';
+  }
+
+  @override
+  String get clearChecks => 'ניקוי סימונים';
+
+  @override
+  String get copyLink => 'העתקת קישור';
+
+  @override
+  String get linkCopied => 'הקישור הועתק';
 
   @override
   String get like => 'לייק';
@@ -139,9 +237,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get usernameHint =>
       '3 עד 30 תווים: אותיות באנגלית, ספרות וקו תחתון. אפשר להתחבר איתו, והוא גם הכתובת של הפרופיל שלכם.';
-
-  @override
-  String get usernameSaved => 'שם המשתמש עודכן.';
 
   @override
   String get handleTaken => 'שם המשתמש הזה תפוס. נסו שם אחר.';
@@ -210,10 +305,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get googleUnavailable => 'ההתחברות עם Google לא זמינה כרגע. אפשר להתחבר עם אימייל.';
 
   @override
-  String get profileSignedOut => 'התחברו כדי לשמור מתכונים ולעקוב אחרי בשלנים.';
+  String get profileSignedOut => 'התחברו כדי לשמור מתכונים ולעקוב אחרי מבשלים ואופים.';
 
   @override
-  String get savedEmpty => 'עוד לא שמרתם מתכונים.';
+  String get savedEmpty => 'הספר עוד ריק';
+
+  @override
+  String get savedEmptyBody => 'לחצו על „שמירה” במתכון שאהבתם, והוא יחכה לכם כאן.';
 
   @override
   String get savedSignedOut => 'התחברו כדי לראות את המתכונים ששמרתם.';
@@ -229,7 +327,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get cookExit => 'יציאה ממצב בישול';
+  String get cookExit => 'יציאה ממצב שף';
 
   @override
   String get cookNext => 'הבא';
@@ -299,7 +397,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get filterTime => 'זמן הכנה';
 
   @override
+  String get loading => 'טוען…';
+
+  @override
   String get anyOption => 'הכול';
+
+  @override
+  String get anyCategory => 'כל הקטגוריות';
 
   @override
   String get difficultyEasy => 'קל';
@@ -311,9 +415,29 @@ class AppLocalizationsHe extends AppLocalizations {
   String get difficultyHard => 'מאתגר';
 
   @override
-  String upToMinutes(int count) {
-    return 'עד $count דק׳';
+  String upTo(String duration) {
+    return 'עד $duration';
   }
+
+  @override
+  String hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שעות',
+      two: 'שעתיים',
+      one: 'שעה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hoursAndMinutes(String hours, int minutes) {
+    return '$hours ו־$minutes דק׳';
+  }
+
+  @override
+  String get filterTimeHint => 'רק זמן העבודה עצמה, בלי ההמתנה באמצע.';
 
   @override
   String get clearFilters => 'ניקוי';
@@ -327,10 +451,10 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get pantryHint => 'עגבניות, פסטה, אורז';
+  String get pantryHint => 'עגבניות, קמח, ביצים';
 
   @override
-  String get pantryIntro => 'כתבו מה יש לכם במטבח, מופרד בפסיקים, ונמצא מה אפשר לבשל.';
+  String get pantryIntro => 'כתבו מה יש לכם במטבח, מופרד בפסיקים, ונמצא מה אפשר לבשל או לאפות.';
 
   @override
   String pantryUses(String items) {
@@ -361,7 +485,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get drafts => 'טיוטות';
 
   @override
-  String get draftsEmpty => 'אין טיוטות. מתכון חדש נשמר כאן גם בלי חיבור לרשת.';
+  String get draftsEmptyTitle => 'עוד אין טיוטות';
+
+  @override
+  String get draftsEmpty => 'מתכון חדש נשמר כאן גם בלי חיבור לרשת.';
 
   @override
   String get draftUntitled => 'מתכון בלי שם';
@@ -397,7 +524,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get editorPrep => 'הכנה (דק׳)';
 
   @override
-  String get editorCook => 'בישול (דק׳)';
+  String get editorCook => 'בישול או אפייה (דק׳)';
 
   @override
   String get editorRest => 'המתנה (דק׳)';
@@ -469,11 +596,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get cookedThis => 'בישלו את זה';
+  String get cookedThis => 'הכינו את זה';
 
   @override
   String cookedWithCount(int count) {
-    return 'בישלו את זה ($count)';
+    return 'הכינו את זה ($count)';
   }
 
   @override
@@ -518,16 +645,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get edited => 'נערך';
 
   @override
-  String get noComments => 'אין תגובות עדיין. אפשר להיות הראשונים.';
+  String get noComments => 'עוד אין תגובות';
+
+  @override
+  String get noCommentsBody => 'אפשר לשאול כאן שאלה או לספר איך יצא לכם.';
 
   @override
   String get cookedNoteHint => 'איך יצא? (לא חובה)';
 
   @override
-  String get cookedPost => 'בישלתי!';
+  String get cookedPost => 'הכנתי!';
 
   @override
-  String get noCooked => 'עוד אף אחד לא סיפר שבישל את המתכון.';
+  String get noCooked => 'עוד אף אחד לא סיפר שהכין את המתכון.';
 
   @override
   String get rating => 'דירוג';
@@ -642,7 +772,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get blockedNotice => 'המשתמש חסום. אפשר לבטל את החסימה מהתפריט.';
 
   @override
-  String get settings => 'הגדרות';
+  String get settings => 'הגדרות חשבון';
 
   @override
   String get appearance => 'מראה';
@@ -666,8 +796,108 @@ class AppLocalizationsHe extends AppLocalizations {
   String get close => 'סגירה';
 
   @override
+  String get signInWith => 'מתחברים עם';
+
+  @override
+  String get methodPassword => 'אימייל וסיסמה';
+
+  @override
+  String get methodGoogle => 'Google';
+
+  @override
+  String get methodApple => 'Apple';
+
+  @override
+  String get changePassword => 'שינוי סיסמה';
+
+  @override
+  String get currentPassword => 'הסיסמה הנוכחית';
+
+  @override
+  String get newPassword => 'סיסמה חדשה';
+
+  @override
+  String get passwordChanged => 'הסיסמה עודכנה.';
+
+  @override
+  String get invalidPassword => 'הסיסמה הנוכחית שגויה.';
+
+  @override
+  String get passwordBreached => 'הסיסמה הזו נחשפה בדליפת מידע. בחרו סיסמה אחרת.';
+
+  @override
+  String get passwordTooShort => 'צריך לפחות 10 תווים.';
+
+  @override
+  String get noPassword =>
+      'לחשבון הזה אין סיסמה. אפשר להגדיר אחת באתר, דרך ״שכחתי סיסמה״ במסך ההתחברות.';
+
+  @override
   String get showPassword => 'הצגת הסיסמה';
 
   @override
   String get hidePassword => 'הסתרת הסיסמה';
+
+  @override
+  String get editProfile => 'עריכת פרופיל';
+
+  @override
+  String get profileIntro => 'מה שאחרים רואים בעמוד שלכם ולצד המתכונים שאתם משתפים.';
+
+  @override
+  String get viewProfile => 'לעמוד הפרופיל';
+
+  @override
+  String get avatarHint => 'כך תופיעו ליד המתכונים והתגובות שלכם.';
+
+  @override
+  String get avatarDrawing => 'הציור שלכם';
+
+  @override
+  String get avatarDrawingHint => 'הציור מופיע ליד השם שלכם כשאין תמונת פרופיל.';
+
+  @override
+  String get avatarPot => 'סיר';
+
+  @override
+  String get avatarWhisk => 'מטרפה';
+
+  @override
+  String get avatarRollingPin => 'מערוך';
+
+  @override
+  String get avatarBread => 'לחם';
+
+  @override
+  String get avatarCookie => 'עוגייה';
+
+  @override
+  String get avatarEgg => 'ביצה';
+
+  @override
+  String get avatarMug => 'ספל';
+
+  @override
+  String get avatarSpoon => 'כף';
+
+  @override
+  String get avatarCupcake => 'קאפקייק';
+
+  @override
+  String get avatarPan => 'מחבת';
+
+  @override
+  String get bio => 'כמה מילים עליכם';
+
+  @override
+  String get bioHint => 'מופיע בעמוד הפרופיל. עד 500 תווים.';
+
+  @override
+  String get profileSaved => 'הפרופיל עודכן.';
+
+  @override
+  String get displayNameRequired => 'צריך שם לתצוגה.';
+
+  @override
+  String get signedInAs => 'מחובר/ת בתור';
 }

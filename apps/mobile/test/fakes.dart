@@ -31,6 +31,10 @@ final sampleRecipe = RecipeDetail(
   servings: 4,
   servingsUnit: 'servings',
   totalMinutes: 35,
+  prepMinutes: 10,
+  cookMinutes: 25,
+  difficulty: Difficulty.easy,
+  tips: 'אפשר להוסיף פטה בסוף.',
   ingredients: const [
     IngredientGroup(
       items: [
@@ -60,8 +64,16 @@ class FakeRecipeRepository implements RecipeRepository {
       RecipeCardData(id: 'r$i', title: 'מתכון $i', author: _author, totalMinutes: 20 + i),
   ], null);
 
+  /// A site with no published recipes yet.
+  bool empty = false;
+  final feeds = <Feed>[];
+
   @override
-  Future<Paged<RecipeCardData>> feed(Feed feed, {String? cursor}) async => _page;
+  Future<Paged<RecipeCardData>> feed(Feed feed, {String? cursor}) async {
+    feeds.add(feed);
+    return empty ? const Paged([], null) : _page;
+  }
+
   @override
   Future<Paged<RecipeCardData>> search(
     String query, {
@@ -81,7 +93,7 @@ class FakeRecipeRepository implements RecipeRepository {
 
   @override
   Future<({List<TaxonomyOption> categories, List<TaxonomyOption> diets})> taxonomy() async => (
-    categories: const [TaxonomyOption('soups', 'מרקים'), TaxonomyOption('breakfast', 'ארוחת בוקר')],
+    categories: const [TaxonomyOption('soup', 'מרקים'), TaxonomyOption('breakfast', 'ארוחת בוקר')],
     diets: const [TaxonomyOption('vegan', 'טבעוני')],
   );
   @override
@@ -130,6 +142,7 @@ const sampleViewer = Viewer(
   handle: 'noa_cooks',
   displayName: 'נועה כהן',
   emailVerified: true,
+  defaultAvatar: 'whisk',
 );
 
 /// A session that is already signed in as [viewer].

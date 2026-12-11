@@ -1,9 +1,11 @@
 import type { RecipeDocument, Schemas } from "@crispai/api-client";
 
+import { landingPath } from "@/features/landing/landing";
 import { absoluteUrl, SITE_NAME } from "@/lib/seo";
 
 import { cleanNumber, isoDuration } from "./format";
 import { recipePath } from "./params";
+import { hasShareImages, PHOTO_CROPS, shareImagePath } from "./share-image";
 
 type Json = Record<string, unknown>;
 
@@ -26,8 +28,17 @@ export const profileUrl = (handle: string) => absoluteUrl(`/@${handle}`);
  * Pictures of the finished dish, cover first. Google requires at least one (Recipe `image`)
  * and prefers several; step photos are a last resort for recipes without a cover.
  */
+/**
+ * Google wants recipe images in 16:9, 4:3 and 1:1, so a published cover is listed as those
+ * three crops first (drawn by the API), then the cover itself and the gallery.
+ */
 export function recipeImages(doc: RecipeDocument): string[] {
-  const main = [doc.cover, ...(doc.gallery ?? [])].flatMap((m) => (m?.url ? [m.url] : []));
+  const crops =
+    doc.cover?.url && hasShareImages(doc) ? PHOTO_CROPS.map((v) => shareImagePath(doc, v)) : [];
+  const main = [
+    ...crops,
+    ...[doc.cover, ...(doc.gallery ?? [])].flatMap((m) => (m?.url ? [m.url] : [])),
+  ];
   const fallback = doc.step_sections
     .flatMap((s) => s.steps)
     .flatMap((step) => (step.media?.url ? [step.media.url] : []))
@@ -122,19 +133,21 @@ export function recipeJsonLd(doc: RecipeDocument, url: string): Json {
   };
 }
 
-/** Home > author > recipe, so results show where the page sits. */
+/**
+ * Home > category > recipe, so results show where the page sits. Recipes without a category
+ * sit under their author instead.
+ */
 export function recipeBreadcrumbJsonLd(doc: RecipeDocument, homeName: string): Json {
+  const category = doc.categories?.[0];
+  const middle = category
+    ? { name: category.name, item: absoluteUrl(landingPath("category", category.slug)) }
+    : { name: doc.author.display_name, item: profileUrl(doc.author.handle) };
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: homeName, item: absoluteUrl("/") },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: doc.author.display_name,
-        item: profileUrl(doc.author.handle),
-      },
+      { "@type": "ListItem", position: 2, ...middle },
       { "@type": "ListItem", position: 3, name: doc.title, item: absoluteUrl(recipePath(doc)) },
     ],
   };

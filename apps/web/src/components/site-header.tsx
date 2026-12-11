@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { buttonVariants } from "./ui/button";
 
+import { BrandMark } from "./brand-mark";
 import { MobileMenu } from "./mobile-menu";
 import { ThemePicker } from "./theme-picker";
 import {
@@ -18,6 +19,7 @@ import {
   BookIcon,
   BookmarkIcon,
   CartIcon,
+  EditIcon,
   FlagIcon,
   HomeIcon,
   LogoutIcon,
@@ -89,12 +91,11 @@ export async function SiteHeader() {
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2 sm:px-4">
         <Link
           href="/"
-          className="me-auto shrink-0 font-display text-2xl font-semibold tracking-tight text-ink lg:me-4"
+          dir="ltr"
+          className="me-auto flex min-h-11 shrink-0 items-center gap-1.5 rounded-md font-display text-2xl font-semibold tracking-tight text-ink lg:me-4"
         >
+          <BrandMark className="size-8" />
           {t("meta.siteName")}
-          <span aria-hidden className="text-accent">
-            .
-          </span>
         </Link>
 
         {/* Tablet and desktop */}
@@ -134,6 +135,11 @@ export async function SiteHeader() {
                   </Link>
                 </li>
               ) : null}
+              <li>
+                <Link href="/settings/profile" className={navLink}>
+                  {t("nav.editProfile")}
+                </Link>
+              </li>
               <li>
                 <Link href="/settings" className={navLink}>
                   {t("nav.settings")}
@@ -203,6 +209,11 @@ export async function SiteHeader() {
                         </Link>
                       </li>
                     ) : null}
+                    <li>
+                      <Link href="/settings/profile" className={menuLink}>
+                        <EditIcon /> {t("nav.editProfile")}
+                      </Link>
+                    </li>
                     <li>
                       <Link href="/settings" className={menuLink}>
                         <SettingsIcon /> {t("nav.settings")}

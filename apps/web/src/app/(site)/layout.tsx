@@ -31,10 +31,10 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
             <ul className="flex flex-wrap justify-center">
               {(
                 [
+                  ["/recipes", "recipes"],
                   ["/beta", "beta"],
                   ["/privacy", "privacy"],
                   ["/terms", "terms"],
-                  ["/delete-account", "deleteAccount"],
                 ] as const
               ).map(([href, key]) => (
                 <li key={href}>

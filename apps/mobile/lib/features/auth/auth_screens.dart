@@ -181,6 +181,7 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
                     const SizedBox(height: 24),
                     ShadButton(
                       width: double.infinity,
+                      enabled: !busy,
                       onPressed: busy ? null : _submit,
                       leading: _busy ? const ButtonSpinner() : null,
                       child: Text(widget.register ? t.signUp : t.signIn),

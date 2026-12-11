@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { recipeFixture } from "@/test/fixtures";
 
-import { cleanNumber, humanDuration, isoDuration } from "./format";
+import { cleanNumber, isoDuration } from "./format";
 import { recipeJsonLd, serializeJsonLd } from "./jsonld";
 import { parseRecipeParam, recipePath } from "./params";
 
@@ -27,13 +27,6 @@ describe("formatting", () => {
 
   it("isoDuration is undefined for missing values", () => {
     expect(isoDuration(null)).toBeUndefined();
-  });
-
-  it("humanDuration is localized", () => {
-    expect(humanDuration(30, "en")).toBe("30 sec");
-    expect(humanDuration(1500, "en")).toBe("25 min");
-    expect(humanDuration(5400, "en")).toBe("1 hr 30 min");
-    expect(humanDuration(7200, "en")).toBe("2 hr");
   });
 
   it("cleanNumber drops API decimal padding", () => {

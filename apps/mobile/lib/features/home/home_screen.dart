@@ -1,42 +1,682 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../app/app_icon.dart';
+import '../../app/durations.dart';
+import '../../app/feedback.dart';
+import '../../app/drawing.dart';
+import '../../app/empty_state.dart';
+import '../../app/motion_widgets.dart';
+import '../../app/palette.dart';
+import '../../app/steam_loader.dart';
+import '../../app/theme.dart';
+import '../../app/user_avatar.dart';
+import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
-import '../recipes/recipe_grid.dart';
+import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
+import '../search/category_row.dart';
+import '../search/search_filters.dart';
+import '../search/search_screen.dart';
 
+/// The rows of recipes on the home page.
+enum HomeRow { trending, quick, newest, following }
+
+/// The quick row, and where its "all" link goes.
+const _quickFilters = SearchFilters(maxMinutes: 30);
+
+final _rowProvider = FutureProvider.family<List<RecipeCardData>, HomeRow>((ref, row) async {
+  final repo = ref.watch(recipeRepositoryProvider);
+  final page = switch (row) {
+    HomeRow.trending => await repo.feed(Feed.trending),
+    HomeRow.quick => await repo.search('', filters: _quickFilters),
+    HomeRow.newest => await repo.feed(Feed.newest),
+    HomeRow.following =>
+      ref.watch(sessionProvider).value == null ? null : await repo.feed(Feed.following),
+  };
+  return page?.items ?? const [];
+});
+
+/// "Good evening" by the hour of the day.
+String greetingFor(AppLocalizations t, int hour) => switch (hour) {
+  >= 5 && < 12 => t.greetingMorning,
+  >= 12 && < 17 => t.greetingNoon,
+  >= 17 && < 22 => t.greetingEvening,
+  _ => t.greetingNight,
+};
+
+/// Home, in sections: a greeting and a search field, the categories as round tiles, quick
+/// filters, then rows of recipes that scroll sideways around one big recipe of the week. Each
+/// row's "all" link opens the full list. The layout is docs/design.md's "Home".
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final repo = ref.watch(recipeRepositoryProvider);
-    final signedIn = ref.watch(sessionProvider).value != null;
-    final feeds = [
-      (Feed.trending, t.homeTrending, t.emptyRecipes),
-      (Feed.newest, t.homeNewest, t.emptyRecipes),
-      if (signedIn) (Feed.following, t.homeFollowing, t.homeFollowingEmpty),
-    ];
-    return DefaultTabController(
-      key: ValueKey(feeds.length),
-      length: feeds.length,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(t.appName),
-          bottom: TabBar(tabs: [for (final (_, label, _) in feeds) Tab(text: label)]),
-        ),
-        body: TabBarView(
-          children: [
-            for (final (feed, _, empty) in feeds)
-              PagedRecipeGrid(
-                key: PageStorageKey(feed),
-                load: (cursor) => repo.feed(feed, cursor: cursor),
-                empty: empty,
+    final viewer = ref.watch(sessionProvider).value;
+    final trending = ref.watch(_rowProvider(HomeRow.trending));
+    final rows = {for (final row in HomeRow.values) row: ref.watch(_rowProvider(row))};
+    // A new site with no published recipes at all.
+    final nothingYet =
+        (rows[HomeRow.trending]!.value?.isEmpty ?? false) &&
+        (rows[HomeRow.newest]!.value?.isEmpty ?? false);
+
+    Future<void> refresh() async {
+      for (final row in HomeRow.values) {
+        ref.invalidate(_rowProvider(row));
+      }
+      await ref.read(_rowProvider(HomeRow.trending).future).catchError((_) => <RecipeCardData>[]);
+    }
+
+    final week = trending.value?.firstOrNull;
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: refresh,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(child: _Header(viewer: viewer)),
+              const SliverToBoxAdapter(child: _SearchPill()),
+              const SliverToBoxAdapter(child: _Categories()),
+              const SliverToBoxAdapter(child: _Moods()),
+              if (trending.isLoading && !trending.hasValue)
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 48),
+                    child: Center(child: SteamLoader()),
+                  ),
+                )
+              else if (trending.hasError && !trending.hasValue)
+                SliverToBoxAdapter(child: _RowError(onRetry: refresh))
+              else if (nothingYet)
+                const SliverToBoxAdapter(child: _NothingYet())
+              else ...[
+                // The same order as the website's home (docs/design.md, "Home").
+                _RowSection(
+                  title: t.homeQuick,
+                  recipes: rows[HomeRow.quick]!,
+                  allLink: _quickFilters.link,
+                ),
+                if (week != null) SliverToBoxAdapter(child: _RecipeOfTheWeek(recipe: week)),
+                if (viewer != null)
+                  _RowSection(
+                    title: t.homeFollowing,
+                    recipes: rows[HomeRow.following]!,
+                    allLink: '/feed/${Feed.following.name}',
+                  ),
+                _RowSection(
+                  title: t.homeTrending,
+                  // The recipe of the week is the first trending recipe; the row starts after it.
+                  recipes: rows[HomeRow.trending]!.whenData((r) => r.skip(1).toList()),
+                  allLink: '/feed/${Feed.trending.name}',
+                ),
+                _RowSection(
+                  title: t.homeNewest,
+                  recipes: rows[HomeRow.newest]!,
+                  allLink: '/feed/${Feed.newest.name}',
+                ),
+              ],
+              // Clear the floating navigation bar.
+              SliverToBoxAdapter(
+                child: SizedBox(height: 96 + MediaQuery.paddingOf(context).bottom),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.viewer});
+  final Viewer? viewer;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final text = Theme.of(context).textTheme;
+    final greeting = greetingFor(t, DateTime.now().hour);
+    final name = viewer?.displayName.trim().split(RegExp(r'\s+')).first ?? '';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    t.appName,
+                    style: text.titleLarge?.copyWith(color: p.accent, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+              if (viewer != null)
+                Semantics(
+                  button: true,
+                  label: t.tabProfile,
+                  child: InkResponse(
+                    onTap: () => context.go('/profile'),
+                    radius: 28,
+                    child: SizedBox.square(
+                      dimension: kControlHeight,
+                      child: Center(
+                        child: UserAvatar(
+                          name: viewer!.displayName,
+                          url: viewer!.avatarUrl,
+                          defaultAvatar: viewer!.defaultAvatar,
+                          size: 36,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                ShadButton.ghost(
+                  enabled: true,
+                  onPressed: () => context.push('/login'),
+                  child: Text(t.signIn),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            name.isEmpty ? greeting : t.greetingNamed(greeting, name),
+            style: text.bodyLarge?.copyWith(color: p.inkMuted),
+          ),
+          const SizedBox(height: 2),
+          Semantics(
+            header: true,
+            child: Text(
+              t.homeTitle,
+              style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600, color: p.ink),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Looks like a search field, opens the search tab.
+class _SearchPill extends StatelessWidget {
+  const _SearchPill();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Semantics(
+        button: true,
+        label: t.homeSearch,
+        excludeSemantics: true,
+        child: PressScale(
+          borderRadius: BorderRadius.circular(999),
+          onTap: () {
+            AppFeedback.tick();
+            context.go('/search');
+          },
+          child: Ink(
+            height: 52,
+            decoration: BoxDecoration(color: p.surface2, borderRadius: BorderRadius.circular(999)),
+            child: Row(
+              children: [
+                const SizedBox(width: 16),
+                AppIcon(TablerIcon.search, size: 20, color: p.inkMuted),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    t.homeSearch,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: p.inkMuted, fontSize: 15),
+                  ),
+                ),
+                const SizedBox(width: 16),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Categories extends ConsumerWidget {
+  const _Categories();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final categories = ref.watch(taxonomyProvider).value?.categories;
+    if (categories == null || categories.isEmpty) return const SizedBox(height: 8);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: CategoryRow(
+        options: [for (final c in categories) (c.value, c.label)],
+        // Nothing is picked on home: every tile opens the search tab.
+        value: '',
+        anyLabel: t.homeSeeAll,
+        round: true,
+        onChanged: (slug) =>
+            context.go(slug == null ? '/search' : SearchFilters(category: slug).link),
+      ),
+    );
+  }
+}
+
+/// Quick filters in words people use ("half an hour and done"), each a search link.
+class _Moods extends StatelessWidget {
+  const _Moods();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final moods = [
+      (t.moodQuick, _quickFilters),
+      (t.moodEasy, const SearchFilters(difficulty: Difficulty.easy)),
+      (t.moodVegetarian, const SearchFilters(diets: {'vegetarian'})),
+      (t.moodGlutenFree, const SearchFilters(diets: {'gluten_free'})),
+    ];
+    return SizedBox(
+      height: kControlHeight + 8,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        itemCount: moods.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final (label, filters) = moods[i];
+          return Semantics(
+            button: true,
+            child: PressScale(
+              borderRadius: BorderRadius.circular(999),
+              onTap: () {
+                AppFeedback.tick();
+                context.go(filters.link);
+              },
+              child: Ink(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: p.surface,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: p.line),
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(label, style: TextStyle(color: p.ink, fontSize: 14)),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// A titled row of recipe cards that scrolls sideways, with an "all" link. Hidden when the row
+/// has nothing in it.
+class _RowSection extends StatelessWidget {
+  const _RowSection({required this.title, required this.recipes, required this.allLink});
+
+  final String title;
+  final AsyncValue<List<RecipeCardData>> recipes;
+  final String allLink;
+
+  static const _cardWidth = 216.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = recipes.value;
+    if (items != null && items.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+    if (items == null && recipes.hasError) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    // The photo (3:4 of the width), then two lines of title and one of details.
+    final height = _cardWidth * 3 / 4 + 10 + (2 * 15 * 1.35 + 4 + 13 * 1.4) * scale + 8;
+    return SliverToBoxAdapter(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _SectionTitle(title: title, allLink: allLink),
+          SizedBox(
+            height: height,
+            child: items == null
+                ? ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: 3,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (_, _) => const _CardSkeleton(width: _cardWidth),
+                  )
+                : ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (_, i) => FadeInOnce(
+                      key: ValueKey(items[i].id),
+                      child: _RowCard(recipe: items[i], width: _cardWidth),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title, required this.allLink});
+  final String title;
+  final String allLink;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 4, 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w600, color: p.ink),
+              ),
+            ),
+          ),
+          Semantics(
+            label: t.homeSeeAllLabel(title),
+            button: true,
+            excludeSemantics: true,
+            child: ShadButton.link(
+              enabled: true,
+              height: kControlHeight,
+              onPressed: () =>
+                  allLink.startsWith('/search') ? context.go(allLink) : context.push(allLink),
+              child: Text(t.homeSeeAll, style: TextStyle(color: p.accent)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RowCard extends StatelessWidget {
+  const _RowCard({required this.recipe, required this.width});
+  final RecipeCardData recipe;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final details = [
+      if (recipe.totalMinutes != null) formatMinutes(t, recipe.totalMinutes!),
+      if (recipe.difficulty != null) difficultyLabel(t, recipe.difficulty!),
+    ].join(' · ');
+    return SizedBox(
+      width: width,
+      child: PressScale(
+        borderRadius: BorderRadius.circular(kRadius),
+        onTap: () => context.push('/r/${recipe.id}'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(kRadius),
+              child: AspectRatio(aspectRatio: 4 / 3, child: _Cover(recipe.coverUrl)),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              recipe.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 15,
+                height: 1.35,
+                fontWeight: FontWeight.w500,
+                color: p.ink,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              details.isEmpty ? recipe.author.displayName : details,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, height: 1.4, color: p.inkMuted),
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The trending feed's top recipe, drawn large between the rows.
+class _RecipeOfTheWeek extends StatelessWidget {
+  const _RecipeOfTheWeek({required this.recipe});
+  final RecipeCardData recipe;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final text = Theme.of(context).textTheme;
+    final details = [
+      recipe.author.displayName,
+      if (recipe.totalMinutes != null) formatMinutes(t, recipe.totalMinutes!),
+    ].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+      child: Semantics(
+        container: true,
+        child: PressScale(
+          borderRadius: BorderRadius.circular(kRadius),
+          onTap: () => context.push('/r/${recipe.id}'),
+          child: Ink(
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: BorderRadius.circular(kRadius),
+              border: Border.all(color: p.line),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ClipRRect(
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(kRadius - 1)),
+                  child: AspectRatio(
+                    aspectRatio: 16 / 10,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        _Cover(recipe.coverUrl, iconSize: 64),
+                        PositionedDirectional(
+                          top: 12,
+                          start: 12,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: p.accent,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              t.homeWeek,
+                              style: TextStyle(
+                                color: p.accentInk,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        recipe.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleLarge?.copyWith(fontWeight: FontWeight.w600, color: p.ink),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          UserAvatar(
+                            name: recipe.author.displayName,
+                            url: recipe.author.avatarUrl,
+                            defaultAvatar: recipe.author.defaultAvatar,
+                            size: 24,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              details,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 14, color: p.inkMuted),
+                            ),
+                          ),
+                          if (recipe.likes > 0) ...[
+                            AppIcon(TablerIcon.heart, size: 16, color: p.inkMuted),
+                            const SizedBox(width: 4),
+                            Text('${recipe.likes}', style: TextStyle(color: p.inkMuted)),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Cover extends StatelessWidget {
+  const _Cover(this.url, {this.iconSize = 40});
+  final String? url;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    if (url == null) {
+      return ColoredBox(
+        color: p.surface2,
+        child: Center(
+          child: AppIcon(TablerIcon.soup, size: iconSize, color: p.inkMuted.withValues(alpha: 0.5)),
+        ),
+      );
+    }
+    return ColoredBox(
+      color: p.surface2,
+      child: RecipeImage(url!, semanticLabel: ''),
+    );
+  }
+}
+
+class _CardSkeleton extends StatelessWidget {
+  const _CardSkeleton({required this.width});
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    Widget bar(double w, double h) => Container(
+      width: w,
+      height: h,
+      decoration: BoxDecoration(color: p.surface2, borderRadius: BorderRadius.circular(6)),
+    );
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: width,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(kRadius),
+              child: AspectRatio(
+                aspectRatio: 4 / 3,
+                child: ColoredBox(color: p.surface2),
+              ),
+            ),
+            const SizedBox(height: 10),
+            bar(width * 0.8, 14),
+            const SizedBox(height: 8),
+            bar(width * 0.5, 12),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// No recipes anywhere yet (a fresh site): a drawing and the way to write the first one.
+class _NothingYet extends StatelessWidget {
+  const _NothingYet();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return EmptyState(
+      art: EmptyArt.recipes,
+      title: t.homeEmptyTitle,
+      body: t.homeEmptyBody,
+      action: ShadButton(
+        enabled: true,
+        onPressed: () => context.push('/drafts'),
+        leading: const AppIcon(TablerIcon.pencil, size: 18),
+        child: Text(t.newRecipe),
+      ),
+    );
+  }
+}
+
+class _RowError extends StatelessWidget {
+  const _RowError({required this.onRetry});
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          Text(t.errorGeneric, textAlign: TextAlign.center),
+          ShadButton.ghost(enabled: true, onPressed: onRetry, child: Text(t.retry)),
+        ],
       ),
     );
   }

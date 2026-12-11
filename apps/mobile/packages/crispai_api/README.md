@@ -189,6 +189,7 @@ Class | Method | HTTP request | Description
  - [CookingSessionIn](doc/CookingSessionIn.md)
  - [CookingSessionOut](doc/CookingSessionOut.md)
  - [CuisineOut](doc/CuisineOut.md)
+ - [DefaultAvatar](doc/DefaultAvatar.md)
  - [DetectedTimer](doc/DetectedTimer.md)
  - [DietaryFlagOut](doc/DietaryFlagOut.md)
  - [Difficulty](doc/Difficulty.md)

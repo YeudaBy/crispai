@@ -25,16 +25,18 @@ void main() {
     await pumpApp(tester, const Size(390, 844));
     expect(find.byType(FloatingNavBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
-    expect(find.text('חם עכשיו'), findsOneWidget);
-    expect(find.text('מתכון 0'), findsOneWidget);
+    expect(find.text('מהיר לאמצע השבוע'), findsOneWidget);
+    expect(find.text('מתכון 0'), findsWidgets);
     final direction = Directionality.of(tester.element(find.byType(FloatingNavBar)));
     expect(direction, TextDirection.rtl);
   });
 
   testWidgets('tablets get a navigation rail and a multi-column grid', (tester) async {
-    await pumpApp(tester, const Size(1024, 768));
+    final container = await pumpApp(tester, const Size(1024, 768));
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(FloatingNavBar), findsNothing);
+    container.read(routerProvider).push('/feed/trending');
+    await tester.pumpAndSettle();
     final first = tester.getCenter(find.text('מתכון 0'));
     final second = tester.getCenter(find.text('מתכון 1'));
     expect(first.dy, closeTo(second.dy, 1)); // same row
@@ -48,10 +50,20 @@ void main() {
       final container = await pumpApp(tester, size);
       container.read(routerProvider).push('/r/r1');
       await tester.pumpAndSettle();
-      final ingredients = tester.getTopLeft(find.text('מצרכים'));
-      final steps = tester.getTopLeft(find.text('אופן ההכנה'));
-      expect((ingredients.dy - steps.dy).abs() < 1, sideBySide, reason: '$size');
-      expect(find.text('מתחילים לבשל'), findsOneWidget);
+      expect(find.text('מתחילים להכין'), findsOneWidget);
+      if (sideBySide) {
+        final ingredients = tester.getTopLeft(find.text('מצרכים'));
+        final steps = tester.getTopLeft(find.text('אופן ההכנה'));
+        expect((ingredients.dy - steps.dy).abs() < 1, isTrue, reason: '$size');
+        expect(find.text('שלבים · 2'), findsNothing); // no switch on a tablet
+      } else {
+        // A phone shows one half at a time: the ingredients first, the steps a tap away.
+        expect(find.text('אופן ההכנה'), findsNothing);
+        await tester.tap(find.text('שלבים · 2'));
+        await tester.pumpAndSettle();
+        expect(find.text('אופן ההכנה'), findsOneWidget);
+        expect(find.text('2 כפות שמן זית'), findsNothing);
+      }
     }
   });
 

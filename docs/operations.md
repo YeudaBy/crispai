@@ -24,6 +24,8 @@ Database migrations run as a **separate release job** (`alembic upgrade head`) b
 - **Metrics:** Prometheus `/metrics` (internal): RED metrics per route, DB pool usage, queue depth, task latency and failures, plus business counters (signups, recipes published, cooking sessions started and completed).
 - **Errors:** Sentry in all apps, with release tracking and source maps or dSYMs uploaded from CI. PII scrubbing is on.
 
+**Today (staging VPS):** [`infra/monitoring`](../infra/monitoring/README.md) runs Prometheus, Loki and Grafana on the server ([ADR-0009](adr/0009-vps-monitoring.md)). Request metrics come from the API's JSON access log through Vector until the API exposes `/metrics`; alert rules cover availability, 5xx, error logs, latency, containers, host and Postgres.
+
 ## SLOs and alerts
 | SLO | Target | Alert |
 |---|---|---|

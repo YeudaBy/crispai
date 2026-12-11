@@ -193,5 +193,35 @@ def send_test_email_command(
     typer.echo(f"sent to {to} from {settings.email_from} via {settings.smtp_host}")
 
 
+@cli.command("media-copy-to-storage")
+def media_copy_to_storage_command(
+    source: Annotated[
+        Path, typer.Option("--from", help="Local media directory (the old STORAGE_LOCAL_PATH).")
+    ],
+    dry_run: Annotated[bool, typer.Option(help="Only count what would be copied.")] = False,
+) -> None:
+    """Copy local media files into the S3/R2 bucket under the same keys (safe to re-run).
+
+    Run it with STORAGE_BACKEND=s3 and the S3_* settings pointing at the bucket. Files already in
+    the bucket with the same size are skipped.
+    """
+    from app.modules.media.copy import copy_local_to_storage
+    from app.modules.media.storage import S3Storage
+
+    settings = get_settings()
+    if settings.storage_backend != "s3":
+        typer.echo("error: set STORAGE_BACKEND=s3 and the S3_* settings first", err=True)
+        raise typer.Exit(code=1)
+    if not source.is_dir():
+        typer.echo(f"error: {source} is not a directory", err=True)
+        raise typer.Exit(code=1)
+    result = asyncio.run(copy_local_to_storage(source, S3Storage(settings), dry_run=dry_run))
+    verb = "would copy" if dry_run else "copied"
+    typer.echo(
+        f"{verb} {result.copied} files ({result.bytes_copied} bytes), "
+        f"skipped {result.skipped} already in {settings.s3_bucket}"
+    )
+
+
 if __name__ == "__main__":
     cli()

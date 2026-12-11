@@ -1,0 +1,165 @@
+# Monitoring and logs for the single-VPS deployment (infra/deploy). A separate Compose project,
+# so infra/deploy/deploy.sh (which runs `up --remove-orphans`) never touches it.
+# Run through ./install.sh, which creates .env.monitoring and passes --env-file.
+#
+#   Vector ──logs──► Loki            (14 days)
+#      └──log metrics──┐
+#   node-exporter, cAdvisor, postgres-exporter, blackbox, Caddy ──► Prometheus (30 days, alert rules)
+#   Grafana ◄── Prometheus + Loki    (dashboards; behind Caddy on MONITOR_HOST, or an SSH tunnel)
+#
+# Nothing here publishes a port to the internet. Grafana, Prometheus and Loki listen on
+# 127.0.0.1 only, for SSH tunnels and check.py.
+name: crispai-monitoring
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=4GB
+      - --web.listen-address=:9090
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    mem_limit: 320m
+    # Scrapes Caddy's metrics listener, which lives on the app network.
+    networks: [monitoring, crispai]
+    logging: *logging
+
+  loki:
+    image: grafana/loki:3.7.11
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/loki.yml"]
+    volumes:
+      - ./loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki:/loki
+    ports: ["127.0.0.1:3100:3100"]
+    mem_limit: 256m
+    networks: [monitoring]
+    logging: *logging
+
+  # Reads every container's stdout through the Docker socket, ships it to Loki, and turns the
+  # API's JSON access log into request metrics (rate, 5xx, latency) for Prometheus.
+  vector:
+    image: timberio/vector:0.63.0-alpine
+    restart: unless-stopped
+    command: ["--config", "/etc/vector/vector.yaml"]
+    environment:
+      VECTOR_LOG: warn
+    volumes:
+      - ./vector/vector.yaml:/etc/vector/vector.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - vector:/var/lib/vector
+    depends_on: [loki]
+    mem_limit: 128m
+    networks: [monitoring]
+    logging: *logging
+
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/host
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/docker/.+)($|/)
+    volumes: ["/:/host:ro,rslave"]
+    pid: host
+    mem_limit: 64m
+    networks: [monitoring]
+    logging: *logging
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.55.1
+    restart: unless-stopped
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=30s
+      - --store_container_labels=false
+      - --disable_metrics=advtcp,cpu_topology,cpuset,hugetlb,memory_numa,percpu,perf_event,process,referenced_memory,resctrl,sched,tcp,udp
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    devices: ["/dev/kmsg"]
+    privileged: true
+    mem_limit: 160m
+    networks: [monitoring]
+    logging: *logging
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    restart: unless-stopped
+    environment:
+      # crispai_monitor has only pg_monitor (read-only statistics). install.sh creates it.
+      DATA_SOURCE_URI: postgres:5432/crispai?sslmode=disable
+      DATA_SOURCE_USER: crispai_monitor
+      DATA_SOURCE_PASS: ${PG_MONITOR_PASSWORD:?set in .env.monitoring}
+    mem_limit: 64m
+    networks: [monitoring, crispai]
+    logging: *logging
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.30.0
+    restart: unless-stopped
+    command: ["--config.file=/etc/blackbox/blackbox.yml"]
+    volumes: ["./blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro"]
+    mem_limit: 48m
+    # Probes the API and web containers directly, and the public site through its real address.
+    networks: [monitoring, crispai]
+    logging: *logging
+
+  grafana:
+    image: grafana/grafana:13.3.3
+    restart: unless-stopped
+    environment:
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://localhost:3001/}
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set in .env.monitoring}
+      GF_SECURITY_COOKIE_SECURE: ${GRAFANA_COOKIE_SECURE:-false}
+      GF_SECURITY_COOKIE_SAMESITE: strict
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_ALLOW_ORG_CREATE: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_AUTH_DISABLE_LOGIN_FORM: "false"
+      GF_SNAPSHOTS_EXTERNAL_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_LOG_LEVEL: warn
+      # Grafana idles around 350-400 MB; make the Go GC work harder before the container limit.
+      GOMEMLIMIT: 480MiB
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/crispai-overview.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    ports: ["127.0.0.1:3001:3000"]
+    depends_on: [prometheus, loki]
+    mem_limit: 640m
+    # On the app network only so Caddy can reach it (see caddy/monitor.caddy).
+    networks: [monitoring, crispai]
+    logging: *logging
+
+volumes:
+  prometheus:
+  loki:
+  vector:
+  grafana:
+
+networks:
+  monitoring:
+  # The app's network, created by infra/deploy (Compose project "crispai", network "crispai").
+  crispai:
+    external: true
+    name: crispai_crispai

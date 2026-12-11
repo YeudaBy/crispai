@@ -5,14 +5,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../app/controls.dart';
 import '../../app/app_icon.dart';
+import '../../app/controls.dart';
+import '../../app/steam_loader.dart';
+import '../../app/toasts.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'draft.dart';
 import 'draft_actions.dart';
 import 'draft_store.dart';
 import 'recipe_remote.dart';
-import '../../app/toasts.dart';
 
 final draftProvider = StreamProvider.autoDispose.family<Draft?, String>(
   (ref, localId) => ref.watch(draftStoreProvider).watch(localId),
@@ -217,6 +218,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 8),
             child: ShadButton(
+              enabled: !(draft == null || conflict),
               onPressed: draft == null || conflict ? null : _publish,
               child: Text(t.publish),
             ),
@@ -224,7 +226,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         ],
       ),
       body: !_loaded
-          ? const Center(child: CircularProgressIndicator())
+          ? const CenteredLoader()
           : Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 720),

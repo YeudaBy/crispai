@@ -3,16 +3,20 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../app/user_avatar.dart';
+import '../../app/app_icon.dart';
+import '../../app/drawing.dart';
+import '../../app/empty_state.dart';
 import '../../app/controls.dart';
 import '../../app/palette.dart';
-import '../../app/app_icon.dart';
+import '../../app/steam_loader.dart';
+import '../../app/toasts.dart';
 import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../recipes/domain.dart';
 import 'report_sheet.dart';
 import 'social_repository.dart';
-import '../../app/toasts.dart';
 
 /// Comments and "I cooked this" posts of one recipe, in two tabs.
 class CommentsScreen extends ConsumerWidget {
@@ -72,12 +76,21 @@ class _Byline extends StatelessWidget {
           onTap: () => context.push('/u/${author.handle}'),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-            child: Align(
-              widthFactor: 1,
-              child: Text(
-                author.displayName,
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500),
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                UserAvatar(
+                  name: author.displayName,
+                  url: author.avatarUrl,
+                  defaultAvatar: author.defaultAvatar,
+                  size: 28,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  author.displayName,
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500),
+                ),
+              ],
             ),
           ),
         ),
@@ -254,9 +267,13 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
         Expanded(
           child: _items.isEmpty && _done
               ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(t.noComments, textAlign: TextAlign.center),
+                  child: SingleChildScrollView(
+                    child: EmptyState(
+                      compact: true,
+                      art: EmptyArt.comments,
+                      title: t.noComments,
+                      body: t.noCommentsBody,
+                    ),
                   ),
                 )
               : ListView(
@@ -268,10 +285,7 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
                         child: ShadButton.ghost(onPressed: _more, child: Text(t.retry)),
                       )
                     else if (_loading)
-                      const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Center(child: CircularProgressIndicator()),
-                      )
+                      const Padding(padding: EdgeInsets.all(16), child: CenteredLoader())
                     else if (!_done)
                       Center(
                         child: ShadButton.ghost(onPressed: _more, child: Text(t.loadMore)),
@@ -361,7 +375,7 @@ class _CookedTabState extends ConsumerState<_CookedTab> {
               ? Center(
                   child: _failed
                       ? ShadButton.ghost(onPressed: _load, child: Text(t.retry))
-                      : const CircularProgressIndicator(),
+                      : const SteamLoader(),
                 )
               : posts.isEmpty
               ? Center(
@@ -492,6 +506,7 @@ class _Composer extends StatelessWidget {
                   ValueListenableBuilder(
                     valueListenable: controller,
                     builder: (context, value, _) => ShadButton(
+                      enabled: !(busy || (!allowEmpty && value.text.trim().isEmpty)),
                       onPressed: busy || (!allowEmpty && value.text.trim().isEmpty) ? null : onSend,
                       child: Text(sendLabel ?? t.send),
                     ),

@@ -93,10 +93,113 @@ icon always match:
   `mipmap-*/ic_launcher.png`.
 - Play Store: `docs/brand/play-icon-512.png`.
 
+## Default avatars
+
+People with no photo get one of ten kitchen things in a chef hat (pot, whisk, rolling pin…), picked
+from their user id. The drawings and the picking rule are in `packages/default-avatars`
+(`avatars.json`, built by `build.py`); the web draws them in `kitchen-avatar.tsx`.
+
+- Colours: lines and eyes in `ink` (`#171615` light, `#F4F4F3` dark), the hat band in `accent`
+  (`#B5381F` light, `#E8704F` dark), on a `surface-2` circle (`#F2F1EF` light, `#1F1F1F` dark).
+  Never draw the lines in a colour close to the circle, or the face disappears.
+- Lines stay 1.25 px at every size (non-scaling), so the drawing doesn't get heavy when large.
+- The face is kept apart in the data (`face.strokes`, `face.eyes`, `face.center`). Under about
+  40 px, draw it 1.7× larger around `face.center` with a 1.5 px smile; up to about 64 px, 1.25×.
+  Give each eye a 1 px outline so it stays visible at 24 px. At 24–32 px the face as drawn is
+  only a few pixels wide and reads as no face.
+- Android should follow the same colours and face sizes when it draws them.
+
 ## Motion
 
-Short (150–200 ms) colour and opacity transitions only. Nothing changes shape on hover or press.
-Everything stops under `prefers-reduced-motion`.
+Short (150–200 ms), easing out. Controls shrink a little while pressed, and a tap that did
+something gets a small pop and a tick. Everything stops under `prefers-reduced-motion`; colour and
+icon changes stay. Tokens, patterns and haptics are in [motion.md](motion.md).
+
+## Input
+
+Prefer gestures over typing. Pick a time with a dial or a range picker, an amount or a level with a
+slider, a choice with chips. Keep a typed field as the fallback for exact values, not the first
+way in. This guides new screens on the web and on Android; existing screens change as we touch
+them.
+
+## Profile
+
+A cook's public page (`/@handle`) reads like a profile on a social network:
+
+- Header: the avatar (80 px on a phone, 144 px wide) beside the name, a verified mark, `@handle` and
+  a "follows you" chip; under the name, three counts in a row (recipes, followers, following), the
+  number large and the word under it.
+- Then the bio, the social links as quiet round icons, and "on CrispAI since" the month joined.
+- One row of actions: Follow (filled; outlined with a check once following), a round Share, and a
+  round ⋯ menu with Block (asks first) and Report. On your own page: Edit profile and Share profile.
+  Following pops and vibrates like a like.
+- Tabs under a hairline: Recipes (the recipe grid) and Collections (square covers in a grid), only
+  when there are public collections. Tabs are links (`?tab=collections`), so each has an address.
+- No recipes yet: one line, and on your own page a button to start the first one.
+- Android mirrors this order and these sizes.
+
+## Home
+
+The home page is sectioned, the same order on the web and on Android:
+
+- A muted greeting by the part of the day in Israel ("ערב טוב, יהודה", the first name when signed
+  in), then the question as the heading: "מה מבשלים או אופים היום?". Signed-out visitors also get
+  one line on what CrispAI does.
+- Search (placeholder "מתכון, מצרך או שף"), then the categories as round icons with the name under
+  each: "הכל" first, scrolling sideways on a phone and wrapping on wider screens.
+- "מהיר לאמצע השבוע": a sideways row of small tiles (photo, title, time · difficulty), popular
+  recipes of 30 minutes or less hands-on, with "הכל" opening that search.
+- "המתכון של השבוע": the top trending recipe, given the whole width, with a big photo and its
+  author.
+- Then the feeds as grids: from people you follow, trending (without the recipe of the week) and
+  new.
+- Section headings are small (18 px on a phone) with the "see all" link at the end of the line.
+- Under the categories, quick filters as plain pills in everyday words ("חצי שעה וזהו",
+  "קל להכנה", "צמחוני", "בלי גלוטן"), each opening search with that filter. Android has them; they
+  suit the web too, above the quick row.
+- Android shows the feeds as sideways rows of tiles rather than grids, so home stays short on a
+  phone; "הכל" opens each feed in full as a grid.
+- Cards and pills shrink to 97 % while pressed (docs/motion.md), and loading rows show quiet grey
+  placeholders in the tiles' shape; the steam loader is for the first load only.
+- A brand-new site with no recipes shows a drawing from packages/empty-states and a "מתכון חדש"
+  button instead of empty sections.
+
+## Recipe page
+
+- Under the title and the author, the numbers in one row of equal columns between two hairlines:
+  prep, cook, total, difficulty and servings, each only when the recipe has it. The value is
+  large (17 px) with what it is under it (12 px, muted), and a hairline between columns.
+- Phones show one column at a time: a segmented pill switches between "מצרכים" and
+  "שלבים · N". Wide screens and print show both side by side.
+- Above the title, the recipe's categories and cuisine as small pills; dietary flags and tags as
+  pills under the actions. Each is a link: a category, cuisine or flag opens its browse page, a tag
+  a search for it. Android does the same.
+- A fork says whose recipe it came from ("גרסה של שקשוקה מאת דנה", a link to it), or that the
+  original is no longer available. A recipe that others forked shows how many versions it has.
+- On paper: no menus, popovers or dialogs, and a line at the end with the recipe's address on
+  CrispAI.
+- Phones get a fixed bar at the bottom in place of the main navigation: "מתחילים להכין" filling
+  the width, and a round button that adds the missing ingredients to the shopping list. Wide
+  screens keep the start button above the ingredients.
+- Under the photo, the author's avatar (photo or kitchen drawing) sits before their name.
+- Android has the same row of numbers, the same segmented pill and the fixed "מתחילים להכין" bar.
+  It has no shopping list yet, so the bar holds only the start button. Over a photo the back
+  button is a round chip so it reads on any picture.
+- The ingredient count ("2 מתוך 8 מוכנים") turns the fresh green once something is checked, with
+  "ניקוי סימונים" beside it. Suggested for the web too.
+- Tips sit on a soft card with a small kitchen drawing (the spoon) at the start. Suggested for
+  the web, where the tips card is plain.
+- Changing the servings keeps the page as it is while the new amounts load; only the number
+  dims. Nothing jumps back to a loader.
+
+## Shopping list
+
+- One list, things still to buy first and ticked ones last. No heading per recipe: tapping an
+  item from a recipe opens a small card about that recipe (photo, title, author, time, when it was
+  added, a button to the recipe).
+- While that card is open the rest of the page dims (black at 25%, 45% in dark mode, no blur) and
+  the card sits on the lighter surface with a deep soft shadow. A tap on the dimmed page closes it.
+  Use the same scrim for any small panel that should hold the eye (`PopoverContent scrim`).
 
 ## Writing
 
@@ -111,3 +214,24 @@ short:
 - Lists of three only when there are three things. Dashes and bold only where they carry
   meaning.
 - Buttons are verbs ("שמירה", "פרסום"). Errors say what happened and what to do next.
+- Cooking and baking both. Where a line speaks about making food, it fits a cake as well as a
+  stew: "מכינים", "בישול/אפייה", "מה מבשלים או אופים היום?".
+
+### Names
+
+| Thing | Hebrew | Not |
+|---|---|---|
+| The full-screen, step-by-step screen (cooking mode in code) | מצב שף | מצב בישול |
+| Its button on the recipe page | מתחילים להכין | מתחילים לבשל |
+| Cook time on a recipe | בישול/אפייה | בישול |
+| An "I made this" post | הכנה (count: "# הכנות") | בישול |
+
+### Times
+
+Never show more than 59 minutes as minutes. From 60 on, show hours and minutes:
+"45 דק׳", "שעה", "שעה ו-30 דק׳", "2 ש׳", "2 ש׳ 15 דק׳". This holds on cards, the recipe
+header, filters and the cooking screen (`formatMinutes` in `apps/web/src/lib/format.ts`).
+Timer countdowns keep their clock form (1:05:30).
+
+The time filter ("עד X דק׳") counts hands-on time only: the prep time, not waiting, rising,
+chilling or time in the oven.

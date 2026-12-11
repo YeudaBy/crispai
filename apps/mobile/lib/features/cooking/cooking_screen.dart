@@ -5,19 +5,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
-
-import '../../app/app_icon.dart';
-
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../app/app_icon.dart';
+import '../../app/feedback.dart';
 import '../../app/layout.dart';
-import '../../l10n/generated/app_localizations.dart';
+import '../../app/motion.dart';
+import '../../app/steam_loader.dart';
+import '../../app/toasts.dart';
 import '../../core/clock_timers.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
 import 'cooking_progress.dart';
 import 'timers.dart';
-import '../../app/toasts.dart';
 
 final _cookRecipeProvider = FutureProvider.autoDispose.family<RecipeDetail, (String, double?)>(
   (ref, key) => ref.watch(recipeRepositoryProvider).recipe(key.$1, servings: key.$2),
@@ -71,7 +72,7 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     final now = DateTime.now();
     for (final timer in _timers) {
       if (timer.isRunning && timer.isDone(now) && _alerted.add(timer.id)) {
-        HapticFeedback.heavyImpact();
+        AppFeedback.attention();
         SystemSound.play(SystemSoundType.alert);
         AppToaster.of(context).message('${AppLocalizations.of(context).timerDone} ${timer.label}');
       }
@@ -84,7 +85,7 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     final id = '${step.id}:${spec.id}';
     final label = spec.label ?? t.stepNumber(step.number);
     final duration = Duration(seconds: spec.seconds);
-    HapticFeedback.selectionClick();
+    AppFeedback.tick();
     setState(() {
       _timers.removeWhere((timer) => timer.id == id);
       _alerted.remove(id);
@@ -181,7 +182,11 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
 
   void _go(int delta, int total) {
     final next = (_page + delta).clamp(0, total);
-    _pages.animateToPage(next, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+    if (Motion.reduced(context)) {
+      _pages.jumpToPage(next);
+    } else {
+      _pages.animateToPage(next, duration: Motion.slow, curve: Motion.curve);
+    }
   }
 
   @override
@@ -191,9 +196,7 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     final recipe = async.value;
     if (recipe == null) {
       return Scaffold(
-        body: Center(
-          child: async.hasError ? Text(t.errorGeneric) : const CircularProgressIndicator(),
-        ),
+        body: Center(child: async.hasError ? Text(t.errorGeneric) : const SteamLoader()),
       );
     }
     _recipe = recipe;
@@ -217,6 +220,8 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
       controller: _pages,
       itemCount: total + 1,
       onPageChanged: (i) {
+        // The last page means every step is done.
+        i == total ? AppFeedback.success() : AppFeedback.tick();
         setState(() => _page = i);
         _changed();
       },
@@ -249,7 +254,12 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
           textDirection: direction,
           child: Column(
             children: [
-              LinearProgressIndicator(value: total == 0 ? 1 : (_page / total).clamp(0, 1)),
+              TweenAnimationBuilder<double>(
+                tween: Tween(end: total == 0 ? 1 : (_page / total).clamp(0, 1)),
+                duration: Motion.of(context, Motion.slow),
+                curve: Motion.curve,
+                builder: (context, value, _) => LinearProgressIndicator(value: value),
+              ),
               Expanded(
                 child: sidePanel
                     ? Row(
@@ -483,6 +493,7 @@ class _NavBar extends StatelessWidget {
             child: ShadButton.outline(
               height: _navHeight(context),
               width: double.infinity,
+              enabled: canBack,
               onPressed: canBack ? onBack : null,
               child: Flexible(child: Text(t.cookPrevious, textAlign: TextAlign.center)),
             ),
@@ -493,6 +504,7 @@ class _NavBar extends StatelessWidget {
             child: ShadButton(
               height: _navHeight(context),
               width: double.infinity,
+              enabled: canNext,
               onPressed: canNext ? onNext : null,
               child: Flexible(child: Text(t.cookNext, textAlign: TextAlign.center)),
             ),

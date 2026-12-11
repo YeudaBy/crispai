@@ -5,7 +5,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 1. [Accounts and profiles](#1-accounts-and-profiles)
 2. [Recipe editor](#2-recipe-editor)
 3. [Recipe viewer](#3-recipe-viewer)
-4. [Cooking mode](#4-cooking-mode)
+4. [Cooking mode](#4-cooking-mode-מצב-שף-in-the-ui)
 5. [Social](#5-social)
 6. [Discovery and search](#6-discovery-and-search)
 7. [Notifications](#7-notifications)
@@ -17,10 +17,10 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 ## 1. Accounts and profiles
 
 - Sign up with email and password (minimum 10 characters, checked against a list of breached passwords), Google, or Apple.
-- On sign-up, the user picks a handle. One is suggested from their name. Handles are unique and case-insensitive: 3–30 of a–z, 0–9 and _, and a few names (admin, support, crispai…) are reserved. The handle doubles as the username: people sign in with their email or their username, and can change the username in settings.
+- On sign-up, the user picks a handle. One is suggested from their name. Handles are unique and case-insensitive: 3–30 of a–z, 0–9 and _, and a few names (admin, support, crispai…) are reserved. The handle doubles as the username: people sign in with their email or their username, and can change the username on the profile page (Settings → Profile).
 - Until the email is verified, the user can create drafts but cannot publish or comment.
 - A profile shows the avatar, display name, handle, bio, links, counts (recipes, followers, following), and tabs: *Recipes*, *Cooked*, *Collections* (public ones only).
-- Settings: measurement system (metric/imperial: it decides how every recipe's units are shown), cooking-mode defaults, notification preferences, connected logins, active sessions (with "sign out everywhere"), export data, delete account.
+- Settings come in two parts. **Profile** (`/settings/profile`) is the public face, for people who share recipes: display name, username, bio, avatar and social links. **Account** (`/settings`) is for everyone: email and sign-in methods, change password (only when the account has one), measurement system (metric/imperial: it decides how every recipe's units are shown), cooking-mode defaults, notification preferences, connected logins, active sessions (with "sign out everywhere"), export data, delete account.
 
 **AC**
 - Deleting an account soft-deletes it immediately. The user's content stops being visible and personal data is purged after 30 days. Recipes that others forked keep the attribution "deleted user".
@@ -72,7 +72,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 - SEO: server-rendered, with schema.org `Recipe` JSON-LD, a canonical URL and an OG image (the cover with the title overlaid).
 - Print view: a single column, no chrome, with a QR code linking back to the recipe.
 
-## 4. Cooking mode
+## 4. Cooking mode ("מצב שף" in the UI)
 
 > **Goal:** a phone or tablet leaning on the backsplash is easier to follow than paper, even with flour on your hands.
 
@@ -145,7 +145,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 ## 6. Discovery and search
 
 - A single search box with suggestions as you type (recipes, users, tags).
-- Filters: category, cuisine, total time (≤ 15, 30, 60 min), difficulty, dietary flags, "has ingredient" / "without ingredient".
+- Filters: category, cuisine, hands-on time (prep time, or cook time when there is no prep time; waiting does not count; ≤ 15, 30, 45 min, 1 h, 2 h), difficulty, dietary flags, "has ingredient" / "without ingredient".
 - Sort by relevance, newest, most saved or top rated.
 - Hebrew and English are tokenized with the right Postgres FTS configuration, plus trigram matching to handle typos.
 

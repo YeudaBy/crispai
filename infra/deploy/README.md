@@ -50,7 +50,8 @@ to `.env.prod` and pass it through in `x-api-env`; the API refuses to start in p
 | File | Purpose |
 |---|---|
 | `docker-compose.prod.yml` | The stack. `migrate` (alembic + reference data) and `media-init` run first |
-| `Caddyfile` | TLS and path routing |
+| `Caddyfile` | TLS and path routing, request metrics on `:9180` (compose network only), `import conf.d/*.caddy` |
+| `conf.d/` | Extra Caddy sites written on the server (the monitoring dashboard). Not committed |
 | `.env.prod.example` | Settings. `deploy.sh` copies it to `.env.prod` and fills in secrets |
 | `deploy.sh` | Generates secrets on first run, starts or updates the stack, `--seed` loads demo data |
 | `build-and-ship.sh` | Builds `linux/amd64` images on a dev machine and streams them over SSH |
@@ -79,6 +80,53 @@ Moving from the older setup, where an nginx container held port 80 and Caddy ser
 that nginx, set `HTTPS_PORT=443` and `SITE_URL=https://crispai.yeudaby.com` in `.env.prod`, then
 run `deploy.sh`. The web image bakes in `SITE_URL`, so rebuild it with `build-and-ship.sh` first.
 
+## Media on R2
+
+Photos live on the server's disk (`media` volume, served at `/media`) until R2 is switched on.
+Media URLs are built from storage keys, so moving only means copying the files and changing
+`STORAGE_BACKEND`.
+
+The bucket stays private and needs no custom domain (yeudaby.com's DNS isn't on Cloudflare).
+Photo links stay on the site's own origin: with the s3 backend, the API answers
+`/media/<key>` with a redirect to a signed link into the bucket (valid 7 days, cached by the
+browser for a day), so `MEDIA_PUBLIC_BASE_URL` keeps its default `${SITE_URL}/media`. Only
+finished image sizes are served this way; original uploads stay private.
+
+1. In Cloudflare: turn on R2, create the bucket (for example `crispai-media`), and create an R2
+   API token with Object Read & Write on that bucket only.
+2. Add a CORS rule to the bucket so browsers can upload with the presigned URLs:
+
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://crispai.yeudaby.com"],
+       "AllowedMethods": ["PUT"],
+       "AllowedHeaders": ["Content-Type"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+
+3. In `.env.prod` on the server, set `STORAGE_BACKEND=s3`, `S3_BUCKET`, `S3_ENDPOINT_URL`
+   (`https://<account-id>.r2.cloudflarestorage.com`), `S3_ACCESS_KEY_ID` and
+   `S3_SECRET_ACCESS_KEY`. The keys stay in that file only.
+4. Copy the existing photos, first as a dry run:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm api \
+     python -m app.cli media-copy-to-storage --from /data/media --dry-run
+   docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm api \
+     python -m app.cli media-copy-to-storage --from /data/media
+   ```
+
+5. Run `deploy.sh`. New uploads go straight to R2. Run the copy once more to pick up anything
+   uploaded in between (files already there are skipped). Keep the `media` volume until the
+   site has run on R2 for a while.
+
+If the domain's DNS later moves to Cloudflare, a custom domain on the bucket (for example
+`media.yeudaby.com`) adds Cloudflare's cache: connect it, set `MEDIA_PUBLIC_BASE_URL` to it and
+redeploy. No code change is needed.
+
 ## Operate
 
 ```bash
@@ -86,6 +134,9 @@ cd ~/crispai/infra/deploy
 docker compose -f docker-compose.prod.yml --env-file .env.prod logs -f api worker
 docker compose -f docker-compose.prod.yml --env-file .env.prod ps
 ```
+
+Monitoring, logs and alerts run next to the app as their own Compose project: see
+[`infra/monitoring`](../monitoring/README.md). `python3 ~/crispai/infra/monitoring/check.py` prints a health report.
 
 Rollback: images are also tagged with the git SHA. Set `IMAGE_TAG=<sha>` in `.env.prod` and
 run `deploy.sh` again. Migrations are backward compatible (AGENTS.md), so the previous image runs

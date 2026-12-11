@@ -39,6 +39,7 @@ Map<String, Object?> meJson({String handle = 'noa_cooks'}) => {
   'handle': handle,
   'display_name': 'נועה כהן',
   'avatar_url': null,
+  'default_avatar': 'whisk',
   'is_verified_creator': false,
   'bio': null,
   'links': <Object>[],

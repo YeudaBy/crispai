@@ -26,8 +26,9 @@ from app.modules.auth.oauth import build_verifiers
 from app.modules.auth.router import me_router as auth_me_router
 from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
+from app.modules.media.public import build_media_redirect_router
 from app.modules.media.router import router as media_router
-from app.modules.media.storage import LocalStorage, build_storage
+from app.modules.media.storage import LocalStorage, S3Storage, build_storage
 from app.modules.moderation.router import router as admin_router
 from app.modules.recipes.router import feed_router, parse_router, user_recipes_router
 from app.modules.recipes.router import router as recipes_router
@@ -129,7 +130,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(_build_v1_router())
 
     if isinstance(app.state.storage, LocalStorage):
-        # Development only: in deployed environments a CDN serves the bucket.
+        # Files on this server's disk (development, and staging until R2 is switched on).
         app.state.storage.root.mkdir(parents=True, exist_ok=True)
         app.mount("/media", StaticFiles(directory=app.state.storage.root), name="media")
+    elif isinstance(app.state.storage, S3Storage):
+        # A private bucket: /media answers with a redirect to a signed link.
+        app.include_router(build_media_redirect_router(app.state.storage))
     return app

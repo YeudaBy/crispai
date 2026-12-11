@@ -137,20 +137,128 @@ abstract class AppLocalizations {
   /// No description provided for @homeFollowing.
   ///
   /// In he, this message translates to:
-  /// **'ממי שאני עוקב/ת'**
+  /// **'ממי שאתם עוקבים'**
   String get homeFollowing;
 
   /// No description provided for @homeFollowingEmpty.
   ///
   /// In he, this message translates to:
-  /// **'עוד לא עקבת אחרי אף אחד.'**
+  /// **'עקבו אחרי בשלנים ואופים, והמתכונים החדשים שלהם יופיעו כאן.'**
   String get homeFollowingEmpty;
+
+  /// No description provided for @greetingMorning.
+  ///
+  /// In he, this message translates to:
+  /// **'בוקר טוב'**
+  String get greetingMorning;
+
+  /// No description provided for @greetingNoon.
+  ///
+  /// In he, this message translates to:
+  /// **'צהריים טובים'**
+  String get greetingNoon;
+
+  /// No description provided for @greetingEvening.
+  ///
+  /// In he, this message translates to:
+  /// **'ערב טוב'**
+  String get greetingEvening;
+
+  /// No description provided for @greetingNight.
+  ///
+  /// In he, this message translates to:
+  /// **'לילה טוב'**
+  String get greetingNight;
+
+  /// No description provided for @greetingNamed.
+  ///
+  /// In he, this message translates to:
+  /// **'{greeting}, {name}'**
+  String greetingNamed(String greeting, String name);
+
+  /// No description provided for @homeTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מה מבשלים או אופים היום?'**
+  String get homeTitle;
+
+  /// No description provided for @homeSearch.
+  ///
+  /// In he, this message translates to:
+  /// **'מתכון, מצרך או שף'**
+  String get homeSearch;
+
+  /// No description provided for @homeSeeAll.
+  ///
+  /// In he, this message translates to:
+  /// **'הכל'**
+  String get homeSeeAll;
+
+  /// No description provided for @homeSeeAllLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'כל המתכונים: {section}'**
+  String homeSeeAllLabel(String section);
+
+  /// No description provided for @homeQuick.
+  ///
+  /// In he, this message translates to:
+  /// **'מהיר לאמצע השבוע'**
+  String get homeQuick;
+
+  /// No description provided for @homeWeek.
+  ///
+  /// In he, this message translates to:
+  /// **'המתכון של השבוע'**
+  String get homeWeek;
+
+  /// No description provided for @homeEmptyTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד אין כאן מתכונים'**
+  String get homeEmptyTitle;
+
+  /// No description provided for @homeEmptyBody.
+  ///
+  /// In he, this message translates to:
+  /// **'המתכון הראשון יכול להיות שלכם.'**
+  String get homeEmptyBody;
+
+  /// No description provided for @moodQuick.
+  ///
+  /// In he, this message translates to:
+  /// **'חצי שעה וזהו'**
+  String get moodQuick;
+
+  /// No description provided for @moodEasy.
+  ///
+  /// In he, this message translates to:
+  /// **'קל להכנה'**
+  String get moodEasy;
+
+  /// No description provided for @moodVegetarian.
+  ///
+  /// In he, this message translates to:
+  /// **'צמחוני'**
+  String get moodVegetarian;
+
+  /// No description provided for @moodGlutenFree.
+  ///
+  /// In he, this message translates to:
+  /// **'בלי גלוטן'**
+  String get moodGlutenFree;
 
   /// No description provided for @emptyRecipes.
   ///
   /// In he, this message translates to:
-  /// **'אין כאן מתכונים עדיין.'**
+  /// **'אין כאן מתכונים עדיין'**
   String get emptyRecipes;
+
+  /// No description provided for @emptyRecipesOwnBody.
+  ///
+  /// In he, this message translates to:
+  /// **'גם מתכון פשוט לארוחת ערב הוא התחלה טובה.'**
+  String get emptyRecipesOwnBody;
 
   /// No description provided for @loadMore.
   ///
@@ -179,8 +287,14 @@ abstract class AppLocalizations {
   /// No description provided for @searchEmpty.
   ///
   /// In he, this message translates to:
-  /// **'לא מצאנו מתכונים שמתאימים.'**
+  /// **'לא מצאנו מתכון כזה'**
   String get searchEmpty;
+
+  /// No description provided for @searchEmptyBody.
+  ///
+  /// In he, this message translates to:
+  /// **'נסו מילים אחרות או פחות סינונים.'**
+  String get searchEmptyBody;
 
   /// No description provided for @minutes.
   ///
@@ -257,8 +371,74 @@ abstract class AppLocalizations {
   /// No description provided for @startCooking.
   ///
   /// In he, this message translates to:
-  /// **'מתחילים לבשל'**
+  /// **'מתחילים להכין'**
   String get startCooking;
+
+  /// No description provided for @recipePrep.
+  ///
+  /// In he, this message translates to:
+  /// **'הכנה'**
+  String get recipePrep;
+
+  /// No description provided for @recipeCook.
+  ///
+  /// In he, this message translates to:
+  /// **'בישול/אפייה'**
+  String get recipeCook;
+
+  /// No description provided for @recipeTotal.
+  ///
+  /// In he, this message translates to:
+  /// **'סה״כ'**
+  String get recipeTotal;
+
+  /// No description provided for @recipeDifficulty.
+  ///
+  /// In he, this message translates to:
+  /// **'קושי'**
+  String get recipeDifficulty;
+
+  /// No description provided for @recipeServings.
+  ///
+  /// In he, this message translates to:
+  /// **'מנות'**
+  String get recipeServings;
+
+  /// No description provided for @recipeView.
+  ///
+  /// In he, this message translates to:
+  /// **'מה להציג'**
+  String get recipeView;
+
+  /// No description provided for @stepsTab.
+  ///
+  /// In he, this message translates to:
+  /// **'שלבים · {count}'**
+  String stepsTab(int count);
+
+  /// No description provided for @checkedCount.
+  ///
+  /// In he, this message translates to:
+  /// **'{checked} מתוך {total} מוכנים'**
+  String checkedCount(int checked, int total);
+
+  /// No description provided for @clearChecks.
+  ///
+  /// In he, this message translates to:
+  /// **'ניקוי סימונים'**
+  String get clearChecks;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In he, this message translates to:
+  /// **'העתקת קישור'**
+  String get copyLink;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In he, this message translates to:
+  /// **'הקישור הועתק'**
+  String get linkCopied;
 
   /// No description provided for @like.
   ///
@@ -331,12 +511,6 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'3 עד 30 תווים: אותיות באנגלית, ספרות וקו תחתון. אפשר להתחבר איתו, והוא גם הכתובת של הפרופיל שלכם.'**
   String get usernameHint;
-
-  /// No description provided for @usernameSaved.
-  ///
-  /// In he, this message translates to:
-  /// **'שם המשתמש עודכן.'**
-  String get usernameSaved;
 
   /// No description provided for @handleTaken.
   ///
@@ -467,14 +641,20 @@ abstract class AppLocalizations {
   /// No description provided for @profileSignedOut.
   ///
   /// In he, this message translates to:
-  /// **'התחברו כדי לשמור מתכונים ולעקוב אחרי בשלנים.'**
+  /// **'התחברו כדי לשמור מתכונים ולעקוב אחרי מבשלים ואופים.'**
   String get profileSignedOut;
 
   /// No description provided for @savedEmpty.
   ///
   /// In he, this message translates to:
-  /// **'עוד לא שמרתם מתכונים.'**
+  /// **'הספר עוד ריק'**
   String get savedEmpty;
+
+  /// No description provided for @savedEmptyBody.
+  ///
+  /// In he, this message translates to:
+  /// **'לחצו על „שמירה” במתכון שאהבתם, והוא יחכה לכם כאן.'**
+  String get savedEmptyBody;
 
   /// No description provided for @savedSignedOut.
   ///
@@ -497,7 +677,7 @@ abstract class AppLocalizations {
   /// No description provided for @cookExit.
   ///
   /// In he, this message translates to:
-  /// **'יציאה ממצב בישול'**
+  /// **'יציאה ממצב שף'**
   String get cookExit;
 
   /// No description provided for @cookNext.
@@ -626,11 +806,23 @@ abstract class AppLocalizations {
   /// **'זמן הכנה'**
   String get filterTime;
 
+  /// No description provided for @loading.
+  ///
+  /// In he, this message translates to:
+  /// **'טוען…'**
+  String get loading;
+
   /// No description provided for @anyOption.
   ///
   /// In he, this message translates to:
   /// **'הכול'**
   String get anyOption;
+
+  /// No description provided for @anyCategory.
+  ///
+  /// In he, this message translates to:
+  /// **'כל הקטגוריות'**
+  String get anyCategory;
 
   /// No description provided for @difficultyEasy.
   ///
@@ -650,11 +842,29 @@ abstract class AppLocalizations {
   /// **'מאתגר'**
   String get difficultyHard;
 
-  /// No description provided for @upToMinutes.
+  /// No description provided for @upTo.
   ///
   /// In he, this message translates to:
-  /// **'עד {count} דק׳'**
-  String upToMinutes(int count);
+  /// **'עד {duration}'**
+  String upTo(String duration);
+
+  /// No description provided for @hours.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{שעה} =2{שעתיים} other{{count} שעות}}'**
+  String hours(int count);
+
+  /// No description provided for @hoursAndMinutes.
+  ///
+  /// In he, this message translates to:
+  /// **'{hours} ו־{minutes} דק׳'**
+  String hoursAndMinutes(String hours, int minutes);
+
+  /// No description provided for @filterTimeHint.
+  ///
+  /// In he, this message translates to:
+  /// **'רק זמן העבודה עצמה, בלי ההמתנה באמצע.'**
+  String get filterTimeHint;
 
   /// No description provided for @clearFilters.
   ///
@@ -677,13 +887,13 @@ abstract class AppLocalizations {
   /// No description provided for @pantryHint.
   ///
   /// In he, this message translates to:
-  /// **'עגבניות, פסטה, אורז'**
+  /// **'עגבניות, קמח, ביצים'**
   String get pantryHint;
 
   /// No description provided for @pantryIntro.
   ///
   /// In he, this message translates to:
-  /// **'כתבו מה יש לכם במטבח, מופרד בפסיקים, ונמצא מה אפשר לבשל.'**
+  /// **'כתבו מה יש לכם במטבח, מופרד בפסיקים, ונמצא מה אפשר לבשל או לאפות.'**
   String get pantryIntro;
 
   /// No description provided for @pantryUses.
@@ -722,10 +932,16 @@ abstract class AppLocalizations {
   /// **'טיוטות'**
   String get drafts;
 
+  /// No description provided for @draftsEmptyTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד אין טיוטות'**
+  String get draftsEmptyTitle;
+
   /// No description provided for @draftsEmpty.
   ///
   /// In he, this message translates to:
-  /// **'אין טיוטות. מתכון חדש נשמר כאן גם בלי חיבור לרשת.'**
+  /// **'מתכון חדש נשמר כאן גם בלי חיבור לרשת.'**
   String get draftsEmpty;
 
   /// No description provided for @draftUntitled.
@@ -797,7 +1013,7 @@ abstract class AppLocalizations {
   /// No description provided for @editorCook.
   ///
   /// In he, this message translates to:
-  /// **'בישול (דק׳)'**
+  /// **'בישול או אפייה (דק׳)'**
   String get editorCook;
 
   /// No description provided for @editorRest.
@@ -935,13 +1151,13 @@ abstract class AppLocalizations {
   /// No description provided for @cookedThis.
   ///
   /// In he, this message translates to:
-  /// **'בישלו את זה'**
+  /// **'הכינו את זה'**
   String get cookedThis;
 
   /// No description provided for @cookedWithCount.
   ///
   /// In he, this message translates to:
-  /// **'בישלו את זה ({count})'**
+  /// **'הכינו את זה ({count})'**
   String cookedWithCount(int count);
 
   /// No description provided for @addToCollection.
@@ -1025,8 +1241,14 @@ abstract class AppLocalizations {
   /// No description provided for @noComments.
   ///
   /// In he, this message translates to:
-  /// **'אין תגובות עדיין. אפשר להיות הראשונים.'**
+  /// **'עוד אין תגובות'**
   String get noComments;
+
+  /// No description provided for @noCommentsBody.
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר לשאול כאן שאלה או לספר איך יצא לכם.'**
+  String get noCommentsBody;
 
   /// No description provided for @cookedNoteHint.
   ///
@@ -1037,13 +1259,13 @@ abstract class AppLocalizations {
   /// No description provided for @cookedPost.
   ///
   /// In he, this message translates to:
-  /// **'בישלתי!'**
+  /// **'הכנתי!'**
   String get cookedPost;
 
   /// No description provided for @noCooked.
   ///
   /// In he, this message translates to:
-  /// **'עוד אף אחד לא סיפר שבישל את המתכון.'**
+  /// **'עוד אף אחד לא סיפר שהכין את המתכון.'**
   String get noCooked;
 
   /// No description provided for @rating.
@@ -1259,7 +1481,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings.
   ///
   /// In he, this message translates to:
-  /// **'הגדרות'**
+  /// **'הגדרות חשבון'**
   String get settings;
 
   /// No description provided for @appearance.
@@ -1304,6 +1526,78 @@ abstract class AppLocalizations {
   /// **'סגירה'**
   String get close;
 
+  /// No description provided for @signInWith.
+  ///
+  /// In he, this message translates to:
+  /// **'מתחברים עם'**
+  String get signInWith;
+
+  /// No description provided for @methodPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'אימייל וסיסמה'**
+  String get methodPassword;
+
+  /// No description provided for @methodGoogle.
+  ///
+  /// In he, this message translates to:
+  /// **'Google'**
+  String get methodGoogle;
+
+  /// No description provided for @methodApple.
+  ///
+  /// In he, this message translates to:
+  /// **'Apple'**
+  String get methodApple;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In he, this message translates to:
+  /// **'שינוי סיסמה'**
+  String get changePassword;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה הנוכחית'**
+  String get currentPassword;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'סיסמה חדשה'**
+  String get newPassword;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה עודכנה.'**
+  String get passwordChanged;
+
+  /// No description provided for @invalidPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה הנוכחית שגויה.'**
+  String get invalidPassword;
+
+  /// No description provided for @passwordBreached.
+  ///
+  /// In he, this message translates to:
+  /// **'הסיסמה הזו נחשפה בדליפת מידע. בחרו סיסמה אחרת.'**
+  String get passwordBreached;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In he, this message translates to:
+  /// **'צריך לפחות 10 תווים.'**
+  String get passwordTooShort;
+
+  /// No description provided for @noPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'לחשבון הזה אין סיסמה. אפשר להגדיר אחת באתר, דרך ״שכחתי סיסמה״ במסך ההתחברות.'**
+  String get noPassword;
+
   /// No description provided for @showPassword.
   ///
   /// In he, this message translates to:
@@ -1315,6 +1609,132 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'הסתרת הסיסמה'**
   String get hidePassword;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In he, this message translates to:
+  /// **'עריכת פרופיל'**
+  String get editProfile;
+
+  /// No description provided for @profileIntro.
+  ///
+  /// In he, this message translates to:
+  /// **'מה שאחרים רואים בעמוד שלכם ולצד המתכונים שאתם משתפים.'**
+  String get profileIntro;
+
+  /// No description provided for @viewProfile.
+  ///
+  /// In he, this message translates to:
+  /// **'לעמוד הפרופיל'**
+  String get viewProfile;
+
+  /// No description provided for @avatarHint.
+  ///
+  /// In he, this message translates to:
+  /// **'כך תופיעו ליד המתכונים והתגובות שלכם.'**
+  String get avatarHint;
+
+  /// No description provided for @avatarDrawing.
+  ///
+  /// In he, this message translates to:
+  /// **'הציור שלכם'**
+  String get avatarDrawing;
+
+  /// No description provided for @avatarDrawingHint.
+  ///
+  /// In he, this message translates to:
+  /// **'הציור מופיע ליד השם שלכם כשאין תמונת פרופיל.'**
+  String get avatarDrawingHint;
+
+  /// No description provided for @avatarPot.
+  ///
+  /// In he, this message translates to:
+  /// **'סיר'**
+  String get avatarPot;
+
+  /// No description provided for @avatarWhisk.
+  ///
+  /// In he, this message translates to:
+  /// **'מטרפה'**
+  String get avatarWhisk;
+
+  /// No description provided for @avatarRollingPin.
+  ///
+  /// In he, this message translates to:
+  /// **'מערוך'**
+  String get avatarRollingPin;
+
+  /// No description provided for @avatarBread.
+  ///
+  /// In he, this message translates to:
+  /// **'לחם'**
+  String get avatarBread;
+
+  /// No description provided for @avatarCookie.
+  ///
+  /// In he, this message translates to:
+  /// **'עוגייה'**
+  String get avatarCookie;
+
+  /// No description provided for @avatarEgg.
+  ///
+  /// In he, this message translates to:
+  /// **'ביצה'**
+  String get avatarEgg;
+
+  /// No description provided for @avatarMug.
+  ///
+  /// In he, this message translates to:
+  /// **'ספל'**
+  String get avatarMug;
+
+  /// No description provided for @avatarSpoon.
+  ///
+  /// In he, this message translates to:
+  /// **'כף'**
+  String get avatarSpoon;
+
+  /// No description provided for @avatarCupcake.
+  ///
+  /// In he, this message translates to:
+  /// **'קאפקייק'**
+  String get avatarCupcake;
+
+  /// No description provided for @avatarPan.
+  ///
+  /// In he, this message translates to:
+  /// **'מחבת'**
+  String get avatarPan;
+
+  /// No description provided for @bio.
+  ///
+  /// In he, this message translates to:
+  /// **'כמה מילים עליכם'**
+  String get bio;
+
+  /// No description provided for @bioHint.
+  ///
+  /// In he, this message translates to:
+  /// **'מופיע בעמוד הפרופיל. עד 500 תווים.'**
+  String get bioHint;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'הפרופיל עודכן.'**
+  String get profileSaved;
+
+  /// No description provided for @displayNameRequired.
+  ///
+  /// In he, this message translates to:
+  /// **'צריך שם לתצוגה.'**
+  String get displayNameRequired;
+
+  /// No description provided for @signedInAs.
+  ///
+  /// In he, this message translates to:
+  /// **'מחובר/ת בתור'**
+  String get signedInAs;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

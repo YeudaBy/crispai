@@ -32,6 +32,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(CookingSessionIn.serializer)
       ..add(CookingSessionOut.serializer)
       ..add(CuisineOut.serializer)
+      ..add(DefaultAvatar.serializer)
       ..add(DetectedTimer.serializer)
       ..add(DietaryFlagOut.serializer)
       ..add(Difficulty.serializer)
@@ -56,6 +57,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(LogoutRequest.serializer)
       ..add(Max.serializer)
       ..add(Me.serializer)
+      ..add(MeSignInMethodsEnum.serializer)
       ..add(MeUpdate.serializer)
       ..add(MeasurementSystem.serializer)
       ..add(MediaOut.serializer)
@@ -251,6 +253,10 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(ProfileLink)]),
           () => ListBuilder<ProfileLink>())
       ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(MeSignInMethodsEnum)]),
+          () => ListBuilder<MeSignInMethodsEnum>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(RecipeSummary)]),
           () => ListBuilder<RecipeSummary>())
       ..addBuilderFactory(
@@ -337,6 +343,10 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltMap,
               const [const FullType(String), const FullType(CheckStatus)]),
           () => MapBuilder<String, CheckStatus>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltMap, const [const FullType(String), const FullType(String)]),
+          () => MapBuilder<String, String>())
       ..addBuilderFactory(
           const FullType(
               BuiltMap, const [const FullType(String), const FullType(String)]),

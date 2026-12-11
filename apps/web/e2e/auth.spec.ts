@@ -72,7 +72,7 @@ test("sign up, switch to imperial units, and see recipes converted", async ({ pa
   await expect(await profileLink(page)).toHaveText("טסטר אוטומטי");
   await expect(page.getByText("אמתו את כתובת המייל")).toBeVisible();
 
-  await (await accountLink(page, "הגדרות")).click();
+  await (await accountLink(page, "הגדרות חשבון")).click();
   await page.getByLabel(/אמריקאי/).check();
   await page.getByRole("button", { name: "שמירה" }).click();
   await expect(toast(page, "נשמר.")).toBeVisible();
@@ -106,19 +106,19 @@ test("sign in returns to the page you came from; wrong password says so", async 
 
   await signIn(page, "noa@demo.crispai.app");
   await expect(page).toHaveURL(/\/settings$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("הגדרות");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("הגדרות חשבון");
 });
 
 test("the session survives an expired access token", async ({ page, context }) => {
   await page.goto("/login");
   await signIn(page, "sam@demo.crispai.app");
-  await expect(await accountLink(page, "הגדרות")).toBeVisible();
+  await expect(await accountLink(page, "הגדרות חשבון")).toBeVisible();
 
   const before = (await context.cookies()).find((c) => c.name === "crispai_rt")?.value;
   await context.clearCookies({ name: "crispai_at" });
   await page.reload();
 
-  await expect(await accountLink(page, "הגדרות")).toBeVisible();
+  await expect(await accountLink(page, "הגדרות חשבון")).toBeVisible();
   const cookies = await context.cookies();
   expect(cookies.find((c) => c.name === "crispai_at")?.httpOnly).toBe(true);
   expect(cookies.find((c) => c.name === "crispai_rt")?.value).not.toBe(before); // rotated
@@ -130,7 +130,7 @@ test("tokens never reach the page, and the API proxy refuses cross-site writes",
 }) => {
   await page.goto("/login");
   await signIn(page, "noa@demo.crispai.app");
-  await expect(await accountLink(page, "הגדרות")).toBeVisible();
+  await expect(await accountLink(page, "הגדרות חשבון")).toBeVisible();
   expect(await page.evaluate(() => document.cookie)).not.toMatch(/crispai_(at|rt)/);
 
   const crossSite = await request.patch("/api/v1/me", {
@@ -160,17 +160,16 @@ test("the privacy policy is public, linked from the footer and accessible", asyn
 });
 
 test("the terms and deletion pages are public and accessible", async ({ page }) => {
-  for (const [name, path] of [
-    ["תנאי שימוש", /\/terms$/],
-    ["מחיקת חשבון", /\/delete-account$/],
-  ] as const) {
-    await page.goto("/");
-    await page.getByRole("contentinfo").getByRole("link", { name }).click();
-    await expect(page).toHaveURL(path);
-    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations, name).toEqual([]);
-  }
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "תנאי שימוש" }).click();
+  await expect(page).toHaveURL(/\/terms$/);
+  await expect(page.getByRole("heading", { level: 1, name: "תנאי שימוש" })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  // Not in the footer (it lives in settings), but the address stays public for the app stores.
+  await page.goto("/delete-account");
+  await expect(page.getByRole("heading", { level: 1, name: "מחיקת חשבון" })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test("sign up, read the terms line, then delete the account from settings", async ({

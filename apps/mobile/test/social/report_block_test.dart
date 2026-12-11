@@ -40,9 +40,12 @@ void main() {
     expect(find.text('תודה, הדיווח התקבל ויטופל.'), findsOneWidget);
   });
 
-  testWidgets('no report menu on your own recipe', (tester) async {
+  testWidgets('no report entry on your own recipe', (tester) async {
     await pumpAt(tester, '/r/r1', repo: _OwnRecipeRepository());
-    expect(find.byTooltip('עוד פעולות'), findsNothing);
+    await tester.tap(find.byTooltip('עוד פעולות'));
+    await tester.pumpAndSettle();
+    expect(find.text('העתקת קישור'), findsOneWidget);
+    expect(find.text('דיווח על המתכון'), findsNothing);
   });
 
   testWidgets('a comment by someone else can be reported, your own cannot', (tester) async {

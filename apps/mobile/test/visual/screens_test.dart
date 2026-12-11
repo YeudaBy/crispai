@@ -22,6 +22,7 @@ const screens = {
   'saved': '/saved',
   'profile': '/profile',
   'settings': '/settings',
+  'edit-profile': '/settings/profile',
   'recipe': '/r/r1',
   'cook': '/r/r1/cook',
   'comments': '/r/r1/comments',
@@ -101,6 +102,57 @@ void main() {
         });
       }
     }
+    testWidgets('${brightness.name}-home-scrolled', skip: !enabled, (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      addTearDown(tester.view.reset);
+      final container = ProviderContainer(
+        overrides: fakeOverrides(FakeRecipeRepository(), viewer: sampleViewer),
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: _shotKey,
+          child: UncontrolledProviderScope(container: container, child: const CrispApp()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Down to the recipe of the week.
+      await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -900));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await tester.pumpAndSettle();
+      await _save(tester, '${brightness.name}-home-scrolled');
+    });
+    testWidgets('${brightness.name}-recipe-steps', skip: !enabled, (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      addTearDown(tester.view.reset);
+      final container = ProviderContainer(
+        overrides: fakeOverrides(FakeRecipeRepository(), viewer: sampleViewer),
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: _shotKey,
+          child: UncontrolledProviderScope(container: container, child: const CrispApp()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      container.read(routerProvider).push('/r/r1');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('שלבים · 2'));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(CustomScrollView).last, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await tester.pumpAndSettle();
+      await _save(tester, '${brightness.name}-recipe-steps');
+    });
     testWidgets('${brightness.name}-toast', skip: !enabled, (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;

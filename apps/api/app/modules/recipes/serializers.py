@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from app.core.config import Settings
 from app.modules.media.models import Media
-from app.modules.media.urls import media_url
+from app.modules.media.urls import media_url, media_urls
 from app.modules.recipes.domain.links import classify
 from app.modules.recipes.domain.quantities import Quantity as DomainQuantity
 from app.modules.recipes.domain.quantities import format_quantity
@@ -97,6 +97,7 @@ def _media_ref(media_id: uuid.UUID | None, ctx: RenderContext) -> MediaRef | Non
     return MediaRef(
         media_id=media.id,
         url=media_url(ctx.settings, media),
+        urls=media_urls(ctx.settings, media),
         blurhash=media.blurhash,
         width=media.width,
         height=media.height,
