@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "CrispAI",
     short_name: "CrispAI",
-    description: "מתכונים שבאמת מבשלים מהם",
+    description: "מתכונים לבישול ולאפייה",
     lang: "he",
     dir: "rtl",
     start_url: "/",
