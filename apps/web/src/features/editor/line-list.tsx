@@ -15,6 +15,8 @@ import { useTranslations } from "next-intl";
 import { CloseIcon, GripIcon, PlusIcon } from "@/components/icons";
 
 import { fromLines, itemNumbers, type Line, moveLine, newLine, toLines } from "./lines";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 type Part = "input" | "handle";
 
@@ -234,9 +236,9 @@ export function LineList({
               </button>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 {line.kind === "section" ? (
-                  <input
+                  <Input
                     {...field}
-                    className="field min-h-11 w-full px-3 text-base font-medium"
+                    className="min-h-11 w-full px-3 text-base font-medium"
                     placeholder={t("sectionPlaceholder")}
                     maxLength={60}
                     onChange={(e) => setText(line.id, e.target.value)}
@@ -250,18 +252,18 @@ export function LineList({
                       {multiline ? `${numbers.get(line.id)}.` : "•"}
                     </span>
                     {multiline ? (
-                      <textarea
+                      <Textarea
                         {...field}
                         rows={1}
                         maxLength={2000}
-                        className="field field-sizing-content min-h-11 w-full resize-none px-3 py-2 text-base leading-relaxed"
+                        className="field-sizing-content min-h-11 w-full resize-none px-3 py-2 text-base leading-relaxed"
                         onChange={(e) => setText(line.id, e.target.value)}
                       />
                     ) : (
-                      <input
+                      <Input
                         {...field}
                         maxLength={300}
-                        className="field min-h-11 w-full px-3 text-base font-medium"
+                        className="min-h-11 w-full px-3 text-base font-medium"
                         onChange={(e) => setText(line.id, e.target.value)}
                       />
                     )}

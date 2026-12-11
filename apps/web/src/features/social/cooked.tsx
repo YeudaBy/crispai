@@ -14,6 +14,7 @@ import { useSignIn } from "./use-sign-in";
 import { ChefHatIcon } from "@/components/icons";
 import { UserAvatar } from "@/components/user-avatar";
 import { imageSrc } from "@/lib/media";
+import { Textarea } from "@/components/ui/textarea";
 
 type Post = Schemas["CookedOut"];
 
@@ -107,12 +108,12 @@ export function Cooked({
         >
           <label className="flex flex-col gap-1 font-medium">
             {t("note")}
-            <textarea
+            <Textarea
               name="note"
               maxLength={1000}
               rows={3}
               dir="auto"
-              className="field p-3 font-normal"
+              className="p-3 text-base font-normal"
             />
           </label>
           <label className="flex flex-col gap-1 font-medium">
