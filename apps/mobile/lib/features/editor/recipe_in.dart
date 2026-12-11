@@ -185,6 +185,7 @@ Map<String, Object?> buildRecipeIn({
   final title = _clip(form.title.trim(), 120);
   return {
     ...?base?.extra,
+    if (form.coverMediaId case final cover?) 'cover_media_id': cover.isEmpty ? null : cover,
     'title': title.isEmpty ? '—' : title,
     'description': form.description.trim().isEmpty ? null : form.description.trim(),
     'language': form.language == 'en' ? 'en' : 'he',

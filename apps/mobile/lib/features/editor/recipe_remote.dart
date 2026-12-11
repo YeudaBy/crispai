@@ -227,6 +227,8 @@ ServerRecipe serverRecipeFrom(api.RecipeDocument d, Serializers serializers) {
       ingredients: ingredientsText(base),
       steps: stepsText(base),
       tips: d.tips ?? '',
+      coverMediaId: d.cover?.mediaId ?? '',
+      coverUrl: d.cover?.url,
     ),
   );
 }

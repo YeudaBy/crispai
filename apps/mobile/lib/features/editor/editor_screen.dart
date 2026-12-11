@@ -7,9 +7,15 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 import '../../app/controls.dart';
+import '../../app/feedback.dart';
+import '../../app/palette.dart';
 import '../../app/steam_loader.dart';
 import '../../app/toasts.dart';
+import '../../core/image_files.dart';
+import '../../core/media_upload.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../profile/photo_cropper.dart';
+import '../profile/profile_photos.dart';
 import 'draft.dart';
 import 'draft_actions.dart';
 import 'draft_store.dart';
@@ -56,6 +62,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   ];
 
   String _language = 'he';
+  String? _coverId;
+  String? _coverUrl;
+  bool _coverBusy = false;
   bool _loaded = false;
   bool _leaving = false;
   String? _serverId;
@@ -87,6 +96,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     _steps.text = form.steps;
     _tips.text = form.tips;
     _language = form.language;
+    _coverId = form.coverMediaId;
+    _coverUrl = form.coverUrl;
   }
 
   DraftForm get _form => DraftForm(
@@ -101,7 +112,43 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     ingredients: _ingredients.text,
     steps: _steps.text,
     tips: _tips.text,
+    coverMediaId: _coverId,
+    coverUrl: _coverUrl,
   );
+
+  /// Picks a photo, lets the cook frame it at 4:3, and uploads it. The draft keeps only its id.
+  Future<void> _chooseCover() async {
+    final t = AppLocalizations.of(context);
+    final toaster = AppToaster.of(context);
+    final bytes = await ref.read(photoChooserProvider)(context, CropShape.photo, t.cropCover);
+    if (bytes == null || !mounted) return;
+    setState(() => _coverBusy = true);
+    try {
+      final photo = await ref
+          .read(mediaUploaderProvider)
+          .uploadImage(bytes, contentType: 'image/png');
+      if (!mounted) return;
+      setState(() {
+        _coverId = photo.id;
+        _coverUrl = photo.url;
+      });
+      _changed();
+      AppFeedback.confirm();
+    } catch (_) {
+      AppFeedback.warning();
+      toaster.error(t.photoFailed);
+    } finally {
+      if (mounted) setState(() => _coverBusy = false);
+    }
+  }
+
+  void _removeCover() {
+    setState(() {
+      _coverId = '';
+      _coverUrl = null;
+    });
+    _changed();
+  }
 
   void _changed() {
     _debounce?.cancel();
@@ -249,7 +296,15 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                     ),
                     const SizedBox(height: 16),
                     field(_description, t.editorDescription, minLines: 2),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 24),
+                    _CoverPhoto(
+                      url: _coverUrl,
+                      has: _coverId?.isNotEmpty ?? false,
+                      busy: _coverBusy,
+                      onChoose: _chooseCover,
+                      onRemove: _removeCover,
+                    ),
+                    const SizedBox(height: 24),
                     Row(
                       children: [
                         Expanded(
@@ -370,3 +425,87 @@ String syncErrorText(AppLocalizations t, String? code) => switch (code) {
   'not_ready' => t.syncNotReady,
   _ => t.syncFailed,
 };
+
+/// The recipe photo in the editor: a 4:3 preview, the way the feed shows it, and its actions.
+class _CoverPhoto extends StatelessWidget {
+  const _CoverPhoto({
+    required this.url,
+    required this.has,
+    required this.busy,
+    required this.onChoose,
+    required this.onRemove,
+  });
+
+  final String? url;
+  final bool has;
+  final bool busy;
+  final VoidCallback onChoose;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final p = AppPalette.of(theme.brightness);
+    final url = this.url;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(header: true, child: Text(t.coverPhoto, style: theme.textTheme.labelLarge)),
+        const SizedBox(height: 8),
+        AspectRatio(
+          aspectRatio: CropShape.photo.aspect,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: p.surface2,
+                border: Border.all(color: p.line),
+              ),
+              child: has && url != null && url.isNotEmpty
+                  ? RecipeImage(url, semanticLabel: t.coverAlt)
+                  : Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: has
+                            ? AppIcon(TablerIcon.photo, size: 32, semanticLabel: t.coverAlt)
+                            : Text(
+                                t.coverEmpty,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(color: p.inkMuted),
+                              ),
+                      ),
+                    ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ShadButton.outline(
+              size: ShadButtonSize.sm,
+              enabled: !busy,
+              onPressed: busy ? null : onChoose,
+              leading: busy ? const ButtonSpinner() : const AppIcon(TablerIcon.photo, size: 16),
+              child: Flexible(
+                child: Text(
+                  busy ? t.photoUploading : (has ? t.coverChange : t.coverAdd),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            if (has)
+              ShadButton.ghost(
+                size: ShadButtonSize.sm,
+                enabled: !busy,
+                onPressed: busy ? null : onRemove,
+                child: Flexible(child: Text(t.coverRemove, overflow: TextOverflow.ellipsis)),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}

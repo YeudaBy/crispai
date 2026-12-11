@@ -1,10 +1,17 @@
 import 'package:crispai/app/app.dart';
 import 'package:crispai/app/router.dart';
+
+import 'dart:typed_data';
+
 import 'package:crispai/core/local_db.dart';
+import 'package:crispai/core/media_upload.dart';
 import 'package:crispai/features/editor/draft_store.dart';
+import 'package:crispai/features/profile/photo_cropper.dart';
+import 'package:crispai/features/profile/profile_photos.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,19 +27,18 @@ void main() {
   late FakeRecipeRemote remote;
   late ProviderContainer container;
 
-  Future<void> pumpDrafts(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+  Future<void> pumpDrafts(WidgetTester tester, {List<Override> extra = const []}) async {
+    // Tall enough that the lazily built form holds every field below the recipe photo.
+    tester.view.physicalSize = const Size(390, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     db = LocalDatabase(NativeDatabase.memory());
     remote = FakeRecipeRemote();
     container = ProviderContainer(
-      overrides: fakeOverrides(
-        FakeRecipeRepository(),
-        viewer: sampleViewer,
-        db: db,
-        remote: remote,
-      ),
+      overrides: [
+        ...fakeOverrides(FakeRecipeRepository(), viewer: sampleViewer, db: db, remote: remote),
+        ...extra,
+      ],
     );
     await tester.pumpWidget(
       UncontrolledProviderScope(container: container, child: const CrispApp()),
@@ -106,4 +112,49 @@ void main() {
     expect(find.textContaining('אין טיוטות'), findsOneWidget);
     await finish(tester);
   });
+
+  testWidgets('a recipe photo is framed at 4:3, uploaded and kept in the draft', (tester) async {
+    final shapes = <CropShape>[];
+    final uploader = _Uploader();
+    await pumpDrafts(
+      tester,
+      extra: [
+        photoChooserProvider.overrideWithValue((context, shape, title) async {
+          shapes.add(shape);
+          return Uint8List.fromList([1, 2, 3]);
+        }),
+        mediaUploaderProvider.overrideWithValue(uploader),
+      ],
+    );
+    await tester.tap(find.text('מתכון חדש'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('הוספת תמונה'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('הוספת תמונה'));
+    await tester.pumpAndSettle();
+    expect(shapes, [CropShape.photo]);
+    expect(uploader.uploads, [3]);
+    expect(find.text('החלפת התמונה'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500)); // editor pause → device
+    var draft = (await container.read(draftStoreProvider).list(sampleViewer.id)).single;
+    expect(draft.form.coverMediaId, 'c1');
+
+    await tester.tap(find.text('הסרת התמונה'));
+    await tester.pump(const Duration(milliseconds: 500));
+    draft = (await container.read(draftStoreProvider).list(sampleViewer.id)).single;
+    expect(draft.form.coverMediaId, '');
+    expect(find.text('הוספת תמונה'), findsOneWidget);
+    await finish(tester);
+  });
+}
+
+class _Uploader implements MediaUploader {
+  final uploads = <int>[];
+
+  @override
+  Future<UploadedImage> uploadImage(Uint8List bytes, {required String contentType}) async {
+    uploads.add(bytes.length);
+    return UploadedImage('c${uploads.length}');
+  }
 }
