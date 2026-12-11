@@ -14,7 +14,13 @@ import { cleanNumber, humanDuration } from "./format";
 import { recipePath } from "./params";
 import { ServingsControl } from "./servings-control";
 import { useScaledRecipe } from "./use-scaled-recipe";
-import { CartPlusIcon, ChefHatIcon, ClockIcon, TemperatureIcon } from "@/components/icons";
+import {
+  CartPlusIcon,
+  CheckIcon,
+  ChefHatIcon,
+  ClockIcon,
+  TemperatureIcon,
+} from "@/components/icons";
 import { useAddToShoppingList } from "@/features/shopping/use-add-to-list";
 
 export const timersKey = (recipeId: string) => `crispai.timers.${recipeId}`;
@@ -110,13 +116,14 @@ export function RecipeBody({
                   </label>
                   <button
                     type="button"
-                    onClick={() => shopping.add([item.display])}
+                    onClick={() => shopping.add([item.display], item.id)}
                     disabled={shopping.busy}
                     aria-label={ts("addOne", { item: item.display })}
                     title={ts("add")}
-                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-surface-2 hover:text-accent print:hidden"
+                    data-added={shopping.added === item.id || undefined}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-[color,background-color,transform] duration-(--duration-fast) ease-out hover:bg-surface-2 hover:text-accent active:scale-90 data-added:animate-pop data-added:bg-primary data-added:text-primary-foreground print:hidden"
                   >
-                    <CartPlusIcon />
+                    {shopping.added === item.id ? <CheckIcon /> : <CartPlusIcon />}
                   </button>
                 </li>
               ))}
@@ -133,22 +140,22 @@ export function RecipeBody({
                   items
                     .filter((i) => !checks.values.has(i.id) && !i.optional)
                     .map((i) => i.display),
+                  "missing",
                 )
               }
-              className="inline-flex min-h-11 items-center gap-2 self-start rounded-card border border-line px-4 font-medium hover:border-accent disabled:opacity-60"
+              data-added={shopping.added === "missing" || undefined}
+              className="inline-flex min-h-11 items-center gap-2 self-start rounded-card border border-line px-4 font-medium transition-[color,background-color,border-color,transform] duration-(--duration-fast) ease-out hover:border-accent active:scale-[0.97] disabled:opacity-60 data-added:animate-pop data-added:border-primary data-added:bg-primary data-added:text-primary-foreground data-added:disabled:opacity-100"
             >
-              <CartPlusIcon /> {ts("addMissing")}
-            </button>
-            <p role="status" aria-live="polite" className="min-h-5 text-sm text-ink-muted">
-              {shopping.message && (
+              {shopping.added === "missing" ? (
                 <>
-                  {shopping.message} ·{" "}
-                  <Link href="/shopping" className="font-medium text-accent underline">
-                    {ts("view")}
-                  </Link>
+                  <CheckIcon /> {ts("addedState")}
+                </>
+              ) : (
+                <>
+                  <CartPlusIcon /> {ts("addMissing")}
                 </>
               )}
-            </p>
+            </button>
           </div>
         )}
         {items.length > 0 && (

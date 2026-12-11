@@ -21,28 +21,31 @@ off, or a hearing or vision difficulty.
 
 ## Levels
 
-| Level | Haptic (mobile) | Sound | Visual | Used for |
-|---|---|---|---|---|
-| **Tick** | `selectionClick` | none | pressed state, 120 ms | Chips, checkboxes, steppers, tabs, swipe between steps |
-| **Confirm** | `lightImpact` | none | icon fills, count animates, small toast | Like, save, follow, rating, comment posted, copied link |
-| **Success** | `mediumImpact` | soft chime (optional) | check animation, toast | Recipe published, "I cooked this" posted, all ingredients checked |
-| **Attention** | `heavyImpact` × 3, 400 ms apart | timer alarm, repeats until stopped | full-width banner, pulsing timer chip | Timer finished |
-| **Warning** | `mediumImpact` | none | inline message next to the control | Validation problems, "screen may sleep" |
-| **Error** | `vibrate` pattern (200 ms) | none | banner that stays until dismissed, with a retry button | Save failed, offline, conflict |
+| Level         | Haptic (mobile)                 | Sound                              | Visual                                                 | Used for                                                          |
+| ------------- | ------------------------------- | ---------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
+| **Tick**      | `selectionClick`                | none                               | pressed state, 120 ms                                  | Chips, checkboxes, steppers, tabs, swipe between steps            |
+| **Confirm**   | `lightImpact`                   | none                               | icon fills, count animates, small toast                | Like, save, follow, rating, comment posted, copied link           |
+| **Success**   | `mediumImpact`                  | soft chime (optional)              | check animation, toast                                 | Recipe published, "I cooked this" posted, all ingredients checked |
+| **Attention** | `heavyImpact` × 3, 400 ms apart | timer alarm, repeats until stopped | full-width banner, pulsing timer chip                  | Timer finished                                                    |
+| **Warning**   | `mediumImpact`                  | none                               | inline message next to the control                     | Validation problems, "screen may sleep"                           |
+| **Error**     | `vibrate` pattern (200 ms)      | none                               | banner that stays until dismissed, with a retry button | Save failed, offline, conflict                                    |
 
-Web: `navigator.vibrate` only on Android browsers and only for Attention and Error. Every level has
-the visual form on every platform.
+Web: `navigator.vibrate` on Android browsers for Confirm, Success, Attention and Error (see
+[motion.md](motion.md#haptics)). Every level has the visual form on every platform.
 
 ## By screen
 
 **Recipe page**
+
 - Ingredient checkbox: Tick; text gets a line through and fades to the secondary colour.
 - Servings stepper: Tick per step; quantities cross-fade (150 ms), no layout jump.
 - Like / save: Confirm; heart or bookmark fills with a 180 ms scale (0.9 → 1.0), count rolls.
-- Add to shopping list: Confirm; toast "נוסף לרשימת הקניות" with "ביטול".
+- Add to shopping list: Confirm; the button pops and shows a tick, and a toast "נוסף לרשימת
+  הקניות" offers "לרשימת הקניות".
 - Timer chip: Tick on start; the chip turns into a live countdown.
 
 **Cooking mode**
+
 - Swipe or tap to next step: Tick; content slides 24 px and fades (200 ms; instant with reduce
   motion).
 - Last step done: Success; "בתיאבון" screen.
@@ -53,21 +56,23 @@ the visual form on every platform.
   once ("המסך עלול לכבות").
 
 **Editor**
+
 - Autosave: no haptic; status text "נשמר" / "שומר…" in the bar. Failure: Error banner, the draft
   is kept locally.
 - Publish: Success, then the recipe page opens.
 - Timers detected while typing: a chip appears with a 150 ms fade; no haptic.
 
 **Lists and navigation**
+
 - Pull to refresh: Tick when the threshold is crossed.
 - Load more: skeleton cards, never a spinner over content.
 - Tab change: Tick.
 
 ## Motion
 
-- Durations 120–240 ms, easing `cubic-bezier(.2, .8, .2, 1)`; nothing bounces.
-- With "reduce motion": cross-fades only, no slides or scales.
-- Nothing moves on its own except timers and progress.
+Tokens and patterns are in [motion.md](motion.md). In short: 150–200 ms, easing out, a small
+overshoot only to confirm a tap that did something; with "reduce motion", no movement, only colour
+and icon changes; nothing moves on its own except timers, progress and the loading animation.
 
 ## Sound
 

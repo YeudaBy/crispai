@@ -95,8 +95,9 @@ icon always match:
 
 ## Motion
 
-Short (150–200 ms) colour and opacity transitions only. Nothing changes shape on hover or press.
-Everything stops under `prefers-reduced-motion`.
+Short (150–200 ms), easing out. Controls shrink a little while pressed, and a tap that did
+something gets a small pop and a tick. Everything stops under `prefers-reduced-motion`; colour and
+icon changes stay. Tokens, patterns and haptics are in [motion.md](motion.md).
 
 ## Writing
 
