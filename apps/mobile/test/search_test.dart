@@ -2,6 +2,7 @@ import 'package:crispai/app/app.dart';
 import 'package:crispai/app/router.dart';
 import 'package:crispai/features/search/search_filters.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,6 +49,16 @@ void main() {
     container.read(routerProvider).go('/search');
     await tester.pumpAndSettle();
 
+    // Screen readers can press the filter button too, not only fingers.
+    final semantics = tester.ensureSemantics();
+    expect(
+      tester
+          .getSemantics(find.bySemanticsLabel('סינון'))
+          .getSemanticsData()
+          .hasAction(SemanticsAction.tap),
+      isTrue,
+    );
+    semantics.dispose();
     await tester.tap(find.bySemanticsLabel('סינון'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('מרקים'));
@@ -60,6 +71,9 @@ void main() {
     expect(repo.lastFilters?.diets, {'vegan'});
     expect(find.text('מרקים'), findsOneWidget);
     expect(find.bySemanticsLabel('סינון (2)'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('הסרת מרקים'));
+    await tester.pumpAndSettle();
+    expect(repo.lastFilters?.category, isNull);
   });
 
   testWidgets('"what I have" mode lists matching recipes', (tester) async {

@@ -388,6 +388,7 @@ class _FilterButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
+      onTap: onPressed,
       excludeSemantics: true,
       child: Stack(
         clipBehavior: Clip.none,
@@ -443,6 +444,7 @@ class _RemovableChip extends StatelessWidget {
     return Semantics(
       button: true,
       label: removeLabel,
+      onTap: onRemove,
       excludeSemantics: true,
       child: TapTarget(
         onTap: onRemove,
