@@ -16,8 +16,14 @@ from app.core.errors import (
 )
 from app.core.ids import new_id
 from app.modules.jobs.outbox import enqueue
-from app.modules.media.models import Media, MediaStatus
-from app.modules.media.schemas import MediaOut, UploadInstructions, UploadRequest, UploadTicket
+from app.modules.media.models import Media, MediaKind, MediaStatus
+from app.modules.media.schemas import (
+    VIDEO_TYPES,
+    MediaOut,
+    UploadInstructions,
+    UploadRequest,
+    UploadTicket,
+)
 from app.modules.media.storage import Storage
 from app.modules.media.urls import media_urls
 
@@ -32,16 +38,28 @@ def variant_key(owner_id: uuid.UUID, media_id: uuid.UUID, name: str) -> str:
     return f"u/{owner_id}/{media_id}/{name}.webp"
 
 
+def video_key(owner_id: uuid.UUID, media_id: uuid.UUID) -> str:
+    return f"u/{owner_id}/{media_id}/video.mp4"
+
+
+def max_bytes(settings: Settings, kind: MediaKind) -> int:
+    if kind is MediaKind.VIDEO:
+        return settings.media_max_video_bytes
+    return settings.media_max_upload_bytes
+
+
 def to_out(settings: Settings, media: Media) -> MediaOut:
     urls = media_urls(settings, media)
     return MediaOut(
         id=media.id,
+        kind=media.kind,
         status=media.status,
         width=media.width,
         height=media.height,
         blurhash=media.blurhash,
         alt_text=media.alt_text,
         urls=urls,
+        duration_ms=media.duration_ms,
     )
 
 
@@ -52,10 +70,12 @@ class MediaService:
     storage: Storage
 
     async def create_upload(self, viewer: CurrentUser, body: UploadRequest) -> UploadTicket:
-        if body.size > self.settings.media_max_upload_bytes:
-            limit_mb = self.settings.media_max_upload_bytes // (1024 * 1024)
+        kind = MediaKind.VIDEO if body.content_type in VIDEO_TYPES else MediaKind.IMAGE
+        limit = max_bytes(self.settings, kind)
+        if body.size > limit:
+            noun = "Videos" if kind is MediaKind.VIDEO else "Images"
             raise PayloadTooLargeError(
-                f"Images can be at most {limit_mb} MB.", code="file_too_large"
+                f"{noun} can be at most {limit // (1024 * 1024)} MB.", code="file_too_large"
             )
         media_id = new_id()
         key = original_key(viewer.id, media_id)
@@ -68,6 +88,7 @@ class MediaService:
                 Media(
                     id=media_id,
                     owner_id=viewer.id,
+                    kind=kind,
                     storage_key=key,
                     mime_type=body.content_type,
                     bytes=body.size,
@@ -102,7 +123,7 @@ class MediaService:
                         )
                     ],
                 )
-            if size > self.settings.media_max_upload_bytes:
+            if size > max_bytes(self.settings, media.kind):
                 raise PayloadTooLargeError(code="file_too_large")
             media.bytes = size
             media.status = MediaStatus.PROCESSING

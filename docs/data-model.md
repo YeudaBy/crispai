@@ -86,13 +86,14 @@ Push notification targets: `id, user_id, platform ('ios','android','web'), token
 |---|---|---|
 | id | uuid PK | |
 | owner_id | uuid FK → users | |
-| kind | text CHECK IN ('image') | Video is planned later |
+| kind | text CHECK IN ('image','video') | Videos go only on recipe steps |
 | storage_key | text UNIQUE | `u/{owner}/{id}/original.{ext}` |
 | mime_type | text | Determined by sniffing the content, not from the client |
-| bytes | int | Max 15 MB |
+| bytes | int | Max 15 MB for photos, 100 MB for videos (uploaded); the kept clip is smaller |
 | width, height | int | |
 | blurhash | text NULL | Placeholder |
-| variants | jsonb | `{ "thumb": {key,w,h}, "md": ..., "lg": ... }` in WebP and AVIF |
+| variants | jsonb | `{ "thumb": {key,w,h}, "md": ..., "lg": ... }` in WebP. A video's are its poster frame, plus `"video": {key,w,h}` (H.264 MP4, at most 1280 px on the long side) |
+| duration_ms | int NULL | Videos only: the kept clip's length (at most one minute) |
 | status | text CHECK IN ('pending','processing','ready','failed','rejected') | |
 | alt_text | text NULL | Accessibility |
 | created_at | | |
@@ -165,7 +166,7 @@ Push notification targets: `id, user_id, platform ('ios','android','web'), token
 | section_id | uuid FK CASCADE | |
 | position | int | |
 | text | text NOT NULL | 1–2,000 chars, limited Markdown (bold, italic, links). No HTML |
-| media_id | uuid FK → media NULL | |
+| media_id | uuid FK → media NULL | A photo or a short video that explains the step |
 | temperature_c | numeric(5,1) NULL | Optional oven or pan temperature. Converted for display |
 | minutes | smallint NULL | The author's own time for the step, 1–2,880. Set together with `time_kind` |
 | time_kind | varchar(8) NULL | What `minutes` counts towards: `prep` (hands-on work), `cook` (cooking or baking) or `rest` (waiting). Both NULL or both set |

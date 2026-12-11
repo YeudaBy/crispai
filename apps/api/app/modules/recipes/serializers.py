@@ -7,7 +7,7 @@ from typing import cast
 
 from app.core.config import Settings
 from app.modules.media.models import Media
-from app.modules.media.urls import media_url, media_urls
+from app.modules.media.urls import media_url, media_urls, video_url
 from app.modules.recipes.domain.links import classify
 from app.modules.recipes.domain.quantities import Quantity as DomainQuantity
 from app.modules.recipes.domain.quantities import format_quantity
@@ -90,21 +90,30 @@ def ingredient_display(
     return f"{text}, {note}" if note else text
 
 
+def media_ref(settings: Settings, media: Media) -> MediaRef:
+    urls = media_urls(settings, media)
+    urls.pop("video", None)
+    return MediaRef(
+        media_id=media.id,
+        kind=media.kind,
+        url=media_url(settings, media),
+        urls=urls,
+        video_url=video_url(settings, media),
+        duration_ms=media.duration_ms,
+        blurhash=media.blurhash,
+        width=media.width,
+        height=media.height,
+        alt=media.alt_text,
+    )
+
+
 def _media_ref(media_id: uuid.UUID | None, ctx: RenderContext) -> MediaRef | None:
     if media_id is None:
         return None
     media = ctx.media.get(media_id)
     if media is None:
         return MediaRef(media_id=media_id, url=None)
-    return MediaRef(
-        media_id=media.id,
-        url=media_url(ctx.settings, media),
-        urls=media_urls(ctx.settings, media),
-        blurhash=media.blurhash,
-        width=media.width,
-        height=media.height,
-        alt=media.alt_text,
-    )
+    return media_ref(ctx.settings, media)
 
 
 def _line(item: RecipeIngredient, ctx: RenderContext) -> IngredientLine:

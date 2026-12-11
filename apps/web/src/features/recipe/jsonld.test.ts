@@ -13,6 +13,7 @@ import {
 const URL = "http://localhost:3000/r/x-shakshuka";
 const media = (url: string) => ({
   media_id: url,
+  kind: "image" as const,
   url,
   blurhash: null,
   width: 1600,

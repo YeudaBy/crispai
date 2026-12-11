@@ -55,6 +55,7 @@ class Settings(BaseSettings):
     s3_secret_access_key: SecretStr | None = None
     media_public_base_url: str = "http://localhost:8000/media"
     media_max_upload_bytes: int = Field(default=15 * 1024 * 1024, ge=1024)
+    media_max_video_bytes: int = Field(default=100 * 1024 * 1024, ge=1024)
     media_upload_url_ttl_seconds: int = Field(default=900, ge=60, le=3600)
     cors_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:3000", "http://localhost:3001"]

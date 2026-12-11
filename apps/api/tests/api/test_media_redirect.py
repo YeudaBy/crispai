@@ -36,11 +36,20 @@ async def test_variant_redirects_to_a_signed_bucket_link() -> None:
     assert "X-Amz-Signature" in query
 
 
+async def test_step_video_redirects_to_a_signed_bucket_link() -> None:
+    async with _client() as client:
+        response = await client.get(f"/media/u/{OWNER}/{MEDIA}/video.mp4")
+    assert response.status_code == 302
+    assert urlparse(response.headers["location"]).path.endswith(f"/{MEDIA}/video.mp4")
+
+
 async def test_original_uploads_and_other_keys_are_not_served() -> None:
     async with _client() as client:
         for key in (
             f"u/{OWNER}/{MEDIA}/original",
             f"u/{OWNER}/{MEDIA}/huge.webp",
+            f"u/{OWNER}/{MEDIA}/original.mp4",
+            f"u/{OWNER}/{MEDIA}/video.mp4.part",
             f"u/{OWNER}/../{MEDIA}/md.webp",
             "secrets.txt",
         ):

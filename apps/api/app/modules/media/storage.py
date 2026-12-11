@@ -4,7 +4,9 @@ never pass through the API in deployed environments (local dev uses a signed API
 import asyncio
 import hashlib
 import hmac
+import shutil
 import time
+from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
@@ -33,6 +35,10 @@ class Storage(Protocol):
         self, key: str, *, content_type: str, size: int, expires_in: int
     ) -> UploadTarget: ...
     async def read(self, key: str) -> bytes: ...
+    async def download(self, key: str, dest: Path) -> None:
+        """Copy one object into a local file without holding it in memory (large videos)."""
+        ...
+
     async def write(self, key: str, data: bytes, *, content_type: str) -> None: ...
     async def size(self, key: str) -> int | None: ...
     async def delete(self, key: str) -> None: ...
@@ -79,6 +85,12 @@ class LocalStorage:
             raise ObjectNotFoundError(key)
         return await asyncio.to_thread(path.read_bytes)
 
+    async def download(self, key: str, dest: Path) -> None:
+        path = self._path(key)
+        if not path.exists():
+            raise ObjectNotFoundError(key)
+        await asyncio.to_thread(shutil.copyfile, path, dest)
+
     async def write(self, key: str, data: bytes, *, content_type: str) -> None:
         path = self._path(key)
 
@@ -87,6 +99,24 @@ class LocalStorage:
             path.write_bytes(data)
 
         await asyncio.to_thread(_write)
+
+    async def write_stream(self, key: str, chunks: AsyncIterator[bytes], *, max_bytes: int) -> bool:
+        """Write an upload to disk as it arrives. False (and nothing kept) when it is too big."""
+        path = self._path(key)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        partial = path.with_name(path.name + ".part")
+        written = 0
+        try:
+            with partial.open("wb") as out:
+                async for chunk in chunks:
+                    written += len(chunk)
+                    if written > max_bytes:
+                        return False
+                    await asyncio.to_thread(out.write, chunk)
+            partial.replace(path)
+            return True
+        finally:
+            partial.unlink(missing_ok=True)
 
     async def size(self, key: str) -> int | None:
         path = self._path(key)
@@ -160,6 +190,19 @@ class S3Storage:
                 raise ObjectNotFoundError(key) from exc
 
         return await asyncio.to_thread(_read)
+
+    async def download(self, key: str, dest: Path) -> None:
+        from botocore.exceptions import ClientError
+
+        def _download() -> None:
+            try:
+                self._client.download_file(self.bucket, key, str(dest))
+            except ClientError as exc:
+                if exc.response.get("Error", {}).get("Code") in {"404", "NoSuchKey"}:
+                    raise ObjectNotFoundError(key) from exc
+                raise
+
+        await asyncio.to_thread(_download)
 
     async def write(self, key: str, data: bytes, *, content_type: str) -> None:
         await asyncio.to_thread(

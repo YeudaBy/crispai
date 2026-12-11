@@ -23,6 +23,11 @@ ENV PATH=/opt/venv/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     APP_ENV=production
+# ffmpeg: the worker re-encodes short step videos (strips metadata, 720p H.264) and takes
+# their poster frame. Debian's build, no extra codecs.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system app && useradd --system --gid app --home /app app
 WORKDIR /app
 COPY --from=build /opt/venv /opt/venv

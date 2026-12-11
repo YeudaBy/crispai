@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { cleanNumber } from "./format";
 import { recipePath } from "./params";
 import { ServingsControl } from "./servings-control";
+import { StepMedia } from "./step-media";
 import { scaleRecipe } from "./scaling";
 import {
   CartPlusIcon,
@@ -233,9 +234,16 @@ export function RecipeBody({
                     >
                       {stepNumber}
                     </span>
-                    <div className="flex flex-col gap-2">
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
                       <span className="sr-only">{t("stepNumber", { n: stepNumber })}</span>
                       <p className="text-lg leading-relaxed">{step.text}</p>
+                      {step.media && (
+                        <StepMedia
+                          media={step.media}
+                          stepName={t("stepNumber", { n: stepNumber })}
+                          className="my-1 max-w-xl"
+                        />
+                      )}
                       {step.temperature_c && step.temperature_f && (
                         <p className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted">
                           <TemperatureIcon size={18} />

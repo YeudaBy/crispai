@@ -155,4 +155,41 @@ describe("CookingMode", () => {
     await user.click(await screen.findByRole("button", { name: "אישור" }));
     expect(push).toHaveBeenCalledWith("/r/x");
   });
+
+  it("shows a step's video, which plays only when tapped and never turns the page", async () => {
+    const withClip = recipeFixture();
+    withClip.step_sections[0]!.steps[0]!.media = {
+      media_id: "media-1",
+      kind: "video",
+      url: "/media/u/a/b/lg.webp",
+      urls: { md: "/media/u/a/b/md.webp", lg: "/media/u/a/b/lg.webp" },
+      video_url: "/media/u/a/b/video.mp4",
+      duration_ms: 24_000,
+      width: 720,
+      height: 1280,
+    };
+    renderWithProviders(<CookingMode recipe={withClip} backHref="/r/x" />);
+    fireEvent.click(screen.getByRole("button", { name: "יאללה, מתחילים" }));
+    await advance();
+
+    const clip = document.querySelector("video");
+    expect(clip).not.toBeNull();
+    expect(clip).toHaveAttribute("src", "/media/u/a/b/video.mp4");
+    expect(clip).toHaveAttribute("poster", "/media/u/a/b/lg.webp");
+    expect(clip).toHaveAttribute("preload", "none");
+    expect(clip).toHaveAttribute("aria-label", "סרטון לשלב 1");
+    expect(clip).not.toHaveAttribute("autoplay");
+    expect(screen.getByText("סרטון · 0:24")).toBeInTheDocument();
+
+    const main = screen.getByRole("main");
+    main.getBoundingClientRect = () => ({ left: 0, top: 0, width: 900, height: 600 }) as DOMRect;
+    fireEvent.pointerDown(clip!, { clientX: 850, clientY: 100 });
+    fireEvent.pointerUp(clip!, { clientX: 850, clientY: 100 });
+    fireEvent.keyDown(clip!, { key: "ArrowRight" });
+    expect(progress()).toBe("שלב 1 מתוך 3");
+
+    next();
+    expect(progress()).toBe("שלב 2 מתוך 3");
+    expect(document.querySelector("video")).toBeNull();
+  });
 });

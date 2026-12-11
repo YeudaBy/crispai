@@ -108,7 +108,10 @@
     "viewLabel": "מה להציג",
     "stepsTab": "שלבים · {count}",
     "browseSimilar": "קטגוריות של המתכון",
-    "printCredit": "מתוך CrispAI:"
+    "printCredit": "מתוך CrispAI:",
+    "stepPhoto": "תמונה ל{name}",
+    "stepVideo": "סרטון ל{name}",
+    "videoLength": "סרטון · {time}"
   },
   "diet": {
     "vegetarian": "צמחוני",
@@ -612,7 +615,17 @@
     "stepTimeValue": "{time} · {kind}",
     "time_prep": "עבודה",
     "time_cook": "בישול או אפייה",
-    "time_rest": "המתנה"
+    "time_rest": "המתנה",
+    "addStepMedia": "תמונה או סרטון",
+    "addStepMediaFor": "הוספת תמונה או סרטון ל{name}",
+    "replaceStepMedia": "החלפה",
+    "replaceStepMediaFor": "החלפת התמונה או הסרטון של {name}",
+    "removeStepMediaFor": "הסרת התמונה או הסרטון מ{name}",
+    "stepMediaUploading": "מעלה…",
+    "stepMediaProcessing": "מכינים את הסרטון, זה לוקח עד דקה…",
+    "stepMediaFailed": "ההעלאה לא הצליחה. אפשר תמונה (JPG, PNG, WebP עד 15MB) או סרטון (MP4, MOV, WebM עד 100MB).",
+    "stepVideoTooLong": "הסרטון ארוך מדקה. אפשר לקצר אותו בטלפון ולנסות שוב.",
+    "stepVideoTooBig": "הסרטון גדול מ-100MB. אפשר לקצר אותו או לצלם באיכות נמוכה יותר."
   },
   "profile": {
     "recipes": "מתכונים",

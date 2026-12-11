@@ -23,7 +23,7 @@ Target: **OWASP ASVS 4.0 Level 2**. Changes to anything in this document need re
 ## Input and output
 - Pydantic validates all input: maximum lengths, `extra="forbid"`, and enum checks.
 - User Markdown is rendered with an allow-list sanitizer (no raw HTML) on both server and client.
-- Uploads are presigned PUTs to object storage with a size limit and content type enforced in the policy. The worker sniffs the real type, re-encodes the image (which strips EXIF and GPS data and defeats polyglot files), and rejects anything that is not an image.
+- Uploads are presigned PUTs to object storage with a size limit and content type enforced in the policy. The worker sniffs the real type, re-encodes the image (which strips EXIF and GPS data and defeats polyglot files), and rejects anything that is not an image. Step videos are probed first (MP4/MOV or WebM only, a real video stream, at most one minute and 4096 × 4096), then re-encoded by ffmpeg with file-only input and a time limit into a fresh H.264 MP4 with all metadata removed; the original is deleted.
 - URLs (source URLs, profile links) must be `http` or `https`. They are rendered with `rel="nofollow ugc noopener"`.
 - SQL is executed only through the SQLAlchemy Core/ORM. Raw SQL must use bound parameters.
 
