@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.clock import now
 from app.core.logging import get_logger
+from app.db import models as _all_models  # noqa: F401 - every mapper, e.g. Recipe -> Category
 from app.modules.auth.models import RefreshToken
 from app.modules.media.models import Media
 from app.modules.media.storage import ObjectNotFoundError, Storage
