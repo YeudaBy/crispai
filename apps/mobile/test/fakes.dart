@@ -11,6 +11,7 @@ import 'package:crispai/core/image_files.dart';
 import 'package:crispai/core/local_db.dart';
 import 'package:crispai/core/token_store.dart';
 import 'package:crispai/core/web_links.dart';
+import 'package:crispai/features/activity/activity_repository.dart';
 import 'package:crispai/features/auth/google_auth.dart';
 import 'package:crispai/features/auth/session.dart';
 import 'package:crispai/features/cooking/cooking_progress.dart';
@@ -181,6 +182,7 @@ List<Override> fakeOverrides(
   CookingSessionRemote? cooking,
   GoogleAuth? google,
   WebLinks? links,
+  ActivityRepository? activity,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -199,6 +201,7 @@ List<Override> fakeOverrides(
     googleAuthProvider.overrideWithValue(google ?? FakeGoogleAuth()),
     webLinksProvider.overrideWithValue(links ?? FakeWebLinks()),
     appearanceStoreProvider.overrideWithValue(MemoryAppearanceStore()),
+    activityRepositoryProvider.overrideWithValue(activity ?? FakeActivityRepository()),
   ];
 }
 
@@ -402,5 +405,36 @@ class FakeCookingSessionRemote implements CookingSessionRemote {
   Future<void> delete(String recipeId) async {
     if (offline) throw StateError('offline');
     sessions.remove(recipeId);
+  }
+}
+
+/// The activity feed, one page per scope, and the visibility the viewer last saved.
+class FakeActivityRepository implements ActivityRepository {
+  FakeActivityRepository({Map<ActivityScope, List<ActivityItem>>? items, this.failSave = false})
+    : items = items ?? {};
+
+  final Map<ActivityScope, List<ActivityItem>> items;
+  final bool failSave;
+  final asked = <ActivityScope>[];
+  final saved = <ActivityVisibility>[];
+
+  @override
+  Future<Paged<ActivityItem>> feed(ActivityScope scope, {String? cursor}) async {
+    asked.add(scope);
+    return Paged(items[scope] ?? const [], null);
+  }
+
+  @override
+  Future<Viewer> setVisibility(ActivityVisibility visibility) async {
+    if (failSave) throw StateError('offline');
+    saved.add(visibility);
+    return Viewer(
+      id: sampleViewer.id,
+      handle: sampleViewer.handle,
+      displayName: sampleViewer.displayName,
+      emailVerified: sampleViewer.emailVerified,
+      defaultAvatar: sampleViewer.defaultAvatar,
+      activityVisibility: visibility,
+    );
   }
 }

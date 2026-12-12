@@ -2101,6 +2101,186 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'מיקום התמונה בשלב'**
   String get cropStepPhoto;
+
+  /// No description provided for @activityTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מה מבשלים'**
+  String get activityTitle;
+
+  /// No description provided for @activityIntro.
+  ///
+  /// In he, this message translates to:
+  /// **'מה אנשים הכינו, פרסמו וכתבו לאחרונה.'**
+  String get activityIntro;
+
+  /// No description provided for @activityFollowing.
+  ///
+  /// In he, this message translates to:
+  /// **'במעקב'**
+  String get activityFollowing;
+
+  /// No description provided for @activityEveryone.
+  ///
+  /// In he, this message translates to:
+  /// **'כולם'**
+  String get activityEveryone;
+
+  /// No description provided for @activitySomeone.
+  ///
+  /// In he, this message translates to:
+  /// **'מישהו'**
+  String get activitySomeone;
+
+  /// No description provided for @activityCooked.
+  ///
+  /// In he, this message translates to:
+  /// **'הכנתי את'**
+  String get activityCooked;
+
+  /// No description provided for @activityPublished.
+  ///
+  /// In he, this message translates to:
+  /// **'פרסמתי מתכון חדש:'**
+  String get activityPublished;
+
+  /// No description provided for @activityCommented.
+  ///
+  /// In he, this message translates to:
+  /// **'הגבתי על'**
+  String get activityCommented;
+
+  /// No description provided for @activityFrom.
+  ///
+  /// In he, this message translates to:
+  /// **'מהמתכון של {name}'**
+  String activityFrom(String name);
+
+  /// No description provided for @activityPhotoAlt.
+  ///
+  /// In he, this message translates to:
+  /// **'{title}, כמו שיצא אצל {name}'**
+  String activityPhotoAlt(String title, String name);
+
+  /// No description provided for @activityPhotoAltSomeone.
+  ///
+  /// In he, this message translates to:
+  /// **'{title}, כמו שיצא במטבח של מישהו'**
+  String activityPhotoAltSomeone(String title);
+
+  /// No description provided for @activityEmptyFollowing.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד שקט אצל מי שאתם עוקבים אחריו'**
+  String get activityEmptyFollowing;
+
+  /// No description provided for @activityEmptyFollowingBody.
+  ///
+  /// In he, this message translates to:
+  /// **'עקבו אחרי אנשים שאוהבים לבשל כמוכם, ומה שהם מכינים יופיע כאן.'**
+  String get activityEmptyFollowingBody;
+
+  /// No description provided for @activityEmptyEveryone.
+  ///
+  /// In he, this message translates to:
+  /// **'המטבח עוד שקט'**
+  String get activityEmptyEveryone;
+
+  /// No description provided for @activityEmptyEveryoneBody.
+  ///
+  /// In he, this message translates to:
+  /// **'כשמישהו יכין מתכון, יפרסם או יגיב, זה יופיע כאן.'**
+  String get activityEmptyEveryoneBody;
+
+  /// No description provided for @activitySignInForFollowing.
+  ///
+  /// In he, this message translates to:
+  /// **'התחברו כדי לראות גם מה מכינים האנשים שאתם עוקבים אחריהם.'**
+  String get activitySignInForFollowing;
+
+  /// No description provided for @activityPrivacy.
+  ///
+  /// In he, this message translates to:
+  /// **'מי רואה את מה שאתם מכינים?'**
+  String get activityPrivacy;
+
+  /// No description provided for @activityPrivacyAction.
+  ///
+  /// In he, this message translates to:
+  /// **'בוחרים בהגדרות'**
+  String get activityPrivacyAction;
+
+  /// No description provided for @activityVisibility.
+  ///
+  /// In he, this message translates to:
+  /// **'מי רואה מה בישלתי'**
+  String get activityVisibility;
+
+  /// No description provided for @activityVisibilityHint.
+  ///
+  /// In he, this message translates to:
+  /// **'ב„מה מבשלים” מופיע מה הכנתם, פרסמתם או הגבתם. הבחירה חלה גם על מה שכבר עשיתם. בדף המתכון עצמו השם שלכם מופיע תמיד ליד מה שכתבתם.'**
+  String get activityVisibilityHint;
+
+  /// No description provided for @visibilityFollowers.
+  ///
+  /// In he, this message translates to:
+  /// **'רק מי שעוקב אחריי'**
+  String get visibilityFollowers;
+
+  /// No description provided for @visibilityFollowersHint.
+  ///
+  /// In he, this message translates to:
+  /// **'עם השם שלי. כך זה מוגדר אם לא בוחרים אחרת.'**
+  String get visibilityFollowersHint;
+
+  /// No description provided for @visibilityPublic.
+  ///
+  /// In he, this message translates to:
+  /// **'כולם'**
+  String get visibilityPublic;
+
+  /// No description provided for @visibilityPublicHint.
+  ///
+  /// In he, this message translates to:
+  /// **'עם השם שלי, גם אצל מי שלא עוקב אחריי.'**
+  String get visibilityPublicHint;
+
+  /// No description provided for @visibilityAnonymous.
+  ///
+  /// In he, this message translates to:
+  /// **'כולם, בלי שם'**
+  String get visibilityAnonymous;
+
+  /// No description provided for @visibilityAnonymousHint.
+  ///
+  /// In he, this message translates to:
+  /// **'יופיע „מישהו הכין…”. אצל מי שעוקב אחריי זה לא יופיע בכלל, כדי שלא יזהו אותי.'**
+  String get visibilityAnonymousHint;
+
+  /// No description provided for @activityJustNow.
+  ///
+  /// In he, this message translates to:
+  /// **'עכשיו'**
+  String get activityJustNow;
+
+  /// No description provided for @activityMinutesAgo.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{לפני דקה} other{לפני {count} דקות}}'**
+  String activityMinutesAgo(int count);
+
+  /// No description provided for @activityHoursAgo.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{לפני שעה} =2{לפני שעתיים} other{לפני {count} שעות}}'**
+  String activityHoursAgo(int count);
+
+  /// No description provided for @activityDaysAgo.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{אתמול} =2{לפני יומיים} other{לפני {count} ימים}}'**
+  String activityDaysAgo(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

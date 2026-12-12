@@ -10,11 +10,13 @@ import '../../app/controls.dart';
 import '../../app/palette.dart';
 import '../../app/toasts.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../activity/activity_repository.dart';
 import '../auth/session.dart';
 import '../profile/account_deletion.dart';
+import 'activity_visibility_picker.dart';
 
 /// Account settings, for everyone: the email the account signs in with, how it signs in and its
-/// password, appearance, signing out and deleting the account. The public profile is edited on its own screen.
+/// password, who sees their activity in the feed, appearance, signing out and deleting the account. The public profile is edited on its own screen.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -72,6 +74,16 @@ class SettingsScreen extends ConsumerWidget {
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.inkMuted),
                 ),
             ],
+            const SizedBox(height: 32),
+          ],
+          if (viewer != null) ...[
+            _SectionTitle(t.activityVisibility),
+            Text(
+              t.activityVisibilityHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.inkMuted),
+            ),
+            const SizedBox(height: 12),
+            _ActivityVisibilitySetting(saved: viewer.activityVisibility),
             const SizedBox(height: 32),
           ],
           _SectionTitle(t.appearance),
@@ -158,6 +170,42 @@ class _SectionTitle extends StatelessWidget {
         header: true,
         child: Text(text, style: Theme.of(context).textTheme.titleMedium),
       ),
+    );
+  }
+}
+
+/// Saves a new pick at once, showing it while it saves; on failure it goes back and says so.
+class _ActivityVisibilitySetting extends ConsumerStatefulWidget {
+  const _ActivityVisibilitySetting({required this.saved});
+  final ActivityVisibility saved;
+
+  @override
+  ConsumerState<_ActivityVisibilitySetting> createState() => _ActivityVisibilitySettingState();
+}
+
+class _ActivityVisibilitySettingState extends ConsumerState<_ActivityVisibilitySetting> {
+  ActivityVisibility? _saving;
+
+  Future<void> _save(ActivityVisibility value) async {
+    final t = AppLocalizations.of(context);
+    final toaster = AppToaster.of(context);
+    setState(() => _saving = value);
+    try {
+      await ref.read(sessionProvider.notifier).setActivityVisibility(value);
+      toaster.message(t.saved);
+    } catch (_) {
+      toaster.error(t.errorGeneric);
+    } finally {
+      if (mounted) setState(() => _saving = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ActivityVisibilityPicker(
+      value: _saving ?? widget.saved,
+      enabled: _saving == null,
+      onChanged: _save,
     );
   }
 }

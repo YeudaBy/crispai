@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_icon.dart';
 import 'floating_nav.dart';
 
+import '../features/activity/activity_screen.dart';
 import '../features/auth/auth_screens.dart';
 import '../features/cooking/cooking_screen.dart';
 import '../features/editor/drafts_screen.dart';
@@ -72,6 +73,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(path: '/activity', builder: (_, _) => const ActivityScreen()),
       GoRoute(
         path: '/feed/:kind',
         builder: (_, state) => FeedScreen(

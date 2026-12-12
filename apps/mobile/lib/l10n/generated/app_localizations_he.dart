@@ -1103,4 +1103,130 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get cropStepPhoto => 'מיקום התמונה בשלב';
+
+  @override
+  String get activityTitle => 'מה מבשלים';
+
+  @override
+  String get activityIntro => 'מה אנשים הכינו, פרסמו וכתבו לאחרונה.';
+
+  @override
+  String get activityFollowing => 'במעקב';
+
+  @override
+  String get activityEveryone => 'כולם';
+
+  @override
+  String get activitySomeone => 'מישהו';
+
+  @override
+  String get activityCooked => 'הכנתי את';
+
+  @override
+  String get activityPublished => 'פרסמתי מתכון חדש:';
+
+  @override
+  String get activityCommented => 'הגבתי על';
+
+  @override
+  String activityFrom(String name) {
+    return 'מהמתכון של $name';
+  }
+
+  @override
+  String activityPhotoAlt(String title, String name) {
+    return '$title, כמו שיצא אצל $name';
+  }
+
+  @override
+  String activityPhotoAltSomeone(String title) {
+    return '$title, כמו שיצא במטבח של מישהו';
+  }
+
+  @override
+  String get activityEmptyFollowing => 'עוד שקט אצל מי שאתם עוקבים אחריו';
+
+  @override
+  String get activityEmptyFollowingBody =>
+      'עקבו אחרי אנשים שאוהבים לבשל כמוכם, ומה שהם מכינים יופיע כאן.';
+
+  @override
+  String get activityEmptyEveryone => 'המטבח עוד שקט';
+
+  @override
+  String get activityEmptyEveryoneBody => 'כשמישהו יכין מתכון, יפרסם או יגיב, זה יופיע כאן.';
+
+  @override
+  String get activitySignInForFollowing =>
+      'התחברו כדי לראות גם מה מכינים האנשים שאתם עוקבים אחריהם.';
+
+  @override
+  String get activityPrivacy => 'מי רואה את מה שאתם מכינים?';
+
+  @override
+  String get activityPrivacyAction => 'בוחרים בהגדרות';
+
+  @override
+  String get activityVisibility => 'מי רואה מה בישלתי';
+
+  @override
+  String get activityVisibilityHint =>
+      'ב„מה מבשלים” מופיע מה הכנתם, פרסמתם או הגבתם. הבחירה חלה גם על מה שכבר עשיתם. בדף המתכון עצמו השם שלכם מופיע תמיד ליד מה שכתבתם.';
+
+  @override
+  String get visibilityFollowers => 'רק מי שעוקב אחריי';
+
+  @override
+  String get visibilityFollowersHint => 'עם השם שלי. כך זה מוגדר אם לא בוחרים אחרת.';
+
+  @override
+  String get visibilityPublic => 'כולם';
+
+  @override
+  String get visibilityPublicHint => 'עם השם שלי, גם אצל מי שלא עוקב אחריי.';
+
+  @override
+  String get visibilityAnonymous => 'כולם, בלי שם';
+
+  @override
+  String get visibilityAnonymousHint =>
+      'יופיע „מישהו הכין…”. אצל מי שעוקב אחריי זה לא יופיע בכלל, כדי שלא יזהו אותי.';
+
+  @override
+  String get activityJustNow => 'עכשיו';
+
+  @override
+  String activityMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $count דקות',
+      one: 'לפני דקה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $count שעות',
+      two: 'לפני שעתיים',
+      one: 'לפני שעה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $count ימים',
+      two: 'לפני יומיים',
+      one: 'אתמול',
+    );
+    return '$_temp0';
+  }
 }
