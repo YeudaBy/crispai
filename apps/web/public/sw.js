@@ -169,3 +169,45 @@ self.addEventListener("message", (event) => {
   queue = queue.then(task).catch(() => undefined);
   event.waitUntil(queue.then(() => event.source?.postMessage({ type: "done", for: data.type })));
 });
+
+/*
+ * Push notifications (PLAN 4.7). The API sends JSON: { title, body, path, tag }. A click opens
+ * `path` on this site, in a tab that is already open when there is one.
+ */
+const safePath = (path) =>
+  typeof path === "string" && path.startsWith("/") && !path.startsWith("//") ? path : "/";
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "CrispAI", {
+      body: data.body || "",
+      tag: data.tag || undefined,
+      data: { path: safePath(data.path) },
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
+      lang: "he",
+      dir: "rtl",
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(
+    safePath(event.notification.data && event.notification.data.path),
+    self.location.origin,
+  );
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((client) => new URL(client.url).origin === target.origin);
+      if (open) return open.navigate(target.href).then((client) => (client ?? open).focus());
+      return self.clients.openWindow(target.href);
+    }),
+  );
+});

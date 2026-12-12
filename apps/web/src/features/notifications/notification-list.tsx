@@ -13,7 +13,16 @@ import { Button } from "@/components/ui/button";
 type Notification = Schemas["NotificationOut"];
 type Page = { items: Notification[]; next_cursor: string | null };
 
+const str = (value: unknown) => (typeof value === "string" ? value : "");
+
+/** A message from the CrispAI team (sent from the admin console). */
+const isAnnouncement = (n: Notification) => n.type === "system" && n.entity_type === "announcement";
+
 function href(n: Notification): string {
+  if (isAnnouncement(n)) {
+    const url = str(n.data.url);
+    return url.startsWith("/") && !url.startsWith("//") ? url : "/notifications";
+  }
   const recipeId = typeof n.data.recipe_id === "string" ? n.data.recipe_id : null;
   if (n.type === "fork" && n.entity_id) return `/r/${n.entity_id}`;
   if (recipeId) return `/r/${recipeId}`;
@@ -60,8 +69,13 @@ export function NotificationList({ initial }: { initial: Page }) {
         {items.map((n) => {
           const name = n.actor?.display_name ?? t("someone");
           const title = typeof n.data.recipe_title === "string" ? n.data.recipe_title : "";
-          const text =
-            n.type === "system" || n.type === "mention" ? t("system") : t(n.type, { name, title });
+          const announcement = isAnnouncement(n);
+          const text = announcement
+            ? str(n.data.title) || t("announcement")
+            : n.type === "system" || n.type === "mention"
+              ? t("system")
+              : t(n.type, { name, title });
+          const detail = announcement ? str(n.data.body) : "";
           return (
             <li key={n.id}>
               <Link
@@ -77,6 +91,9 @@ export function NotificationList({ initial }: { initial: Page }) {
                     <span className="block text-sm font-normal text-ink-muted">
                       “{n.data.comment_excerpt}”
                     </span>
+                  )}
+                  {detail && (
+                    <span className="block text-sm font-normal text-ink-muted">{detail}</span>
                   )}
                 </span>
                 <time dateTime={n.created_at} className="shrink-0 text-sm text-ink-muted">
