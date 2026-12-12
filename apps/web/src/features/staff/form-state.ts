@@ -12,6 +12,7 @@ const KNOWN = new Set([
   "content_gone",
   "cannot_hide_user",
   "rate_limited",
+  "no_channels",
 ]);
 
 /**
@@ -30,6 +31,7 @@ export function staffFormState(error: unknown): FormState {
       if (KNOWN.has(item.code)) fields[field] = item.code;
       else if (field === "note" || field === "reason") fields[field] = "note_required";
       else if (field === "code") fields[field] = "mfa_code_invalid";
+      else if (field === "url") fields[field] = "url_invalid";
       else fields[field] = "generic";
     }
     return { status: "error", fields };
