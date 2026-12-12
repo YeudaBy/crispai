@@ -809,6 +809,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/feed/activity": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * What people cooked, published and commented on, newest first
+     * @description `following`: people you follow (sign-in required), plus your own activity. `everyone`: all members who share their activity. Each member chooses who sees theirs (`activity_visibility` on `/me`); anonymous activity comes with `actor: null`.
+     */
+    get: operations["feed_activity"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/shopping-list": {
     parameters: {
       query?: never;
@@ -1411,6 +1431,153 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/push/config": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Which kinds of push the server can send, and the web push key */
+    get: operations["push_config"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/push/devices": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Browsers and phones that get your pushes */
+    get: operations["push_devices_list"];
+    put?: never;
+    /**
+     * Start sending pushes to this browser or phone
+     * @description Idempotent: registering a known token again refreshes it. A token registered by another account moves to yours.
+     */
+    post: operations["push_devices_register"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/push/devices/remove": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Stop sending pushes to this browser or phone */
+    post: operations["push_devices_remove"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/notifications/unsubscribe": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Stop notification or announcement emails with the link from an email */
+    post: operations["notifications_unsubscribe"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/notifications/unsubscribe/one-click": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * One-click unsubscribe (RFC 8058) for mail apps
+     * @description Mail apps POST here from the List-Unsubscribe header. The body is ignored.
+     */
+    post: operations["notifications_unsubscribe_one_click"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/announcements/audience": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** How many users each announcement channel reaches */
+    get: operations["admin_announcements_audience"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/announcements": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Recent announcements, newest first */
+    get: operations["admin_announcements_list"];
+    put?: never;
+    /**
+     * Send an announcement to users who opted in
+     * @description Delivery runs in the background; poll the announcement for progress. Each user gets it only on the chosen channels they opted in to. With `only_me`, it goes to you alone, on every chosen channel.
+     */
+    post: operations["admin_announcements_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/announcements/{announcement_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One announcement and how far its delivery got */
+    get: operations["admin_announcements_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1424,6 +1591,65 @@ export interface components {
        */
       status: "accepted";
     };
+    /** ActivityItem */
+    ActivityItem: {
+      /**
+       * Id
+       * @description Stable key for lists: the kind and the id of what happened.
+       */
+      id: string;
+      kind: components["schemas"]["ActivityKind"];
+      /** @description Who did it. Null when they chose to appear as "someone". */
+      actor: components["schemas"]["UserSummary"] | null;
+      recipe: components["schemas"]["ActivityRecipe"];
+      /** @description The "I cooked this" photo. Null for other kinds or when there is none; clients may fall back to the recipe cover. */
+      photo: components["schemas"]["MediaRef"] | null;
+      /**
+       * Text
+       * @description The cooked note or the comment, cut to 280 characters. Null when empty.
+       */
+      text: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /**
+     * ActivityKind
+     * @enum {string}
+     */
+    ActivityKind: "cooked" | "published" | "commented";
+    /** ActivityRecipe */
+    ActivityRecipe: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Slug */
+      slug: string;
+      /** Title */
+      title: string;
+      /**
+       * Language
+       * @description Render the title with this `lang` and its direction.
+       */
+      language: string;
+      cover: components["schemas"]["MediaRef"] | null;
+      author: components["schemas"]["UserSummary"];
+    };
+    /**
+     * ActivityScope
+     * @enum {string}
+     */
+    ActivityScope: "following" | "everyone";
+    /**
+     * ActivityVisibility
+     * @description Who sees your activity (cooked, published, commented) in the activity feed.
+     * @enum {string}
+     */
+    ActivityVisibility: "public" | "followers" | "anonymous";
     /** AdminReport */
     AdminReport: {
       /**
@@ -1463,6 +1689,136 @@ export interface components {
       page: number;
       /** Page Size */
       page_size: number;
+    };
+    /**
+     * AnnouncementAudience
+     * @description How many users each channel would reach right now.
+     */
+    AnnouncementAudience: {
+      /** In App */
+      in_app: number;
+      /**
+       * Push
+       * @description Opted in and have at least one push device.
+       */
+      push: number;
+      /**
+       * Email
+       * @description Opted in and have a verified email.
+       */
+      email: number;
+      /**
+       * Push Available
+       * @description Whether the server has push keys at all.
+       */
+      push_available: boolean;
+    };
+    /** AnnouncementChannels */
+    AnnouncementChannels: {
+      /**
+       * In App
+       * @description Add to the notification list.
+       * @default true
+       */
+      in_app: boolean;
+      /**
+       * Push
+       * @description Send a push to phones and browsers.
+       * @default false
+       */
+      push: boolean;
+      /**
+       * Email
+       * @description Send an email.
+       * @default false
+       */
+      email: boolean;
+    };
+    /** AnnouncementIn */
+    AnnouncementIn: {
+      /**
+       * Title
+       * @description Short headline; the push title and email subject.
+       */
+      title: string;
+      /**
+       * Body
+       * @description Plain text. Pushes show about the first 240 characters.
+       */
+      body: string;
+      /**
+       * Url
+       * @description A path on the site to open, e.g. `/about`. Must start with /.
+       */
+      url?: string | null;
+      channels?: components["schemas"]["AnnouncementChannels"];
+      /**
+       * Only Me
+       * @description Send only to yourself, on every chosen channel, to see how it looks.
+       * @default false
+       */
+      only_me: boolean;
+    };
+    /** AnnouncementList */
+    AnnouncementList: {
+      /** Items */
+      items: components["schemas"]["AnnouncementOut"][];
+    };
+    /** AnnouncementOut */
+    AnnouncementOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Title */
+      title: string;
+      /** Body */
+      body: string;
+      /** Url */
+      url: string | null;
+      channels: components["schemas"]["AnnouncementChannels"];
+      /** Only Me */
+      only_me: boolean;
+      /**
+       * Recipients
+       * @description Users reached so far on at least one channel.
+       */
+      recipients: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Sent At
+       * @description When delivery finished; null while sending.
+       */
+      sent_at: string | null;
+    };
+    /**
+     * AnnouncementSettings
+     * @description News from the CrispAI team. Push and email are opt-in.
+     */
+    AnnouncementSettings: {
+      /**
+       * In App
+       * @description Show announcements in the notification list.
+       * @default true
+       */
+      in_app: boolean;
+      /**
+       * Push
+       * @description Send announcements as a push.
+       * @default false
+       */
+      push: boolean;
+      /**
+       * Email
+       * @description Send announcements by email.
+       * @default false
+       */
+      email: boolean;
     };
     /**
      * AuthProvider
@@ -1794,6 +2150,48 @@ export interface components {
       /** Note */
       note?: string | null;
     };
+    /**
+     * EmailNotificationSettings
+     * @description Which notification types are also sent by email. All off by default; account emails
+     *     (verification, password reset) are always sent.
+     */
+    EmailNotificationSettings: {
+      /**
+       * Follow
+       * @default false
+       */
+      follow: boolean;
+      /**
+       * Like
+       * @default false
+       */
+      like: boolean;
+      /**
+       * Comment
+       * @default false
+       */
+      comment: boolean;
+      /**
+       * Reply
+       * @default false
+       */
+      reply: boolean;
+      /**
+       * Mention
+       * @default false
+       */
+      mention: boolean;
+      /**
+       * Fork
+       * @default false
+       */
+      fork: boolean;
+      /**
+       * Cooked
+       * @default false
+       */
+      cooked: boolean;
+    };
     /** Equipment */
     Equipment: {
       /** Name */
@@ -2075,6 +2473,8 @@ export interface components {
       /** Locale */
       locale: string;
       measurement_system: components["schemas"]["MeasurementSystem"];
+      /** @description Who sees what you cook, publish and comment in the activity feed: `public` (everyone, with your name), `followers` (only people who follow you) or `anonymous` (everyone, as "someone"). Followers only until you change it. */
+      activity_visibility: components["schemas"]["ActivityVisibility"];
       /**
        * Sign In Methods
        * @description How this account can sign in. Without `password` there is no password to change, so clients hide that form.
@@ -2097,6 +2497,7 @@ export interface components {
       /** Locale */
       locale?: string | null;
       measurement_system?: components["schemas"]["MeasurementSystem"] | null;
+      activity_visibility?: components["schemas"]["ActivityVisibility"] | null;
       /**
        * Avatar Media Id
        * @description A processed image you uploaded; null removes the avatar.
@@ -2256,6 +2657,9 @@ export interface components {
     /**
      * NotificationSettings
      * @example {
+     *       "announcements": {
+     *         "push": true
+     *       },
      *       "in_app": {
      *         "like": false
      *       }
@@ -2263,6 +2667,10 @@ export interface components {
      */
     NotificationSettings: {
       in_app?: components["schemas"]["InAppNotificationSettings"];
+      push?: components["schemas"]["PushNotificationSettings"];
+      email?: components["schemas"]["EmailNotificationSettings"];
+      announcements?: components["schemas"]["AnnouncementSettings"];
+      quiet_hours?: components["schemas"]["QuietHours"];
     };
     /**
      * NotificationType
@@ -2298,6 +2706,16 @@ export interface components {
       locale: string;
       /** @default web */
       client: components["schemas"]["ClientKind"];
+    };
+    /** Page[ActivityItem] */
+    Page_ActivityItem_: {
+      /** Items */
+      items: components["schemas"]["ActivityItem"][];
+      /**
+       * Next Cursor
+       * @description Pass as `cursor` to get the next page.
+       */
+      next_cursor: string | null;
     };
     /** Page[CommentOut] */
     Page_CommentOut_: {
@@ -2438,6 +2856,105 @@ export interface components {
        */
       url: string;
     };
+    /** PushConfig */
+    PushConfig: {
+      web: components["schemas"]["WebPushConfig"];
+      /**
+       * Android
+       * @description Whether the server can send Android pushes (FCM).
+       */
+      android: boolean;
+    };
+    /** PushDeviceIn */
+    PushDeviceIn: {
+      platform: components["schemas"]["PushPlatform"];
+      /**
+       * Token
+       * @description Web: the subscription's endpoint URL. Android: the FCM registration token.
+       */
+      token: string;
+      /** @description Required for web. */
+      keys?: components["schemas"]["WebPushKeys"] | null;
+    };
+    /** PushDeviceList */
+    PushDeviceList: {
+      /** Items */
+      items: components["schemas"]["PushDeviceOut"][];
+    };
+    /** PushDeviceOut */
+    PushDeviceOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      platform: components["schemas"]["PushPlatform"];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Last Used At
+       * Format: date-time
+       */
+      last_used_at: string;
+    };
+    /** PushDeviceRemoveIn */
+    PushDeviceRemoveIn: {
+      /**
+       * Token
+       * @description The endpoint or registration token to stop sending to.
+       */
+      token: string;
+    };
+    /**
+     * PushNotificationSettings
+     * @description Which notification types are sent as a push to your phone and browsers. Likes are off by
+     *     default because they come in bursts.
+     */
+    PushNotificationSettings: {
+      /**
+       * Follow
+       * @default true
+       */
+      follow: boolean;
+      /**
+       * Like
+       * @default false
+       */
+      like: boolean;
+      /**
+       * Comment
+       * @default true
+       */
+      comment: boolean;
+      /**
+       * Reply
+       * @default true
+       */
+      reply: boolean;
+      /**
+       * Mention
+       * @default true
+       */
+      mention: boolean;
+      /**
+       * Fork
+       * @default true
+       */
+      fork: boolean;
+      /**
+       * Cooked
+       * @default true
+       */
+      cooked: boolean;
+    };
+    /**
+     * PushPlatform
+     * @enum {string}
+     */
+    PushPlatform: "web" | "android" | "ios";
     /** Quantity */
     Quantity: {
       /** Min */
@@ -2451,6 +2968,36 @@ export interface components {
       min: number | string;
       /** Max */
       max?: number | string | null;
+    };
+    /**
+     * QuietHours
+     * @description No pushes between `start` and `end` (local time in `time_zone`). Pushes due in that window
+     *     are sent when it ends; the in-app list is not affected.
+     */
+    QuietHours: {
+      /**
+       * Enabled
+       * @default false
+       */
+      enabled: boolean;
+      /**
+       * Start
+       * @description HH:MM, 24-hour clock.
+       * @default 22:00
+       */
+      start: string;
+      /**
+       * End
+       * @description HH:MM, 24-hour clock. May be earlier than `start`.
+       * @default 08:00
+       */
+      end: string;
+      /**
+       * Time Zone
+       * @description IANA time zone name.
+       * @default Asia/Jerusalem
+       */
+      time_zone: string;
     };
     /** RatingIn */
     RatingIn: {
@@ -3292,6 +3839,29 @@ export interface components {
       /** Unread */
       unread: number;
     };
+    /** UnsubscribeIn */
+    UnsubscribeIn: {
+      /**
+       * Token
+       * @description From the link in a notification email.
+       */
+      token: string;
+      /**
+       * What
+       * @description `notifications`: stop every notification email. `announcements`: stop announcement emails.
+       * @default notifications
+       * @enum {string}
+       */
+      what: "notifications" | "announcements";
+    };
+    /** UnsubscribeOut */
+    UnsubscribeOut: {
+      /**
+       * What
+       * @enum {string}
+       */
+      what: "notifications" | "announcements";
+    };
     /** UploadInstructions */
     UploadInstructions: {
       /**
@@ -3436,6 +4006,32 @@ export interface components {
      * @enum {string}
      */
     Visibility: "public" | "unlisted" | "private";
+    /** WebPushConfig */
+    WebPushConfig: {
+      /**
+       * Enabled
+       * @description Whether the server can send web pushes.
+       */
+      enabled: boolean;
+      /**
+       * Vapid Public Key
+       * @description Pass as `applicationServerKey` to `PushManager.subscribe` (base64url).
+       */
+      vapid_public_key: string | null;
+    };
+    /** WebPushKeys */
+    WebPushKeys: {
+      /**
+       * P256Dh
+       * @description The subscription's `keys.p256dh` (base64url).
+       */
+      p256dh: string;
+      /**
+       * Auth
+       * @description The subscription's `keys.auth` (base64url).
+       */
+      auth: string;
+    };
   };
   responses: never;
   parameters: never;
@@ -5872,6 +6468,59 @@ export interface operations {
       };
       /** @description Bad Request */
       400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  feed_activity: {
+    parameters: {
+      query?: {
+        scope?: components["schemas"]["ActivityScope"];
+        cursor?: string | null;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_ActivityItem_"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
         headers: {
           [name: string]: unknown;
         };
@@ -8849,6 +9498,492 @@ export interface operations {
         content: {
           "application/problem+json": unknown;
           "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  push_config: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PushConfig"];
+        };
+      };
+    };
+  };
+  push_devices_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PushDeviceList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  push_devices_register: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PushDeviceIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PushDeviceOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  push_devices_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PushDeviceRemoveIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  notifications_unsubscribe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UnsubscribeIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UnsubscribeOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  notifications_unsubscribe_one_click: {
+    parameters: {
+      query: {
+        token: string;
+        what?: "notifications" | "announcements";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  admin_announcements_audience: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AnnouncementAudience"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  admin_announcements_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AnnouncementList"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  admin_announcements_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AnnouncementIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AnnouncementOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  admin_announcements_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        announcement_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AnnouncementOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

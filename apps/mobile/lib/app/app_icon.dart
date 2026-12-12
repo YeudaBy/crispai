@@ -41,6 +41,7 @@ enum TablerIcon {
   pantry('tools-kitchen-2'),
   pencil('pencil'),
   photo('photo'),
+  video('video'),
   trash('trash'),
   notes('notes'),
   offline('cloud-off'),

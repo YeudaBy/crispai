@@ -28,6 +28,7 @@ const me: Me = {
   role: "member",
   locale: "he",
   measurement_system: "metric",
+  activity_visibility: "followers",
   sign_in_methods: ["password"],
 };
 

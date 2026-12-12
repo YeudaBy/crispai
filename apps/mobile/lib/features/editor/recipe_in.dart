@@ -19,6 +19,30 @@ String? sectionHeader(String line) {
 
 typedef StepGroup = ({String? title, List<String> steps});
 
+/// A step line as the editor keys it: trimmed, without its "1." numbering, at most 2000 chars.
+String stepKey(String line) => _clip(line.trim().replaceFirst(_numbering, '').trim(), 2000);
+
+/// Keeps each step's photo or video with it while the steps text is edited: when the number of
+/// steps stays the same, a step whose wording changed takes its media along.
+Map<String, DraftStepMedia?> moveStepMedia(
+  String before,
+  String after,
+  Map<String, DraftStepMedia?> media,
+) {
+  if (media.isEmpty) return media;
+  List<String> keys(String text) => [for (final s in splitSteps(text)) ...s.steps];
+  final old = keys(before);
+  final now = keys(after);
+  if (old.length != now.length) return media;
+  final moved = Map<String, DraftStepMedia?>.of(media);
+  for (var i = 0; i < old.length; i++) {
+    if (old[i] == now[i] || !media.containsKey(old[i]) || now.contains(old[i])) continue;
+    moved[now[i]] = media[old[i]];
+    moved.remove(old[i]);
+  }
+  return moved;
+}
+
 /// Step lines grouped by section, numbering ("1.", "2)", "-") removed.
 List<StepGroup> splitSteps(String text) {
   final sections = <StepGroup>[(title: null, steps: <String>[])];
@@ -30,8 +54,8 @@ List<StepGroup> splitSteps(String text) {
       sections.add((title: header, steps: <String>[]));
       continue;
     }
-    final step = line.replaceFirst(_numbering, '').trim();
-    if (step.isNotEmpty) sections.last.steps.add(_clip(step, 2000));
+    final step = stepKey(line);
+    if (step.isNotEmpty) sections.last.steps.add(step);
   }
   return [
     for (final (i, s) in sections.indexed)
@@ -178,13 +202,17 @@ Map<String, Object?> buildRecipeIn({
       {
         'id': ?stepSectionId(section.title),
         'title': section.title,
-        'steps': [for (final text in section.steps) _step(text, previousSteps, kept, detected)],
+        'steps': [
+          for (final text in section.steps)
+            _step(text, previousSteps, kept, detected, form.stepMedia),
+        ],
       },
   ];
 
   final title = _clip(form.title.trim(), 120);
   return {
     ...?base?.extra,
+    if (form.coverMediaId case final cover?) 'cover_media_id': cover.isEmpty ? null : cover,
     'title': title.isEmpty ? '—' : title,
     'description': form.description.trim().isEmpty ? null : form.description.trim(),
     'language': form.language == 'en' ? 'en' : 'he',
@@ -209,7 +237,10 @@ Map<String, Object?> _step(
   Map<String, List<BaseStep>> previous,
   Set<String> keptIngredients,
   Map<String, List<int>> detected,
+  Map<String, DraftStepMedia?> media,
 ) {
+  // A step listed in the form's media uses that (null: removed); otherwise it keeps its own.
+  final picked = media.containsKey(text);
   final olds = previous[text];
   final old = olds == null || olds.isEmpty ? null : olds.removeAt(0);
   if (old != null) {
@@ -217,7 +248,7 @@ Map<String, Object?> _step(
       'id': old.id,
       'text': text,
       'temperature_c': old.temperatureC,
-      'media_id': old.mediaId,
+      'media_id': picked ? media[text]?.id : old.mediaId,
       // Both or neither, as the API requires.
       'minutes': old.timeKind == null ? null : old.minutes,
       'time_kind': old.minutes == null ? null : old.timeKind,
@@ -232,6 +263,7 @@ Map<String, Object?> _step(
   }
   return {
     'text': text,
+    'media_id': media[text]?.id,
     'timers': [
       for (final seconds in (detected[text] ?? const <int>[]).take(5))
         {'label': null, 'duration_seconds': seconds.clamp(1, 172800)},

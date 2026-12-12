@@ -509,8 +509,8 @@ async def test_turning_a_type_off_stops_those_notifications(
     notes = (await client.get("/v1/notifications", headers=bearer(atoken))).json()["items"]
     assert [n["type"] for n in notes] == ["follow"]
 
-    # Turning it back on applies to new likes only.
-    await client.put("/v1/notifications/settings", json={}, headers=bearer(atoken))
+    # Turning it back on applies to new likes only. Sending a group replaces that group.
+    await client.put("/v1/notifications/settings", json={"in_app": {}}, headers=bearer(atoken))
     await client.delete(f"/v1/recipes/{recipe['id']}/like", headers=bearer(rtoken))
     await client.post(f"/v1/recipes/{recipe['id']}/like", headers=bearer(rtoken))
     notes = (await client.get("/v1/notifications", headers=bearer(atoken))).json()["items"]
@@ -534,7 +534,7 @@ async def test_notification_settings_validation(client: AsyncClient, db: AsyncSe
     bodies: list[dict[str, Any]] = [
         {"in_app": {"likes": False}},  # unknown type
         {"in_app": {"like": "nope"}},
-        {"push": {}},  # no such channel yet
+        {"sms": {}},  # no such channel
     ]
     for body in bodies:
         r = await client.put("/v1/notifications/settings", json=body, headers=headers)

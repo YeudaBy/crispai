@@ -107,13 +107,37 @@ _ACCENT = "#b5381f"
 _FONT = "Heebo, 'Segoe UI', Arial, Helvetica, sans-serif"
 
 
-def _text(copy: _Copy, name: str, link: str) -> str:
-    return f"{copy.intro.format(name=name)}\n\n{link}\n\n{copy.outro}\n\n-- \n{copy.footer}\n"
+def _text(copy: _Copy, intro: str, link: str, unsubscribe: tuple[str, str] | None = None) -> str:
+    outro = f"{copy.outro}\n\n" if copy.outro else ""
+    footer = copy.footer
+    if unsubscribe is not None:
+        footer = f"{footer}\n{unsubscribe[0]}: {unsubscribe[1]}"
+    return f"{intro}\n\n{link}\n\n{outro}-- \n{footer}\n"
 
 
-def _html(copy: _Copy, name: str, link: str, *, lang: str, direction: str) -> str:
+def _html(
+    copy: _Copy,
+    intro_text: str,
+    link: str,
+    *,
+    lang: str,
+    direction: str,
+    unsubscribe: tuple[str, str] | None = None,
+) -> str:
     align = "right" if direction == "rtl" else "left"
-    intro = escape(copy.intro.format(name=name))
+    intro = escape(intro_text).replace("\n", "<br>")
+    unsubscribe_html = ""
+    if unsubscribe is not None:
+        unsubscribe_html = (
+            f'<br><a href="{escape(unsubscribe[1], quote=True)}" '
+            f'style="color:{_INK_MUTED};">{escape(unsubscribe[0])}</a>'
+        )
+    outro_html = (
+        f'<p style="margin:0;font-size:14px;line-height:1.6;color:{_INK_SOFT};">'
+        f"{escape(copy.outro)}</p>"
+        if copy.outro
+        else ""
+    )
     href = escape(link, quote=True)
     shown_link = escape(link)
     return f"""<!DOCTYPE html>
@@ -148,11 +172,11 @@ font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:
 {escape(copy.fallback)}</p>
 <p style="margin:0 0 24px;font-size:13px;line-height:1.5;word-break:break-all;" dir="ltr">\
 <a href="{href}" style="color:{_ACCENT};">{shown_link}</a></p>
-<p style="margin:0;font-size:14px;line-height:1.6;color:{_INK_SOFT};">{escape(copy.outro)}</p>
+{outro_html}
 </td></tr>
 </table>
 <p dir="{direction}" style="margin:16px 0 0;max-width:520px;font-family:{_FONT};font-size:12px;\
-line-height:1.5;color:{_INK_MUTED};text-align:center;">{escape(copy.footer)}</p>
+line-height:1.5;color:{_INK_MUTED};text-align:center;">{escape(copy.footer)}{unsubscribe_html}</p>
 </td></tr>
 </table>
 </body>
@@ -166,9 +190,47 @@ def render(template: str, locale: str, *, to: str, params: dict[str, str]) -> Ou
     copy = variants[lang]
     name, link = params["name"], params["link"]
     direction = "rtl" if lang == "he" else "ltr"
+    intro = copy.intro.format(name=name)
     return OutgoingEmail(
         to=to,
         subject=copy.subject,
-        text=_text(copy, name, link),
-        html=_html(copy, name, link, lang=lang, direction=direction),
+        text=_text(copy, intro, link),
+        html=_html(copy, intro, link, lang=lang, direction=direction),
+    )
+
+
+def render_notice(
+    *,
+    to: str,
+    subject: str,
+    heading: str,
+    body: str,
+    button: str,
+    link: str,
+    footer: str,
+    unsubscribe_label: str,
+    unsubscribe_link: str,
+    one_click_unsubscribe_url: str,
+) -> OutgoingEmail:
+    """A notification or announcement email (Hebrew, RTL) with a one-click unsubscribe."""
+    copy = _Copy(
+        subject=subject,
+        heading=heading,
+        intro=body,
+        button=button,
+        fallback="הכפתור לא עובד? אפשר להעתיק את הקישור הזה לדפדפן:",
+        outro="",
+        footer=footer,
+    )
+    unsubscribe = (unsubscribe_label, unsubscribe_link)
+    return OutgoingEmail(
+        to=to,
+        subject=subject,
+        text=_text(copy, body, link, unsubscribe),
+        html=_html(copy, body, link, lang="he", direction="rtl", unsubscribe=unsubscribe),
+        headers={
+            # RFC 8058: mail apps show an unsubscribe button that POSTs here.
+            "List-Unsubscribe": f"<{one_click_unsubscribe_url}>",
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
     )

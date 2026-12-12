@@ -17,10 +17,17 @@ class _Uploader implements MediaUploader {
   final uploads = <(int, String)>[];
 
   @override
-  Future<String> uploadImage(Uint8List bytes, {required String contentType}) async {
+  Future<UploadedImage> uploadImage(Uint8List bytes, {required String contentType}) async {
     uploads.add((bytes.length, contentType));
-    return 'm${uploads.length}';
+    return UploadedImage('m${uploads.length}');
   }
+
+  @override
+  Future<UploadedMedia> uploadStepMedia(
+    Stream<List<int>> bytes, {
+    required int size,
+    required String contentType,
+  }) => throw UnimplementedError();
 }
 
 /// Records photo changes and keeps the viewer up to date, as the real session does.

@@ -2,6 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import robots from "@/app/robots";
 
+// robots.txt reads the Host header to tell the landing host and aliases apart (lib/hosts.ts).
+const requestHost = vi.hoisted(() => ({ value: "app.crispai.yeudaby.com" }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ host: requestHost.value }),
+}));
+
 import {
   absoluteUrl,
   isIndexableRecipe,
@@ -27,18 +33,18 @@ describe("indexing rules", () => {
     expect(robotsFor(false, true)).toEqual({ index: false, follow: true });
   });
 
-  it("turns the whole site off with SEARCH_INDEXING=off", () => {
+  it("turns the whole site off with SEARCH_INDEXING=off", async () => {
     expect(searchIndexingEnabled()).toBe(true);
     expect(robotsFor(true)).toMatchObject({ index: true, "max-image-preview": "large" });
     vi.stubEnv("SEARCH_INDEXING", "off");
     expect(searchIndexingEnabled()).toBe(false);
     expect(robotsFor(true)).toEqual({ index: false, follow: false });
     expect(robotsFor(false, true)).toEqual({ index: false, follow: false });
-    expect(robots()).toEqual({ rules: [{ userAgent: "*", disallow: "/" }] });
+    expect(await robots()).toEqual({ rules: [{ userAgent: "*", disallow: "/" }] });
   });
 
-  it("lets search and answer engines in and keeps training crawlers out", () => {
-    const { rules, sitemap } = robots();
+  it("lets search and answer engines in and keeps training crawlers out", async () => {
+    const { rules, sitemap } = await robots();
     expect(sitemap).toBe("http://localhost:3000/sitemap.xml");
     expect(rules).toEqual([
       expect.objectContaining({ userAgent: "*", allow: "/" }),
@@ -46,6 +52,17 @@ describe("indexing rules", () => {
     ]);
     expect(TRAINING_CRAWLERS).not.toContain("OAI-SearchBot");
     expect(TRAINING_CRAWLERS).not.toContain("Google-Extended");
+  });
+
+  it("gives the landing host its own sitemap and keeps aliases out of search", async () => {
+    vi.stubEnv("LANDING_HOST", "crispai.yeudaby.com");
+    vi.stubEnv("SITE_ALIASES", "staging.crispai.yeudaby.com");
+    requestHost.value = "crispai.yeudaby.com";
+    // Tests run with SITE_URL=http://localhost:3000, so the landing URL is plain http too.
+    expect((await robots()).sitemap).toBe("http://crispai.yeudaby.com/sitemap.xml");
+    requestHost.value = "staging.crispai.yeudaby.com";
+    expect(await robots()).toEqual({ rules: [{ userAgent: "*", disallow: "/" }] });
+    requestHost.value = "app.crispai.yeudaby.com";
   });
 });
 

@@ -15,7 +15,7 @@ import '../../l10n/generated/app_localizations.dart';
 enum CropShape {
   circle(Size(640, 640)),
   wide(Size(1800, 600)),
-  recipe(Size(1440, 1080));
+  photo(Size(1600, 1200));
 
   const CropShape(this.output);
 

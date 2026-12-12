@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     database_echo: bool = False
 
     redis_url: RedisDsn = RedisDsn("redis://localhost:6379/0")
+    # Anonymous recipe pages and public lists are kept in Valkey for this many seconds, so
+    # repeat visits skip the database. 0 turns the cache off.
+    response_cache_seconds: int = Field(default=60, ge=0, le=3600)
 
     web_base_url: str = "http://localhost:3000"
 
@@ -95,6 +98,18 @@ class Settings(BaseSettings):
     smtp_starttls: bool = False
     email_from: str = "CrispAI <no-reply@crispai.local>"
 
+    # ── Push notifications ──
+    # Both are optional: with a value missing, that kind of push stays off and the apps hide it.
+    # Web push: the VAPID private key as base64url (32 raw bytes, the format `web-push
+    # generate-vapid-keys` prints). Make one with `uv run python -m app.cli generate-vapid-key`.
+    web_push_vapid_private_key: SecretStr | None = None
+    # Android push: the Firebase service account key file's contents (JSON), from Firebase
+    # console > Project settings > Service accounts > Generate new private key.
+    fcm_service_account_json: SecretStr | None = None
+    # Contact address sent to push services with each web push (RFC 8292). Defaults to the
+    # address in EMAIL_FROM.
+    push_contact_email: str | None = None
+
     @field_validator(
         "cors_origins",
         "google_oauth_client_ids",
@@ -106,6 +121,19 @@ class Settings(BaseSettings):
     def _split_csv(cls, value: object) -> object:
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+    @field_validator(
+        "web_push_vapid_private_key",
+        "fcm_service_account_json",
+        "push_contact_email",
+        mode="before",
+    )
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> object:
+        # Compose passes unset optional keys as empty strings.
+        if isinstance(value, str) and not value.strip():
+            return None
         return value
 
     @property

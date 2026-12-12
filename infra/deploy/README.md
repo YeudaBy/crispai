@@ -11,8 +11,9 @@ browser ──https :443──► caddy ─┬─ /v1/* /media/* /healthz /ready
 browser ──http :80────► caddy ── 308 to https (and ACME HTTP-01 challenges)
 ```
 
-- **One origin.** Web and API share `https://crispai.yeudaby.com`, so `SITE_URL` is the
-  web URL, the API URL, the CORS origin and the media base (`/media`).
+- **One origin for the app.** Web and API share `SITE_URL`, so it is the web URL, the API URL,
+  the CORS origin and the media base (`/media`). The landing page and staging can sit on hosts
+  of their own in front of the same stack: see [Hosts](#hosts).
 - **Caddy owns ports 80 and 443.** Nothing else on the host may listen on them. Caddy gets the
   Let's Encrypt certificate itself and redirects plain HTTP. Open 80 and 443 (TCP) in the
   VPS firewall; nothing else besides SSH needs to be open.
@@ -29,6 +30,53 @@ browser ──http :80────► caddy ── 308 to https (and ACME HTTP-0
   For the real flow, `docker compose ... logs -f worker` while requesting a password reset.
   To put the key in `.env.prod` without it showing on screen or in shell history:
   `read -rsp "Resend key: " K && echo && sed -i "s|^SMTP_PASSWORD=.*|SMTP_PASSWORD=$K|" .env.prod && unset K`.
+
+## Hosts
+
+The same stack can answer on three kinds of host. All of them come from `.env.prod`, and the ones
+marked optional default to nothing, so a server with just `SITE_HOST` and `SITE_URL` keeps
+serving everything on one host.
+
+| Setting | Example | What it serves |
+|---|---|---|
+| `SITE_HOST`, `SITE_URL` | `app.crispai.yeudaby.com` | The app: everything the Android app has, plus the API (`/v1`) and media (`/media`) |
+| `LANDING_HOST` (optional) | `crispai.yeudaby.com` | The page about the project at `/`. `/about` and every other page path redirect (308) into the app at the same path, so old links keep working. `/v1`, `/media`, `/healthz` and `/readyz` still reach the API, for Android builds that call it there |
+| `SITE_ALIASES` (optional) | `staging.crispai.yeudaby.com` | The same app on more hosts, space separated. Pages and `robots.txt` there say noindex. Add their origins to `CORS_ORIGINS` (comma-separated, the app's first) so uploads from those pages reach the API |
+
+Caddy lists all of them in one site block and gets a certificate for each. The web app's proxy
+(`apps/web/src/lib/hosts.ts`) tells them apart by the `Host` header. Session cookies are
+host-only: signing in on the app does not sign you in on staging, and the landing page never
+sees a session.
+
+**Today** staging and the app share this one VPS, so `app.` and `staging.` reach the same
+database. When production gets its own server: point `app.` and the bare domain at it with the
+split settings above, and give this server `SITE_HOST=staging.crispai.yeudaby.com`,
+`SITE_URL=https://staging.crispai.yeudaby.com` and no `LANDING_HOST` or `SITE_ALIASES`. That is
+DNS and `.env.prod` only, plus the `SITE_URL` variable of the matching GitHub environment, since
+the web image bakes `SITE_URL` in.
+
+### Switching this server to the split layout
+
+1. DNS: A records for `app.crispai` and `staging.crispai` → the server (done 11 Dec 2026).
+2. Google sign-in: the "CrispAI web" OAuth client lists `https://app.crispai.yeudaby.com` and
+   `https://staging.crispai.yeudaby.com` as authorized JavaScript origins (popup flow, no
+   redirect URIs). Keep `https://crispai.yeudaby.com` until no one uses it.
+3. In `.env.prod`:
+   ```
+   SITE_HOST=app.crispai.yeudaby.com
+   SITE_URL=https://app.crispai.yeudaby.com
+   LANDING_HOST=crispai.yeudaby.com
+   SITE_ALIASES=staging.crispai.yeudaby.com
+   CORS_ORIGINS=https://app.crispai.yeudaby.com,https://staging.crispai.yeudaby.com
+   ```
+4. Rebuild the web image with the new `SITE_URL` (build-and-ship.sh takes it as its second
+   argument; for GitHub deploys, change the environment's `SITE_URL` variable), then run
+   `deploy.sh`. Check the Caddyfile first with
+   `docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile`.
+5. Check: `https://crispai.yeudaby.com/` shows the about page, `https://crispai.yeudaby.com/recipes`
+   redirects to `https://app.crispai.yeudaby.com/recipes`, `https://crispai.yeudaby.com/healthz`
+   answers, and `https://staging.crispai.yeudaby.com/robots.txt` disallows everything.
+6. With media on R2, the bucket's CORS `AllowedOrigins` needs both origins (see [Media on R2](#media-on-r2)).
 
 ## Staff accounts
 
@@ -144,7 +192,7 @@ finished image sizes are served this way; original uploads stay private.
    ```json
    [
      {
-       "AllowedOrigins": ["https://crispai.yeudaby.com"],
+       "AllowedOrigins": ["https://app.crispai.yeudaby.com", "https://staging.crispai.yeudaby.com", "https://crispai.yeudaby.com"],
        "AllowedMethods": ["PUT"],
        "AllowedHeaders": ["Content-Type"],
        "MaxAgeSeconds": 3600
@@ -171,6 +219,33 @@ finished image sizes are served this way; original uploads stay private.
 If the domain's DNS later moves to Cloudflare, a custom domain on the bucket (for example
 `media.yeudaby.com`) adds Cloudflare's cache: connect it, set `MEDIA_PUBLIC_BASE_URL` to it and
 redeploy. No code change is needed.
+
+## Push notifications
+
+Push is off until its key is in `.env.prod`; the site and the app hide the push switches while it
+is off. Email notifications and announcements need nothing extra (they use the Resend setup).
+
+**Web push (browsers).** On the server, in the repo checkout:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm api \
+  python -m app.cli generate-vapid-key
+```
+
+Copy the `WEB_PUSH_VAPID_PRIVATE_KEY=...` line into `.env.prod` and redeploy. Keep the key: a new
+one makes every browser subscribe again.
+
+**Android push (Firebase Cloud Messaging).**
+
+1. In the Firebase console, create a project (or add Firebase to the Google Cloud project that
+   holds the Google sign-in client), then add an Android app with package `com.yeudaby.crispai`.
+2. Project settings > Service accounts > Generate new private key. Put the file's JSON on one line
+   in `.env.prod`, inside single quotes:
+   `FCM_SERVICE_ACCOUNT_JSON='{"type":"service_account",...}'`
+   (`jq -c . key.json` prints it on one line), then redeploy and delete the downloaded file.
+3. For the app, add the four values from Project settings > Your apps (Android) as repository
+   secrets, used by the release build: `FIREBASE_API_KEY`, `FIREBASE_APP_ID`,
+   `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_PROJECT_ID`. Builds without them simply have no push.
 
 ## Operate
 

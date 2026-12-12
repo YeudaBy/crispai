@@ -113,7 +113,7 @@ abstract class AppLocalizations {
   /// No description provided for @tabSaved.
   ///
   /// In he, this message translates to:
-  /// **'הספר שלי'**
+  /// **'שמורים'**
   String get tabSaved;
 
   /// No description provided for @tabProfile.
@@ -367,6 +367,48 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'שלב {current} מתוך {total}'**
   String stepOf(int current, int total);
+
+  /// No description provided for @stepPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונה ל{step}'**
+  String stepPhoto(String step);
+
+  /// No description provided for @playStepVideo.
+  ///
+  /// In he, this message translates to:
+  /// **'הפעלת הסרטון של {step}'**
+  String playStepVideo(String step);
+
+  /// No description provided for @videoLength.
+  ///
+  /// In he, this message translates to:
+  /// **'סרטון · {time}'**
+  String videoLength(String time);
+
+  /// No description provided for @closeVideo.
+  ///
+  /// In he, this message translates to:
+  /// **'סגירת הסרטון'**
+  String get closeVideo;
+
+  /// No description provided for @pauseVideo.
+  ///
+  /// In he, this message translates to:
+  /// **'השהיה'**
+  String get pauseVideo;
+
+  /// No description provided for @resumeVideo.
+  ///
+  /// In he, this message translates to:
+  /// **'המשך'**
+  String get resumeVideo;
+
+  /// No description provided for @videoFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לנגן את הסרטון. כדאי לבדוק את החיבור ולנסות שוב.'**
+  String get videoFailed;
 
   /// No description provided for @startCooking.
   ///
@@ -979,6 +1021,48 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'שפת המתכון'**
   String get editorLanguage;
+
+  /// No description provided for @coverPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונת המתכון'**
+  String get coverPhoto;
+
+  /// No description provided for @coverEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונה אחת טובה של המנה עוזרת לאחרים לבחור במתכון'**
+  String get coverEmpty;
+
+  /// No description provided for @coverAlt.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונת המתכון'**
+  String get coverAlt;
+
+  /// No description provided for @coverAdd.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת תמונה'**
+  String get coverAdd;
+
+  /// No description provided for @coverChange.
+  ///
+  /// In he, this message translates to:
+  /// **'החלפת התמונה'**
+  String get coverChange;
+
+  /// No description provided for @coverRemove.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת התמונה'**
+  String get coverRemove;
+
+  /// No description provided for @cropCover.
+  ///
+  /// In he, this message translates to:
+  /// **'מיקום התמונה'**
+  String get cropCover;
 
   /// No description provided for @languageHe.
   ///
@@ -1945,6 +2029,78 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'המתנה'**
   String get stepTimeRest;
+
+  /// No description provided for @stepMediaTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונות וסרטונים לשלבים'**
+  String get stepMediaTitle;
+
+  /// No description provided for @stepMediaHint.
+  ///
+  /// In he, this message translates to:
+  /// **'שלב שקשה להסביר במילים? אפשר להוסיף לו תמונה, או סרטון של עד דקה.'**
+  String get stepMediaHint;
+
+  /// No description provided for @stepMediaEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'כשהשלבים כתובים, אפשר להוסיף כאן תמונה או סרטון לכל אחד מהם.'**
+  String get stepMediaEmpty;
+
+  /// No description provided for @stepMediaAddPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת תמונה ל{step}'**
+  String stepMediaAddPhoto(String step);
+
+  /// No description provided for @stepMediaAddVideo.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת סרטון ל{step}'**
+  String stepMediaAddVideo(String step);
+
+  /// No description provided for @stepMediaRemove.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת התמונה או הסרטון מ{step}'**
+  String stepMediaRemove(String step);
+
+  /// No description provided for @stepMediaUploading.
+  ///
+  /// In he, this message translates to:
+  /// **'מעלים את התמונה…'**
+  String get stepMediaUploading;
+
+  /// No description provided for @stepVideoPreparing.
+  ///
+  /// In he, this message translates to:
+  /// **'מעלים ומכינים את הסרטון…'**
+  String get stepVideoPreparing;
+
+  /// No description provided for @stepVideoTooBig.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרטון גדול מדי. אפשר לבחור סרטון של עד 100MB ועד דקה.'**
+  String get stepVideoTooBig;
+
+  /// No description provided for @stepVideoUnsupported.
+  ///
+  /// In he, this message translates to:
+  /// **'את הסוג הזה של סרטון אי אפשר להעלות. אפשר לבחור קובץ MP4, MOV או WebM.'**
+  String get stepVideoUnsupported;
+
+  /// No description provided for @stepVideoFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו להעלות את הסרטון. אם הוא ארוך מדקה, כדאי לקצר אותו ולנסות שוב.'**
+  String get stepVideoFailed;
+
+  /// No description provided for @cropStepPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'מיקום התמונה בשלב'**
+  String get cropStepPhoto;
 
   /// No description provided for @bookDevice.
   ///

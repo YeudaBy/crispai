@@ -1,6 +1,7 @@
 """Recipe use-cases: create, full-document replace (diffed by id), publish, archive,
 visibility, delete, read (with scaling), lists and revisions."""
 
+import hashlib
 import re
 import unicodedata
 import uuid
@@ -15,6 +16,7 @@ from sqlalchemy.dialects.postgresql import array as pg_array
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth_deps import CurrentUser
+from app.core.cache import ResponseCache, disabled_cache, schema_fingerprint
 from app.core.clock import now
 from app.core.config import Settings
 from app.core.errors import (
@@ -27,7 +29,7 @@ from app.core.errors import (
 )
 from app.core.ids import new_id
 from app.core.pagination import Page, decode_cursor, encode_cursor
-from app.modules.media.models import Media, MediaKind
+from app.modules.media.models import Media, MediaKind, MediaStatus
 from app.modules.recipes import repository
 from app.modules.recipes.domain.quantities import format_number
 from app.modules.recipes.domain.scaling import scale_factor
@@ -484,10 +486,49 @@ def _compose_raw(line: dict[str, Any]) -> str:
     return f"{text}, {line['note']}" if line.get("note") else text
 
 
+# Cached anonymous responses carry this, so a deploy that changes their shape starts afresh.
+_CACHE_VERSION = schema_fingerprint(RecipeDocument, Page[RecipeSummary])
+
+
+def _recipe_cache_key(recipe_id: uuid.UUID) -> str:
+    return f"rc:{_CACHE_VERSION}:recipe:{recipe_id}"
+
+
+def _list_cache_key(generation: int, q: "SearchQuery") -> str:
+    parts = [
+        q.text or "",
+        q.category or "",
+        q.cuisine or "",
+        ",".join(sorted(q.diet)),
+        q.difficulty.value if q.difficulty else "",
+        str(q.max_minutes or ""),
+        q.sort,
+        "-" if q.author_ids is None else ",".join(sorted(str(a) for a in q.author_ids)),
+        q.cursor or "",
+        str(q.limit),
+    ]
+    digest = hashlib.sha256("\x1f".join(parts).encode()).hexdigest()[:32]
+    return f"rc:{_CACHE_VERSION}:list:{generation}:{digest}"
+
+
+def _cache_stamp(
+    version: int, status: Any, visibility: Any, moderation: Any, updated_at: datetime | None
+) -> str:
+    """What must still hold for a cached anonymous recipe page to be served."""
+    return f"{version}|{status.value}|{visibility.value}|{moderation.value}|{updated_at}"
+
+
 @dataclass
 class RecipeService:
     session: AsyncSession
     settings: Settings
+    # Shared answers for signed-out visitors (Valkey). Off unless the router passes one.
+    cache: ResponseCache = field(default_factory=disabled_cache)
+
+    async def _changed(self, recipe_id: uuid.UUID) -> None:
+        """After a committed write: drop the cached page and refresh the public lists."""
+        await self.cache.delete(_recipe_cache_key(recipe_id))
+        await self.cache.bump_lists()
 
     # ── Writes ─────────────────────────────────────────────────────────────
 
@@ -517,7 +558,9 @@ class RecipeService:
             await self.session.flush()
             if recipe.status is RecipeStatus.PUBLISHED:
                 await self._refresh_author_count(recipe.author_id)
-            return await self._save_result(recipe, viewer, builder.id_map)
+            result = await self._save_result(recipe, viewer, builder.id_map)
+        await self._changed(recipe_id)
+        return result
 
     async def publish(
         self, viewer: CurrentUser, recipe_id: uuid.UUID, if_match: int | None
@@ -563,7 +606,9 @@ class RecipeService:
                 )
             )
             await self._refresh_author_count(recipe.author_id)
-            return to_document(recipe, author, await self._ctx(recipe, viewer))
+            document = to_document(recipe, author, await self._ctx(recipe, viewer))
+        await self._changed(recipe_id)
+        return document
 
     async def archive(
         self, viewer: CurrentUser, recipe_id: uuid.UUID, if_match: int | None
@@ -574,7 +619,11 @@ class RecipeService:
             recipe.version += 1
             await self.session.flush()
             await self._refresh_author_count(recipe.author_id)
-            return to_document(recipe, await self._author(recipe), await self._ctx(recipe, viewer))
+            document = to_document(
+                recipe, await self._author(recipe), await self._ctx(recipe, viewer)
+            )
+        await self._changed(recipe_id)
+        return document
 
     async def set_visibility(
         self,
@@ -589,7 +638,11 @@ class RecipeService:
             recipe.version += 1
             await self.session.flush()
             await self._refresh_author_count(recipe.author_id)
-            return to_document(recipe, await self._author(recipe), await self._ctx(recipe, viewer))
+            document = to_document(
+                recipe, await self._author(recipe), await self._ctx(recipe, viewer)
+            )
+        await self._changed(recipe_id)
+        return document
 
     async def delete(self, viewer: CurrentUser, recipe_id: uuid.UUID) -> None:
         async with self.session.begin():
@@ -597,6 +650,7 @@ class RecipeService:
             recipe.deleted_at = now()
             await self.session.flush()
             await self._refresh_author_count(recipe.author_id)
+        await self._changed(recipe_id)
 
     # ── Reads ──────────────────────────────────────────────────────────────
 
@@ -608,6 +662,11 @@ class RecipeService:
         servings: Decimal | None = None,
         system: MeasurementSystem | None = None,
     ) -> RecipeDocument:
+        shared = viewer is None and servings is None and system is None and self.cache.enabled
+        if shared:
+            cached = await self._cached_document(recipe_id)
+            if cached is not None:
+                return cached
         recipe = await repository.load_aggregate(self.session, recipe_id)
         if recipe is None or not can_view(recipe, viewer):
             raise NotFoundError("Recipe not found.")
@@ -621,9 +680,52 @@ class RecipeService:
                 raise NotFoundError("Recipe not found.")
         ctx = await self._ctx(recipe, viewer, servings=servings, system=system)
         document = to_document(recipe, await self._author(recipe), ctx)
-        return document.model_copy(
+        document = document.model_copy(
             update={"viewer": await self._viewer_state(recipe, viewer, ctx.can_edit)}
         )
+        # Keep it only once every photo and clip is ready: the worker finishing one doesn't
+        # change the recipe's version, so a page cached before then would miss it.
+        if shared and all(m.status is MediaStatus.READY for m in ctx.media.values()):
+            stamp = _cache_stamp(
+                recipe.version,
+                recipe.status,
+                recipe.visibility,
+                recipe.moderation_state,
+                recipe.updated_at,
+            )
+            await self.cache.set(
+                _recipe_cache_key(recipe_id),
+                stamp.encode() + b"\n" + document.model_dump_json().encode(),
+            )
+        return document
+
+    async def _cached_document(self, recipe_id: uuid.UUID) -> RecipeDocument | None:
+        """A signed-out visitor's copy of the page, if it is still current.
+
+        One small query checks that the recipe is unchanged and still public; stats (likes,
+        saves) may lag by up to the cache's TTL.
+        """
+        raw = await self.cache.get(_recipe_cache_key(recipe_id))
+        if raw is None:
+            return None
+        stamp, _, body = raw.partition(b"\n")
+        row = (
+            await self.session.execute(
+                select(
+                    Recipe.version,
+                    Recipe.status,
+                    Recipe.visibility,
+                    Recipe.moderation_state,
+                    Recipe.updated_at,
+                ).where(Recipe.id == recipe_id, Recipe.deleted_at.is_(None))
+            )
+        ).one_or_none()
+        if row is None or stamp.decode() != _cache_stamp(*row):
+            return None
+        try:
+            return RecipeDocument.model_validate_json(body)
+        except ValueError:
+            return None
 
     async def _viewer_state(
         self, recipe: Recipe, viewer: CurrentUser | None, can_edit: bool
@@ -635,6 +737,26 @@ class RecipeService:
     # ── Discovery (PLAN 2.5, 3.6) ──────────────────────────────────────────
 
     async def search(self, viewer: CurrentUser | None, q: SearchQuery) -> Page[RecipeSummary]:
+        # Signed-out visitors all see the same lists, so keep them for a short while.
+        generation = await self.cache.lists_generation() if viewer is None else None
+        if generation is None:
+            return await self._search(viewer, q)
+        key = _list_cache_key(generation, q)
+        if (raw := await self.cache.get(key)) is not None:
+            try:
+                return Page[RecipeSummary].model_validate_json(raw)
+            except ValueError:
+                pass
+        page = await self._search(viewer, q)
+        # Lists change more often than one recipe does: half the TTL, at least 10 seconds.
+        await self.cache.set(
+            key,
+            page.model_dump_json().encode(),
+            ttl_seconds=max(10, self.cache.ttl_seconds // 2),
+        )
+        return page
+
+    async def _search(self, viewer: CurrentUser | None, q: SearchQuery) -> Page[RecipeSummary]:
         query = select(Recipe).where(_public_listing_filter())
         query = await self._hide_blocked(query, viewer)
         for term in normalize_search(q.text or "").split()[:8]:
@@ -835,17 +957,17 @@ class RecipeService:
             forked.forked_from_revision_id = revision_id
             original.fork_count += 1
             if original.author_id != viewer.id:
-                from app.modules.social.models import Notification, NotificationType
+                from app.modules.notifications.dispatch import notify
+                from app.modules.social.models import NotificationType
 
-                self.session.add(
-                    Notification(
-                        user_id=original.author_id,
-                        type=NotificationType.FORK,
-                        actor_id=viewer.id,
-                        entity_type="recipe",
-                        entity_id=forked.id,
-                        data={"recipe_id": str(original.id), "recipe_title": original.title},
-                    )
+                await notify(
+                    self.session,
+                    original.author_id,
+                    NotificationType.FORK,
+                    viewer.id,
+                    entity_type="recipe",
+                    entity_id=forked.id,
+                    data={"recipe_id": str(original.id), "recipe_title": original.title},
                 )
         return result.model_copy(update={"forked_from_id": recipe_id})
 

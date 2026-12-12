@@ -1,5 +1,9 @@
+import 'package:built_collection/built_collection.dart';
 import 'package:crispai/features/editor/draft.dart';
 import 'package:crispai/features/editor/recipe_in.dart';
+import 'package:crispai/features/editor/recipe_remote.dart';
+import 'package:crispai/features/editor/step_media_editor.dart';
+import 'package:crispai_api/crispai_api.dart' as api;
 import 'package:flutter_test/flutter_test.dart';
 
 List<ParsedLine> parsedFrom(List<String> lines, [String? section]) => [
@@ -129,10 +133,149 @@ void main() {
     expect(body['step_sections'], isEmpty);
   });
 
+  test('the recipe photo picked in the editor wins over the one the server had', () {
+    Map<String, Object?> body(DraftForm form) => buildRecipeIn(
+      form: form,
+      base: base,
+      parsed: const [],
+      detected: const {},
+      tmpId: () => 'tmp',
+    );
+    // A draft saved before the editor had a photo keeps the server's.
+    expect(body(const DraftForm())['cover_media_id'], 'm1');
+    expect(body(const DraftForm(coverMediaId: 'm2'))['cover_media_id'], 'm2');
+    final removed = body(const DraftForm(coverMediaId: ''));
+    expect(removed.containsKey('cover_media_id'), isTrue);
+    expect(removed['cover_media_id'], isNull);
+  });
+
+  group('step photos and videos', () {
+    const withMedia = DraftBase(
+      version: 1,
+      stepSections: [
+        BaseSection(
+          id: 'ss1',
+          items: [
+            BaseStep(id: 'st1', text: 'לשים בתבנית.', mediaId: 'v1'),
+            BaseStep(id: 'st2', text: 'לאפות.', mediaId: 'p1'),
+            BaseStep(id: 'st3', text: 'לצנן.'),
+          ],
+        ),
+      ],
+    );
+    const video = DraftStepMedia(id: 'v2', isVideo: true, durationMs: 24000);
+
+    List<Object?> mediaIds(DraftForm form) {
+      final body = buildRecipeIn(
+        form: form,
+        base: withMedia,
+        parsed: const [],
+        detected: const {},
+        tmpId: () => 'tmp',
+      );
+      final sections = body['step_sections']! as List;
+      return [
+        for (final s in sections)
+          for (final st in (s as Map)['steps'] as List) (st as Map)['media_id'],
+      ];
+    }
+
+    test('steps the editor did not touch keep what the server had', () {
+      expect(mediaIds(DraftForm(steps: stepsText(withMedia))), ['v1', 'p1', null]);
+    });
+
+    test('a picked, replaced or removed photo or video goes into the save', () {
+      final form = DraftForm(
+        steps: '${stepsText(withMedia)}\nלהגיש.',
+        stepMedia: const {
+          'לשים בתבנית.': null,
+          'לאפות.': DraftStepMedia(id: 'p2'),
+          'לצנן.': video,
+          'להגיש.': DraftStepMedia(id: 'p3'),
+        },
+      );
+      expect(mediaIds(form), [null, 'p2', 'v2', 'p3']);
+    });
+
+    test('a step keeps its photo when its wording changes', () {
+      const before = '1. לשים בתבנית.\n2. לאפות.';
+      const media = {'לאפות.': DraftStepMedia(id: 'p1')};
+      expect(moveStepMedia(before, '1. לשים בתבנית.\n2. לאפות 40 דקות.', media).keys, [
+        'לאפות 40 דקות.',
+      ]);
+      // Adding or removing a step leaves the media where it is, keyed by text.
+      expect(moveStepMedia(before, 'לאפות.', media), media);
+      // Reordering keeps each photo on its own step.
+      expect(moveStepMedia(before, 'לאפות.\nלשים בתבנית.', media), media);
+    });
+
+    test('the editor lists every step with its number', () {
+      expect(stepEntries('1. לשים\n\nלהגשה:\n2. לאכול'), [
+        (number: 1, key: 'לשים'),
+        (number: 2, key: 'לאכול'),
+      ]);
+    });
+
+    test('the server document gives the editor each step’s photo or video', () {
+      final photo = api.MediaRef(
+        (b) => b
+          ..mediaId = 'p1'
+          ..kind = api.MediaKind.image
+          ..url = 'https://media.test/p1'
+          ..urls = MapBuilder({'thumb': 'https://media.test/p1-thumb'}),
+      );
+      expect(draftStepMedia(photo)?.posterUrl, 'https://media.test/p1-thumb');
+      expect(draftStepMedia(photo)?.isVideo, isFalse);
+      final clip = api.MediaRef(
+        (b) => b
+          ..mediaId = 'v1'
+          ..kind = api.MediaKind.video
+          ..url = 'https://media.test/v1-poster'
+          ..videoUrl = 'https://media.test/v1.mp4'
+          ..durationMs = 24000,
+      );
+      final out = draftStepMedia(clip)!;
+      expect(
+        (out.id, out.isVideo, out.posterUrl, out.durationMs),
+        ('v1', true, 'https://media.test/v1-poster', 24000),
+      );
+      // Still being prepared: the editor leaves it to the server.
+      expect(draftStepMedia(clip.rebuild((b) => b.videoUrl = null)), isNull);
+    });
+
+    test('a picked video gets its type from the picker or its extension', () {
+      expect(videoContentType('video/mp4', 'x'), 'video/mp4');
+      expect(videoContentType(null, 'clip.MOV'), 'video/quicktime');
+      expect(videoContentType('application/octet-stream', 'a.webm'), 'video/webm');
+      expect(videoContentType(null, 'a.3gp'), isNull);
+    });
+  });
+
   test('draft JSON round-trips', () {
     final again = DraftBase.fromJson(base.toJson());
     expect(again.toJson(), base.toJson());
     const form = DraftForm(title: 'x', steps: 'a\nb');
     expect(DraftForm.fromJson(form.toJson()), form);
+    const withPhoto = DraftForm(title: 'x', coverMediaId: 'm2', coverUrl: 'https://media.test/m2');
+    final photoAgain = DraftForm.fromJson(withPhoto.toJson());
+    expect(photoAgain.coverMediaId, 'm2');
+    expect(photoAgain.coverUrl, 'https://media.test/m2');
+    expect(DraftForm.fromJson(form.toJson()).coverMediaId, isNull);
+    const withMedia = DraftForm(
+      steps: 'a\nb',
+      stepMedia: {
+        'a': DraftStepMedia(
+          id: 'v1',
+          isVideo: true,
+          posterUrl: 'https://media.test/v1',
+          durationMs: 5,
+        ),
+        'b': null,
+      },
+    );
+    final mediaAgain = DraftForm.fromJson(withMedia.toJson());
+    expect(mediaAgain, withMedia);
+    expect(mediaAgain.stepMedia['a']?.isVideo, isTrue);
+    expect(mediaAgain.stepMedia.containsKey('b'), isTrue);
   });
 }

@@ -18,11 +18,21 @@
 # conf.d/monitor.caddy). The directory may be empty.
 import conf.d/*.caddy
 
-# Caddy owns ports 80 and 443: it gets the certificate and redirects plain HTTP to HTTPS itself.
-{$SITE_HOST} {
+# Caddy owns ports 80 and 443: it gets the certificates and redirects plain HTTP to HTTPS itself.
+#
+# One block for every host this stack answers on (README "Hosts"):
+# - SITE_HOST: the app, such as app.crispai.yeudaby.com.
+# - SITE_ALIASES (optional, space separated): the same app on more hosts, such as staging while
+#   staging and production share this server.
+# - LANDING_HOST (optional): the page about the project. The web app's proxy tells the hosts apart
+#   by their Host header (apps/web/src/lib/hosts.ts): "/" there is the landing page and other
+#   paths redirect into the app. /v1 and /media keep answering on it, for Android builds that
+#   still call the API there.
+# Unset optional values expand to nothing, which leaves the single SITE_HOST.
+{$SITE_HOST} {$SITE_ALIASES} {$LANDING_HOST} {
 	encode zstd gzip
 
-	# The API and its local media share the site's origin; everything else is the web app.
+	# The API and its local media share each host's origin; everything else is the web app.
 	@api path /v1/* /media/* /healthz /readyz
 	handle @api {
 		reverse_proxy api:8000

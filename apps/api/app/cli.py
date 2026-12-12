@@ -31,6 +31,17 @@ def export_openapi(
     typer.echo(f"wrote {out}")
 
 
+@cli.command("generate-vapid-key")
+def generate_vapid_key() -> None:
+    """Print a new web push key pair. Put the private key in WEB_PUSH_VAPID_PRIVATE_KEY."""
+    from app.modules.notifications.webpush import VapidKey
+
+    private = VapidKey.generate_private_b64()
+    typer.echo(f"WEB_PUSH_VAPID_PRIVATE_KEY={private}")
+    public = VapidKey.from_private_b64(private).public_key_b64
+    typer.echo(f"# public key (served by /v1/push/config): {public}")
+
+
 @cli.command("sync-reference-data")
 def sync_reference_data_command() -> None:
     """Insert/refresh units, dietary flags, categories and cuisines (idempotent)."""

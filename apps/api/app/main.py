@@ -7,7 +7,6 @@ import httpx
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.staticfiles import StaticFiles
 from redis.asyncio import Redis
 
 from app.core.config import Settings, get_settings
@@ -22,14 +21,16 @@ from app.core.middleware import (
 from app.core.security.secretbox import SecretBox
 from app.core.security.tokens import TokenSigner
 from app.db.session import create_engine, create_sessionmaker
+from app.modules.activity.router import activity_router
 from app.modules.auth.oauth import build_verifiers
 from app.modules.auth.router import me_router as auth_me_router
 from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
-from app.modules.media.public import build_media_redirect_router
+from app.modules.media.public import MediaFiles, build_media_redirect_router
 from app.modules.media.router import router as media_router
 from app.modules.media.storage import LocalStorage, S3Storage, build_storage
 from app.modules.moderation.router import router as admin_router
+from app.modules.notifications.router import routers as notifications_routers
 from app.modules.recipes.router import feed_router, parse_router, user_recipes_router
 from app.modules.recipes.router import router as recipes_router
 from app.modules.shopping.router import router as shopping_router
@@ -55,10 +56,13 @@ def _build_v1_router() -> APIRouter:
     v1.include_router(taxonomy_router)
     v1.include_router(media_router)
     v1.include_router(feed_router)
+    v1.include_router(activity_router)
     v1.include_router(shopping_router)
     for social_router in social_routers:
         v1.include_router(social_router)
     v1.include_router(admin_router)
+    for notifications_router in notifications_routers:
+        v1.include_router(notifications_router)
     return v1
 
 
@@ -137,7 +141,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if isinstance(app.state.storage, LocalStorage):
         # Files on this server's disk (development, and staging until R2 is switched on).
         app.state.storage.root.mkdir(parents=True, exist_ok=True)
-        app.mount("/media", StaticFiles(directory=app.state.storage.root), name="media")
+        app.mount("/media", MediaFiles(directory=app.state.storage.root), name="media")
     elif isinstance(app.state.storage, S3Storage):
         # A private bucket: /media answers with a redirect to a signed link.
         app.include_router(build_media_redirect_router(app.state.storage))

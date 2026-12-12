@@ -11,7 +11,9 @@ x-api-env: &api-env
   LOG_LEVEL: INFO
   API_BASE_URL: ${SITE_URL}
   WEB_BASE_URL: ${SITE_URL}
-  CORS_ORIGINS: ${SITE_URL}
+  # The app's origin. With SITE_ALIASES, list their origins too (comma-separated), so uploads
+  # from those pages reach the API: see .env.prod.example.
+  CORS_ORIGINS: ${CORS_ORIGINS:-${SITE_URL}}
   DATABASE_URL: postgresql+asyncpg://crispai:${POSTGRES_PASSWORD}@postgres:5432/crispai
   DATABASE_POOL_SIZE: "5"
   REDIS_URL: redis://valkey:6379/0
@@ -41,6 +43,9 @@ x-api-env: &api-env
   # Google sign-in: ID tokens must be issued for one of these client IDs (comma-separated: web,
   # then Android and iOS when the apps get theirs). Client IDs are public; there is no secret.
   GOOGLE_OAUTH_CLIENT_IDS: ${GOOGLE_OAUTH_CLIENT_IDS:-525274055415-p930cp7fd3e6pu6gmjeprl0em2a02gn2.apps.googleusercontent.com}
+  # Push notifications, both optional: empty keeps that kind of push off (README "Push").
+  WEB_PUSH_VAPID_PRIVATE_KEY: ${WEB_PUSH_VAPID_PRIVATE_KEY:-}
+  FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
 
 services:
   postgres:
@@ -145,6 +150,10 @@ services:
       # NEXT_PUBLIC_* are baked into the image at build time; repeated here for server code.
       NEXT_PUBLIC_SITE_URL: ${SITE_URL}
       NEXT_PUBLIC_API_URL: ${SITE_URL}
+      # Optional hosts (README "Hosts"), read at request time: the landing page's host, and other
+      # hosts that serve this same app (they say noindex).
+      LANDING_HOST: ${LANDING_HOST:-}
+      SITE_ALIASES: ${SITE_ALIASES:-}
       # "Continue with Google" (Google Cloud project crispai-517401, client "CrispAI web").
       GOOGLE_WEB_CLIENT_ID: ${GOOGLE_WEB_CLIENT_ID:-525274055415-p930cp7fd3e6pu6gmjeprl0em2a02gn2.apps.googleusercontent.com}
       NODE_OPTIONS: --max-old-space-size=192
@@ -159,6 +168,8 @@ services:
     restart: unless-stopped
     environment:
       SITE_HOST: ${SITE_HOST}
+      SITE_ALIASES: ${SITE_ALIASES:-}
+      LANDING_HOST: ${LANDING_HOST:-}
     # Caddy owns the host's ports 80 and 443 (HTTP only redirects and answers ACME challenges).
     ports: ["80:80", "${HTTPS_PORT:-443}:443"]
     volumes:

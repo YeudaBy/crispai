@@ -19,7 +19,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tabSearch => 'חיפוש';
 
   @override
-  String get tabSaved => 'הספר שלי';
+  String get tabSaved => 'שמורים';
 
   @override
   String get tabProfile => 'פרופיל';
@@ -160,6 +160,33 @@ class AppLocalizationsHe extends AppLocalizations {
   String stepOf(int current, int total) {
     return 'שלב $current מתוך $total';
   }
+
+  @override
+  String stepPhoto(String step) {
+    return 'תמונה ל$step';
+  }
+
+  @override
+  String playStepVideo(String step) {
+    return 'הפעלת הסרטון של $step';
+  }
+
+  @override
+  String videoLength(String time) {
+    return 'סרטון · $time';
+  }
+
+  @override
+  String get closeVideo => 'סגירת הסרטון';
+
+  @override
+  String get pauseVideo => 'השהיה';
+
+  @override
+  String get resumeVideo => 'המשך';
+
+  @override
+  String get videoFailed => 'לא הצלחנו לנגן את הסרטון. כדאי לבדוק את החיבור ולנסות שוב.';
 
   @override
   String get startCooking => 'מתחילים להכין';
@@ -507,6 +534,27 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get editorLanguage => 'שפת המתכון';
+
+  @override
+  String get coverPhoto => 'תמונת המתכון';
+
+  @override
+  String get coverEmpty => 'תמונה אחת טובה של המנה עוזרת לאחרים לבחור במתכון';
+
+  @override
+  String get coverAlt => 'תמונת המתכון';
+
+  @override
+  String get coverAdd => 'הוספת תמונה';
+
+  @override
+  String get coverChange => 'החלפת התמונה';
+
+  @override
+  String get coverRemove => 'הסרת התמונה';
+
+  @override
+  String get cropCover => 'מיקום התמונה';
 
   @override
   String get languageHe => 'עברית';
@@ -1011,6 +1059,50 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get stepTimeRest => 'המתנה';
+
+  @override
+  String get stepMediaTitle => 'תמונות וסרטונים לשלבים';
+
+  @override
+  String get stepMediaHint => 'שלב שקשה להסביר במילים? אפשר להוסיף לו תמונה, או סרטון של עד דקה.';
+
+  @override
+  String get stepMediaEmpty => 'כשהשלבים כתובים, אפשר להוסיף כאן תמונה או סרטון לכל אחד מהם.';
+
+  @override
+  String stepMediaAddPhoto(String step) {
+    return 'הוספת תמונה ל$step';
+  }
+
+  @override
+  String stepMediaAddVideo(String step) {
+    return 'הוספת סרטון ל$step';
+  }
+
+  @override
+  String stepMediaRemove(String step) {
+    return 'הסרת התמונה או הסרטון מ$step';
+  }
+
+  @override
+  String get stepMediaUploading => 'מעלים את התמונה…';
+
+  @override
+  String get stepVideoPreparing => 'מעלים ומכינים את הסרטון…';
+
+  @override
+  String get stepVideoTooBig => 'הסרטון גדול מדי. אפשר לבחור סרטון של עד 100MB ועד דקה.';
+
+  @override
+  String get stepVideoUnsupported =>
+      'את הסוג הזה של סרטון אי אפשר להעלות. אפשר לבחור קובץ MP4, MOV או WebM.';
+
+  @override
+  String get stepVideoFailed =>
+      'לא הצלחנו להעלות את הסרטון. אם הוא ארוך מדקה, כדאי לקצר אותו ולנסות שוב.';
+
+  @override
+  String get cropStepPhoto => 'מיקום התמונה בשלב';
 
   @override
   String get bookDevice => 'בטלפון';

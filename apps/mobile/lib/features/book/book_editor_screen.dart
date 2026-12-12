@@ -186,7 +186,7 @@ class _BookEditorScreenState extends ConsumerState<BookEditorScreen> {
 
   Future<void> _choosePhoto() async {
     final t = AppLocalizations.of(context);
-    final bytes = await ref.read(photoChooserProvider)(context, CropShape.recipe, t.bookPhotoTitle);
+    final bytes = await ref.read(photoChooserProvider)(context, CropShape.photo, t.bookPhotoTitle);
     if (bytes == null) return;
     await _store.setPhoto(widget.id, bytes);
   }
