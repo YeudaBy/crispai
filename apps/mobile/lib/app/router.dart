@@ -7,6 +7,7 @@ import 'floating_nav.dart';
 
 import '../features/activity/activity_screen.dart';
 import '../features/auth/auth_screens.dart';
+import '../features/book/book_editor_screen.dart';
 import '../features/cooking/cooking_screen.dart';
 import '../features/editor/drafts_screen.dart';
 import '../features/editor/editor_screen.dart';
@@ -46,7 +47,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/saved', builder: (_, _) => const SavedScreen())],
+            routes: [
+              GoRoute(
+                path: '/saved',
+                builder: (_, state) => SavedScreen(
+                  initial: SavedView.values.asNameMap()[state.uri.queryParameters['view']],
+                ),
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen())],
@@ -93,6 +101,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, state) => EditorScreen(localId: state.pathParameters['id']!),
           ),
         ],
+      ),
+      GoRoute(
+        path: '/book/:id',
+        builder: (_, state) => BookEditorScreen(
+          id: state.pathParameters['id']!,
+          isNew: state.uri.queryParameters['new'] == '1',
+        ),
       ),
       GoRoute(
         path: '/settings',

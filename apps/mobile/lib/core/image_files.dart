@@ -102,8 +102,17 @@ class RecipeImage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final file = ref.watch(imageFilesProvider).localFile(url);
     Widget fallback(BuildContext _, Object _, StackTrace? _) => const SizedBox.shrink();
+    // A photo in the user's own book on this device.
+    if (url.startsWith('file://')) {
+      return Image.file(
+        File.fromUri(Uri.parse(url)),
+        fit: fit,
+        semanticLabel: semanticLabel,
+        errorBuilder: fallback,
+      );
+    }
+    final file = ref.watch(imageFilesProvider).localFile(url);
     if (file != null) {
       return Image.file(file, fit: fit, semanticLabel: semanticLabel, errorBuilder: fallback);
     }

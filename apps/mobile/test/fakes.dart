@@ -2,6 +2,7 @@ import 'package:crispai/app/appearance.dart';
 import 'package:crispai/core/api.dart';
 
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -14,6 +15,8 @@ import 'package:crispai/core/web_links.dart';
 import 'package:crispai/features/activity/activity_repository.dart';
 import 'package:crispai/features/auth/google_auth.dart';
 import 'package:crispai/features/auth/session.dart';
+import 'package:crispai/features/book/book_repository.dart';
+import 'package:crispai/features/book/book_store.dart';
 import 'package:crispai/features/cooking/cooking_progress.dart';
 import 'package:crispai/features/editor/recipe_remote.dart';
 import 'package:crispai/features/recipes/domain.dart';
@@ -189,7 +192,11 @@ List<Override> fakeOverrides(
   final database = db ?? LocalDatabase(NativeDatabase.memory());
   return [
     clockTimersProvider.overrideWithValue(clock ?? FakeClockTimers()),
-    recipeRepositoryProvider.overrideWithValue(repo),
+    // The book sits in front of the fake, as in the app, so book recipes open in tests too.
+    recipeRepositoryProvider.overrideWith(
+      (ref) => BookFirstRecipeRepository(repo, ref.watch(bookStoreProvider)),
+    ),
+    bookPhotosProvider.overrideWithValue(FakeBookPhotos()),
     apiRecipeRepositoryProvider.overrideWithValue(repo),
     imageFilesProvider.overrideWithValue(FakeImageFiles()),
     tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
@@ -225,6 +232,28 @@ class FakeGoogleAuth implements GoogleAuth {
 
   @override
   Future<void> signOut() async => signOuts++;
+}
+
+/// The book's photos in memory: a photo's address is `mem://<n>`.
+class FakeBookPhotos implements BookPhotos {
+  final files = <String, List<int>>{};
+  final downloaded = <String>[];
+
+  @override
+  Future<String> download(String id, String url) async {
+    downloaded.add(url);
+    return write(id, Uint8List.fromList([1]));
+  }
+
+  @override
+  Future<String> write(String id, Uint8List bytes) async {
+    final uri = 'mem://$id/${files.length}';
+    files[uri] = bytes;
+    return uri;
+  }
+
+  @override
+  Future<void> remove(String uri) async => files.remove(uri);
 }
 
 /// Records image downloads without touching the network or the disk.
