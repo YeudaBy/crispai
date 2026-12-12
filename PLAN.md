@@ -383,7 +383,7 @@ Also done: cross-device `cooking-sessions` API (`GET/PUT/DELETE /cooking-session
 | 5.4 | Content: recipes and comments listing, hide, restore, feature |
 | 5.5 | Moderation queue with SLA timers and resolution workflow |
 | 5.6 | Taxonomy CRUD: categories, tags (merge duplicates), units, cuisines, ingredients catalog |
-| 5.7 | Feature flags, announcements | Announcements ✅ (API): staff send to users who opted in, per channel (in-app, push, email), with an audience count and a send-to-myself test. Feature flags pending |
+| 5.7 | Feature flags, announcements | Announcements ✅: staff (admin and up) write them at `/staff/announcements` and send to users who opted in, per channel (in-app, push, email), with an audience count per channel, a send-to-myself test and a list of what went out. Feature flags pending |
 | 5.8 | Audit log viewer. Every admin endpoint writes `audit_logs` (actor, action, target, diff, IP) |
 
 **Exit:** staff can moderate and manage the platform without database access.

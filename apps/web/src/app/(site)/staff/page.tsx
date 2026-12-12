@@ -8,6 +8,7 @@ import { claimReport, decideReport, restoreContent } from "@/features/staff/acti
 import { needsStepUp } from "@/features/staff/form-state";
 import { staffGate, stepFor } from "@/features/staff/gate";
 import { ReportCard } from "@/features/staff/report-card";
+import { StaffNav } from "@/features/staff/staff-nav";
 import { accessToken, userApi } from "@/lib/session/server";
 import { cn } from "@/lib/utils";
 
@@ -39,7 +40,7 @@ export default async function StaffPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { mfa } = await staffGate("/staff");
+  const { viewer, mfa } = await staffGate("/staff");
   const step = stepFor(mfa);
   if (step) redirect(step);
 
@@ -67,6 +68,7 @@ export default async function StaffPage({
         <h1 className="text-2xl font-medium">{t("title")}</h1>
         <p className="text-ink-muted">{t("count", { count: reports.total })}</p>
       </div>
+      <StaffNav role={viewer.role} current="reports" />
 
       <nav aria-label={t("queues.label")}>
         <ul className="flex flex-wrap gap-2">
