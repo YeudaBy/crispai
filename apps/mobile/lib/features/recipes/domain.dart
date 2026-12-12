@@ -42,6 +42,45 @@ class RecipeCardData {
   final Difficulty? difficulty;
   final int likes;
   final double? rating;
+
+  /// For the copy of the home rows kept on the device (see `SnapshotStore`).
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'title': title,
+    'author': {
+      'id': author.id,
+      'handle': author.handle,
+      'display_name': author.displayName,
+      'avatar_url': author.avatarUrl,
+      'default_avatar': author.defaultAvatar,
+    },
+    'cover_url': coverUrl,
+    'total_minutes': totalMinutes,
+    'difficulty': difficulty?.name,
+    'likes': likes,
+    'rating': rating,
+  };
+
+  factory RecipeCardData.fromJson(Map<String, Object?> json) {
+    final author = (json['author']! as Map).cast<String, Object?>();
+    final difficulty = json['difficulty'] as String?;
+    return RecipeCardData(
+      id: json['id']! as String,
+      title: json['title']! as String,
+      author: Author(
+        id: author['id']! as String,
+        handle: author['handle']! as String,
+        displayName: author['display_name']! as String,
+        avatarUrl: author['avatar_url'] as String?,
+        defaultAvatar: author['default_avatar'] as String?,
+      ),
+      coverUrl: json['cover_url'] as String?,
+      totalMinutes: json['total_minutes'] as int?,
+      difficulty: Difficulty.values.where((d) => d.name == difficulty).firstOrNull,
+      likes: json['likes'] as int? ?? 0,
+      rating: (json['rating'] as num?)?.toDouble(),
+    );
+  }
 }
 
 class Ingredient {

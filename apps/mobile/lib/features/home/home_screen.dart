@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +16,7 @@ import '../../app/steam_loader.dart';
 import '../../app/theme.dart';
 import '../../app/user_avatar.dart';
 import '../../core/image_files.dart';
+import '../../core/snapshot_store.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../library/offline_library.dart' show isOffline;
@@ -29,17 +32,53 @@ enum HomeRow { trending, quick, newest, following }
 /// The quick row, and where its "all" link goes.
 const _quickFilters = SearchFilters(maxMinutes: 30);
 
+/// Rows painted from the device's copy in this app run. Their next build fetches fresh ones.
+final _paintedFromDevice = <String>{};
+
+/// Lets a test start as if the app had just opened.
+@visibleForTesting
+void forgetHomeSnapshots() => _paintedFromDevice.clear();
+
 final _rowProvider = FutureProvider.family<List<RecipeCardData>, HomeRow>((ref, row) async {
   final repo = ref.watch(recipeRepositoryProvider);
+  final viewer = ref.watch(sessionProvider).value;
+  final snapshots = ref.watch(snapshotStoreProvider);
+  final name = 'home-${row.name}-${viewer?.id ?? 'guest'}';
+  // The first time in an app run, show the rows saved last time at once and fetch fresh ones
+  // right after, so the home page doesn't open on a spinner.
+  if (_paintedFromDevice.add(name)) {
+    final saved = await snapshots.read(name, maxAge: const Duration(days: 7));
+    final cards = _cardsFrom(saved);
+    if (cards != null && cards.isNotEmpty) {
+      Timer.run(() {
+        try {
+          ref.invalidateSelf();
+        } on Object {
+          // Gone already: the next build fetches fresh rows anyway.
+        }
+      });
+      return cards;
+    }
+  }
   final page = switch (row) {
     HomeRow.trending => await repo.feed(Feed.trending),
     HomeRow.quick => await repo.search('', filters: _quickFilters),
     HomeRow.newest => await repo.feed(Feed.newest),
-    HomeRow.following =>
-      ref.watch(sessionProvider).value == null ? null : await repo.feed(Feed.following),
+    HomeRow.following => viewer == null ? null : await repo.feed(Feed.following),
   };
-  return page?.items ?? const [];
+  final items = page?.items ?? const <RecipeCardData>[];
+  unawaited(snapshots.write(name, [for (final card in items) card.toJson()]));
+  return items;
 });
+
+List<RecipeCardData>? _cardsFrom(Object? saved) {
+  if (saved is! List) return null;
+  try {
+    return [for (final c in saved) RecipeCardData.fromJson((c as Map).cast<String, Object?>())];
+  } on Object {
+    return null; // An older format: wait for the network instead.
+  }
+}
 
 /// "Good evening" by the hour of the day.
 String greetingFor(AppLocalizations t, int hour) => switch (hour) {

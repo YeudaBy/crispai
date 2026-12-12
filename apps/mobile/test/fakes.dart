@@ -8,8 +8,10 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 
 import 'package:crispai/core/clock_timers.dart';
+import 'package:crispai/core/image_cache.dart';
 import 'package:crispai/core/image_files.dart';
 import 'package:crispai/core/local_db.dart';
+import 'package:crispai/core/snapshot_store.dart';
 import 'package:crispai/core/token_store.dart';
 import 'package:crispai/core/web_links.dart';
 import 'package:crispai/features/activity/activity_repository.dart';
@@ -186,6 +188,7 @@ List<Override> fakeOverrides(
   GoogleAuth? google,
   WebLinks? links,
   ActivityRepository? activity,
+  SnapshotStore? snapshots,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -199,6 +202,8 @@ List<Override> fakeOverrides(
     bookPhotosProvider.overrideWithValue(FakeBookPhotos()),
     apiRecipeRepositoryProvider.overrideWithValue(repo),
     imageFilesProvider.overrideWithValue(FakeImageFiles()),
+    networkImageCacheProvider.overrideWithValue(const PlainNetworkImageCache()),
+    snapshotStoreProvider.overrideWithValue(snapshots ?? MemorySnapshotStore()),
     tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
     if (viewer != null) sessionProvider.overrideWith(() => FakeSession(viewer)),
     localDatabaseProvider.overrideWithValue(database),
