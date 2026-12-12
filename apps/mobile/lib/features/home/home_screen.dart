@@ -16,6 +16,7 @@ import '../../app/user_avatar.dart';
 import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
+import '../library/offline_library.dart' show isOffline;
 import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
 import '../search/category_row.dart';
@@ -93,7 +94,9 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 )
               else if (trending.hasError && !trending.hasValue)
-                SliverToBoxAdapter(child: _RowError(onRetry: refresh))
+                SliverToBoxAdapter(
+                  child: _RowError(onRetry: refresh, offline: isOffline(trending.error!)),
+                )
               else if (nothingYet)
                 const SliverToBoxAdapter(child: _NothingYet())
               else ...[
@@ -664,8 +667,11 @@ class _NothingYet extends StatelessWidget {
 }
 
 class _RowError extends StatelessWidget {
-  const _RowError({required this.onRetry});
+  const _RowError({required this.onRetry, this.offline = false});
   final Future<void> Function() onRetry;
+
+  /// No network: point to the book on the phone, which opens without one.
+  final bool offline;
 
   @override
   Widget build(BuildContext context) {
@@ -674,8 +680,20 @@ class _RowError extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          Text(t.errorGeneric, textAlign: TextAlign.center),
-          ShadButton.ghost(enabled: true, onPressed: onRetry, child: Text(t.retry)),
+          Text(offline ? t.bookOffline : t.errorGeneric, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            children: [
+              if (offline)
+                ShadButton(
+                  onPressed: () => context.go('/saved?view=book'),
+                  child: Text(t.bookOfflineAction),
+                ),
+              ShadButton.ghost(enabled: true, onPressed: onRetry, child: Text(t.retry)),
+            ],
+          ),
         ],
       ),
     );
