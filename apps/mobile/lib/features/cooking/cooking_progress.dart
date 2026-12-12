@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api.dart';
 import '../../core/local_db.dart';
 import '../auth/session.dart';
+import '../book/book_recipe.dart' show isBookRecipeId;
 
 /// A timer in saved progress, keyed by the recipe timer's id.
 ///
@@ -131,6 +132,10 @@ class CookingProgressStore {
 
   String get _owner => _ownerId() ?? _guest;
 
+  /// Progress is also kept on the server for a signed-in user, except in a recipe from the
+  /// user's own book, which the server does not know.
+  bool _synced(String recipeId) => _ownerId() != null && !isBookRecipeId(recipeId);
+
   /// The newer of the device copy and the server copy.
   Future<CookingProgress?> load(String recipeId) async {
     final row = await (_db.select(
@@ -142,7 +147,7 @@ class CookingProgressStore {
             (jsonDecode(row.progress) as Map).cast<String, Object?>(),
             row.updatedAt,
           );
-    if (_ownerId() == null) return local;
+    if (!_synced(recipeId)) return local;
     CookingProgress? remote;
     try {
       remote = await _remote.get(recipeId);
@@ -170,7 +175,7 @@ class CookingProgressStore {
             updatedAt: stamped.updatedAt,
           ),
         );
-    if (_ownerId() == null) return;
+    if (!_synced(recipeId)) return;
     try {
       await _remote.put(recipeId, stamped);
     } catch (_) {
@@ -182,7 +187,7 @@ class CookingProgressStore {
     await (_db.delete(
       _db.cookingProgressEntries,
     )..where((r) => r.ownerId.equals(_owner) & r.recipeId.equals(recipeId))).go();
-    if (_ownerId() == null) return;
+    if (!_synced(recipeId)) return;
     try {
       await _remote.delete(recipeId);
     } catch (_) {

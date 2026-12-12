@@ -3,26 +3,46 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../app/app_icon.dart';
+import '../../app/controls.dart';
 import '../../app/drawing.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
+import '../book/book_screen.dart';
 import '../recipes/recipe_grid.dart';
 import '../library/offline_library.dart';
 import '../recipes/recipe_repository.dart';
 
+/// Which half of the "my book" tab is showing.
+enum SavedView { book, saved }
+
+/// The "my book" tab: the recipes kept on this phone (written here or copied from the cloud),
+/// and the cloud "Saved" collection, which is also kept on the phone for reading offline.
 class SavedScreen extends ConsumerStatefulWidget {
-  const SavedScreen({super.key});
+  const SavedScreen({super.key, this.initial});
+
+  /// Opens on this half; otherwise the phone's book for a signed-out user, else "Saved".
+  final SavedView? initial;
 
   @override
   ConsumerState<SavedScreen> createState() => _SavedScreenState();
 }
 
 class _SavedScreenState extends ConsumerState<SavedScreen> {
+  late SavedView _view;
+
   @override
   void initState() {
     super.initState();
     final viewer = ref.read(sessionProvider).value;
+    _view = widget.initial ?? (viewer == null ? SavedView.book : SavedView.saved);
     if (viewer != null) refreshOfflineLibrary(ref, viewer.id);
+  }
+
+  @override
+  void didUpdateWidget(SavedScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.initial != null && widget.initial != old.initial) _view = widget.initial!;
   }
 
   @override
@@ -32,15 +52,37 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
     final repo = ref.watch(recipeRepositoryProvider);
     return Scaffold(
       appBar: AppBar(title: Text(t.tabSaved)),
-      body: viewer == null
-          ? SignedOutPrompt(message: t.savedSignedOut)
-          : PagedRecipeGrid(
-              key: ValueKey(viewer.id),
-              load: (cursor) => repo.saved(cursor: cursor),
-              empty: t.savedEmpty,
-              emptyBody: t.savedEmptyBody,
-              emptyArt: EmptyArt.saved,
+      floatingActionButton: _view == SavedView.book ? const NewBookRecipeButton() : null,
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            child: AppSegmented<SavedView>(
+              value: _view,
+              options: [
+                (SavedView.book, t.bookDevice, const AppIcon(TablerIcon.device, size: 18)),
+                (SavedView.saved, t.bookCloudSaved, const AppIcon(TablerIcon.bookmark, size: 18)),
+              ],
+              onChanged: (view) => setState(() => _view = view),
             ),
+          ),
+          Expanded(
+            child: switch (_view) {
+              SavedView.book => const BookView(),
+              SavedView.saved =>
+                viewer == null
+                    ? SignedOutPrompt(message: t.savedSignedOut)
+                    : PagedRecipeGrid(
+                        key: ValueKey(viewer.id),
+                        load: (cursor) => repo.saved(cursor: cursor),
+                        empty: t.savedEmpty,
+                        emptyBody: t.savedEmptyBody,
+                        emptyArt: EmptyArt.saved,
+                      ),
+            },
+          ),
+        ],
+      ),
     );
   }
 }

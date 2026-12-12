@@ -20,6 +20,7 @@ from app.core.config import Settings
 from app.core.errors import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from app.core.pagination import Page, decode_cursor, encode_cursor
 from app.modules.media.models import Media, MediaKind, MediaStatus
+from app.modules.notifications.dispatch import merge_settings, notify
 from app.modules.recipes.models import ModerationState, Recipe
 from app.modules.recipes.schemas import MediaRef, ViewerState
 from app.modules.recipes.serializers import media_ref
@@ -200,25 +201,14 @@ class SocialService:
         entity_id: uuid.UUID | None = None,
         data: dict[str, Any] | None = None,
     ) -> None:
-        if user_id == actor_id:
-            return
-        if type_ is not NotificationType.SYSTEM:
-            settings = await self.session.scalar(
-                select(UserPreferences.notification_settings).where(
-                    UserPreferences.user_id == user_id
-                )
-            )
-            if (settings or {}).get("in_app", {}).get(type_.value) is False:
-                return
-        self.session.add(
-            Notification(
-                user_id=user_id,
-                type=type_,
-                actor_id=actor_id,
-                entity_type=entity_type,
-                entity_id=entity_id,
-                data=data or {},
-            )
+        await notify(
+            self.session,
+            user_id,
+            type_,
+            actor_id,
+            entity_type=entity_type,
+            entity_id=entity_id,
+            data=data,
         )
 
     # ── Follows and blocks ─────────────────────────────────────────────────
@@ -1116,8 +1106,8 @@ class SocialService:
             if row is None:
                 row = UserPreferences(user_id=viewer.id)
                 self.session.add(row)
-            row.notification_settings = data.model_dump(mode="json")
-        return data
+            row.notification_settings = merge_settings(row.notification_settings, data)
+            return NotificationSettings.model_validate(row.notification_settings)
 
     async def mark_read(self, viewer: CurrentUser, ids: list[uuid.UUID] | None) -> UnreadCount:
         async with self.session.begin():

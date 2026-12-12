@@ -2101,6 +2101,348 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'מיקום התמונה בשלב'**
   String get cropStepPhoto;
+
+  /// No description provided for @bookDevice.
+  ///
+  /// In he, this message translates to:
+  /// **'בטלפון'**
+  String get bookDevice;
+
+  /// No description provided for @bookCloudSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'שמורים'**
+  String get bookCloudSaved;
+
+  /// No description provided for @bookEmptyTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד אין כאן מתכונים'**
+  String get bookEmptyTitle;
+
+  /// No description provided for @bookEmptyBody.
+  ///
+  /// In he, this message translates to:
+  /// **'כתבו מתכון משלכם, או שמרו לכאן מתכון שאהבתם ב־Crispai. הכול נשמר בטלפון ונפתח גם בלי אינטרנט.'**
+  String get bookEmptyBody;
+
+  /// No description provided for @bookSearchHint.
+  ///
+  /// In he, this message translates to:
+  /// **'חיפוש בספר'**
+  String get bookSearchHint;
+
+  /// No description provided for @bookNoMatches.
+  ///
+  /// In he, this message translates to:
+  /// **'לא מצאנו בספר מתכון כזה'**
+  String get bookNoMatches;
+
+  /// No description provided for @bookOnDevice.
+  ///
+  /// In he, this message translates to:
+  /// **'שמור בטלפון, נפתח גם בלי אינטרנט'**
+  String get bookOnDevice;
+
+  /// No description provided for @bookCopyOf.
+  ///
+  /// In he, this message translates to:
+  /// **'העותק שלך מהמתכון של {name}'**
+  String bookCopyOf(String name);
+
+  /// No description provided for @bookYourRecipe.
+  ///
+  /// In he, this message translates to:
+  /// **'המתכון שלך'**
+  String get bookYourRecipe;
+
+  /// No description provided for @bookSave.
+  ///
+  /// In he, this message translates to:
+  /// **'שמירה לספר בטלפון'**
+  String get bookSave;
+
+  /// No description provided for @bookOpen.
+  ///
+  /// In he, this message translates to:
+  /// **'פתיחה מהספר בטלפון'**
+  String get bookOpen;
+
+  /// No description provided for @bookSavedToast.
+  ///
+  /// In he, this message translates to:
+  /// **'המתכון נשמר בספר שלך בטלפון'**
+  String get bookSavedToast;
+
+  /// No description provided for @bookSavedOpen.
+  ///
+  /// In he, this message translates to:
+  /// **'לפתוח'**
+  String get bookSavedOpen;
+
+  /// No description provided for @bookEditorSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'נשמר בטלפון'**
+  String get bookEditorSaved;
+
+  /// No description provided for @bookDelete.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקה מהספר'**
+  String get bookDelete;
+
+  /// No description provided for @bookDeleteConfirm.
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את המתכון מהספר שבטלפון? אי אפשר לשחזר אותו אחר כך.'**
+  String get bookDeleteConfirm;
+
+  /// No description provided for @bookPublish.
+  ///
+  /// In he, this message translates to:
+  /// **'פרסום ב־Crispai'**
+  String get bookPublish;
+
+  /// No description provided for @bookPublishNote.
+  ///
+  /// In he, this message translates to:
+  /// **'פתחנו טיוטה לפרסום. המתכון נשאר גם בספר שלך.'**
+  String get bookPublishNote;
+
+  /// No description provided for @bookStepsHint.
+  ///
+  /// In he, this message translates to:
+  /// **'שלב בכל שורה. שורה שמסתיימת בנקודתיים פותחת חלק. זמן כמו ״20 דקות״ יהפוך לטיימר במצב שף.'**
+  String get bookStepsHint;
+
+  /// No description provided for @bookPhotoAdd.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת תמונה'**
+  String get bookPhotoAdd;
+
+  /// No description provided for @bookPhotoChange.
+  ///
+  /// In he, this message translates to:
+  /// **'החלפת תמונה'**
+  String get bookPhotoChange;
+
+  /// No description provided for @bookPhotoRemove.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת התמונה'**
+  String get bookPhotoRemove;
+
+  /// No description provided for @bookPhotoTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונת המתכון'**
+  String get bookPhotoTitle;
+
+  /// No description provided for @bookOffline.
+  ///
+  /// In he, this message translates to:
+  /// **'אין חיבור לרשת. הספר שלך בטלפון פתוח גם עכשיו.'**
+  String get bookOffline;
+
+  /// No description provided for @bookOfflineAction.
+  ///
+  /// In he, this message translates to:
+  /// **'לספר שלי'**
+  String get bookOfflineAction;
+
+  /// No description provided for @bookMissing.
+  ///
+  /// In he, this message translates to:
+  /// **'המתכון כבר לא נמצא בספר.'**
+  String get bookMissing;
+
+  /// No description provided for @bookDone.
+  ///
+  /// In he, this message translates to:
+  /// **'סיום'**
+  String get bookDone;
+
+  /// No description provided for @activityTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מה מבשלים'**
+  String get activityTitle;
+
+  /// No description provided for @activityIntro.
+  ///
+  /// In he, this message translates to:
+  /// **'מה אנשים הכינו, פרסמו וכתבו לאחרונה.'**
+  String get activityIntro;
+
+  /// No description provided for @activityFollowing.
+  ///
+  /// In he, this message translates to:
+  /// **'במעקב'**
+  String get activityFollowing;
+
+  /// No description provided for @activityEveryone.
+  ///
+  /// In he, this message translates to:
+  /// **'כולם'**
+  String get activityEveryone;
+
+  /// No description provided for @activitySomeone.
+  ///
+  /// In he, this message translates to:
+  /// **'מישהו'**
+  String get activitySomeone;
+
+  /// No description provided for @activityCooked.
+  ///
+  /// In he, this message translates to:
+  /// **'הכנתי את'**
+  String get activityCooked;
+
+  /// No description provided for @activityPublished.
+  ///
+  /// In he, this message translates to:
+  /// **'פרסמתי מתכון חדש:'**
+  String get activityPublished;
+
+  /// No description provided for @activityCommented.
+  ///
+  /// In he, this message translates to:
+  /// **'הגבתי על'**
+  String get activityCommented;
+
+  /// No description provided for @activityFrom.
+  ///
+  /// In he, this message translates to:
+  /// **'מהמתכון של {name}'**
+  String activityFrom(String name);
+
+  /// No description provided for @activityPhotoAlt.
+  ///
+  /// In he, this message translates to:
+  /// **'{title}, כמו שיצא אצל {name}'**
+  String activityPhotoAlt(String title, String name);
+
+  /// No description provided for @activityPhotoAltSomeone.
+  ///
+  /// In he, this message translates to:
+  /// **'{title}, כמו שיצא במטבח של מישהו'**
+  String activityPhotoAltSomeone(String title);
+
+  /// No description provided for @activityEmptyFollowing.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד שקט אצל מי שאתם עוקבים אחריו'**
+  String get activityEmptyFollowing;
+
+  /// No description provided for @activityEmptyFollowingBody.
+  ///
+  /// In he, this message translates to:
+  /// **'עקבו אחרי אנשים שאוהבים לבשל כמוכם, ומה שהם מכינים יופיע כאן.'**
+  String get activityEmptyFollowingBody;
+
+  /// No description provided for @activityEmptyEveryone.
+  ///
+  /// In he, this message translates to:
+  /// **'המטבח עוד שקט'**
+  String get activityEmptyEveryone;
+
+  /// No description provided for @activityEmptyEveryoneBody.
+  ///
+  /// In he, this message translates to:
+  /// **'כשמישהו יכין מתכון, יפרסם או יגיב, זה יופיע כאן.'**
+  String get activityEmptyEveryoneBody;
+
+  /// No description provided for @activitySignInForFollowing.
+  ///
+  /// In he, this message translates to:
+  /// **'התחברו כדי לראות גם מה מכינים האנשים שאתם עוקבים אחריהם.'**
+  String get activitySignInForFollowing;
+
+  /// No description provided for @activityPrivacy.
+  ///
+  /// In he, this message translates to:
+  /// **'מי רואה את מה שאתם מכינים?'**
+  String get activityPrivacy;
+
+  /// No description provided for @activityPrivacyAction.
+  ///
+  /// In he, this message translates to:
+  /// **'בוחרים בהגדרות'**
+  String get activityPrivacyAction;
+
+  /// No description provided for @activityVisibility.
+  ///
+  /// In he, this message translates to:
+  /// **'מי רואה מה בישלתי'**
+  String get activityVisibility;
+
+  /// No description provided for @activityVisibilityHint.
+  ///
+  /// In he, this message translates to:
+  /// **'ב„מה מבשלים” מופיע מה הכנתם, פרסמתם או הגבתם. הבחירה חלה גם על מה שכבר עשיתם. בדף המתכון עצמו השם שלכם מופיע תמיד ליד מה שכתבתם.'**
+  String get activityVisibilityHint;
+
+  /// No description provided for @visibilityFollowers.
+  ///
+  /// In he, this message translates to:
+  /// **'רק מי שעוקב אחריי'**
+  String get visibilityFollowers;
+
+  /// No description provided for @visibilityFollowersHint.
+  ///
+  /// In he, this message translates to:
+  /// **'עם השם שלי. כך זה מוגדר אם לא בוחרים אחרת.'**
+  String get visibilityFollowersHint;
+
+  /// No description provided for @visibilityPublic.
+  ///
+  /// In he, this message translates to:
+  /// **'כולם'**
+  String get visibilityPublic;
+
+  /// No description provided for @visibilityPublicHint.
+  ///
+  /// In he, this message translates to:
+  /// **'עם השם שלי, גם אצל מי שלא עוקב אחריי.'**
+  String get visibilityPublicHint;
+
+  /// No description provided for @visibilityAnonymous.
+  ///
+  /// In he, this message translates to:
+  /// **'כולם, בלי שם'**
+  String get visibilityAnonymous;
+
+  /// No description provided for @visibilityAnonymousHint.
+  ///
+  /// In he, this message translates to:
+  /// **'יופיע „מישהו הכין…”. אצל מי שעוקב אחריי זה לא יופיע בכלל, כדי שלא יזהו אותי.'**
+  String get visibilityAnonymousHint;
+
+  /// No description provided for @activityJustNow.
+  ///
+  /// In he, this message translates to:
+  /// **'עכשיו'**
+  String get activityJustNow;
+
+  /// No description provided for @activityMinutesAgo.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{לפני דקה} other{לפני {count} דקות}}'**
+  String activityMinutesAgo(int count);
+
+  /// No description provided for @activityHoursAgo.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{לפני שעה} =2{לפני שעתיים} other{לפני {count} שעות}}'**
+  String activityHoursAgo(int count);
+
+  /// No description provided for @activityDaysAgo.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{אתמול} =2{לפני יומיים} other{לפני {count} ימים}}'**
+  String activityDaysAgo(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

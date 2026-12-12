@@ -73,7 +73,7 @@ One user can have several login methods.
 Verification and reset tokens: `id, user_id, purpose ('verify','reset'), token_hash, expires_at, used_at`.
 
 ### `device_tokens`
-Push notification targets: `id, user_id, platform ('ios','android','web'), token UNIQUE, last_used_at`.
+Push notification targets (`push_devices`): `id, user_id, platform ('web','android','ios'), token UNIQUE (web push endpoint or FCM token), p256dh, auth (web only), created_at, last_used_at`. A token registered by another account moves to it.
 
 ### `user_preferences`
 `user_id PK, notification_settings jsonb, cooking_mode_settings jsonb (font_scale, theme, keep_awake, sounds), feed_settings jsonb`.
@@ -240,7 +240,7 @@ Join tables `(recipe_id, tag_id)` and `(recipe_id, category_id)`. Limits: at mos
 | `moderation_actions` | id, actor_id, target_type, target_id, action ('hide','restore','warn','suspend','ban','delete','feature','unfeature'), reason, report_id NULL, created_at | History shown on targets |
 | `audit_logs` | id, actor_id, actor_role, action (e.g. `user.role.update`), target_type, target_id, before jsonb, after jsonb, ip inet, user_agent, request_id, created_at | **Append-only**: the app role has no UPDATE or DELETE permission on it. Every admin endpoint writes a row |
 | `feature_flags` | key PK, description, enabled bool, rollout_percent int, rules jsonb, updated_by, updated_at | Read through a cache |
-| `announcements` | id, title jsonb, body jsonb, audience ('all','web','mobile'), starts_at, ends_at, is_active | |
+| `announcements` | id, title, body, url (site path), channels jsonb (in_app, push, email), created_by, only_user_id (a test to its author), fanout_cursor, recipients, created_at, sent_at | Sent once to users who opted in (`user_preferences.notification_settings.announcements`) |
 | `outbox` | id, task, payload jsonb, available_at, processed_at, attempts, last_error | Transactional job queue drained by the worker (`FOR UPDATE SKIP LOCKED`). See ADR-0007 |
 | `idempotency_keys` | key, user_id, method, path, request_hash, response_status, response_body, created_at | TTL 24 h (purged by a job). Could live in Valkey instead |
 
