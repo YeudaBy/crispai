@@ -43,6 +43,9 @@ x-api-env: &api-env
   # Google sign-in: ID tokens must be issued for one of these client IDs (comma-separated: web,
   # then Android and iOS when the apps get theirs). Client IDs are public; there is no secret.
   GOOGLE_OAUTH_CLIENT_IDS: ${GOOGLE_OAUTH_CLIENT_IDS:-525274055415-p930cp7fd3e6pu6gmjeprl0em2a02gn2.apps.googleusercontent.com}
+  # Push notifications, both optional: empty keeps that kind of push off (README "Push").
+  WEB_PUSH_VAPID_PRIVATE_KEY: ${WEB_PUSH_VAPID_PRIVATE_KEY:-}
+  FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
 
 services:
   postgres:

@@ -30,6 +30,7 @@ from app.modules.media.public import build_media_redirect_router
 from app.modules.media.router import router as media_router
 from app.modules.media.storage import LocalStorage, S3Storage, build_storage
 from app.modules.moderation.router import router as admin_router
+from app.modules.notifications.router import routers as notifications_routers
 from app.modules.recipes.router import feed_router, parse_router, user_recipes_router
 from app.modules.recipes.router import router as recipes_router
 from app.modules.shopping.router import router as shopping_router
@@ -59,6 +60,8 @@ def _build_v1_router() -> APIRouter:
     for social_router in social_routers:
         v1.include_router(social_router)
     v1.include_router(admin_router)
+    for notifications_router in notifications_routers:
+        v1.include_router(notifications_router)
     return v1
 
 

@@ -7671,6 +7671,611 @@
           }
         ]
       }
+    },
+    "/v1/push/config": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Which kinds of push the server can send, and the web push key",
+        "operationId": "push_config",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushConfig"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/push/devices": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Browsers and phones that get your pushes",
+        "operationId": "push_devices_list",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushDeviceList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Start sending pushes to this browser or phone",
+        "description": "Idempotent: registering a known token again refreshes it. A token registered by another account moves to yours.",
+        "operationId": "push_devices_register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushDeviceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushDeviceOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/push/devices/remove": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Stop sending pushes to this browser or phone",
+        "operationId": "push_devices_remove",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushDeviceRemoveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/notifications/unsubscribe": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Stop notification or announcement emails with the link from an email",
+        "operationId": "notifications_unsubscribe",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsubscribeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribeOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/notifications/unsubscribe/one-click": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "One-click unsubscribe (RFC 8058) for mail apps",
+        "description": "Mail apps POST here from the List-Unsubscribe header. The body is ignored.",
+        "operationId": "notifications_unsubscribe_one_click",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 64,
+              "title": "Token"
+            }
+          },
+          {
+            "name": "what",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "notifications",
+                "announcements"
+              ],
+              "type": "string",
+              "default": "notifications",
+              "title": "What"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/announcements/audience": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "How many users each announcement channel reaches",
+        "operationId": "admin_announcements_audience",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementAudience"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/announcements": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Recent announcements, newest first",
+        "operationId": "admin_announcements_list",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Send an announcement to users who opted in",
+        "description": "Delivery runs in the background; poll the announcement for progress. Each user gets it only on the chosen channels they opted in to. With `only_me`, it goes to you alone, on every chosen channel.",
+        "operationId": "admin_announcements_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnouncementIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/announcements/{announcement_id}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "One announcement and how far its delivery got",
+        "operationId": "admin_announcements_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "announcement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Announcement Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7814,6 +8419,223 @@
           "page_size"
         ],
         "title": "AdminReportPage"
+      },
+      "AnnouncementAudience": {
+        "properties": {
+          "in_app": {
+            "type": "integer",
+            "title": "In App"
+          },
+          "push": {
+            "type": "integer",
+            "title": "Push",
+            "description": "Opted in and have at least one push device."
+          },
+          "email": {
+            "type": "integer",
+            "title": "Email",
+            "description": "Opted in and have a verified email."
+          },
+          "push_available": {
+            "type": "boolean",
+            "title": "Push Available",
+            "description": "Whether the server has push keys at all."
+          }
+        },
+        "type": "object",
+        "required": [
+          "in_app",
+          "push",
+          "email",
+          "push_available"
+        ],
+        "title": "AnnouncementAudience",
+        "description": "How many users each channel would reach right now."
+      },
+      "AnnouncementChannels": {
+        "properties": {
+          "in_app": {
+            "type": "boolean",
+            "title": "In App",
+            "description": "Add to the notification list.",
+            "default": true
+          },
+          "push": {
+            "type": "boolean",
+            "title": "Push",
+            "description": "Send a push to phones and browsers.",
+            "default": false
+          },
+          "email": {
+            "type": "boolean",
+            "title": "Email",
+            "description": "Send an email.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnnouncementChannels"
+      },
+      "AnnouncementIn": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title",
+            "description": "Short headline; the push title and email subject."
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Body",
+            "description": "Plain text. Pushes show about the first 240 characters."
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url",
+            "description": "A path on the site to open, e.g. `/about`. Must start with /."
+          },
+          "channels": {
+            "$ref": "#/components/schemas/AnnouncementChannels"
+          },
+          "only_me": {
+            "type": "boolean",
+            "title": "Only Me",
+            "description": "Send only to yourself, on every chosen channel, to see how it looks.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "body"
+        ],
+        "title": "AnnouncementIn"
+      },
+      "AnnouncementList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AnnouncementOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "AnnouncementList"
+      },
+      "AnnouncementOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "channels": {
+            "$ref": "#/components/schemas/AnnouncementChannels"
+          },
+          "only_me": {
+            "type": "boolean",
+            "title": "Only Me"
+          },
+          "recipients": {
+            "type": "integer",
+            "title": "Recipients",
+            "description": "Users reached so far on at least one channel."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At",
+            "description": "When delivery finished; null while sending."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "body",
+          "url",
+          "channels",
+          "only_me",
+          "recipients",
+          "created_at",
+          "sent_at"
+        ],
+        "title": "AnnouncementOut"
+      },
+      "AnnouncementSettings": {
+        "properties": {
+          "in_app": {
+            "type": "boolean",
+            "title": "In App",
+            "description": "Show announcements in the notification list.",
+            "default": true
+          },
+          "push": {
+            "type": "boolean",
+            "title": "Push",
+            "description": "Send announcements as a push.",
+            "default": false
+          },
+          "email": {
+            "type": "boolean",
+            "title": "Email",
+            "description": "Send announcements by email.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnnouncementSettings",
+        "description": "News from the CrispAI team. Push and email are opt-in."
       },
       "AuthProvider": {
         "type": "string",
@@ -8629,6 +9451,49 @@
         "additionalProperties": false,
         "type": "object",
         "title": "DismissReportIn"
+      },
+      "EmailNotificationSettings": {
+        "properties": {
+          "follow": {
+            "type": "boolean",
+            "title": "Follow",
+            "default": false
+          },
+          "like": {
+            "type": "boolean",
+            "title": "Like",
+            "default": false
+          },
+          "comment": {
+            "type": "boolean",
+            "title": "Comment",
+            "default": false
+          },
+          "reply": {
+            "type": "boolean",
+            "title": "Reply",
+            "default": false
+          },
+          "mention": {
+            "type": "boolean",
+            "title": "Mention",
+            "default": false
+          },
+          "fork": {
+            "type": "boolean",
+            "title": "Fork",
+            "default": false
+          },
+          "cooked": {
+            "type": "boolean",
+            "title": "Cooked",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "EmailNotificationSettings",
+        "description": "Which notification types are also sent by email. All off by default; account emails\n(verification, password reset) are always sent."
       },
       "Equipment": {
         "properties": {
@@ -9876,6 +10741,18 @@
         "properties": {
           "in_app": {
             "$ref": "#/components/schemas/InAppNotificationSettings"
+          },
+          "push": {
+            "$ref": "#/components/schemas/PushNotificationSettings"
+          },
+          "email": {
+            "$ref": "#/components/schemas/EmailNotificationSettings"
+          },
+          "announcements": {
+            "$ref": "#/components/schemas/AnnouncementSettings"
+          },
+          "quiet_hours": {
+            "$ref": "#/components/schemas/QuietHours"
           }
         },
         "additionalProperties": false,
@@ -9883,6 +10760,9 @@
         "title": "NotificationSettings",
         "examples": [
           {
+            "announcements": {
+              "push": true
+            },
             "in_app": {
               "like": false
             }
@@ -10379,6 +11259,171 @@
         ],
         "title": "ProfileLink"
       },
+      "PushConfig": {
+        "properties": {
+          "web": {
+            "$ref": "#/components/schemas/WebPushConfig"
+          },
+          "android": {
+            "type": "boolean",
+            "title": "Android",
+            "description": "Whether the server can send Android pushes (FCM)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "web",
+          "android"
+        ],
+        "title": "PushConfig"
+      },
+      "PushDeviceIn": {
+        "properties": {
+          "platform": {
+            "$ref": "#/components/schemas/PushPlatform"
+          },
+          "token": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 10,
+            "title": "Token",
+            "description": "Web: the subscription's endpoint URL. Android: the FCM registration token."
+          },
+          "keys": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WebPushKeys"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Required for web."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "platform",
+          "token"
+        ],
+        "title": "PushDeviceIn"
+      },
+      "PushDeviceList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PushDeviceOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "PushDeviceList"
+      },
+      "PushDeviceOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/PushPlatform"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "last_used_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Used At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "platform",
+          "created_at",
+          "last_used_at"
+        ],
+        "title": "PushDeviceOut"
+      },
+      "PushDeviceRemoveIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 10,
+            "title": "Token",
+            "description": "The endpoint or registration token to stop sending to."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "PushDeviceRemoveIn"
+      },
+      "PushNotificationSettings": {
+        "properties": {
+          "follow": {
+            "type": "boolean",
+            "title": "Follow",
+            "default": true
+          },
+          "like": {
+            "type": "boolean",
+            "title": "Like",
+            "default": false
+          },
+          "comment": {
+            "type": "boolean",
+            "title": "Comment",
+            "default": true
+          },
+          "reply": {
+            "type": "boolean",
+            "title": "Reply",
+            "default": true
+          },
+          "mention": {
+            "type": "boolean",
+            "title": "Mention",
+            "default": true
+          },
+          "fork": {
+            "type": "boolean",
+            "title": "Fork",
+            "default": true
+          },
+          "cooked": {
+            "type": "boolean",
+            "title": "Cooked",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PushNotificationSettings",
+        "description": "Which notification types are sent as a push to your phone and browsers. Likes are off by\ndefault because they come in bursts."
+      },
+      "PushPlatform": {
+        "type": "string",
+        "enum": [
+          "web",
+          "android",
+          "ios"
+        ],
+        "title": "PushPlatform"
+      },
       "Quantity": {
         "properties": {
           "min": {
@@ -10442,6 +11487,41 @@
           "min"
         ],
         "title": "QuantityIn"
+      },
+      "QuietHours": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": false
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "title": "Start",
+            "description": "HH:MM, 24-hour clock.",
+            "default": "22:00"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "title": "End",
+            "description": "HH:MM, 24-hour clock. May be earlier than `start`.",
+            "default": "08:00"
+          },
+          "time_zone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Time Zone",
+            "description": "IANA time zone name.",
+            "default": "Asia/Jerusalem"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "QuietHours",
+        "description": "No pushes between `start` and `end` (local time in `time_zone`). Pushes due in that window\nare sent when it ends; the in-app list is not affected."
       },
       "RatingIn": {
         "properties": {
@@ -12855,6 +13935,50 @@
         ],
         "title": "UnreadCount"
       },
+      "UnsubscribeIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 20,
+            "title": "Token",
+            "description": "From the link in a notification email."
+          },
+          "what": {
+            "type": "string",
+            "enum": [
+              "notifications",
+              "announcements"
+            ],
+            "title": "What",
+            "description": "`notifications`: stop every notification email. `announcements`: stop announcement emails.",
+            "default": "notifications"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "UnsubscribeIn"
+      },
+      "UnsubscribeOut": {
+        "properties": {
+          "what": {
+            "type": "string",
+            "enum": [
+              "notifications",
+              "announcements"
+            ],
+            "title": "What"
+          }
+        },
+        "type": "object",
+        "required": [
+          "what"
+        ],
+        "title": "UnsubscribeOut"
+      },
       "UploadInstructions": {
         "properties": {
           "method": {
@@ -13199,6 +14323,58 @@
           "private"
         ],
         "title": "Visibility"
+      },
+      "WebPushConfig": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Whether the server can send web pushes."
+          },
+          "vapid_public_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapid Public Key",
+            "description": "Pass as `applicationServerKey` to `PushManager.subscribe` (base64url)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "vapid_public_key"
+        ],
+        "title": "WebPushConfig"
+      },
+      "WebPushKeys": {
+        "properties": {
+          "p256dh": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 80,
+            "title": "P256Dh",
+            "description": "The subscription's `keys.p256dh` (base64url)."
+          },
+          "auth": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 16,
+            "title": "Auth",
+            "description": "The subscription's `keys.auth` (base64url)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "p256dh",
+          "auth"
+        ],
+        "title": "WebPushKeys"
       }
     },
     "securitySchemes": {

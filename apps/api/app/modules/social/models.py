@@ -229,7 +229,8 @@ class UserPreferences(Base):
     __tablename__ = "user_preferences"
 
     user_id: Mapped[uuid.UUID] = _user_fk(primary_key=True)
-    # {"in_app": {"<notification type>": bool}}. Types not listed are on.
+    # {"in_app"|"push"|"email": {"<notification type>": bool}, "announcements": {...},
+    # "quiet_hours": {...}}. Missing values take the defaults in social/schemas.py.
     notification_settings: Mapped[dict[str, Any]] = mapped_column(
         JSONB, default=dict, server_default="{}"
     )
@@ -237,6 +238,8 @@ class UserPreferences(Base):
         JSONB, default=dict, server_default="{}"
     )
     feed_settings: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
+    # Secret in the unsubscribe link of notification emails; made on the first such email.
+    email_unsubscribe_token: Mapped[str | None] = mapped_column(String(64), unique=True)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), default=now, onupdate=now
     )
