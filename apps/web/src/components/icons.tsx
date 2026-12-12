@@ -9,6 +9,7 @@ import {
   type Icon,
   type IconProps,
   IconBell,
+  IconFlame,
   IconLayoutGrid,
   IconBook,
   IconBookmark,
@@ -90,6 +91,7 @@ function thin(Base: Icon) {
 }
 
 export const BellIcon = thin(IconBell);
+export const ActivityIcon = thin(IconFlame);
 export const DeviceIcon = thin(IconDeviceDesktop);
 export const MoonIcon = thin(IconMoon);
 export const SunIcon = thin(IconSun);

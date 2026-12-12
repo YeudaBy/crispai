@@ -53,10 +53,11 @@ from app.modules.social.models import (
 from app.modules.social.schemas import CommentIn, CookedIn, ReportIn
 from app.modules.social.service import SocialService
 from app.modules.taxonomy.models import Category, Cuisine
-from app.modules.users.models import Role, User
+from app.modules.users.models import ActivityVisibility, Role, User
 from app.seed.recipes import RECIPES, SeedRecipe
 from app.seed.seed import recipe_input
 from app.seed.staging_content import (
+    ACTIVITY_VISIBILITY,
     COMMENTS,
     COOKED_NOTES,
     ENGLISH_COMMENTS,
@@ -194,6 +195,9 @@ class _Seeder:
                     user = await self._create_user(session, persona)
                 elif reset_passwords:
                     await self._reset_password(session, user, persona)
+                user.activity_visibility = ActivityVisibility(
+                    ACTIVITY_VISIBILITY.get(persona.key, ActivityVisibility.PUBLIC.value)
+                )
                 self.users[persona.key] = user
 
     async def _create_user(self, session: AsyncSession, persona: Persona) -> User:

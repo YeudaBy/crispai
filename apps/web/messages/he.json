@@ -36,7 +36,8 @@
     "copyright": "© {year} CrispAI",
     "staff": "דיווחים",
     "recipes": "מתכונים",
-    "about": "אודות"
+    "about": "אודות",
+    "activity": "מה מבשלים"
   },
   "home": {
     "title": "מה מבשלים או אופים היום?",
@@ -334,6 +335,17 @@
       "spoon": "כף",
       "cupcake": "קאפקייק",
       "pan": "מחבת"
+    },
+    "activityVisibility": "מי רואה מה בישלתי",
+    "activityVisibilityHint": "ב„מה מבשלים” מופיע מה הכנתם, פרסמתם או הגבתם. הבחירה חלה גם על מה שכבר עשיתם. בדף המתכון עצמו השם שלכם מופיע תמיד ליד מה שכתבתם.",
+    "saveVisibility": "שמירת הבחירה",
+    "visibility": {
+      "followers": "רק מי שעוקב אחריי",
+      "followersHint": "עם השם שלי. כך זה מוגדר אם לא בוחרים אחרת.",
+      "public": "כולם",
+      "publicHint": "עם השם שלי, גם אצל מי שלא עוקב אחריי.",
+      "anonymous": "כולם, בלי שם",
+      "anonymousHint": "יופיע „מישהו הכין…”. אצל מי שעוקב אחריי זה לא יופיע בכלל, כדי שלא יזהו אותי."
     },
     "notifyType": "סוג ההתראה",
     "channels": {
@@ -1495,6 +1507,28 @@
     "minutes": "{count, plural, one {דקה} other {# דק׳}}",
     "hours": "{count, plural, one {שעה} =2 {שעתיים} other {# ש׳}}",
     "hoursMinutes": "{h, plural, one {שעה} =2 {שעתיים} other {# ש׳}} ו-{m} דק׳"
+  },
+  "activity": {
+    "title": "מה מבשלים",
+    "intro": "מה אנשים הכינו, פרסמו וכתבו לאחרונה.",
+    "tabs": "מי מופיע בפיד",
+    "following": "במעקב",
+    "everyone": "כולם",
+    "someone": "מישהו",
+    "cooked": "הכנתי את <recipe>{title}</recipe>",
+    "published": "פרסמתי מתכון חדש: <recipe>{title}</recipe>",
+    "commented": "הגבתי על <recipe>{title}</recipe>",
+    "from": "מהמתכון של {name}",
+    "photoAlt": "{title}, כמו שיצא אצל {name}",
+    "photoAltSomeone": "{title}, כמו שיצא במטבח של מישהו",
+    "openRecipe": "למתכון",
+    "emptyFollowing": "עוד שקט אצל מי שאתם עוקבים אחריו",
+    "emptyFollowingBody": "עקבו אחרי אנשים שאוהבים לבשל כמוכם, ומה שהם מכינים יופיע כאן.",
+    "emptyEveryone": "המטבח עוד שקט",
+    "emptyEveryoneBody": "כשמישהו יכין מתכון, יפרסם או יגיב, זה יופיע כאן.",
+    "findPeople": "למתכונים חמים",
+    "signInForFollowing": "<link>התחברו</link> כדי לראות גם מה מכינים האנשים שאתם עוקבים אחריהם.",
+    "privacy": "מי רואה את מה שאתם מכינים? בוחרים ב<link>הגדרות החשבון</link>."
   },
   "welcome": {
     "metaTitle": "ברוכים הבאים",
