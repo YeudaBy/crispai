@@ -159,7 +159,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 - There are quiet hours for push (off by default). A push due in quiet hours waits until they end.
 - Every notification email has a one-click unsubscribe link (RFC 8058) that turns notification emails off without signing in.
 - Announcements from the team: in-app on by default; push and email only for users who opt in. Staff (admin and up) send them from the admin console to everyone who opted in, after seeing how many each channel reaches, and can send a test to themselves first.
-- After signing up, people see a short "what would you like to get" step with these choices; they can skip it and change everything later in settings.
+- After signing up (email or a new Google account), people see a short welcome step (`/welcome`): browser push, emails about replies, team updates, and who sees their activity in the feed. They can skip it and change everything later in settings. The email unsubscribe link opens `/unsubscribe`, which asks before it stops anything, so a mail scanner opening the link changes nothing.
 
 ## 8. Admin console
 
