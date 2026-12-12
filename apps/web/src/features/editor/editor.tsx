@@ -341,6 +341,7 @@ export function RecipeEditor({
               alt=""
               width={640}
               height={480}
+              sizes="(min-width: 480px) 448px, 100vw"
               className="aspect-[4/3] w-full max-w-md rounded-card object-cover"
             />
           )}
