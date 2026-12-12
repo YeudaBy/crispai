@@ -212,6 +212,8 @@
     }
   },
   "cookExit": "יציאה ממצב שף",
+  "cookTextBigger": "הגדלת הטקסט",
+  "cookTextSmaller": "הקטנת הטקסט",
   "cookNext": "הבא",
   "cookPrevious": "הקודם",
   "cookDone": "בתיאבון!",

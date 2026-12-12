@@ -22,6 +22,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
 import '../recipes/step_media.dart';
+import 'cook_text_size.dart';
 import 'cooking_progress.dart';
 import 'timers.dart';
 
@@ -53,9 +54,65 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
   Timer? _saveSoon;
   late final CookingProgressStore _progress = ref.read(cookingProgressStoreProvider);
 
+  /// The step text size on top of the phone's own, kept between visits.
+  double _textScale = 1;
+  late final CookTextStore _textStore = ref.read(cookTextStoreProvider);
+
+  // Two fingers on a step pinch its text bigger or smaller. The pointers are watched directly so
+  // a one-finger swipe still turns the page; while two are down the pages stay still.
+  final _fingers = <int, Offset>{};
+  ({double spread, double scale})? _pinch;
+
+  void _fingerDown(PointerDownEvent e) {
+    _fingers[e.pointer] = e.localPosition;
+    if (_fingers.length == 2) {
+      setState(() => _pinch = (spread: spreadOf(_fingers.values), scale: _textScale));
+    }
+  }
+
+  void _fingerMove(PointerMoveEvent e) {
+    if (!_fingers.containsKey(e.pointer)) return;
+    _fingers[e.pointer] = e.localPosition;
+    final pinch = _pinch;
+    if (pinch == null || _fingers.length < 2) return;
+    final next = pinchCookText(pinch.scale, pinch.spread, spreadOf(_fingers.values));
+    if (next != _textScale) setState(() => _textScale = next);
+  }
+
+  void _fingerUp(PointerEvent e) {
+    _fingers.remove(e.pointer);
+    if (_pinch != null && _fingers.length < 2) {
+      setState(() => _pinch = null);
+      unawaited(_textStore.save(_textScale));
+      // A page turn that started before the second finger came down goes back where it was.
+      if (_pages.hasClients) {
+        unawaited(
+          _pages.animateToPage(
+            _page,
+            duration: Motion.of(context, Motion.fast),
+            curve: Motion.curve,
+          ),
+        );
+      }
+    }
+  }
+
+  void _stepText(int delta) {
+    final next = stepCookText(_textScale, delta);
+    if (next == _textScale) return;
+    AppFeedback.tick();
+    setState(() => _textScale = next);
+    unawaited(_textStore.save(next));
+  }
+
   @override
   void initState() {
     super.initState();
+    unawaited(
+      _textStore.load().then((scale) {
+        if (mounted && _pinch == null) setState(() => _textScale = scale);
+      }),
+    );
     WakelockPlus.enable();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
@@ -221,28 +278,39 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
         if (byId[id] != null) byId[id]!,
     ];
 
-    final pager = PageView.builder(
-      controller: _pages,
-      itemCount: total + 1,
-      onPageChanged: (i) {
-        // The last page means every step is done.
-        i == total ? AppFeedback.success() : AppFeedback.tick();
-        setState(() => _page = i);
-        _changed();
-      },
-      itemBuilder: (context, index) => index == total
-          ? _DonePage(onBack: () => context.pop())
-          : _StepPage(
-              step: steps[index],
-              total: total,
-              ingredients: sidePanel
-                  ? const []
-                  : [
-                      for (final id in steps[index].ingredientIds)
-                        if (byId[id] != null) byId[id]!,
-                    ],
-              onTimer: (spec) => _startTimer(steps[index], spec),
-            ),
+    final textScale = MediaQuery.textScalerOf(context).scale(1) * _textScale;
+    final pager = Listener(
+      onPointerDown: _fingerDown,
+      onPointerMove: _fingerMove,
+      onPointerUp: _fingerUp,
+      onPointerCancel: _fingerUp,
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: PageView.builder(
+          controller: _pages,
+          physics: _pinch == null ? null : const NeverScrollableScrollPhysics(),
+          itemCount: total + 1,
+          onPageChanged: (i) {
+            // The last page means every step is done.
+            i == total ? AppFeedback.success() : AppFeedback.tick();
+            setState(() => _page = i);
+            _changed();
+          },
+          itemBuilder: (context, index) => index == total
+              ? _DonePage(onBack: () => context.pop())
+              : _StepPage(
+                  step: steps[index],
+                  total: total,
+                  ingredients: sidePanel
+                      ? const []
+                      : [
+                          for (final id in steps[index].ingredientIds)
+                            if (byId[id] != null) byId[id]!,
+                        ],
+                  onTimer: (spec) => _startTimer(steps[index], spec),
+                ),
+        ),
+      ),
     );
 
     return Scaffold(
@@ -253,6 +321,18 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
           onPressed: () => context.pop(),
         ),
         title: Text(recipe.title, overflow: TextOverflow.ellipsis),
+        actions: [
+          IconButton(
+            tooltip: t.cookTextSmaller,
+            onPressed: _textScale <= minCookText ? null : () => _stepText(-1),
+            icon: AppIcon(TablerIcon.minus, semanticLabel: t.cookTextSmaller),
+          ),
+          IconButton(
+            tooltip: t.cookTextBigger,
+            onPressed: _textScale >= maxCookText ? null : () => _stepText(1),
+            icon: AppIcon(TablerIcon.plus, semanticLabel: t.cookTextBigger),
+          ),
+        ],
       ),
       body: SafeArea(
         child: Directionality(

@@ -722,6 +722,18 @@ abstract class AppLocalizations {
   /// **'יציאה ממצב שף'**
   String get cookExit;
 
+  /// No description provided for @cookTextBigger.
+  ///
+  /// In he, this message translates to:
+  /// **'הגדלת הטקסט'**
+  String get cookTextBigger;
+
+  /// No description provided for @cookTextSmaller.
+  ///
+  /// In he, this message translates to:
+  /// **'הקטנת הטקסט'**
+  String get cookTextSmaller;
+
   /// No description provided for @cookNext.
   ///
   /// In he, this message translates to:
