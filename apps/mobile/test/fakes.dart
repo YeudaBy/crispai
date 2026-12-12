@@ -14,6 +14,7 @@ import 'package:crispai/core/local_db.dart';
 import 'package:crispai/core/snapshot_store.dart';
 import 'package:crispai/core/token_store.dart';
 import 'package:crispai/core/web_links.dart';
+import 'package:crispai/features/cooking/cook_text_size.dart';
 import 'package:crispai/features/activity/activity_repository.dart';
 import 'package:crispai/features/auth/google_auth.dart';
 import 'package:crispai/features/auth/session.dart';
@@ -189,6 +190,7 @@ List<Override> fakeOverrides(
   WebLinks? links,
   ActivityRepository? activity,
   SnapshotStore? snapshots,
+  CookTextStore? cookText,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -213,6 +215,7 @@ List<Override> fakeOverrides(
     googleAuthProvider.overrideWithValue(google ?? FakeGoogleAuth()),
     webLinksProvider.overrideWithValue(links ?? FakeWebLinks()),
     appearanceStoreProvider.overrideWithValue(MemoryAppearanceStore()),
+    cookTextStoreProvider.overrideWithValue(cookText ?? MemoryCookTextStore()),
     activityRepositoryProvider.overrideWithValue(activity ?? FakeActivityRepository()),
   ];
 }
