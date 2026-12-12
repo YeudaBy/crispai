@@ -34,6 +34,7 @@ The relational schema behind the API. The schema itself is defined by Alembic mi
 | links | jsonb NOT NULL DEFAULT '[]' | `[{label, url}]`, at most 5 |
 | locale | text NOT NULL DEFAULT 'he' | BCP-47 |
 | measurement_system | text CHECK IN ('metric','imperial') DEFAULT 'metric' | |
+| activity_visibility | text CHECK IN ('public','followers','anonymous') DEFAULT 'followers' | Who sees their cooked posts, published recipes and comments in the activity feed |
 | role | text CHECK IN ('member','moderator','admin','super_admin') DEFAULT 'member' | |
 | is_verified_creator | bool DEFAULT false | Badge |
 | status | text CHECK IN ('active','suspended','banned') DEFAULT 'active' | |

@@ -104,6 +104,8 @@ class _$Me extends Me {
   @override
   final MeasurementSystem measurementSystem;
   @override
+  final ActivityVisibility activityVisibility;
+  @override
   final BuiltList<MeSignInMethodsEnum> signInMethods;
 
   factory _$Me([void Function(MeBuilder)? updates]) =>
@@ -128,6 +130,7 @@ class _$Me extends Me {
       required this.role,
       required this.locale,
       required this.measurementSystem,
+      required this.activityVisibility,
       required this.signInMethods})
       : super._();
   @override
@@ -159,6 +162,7 @@ class _$Me extends Me {
         role == other.role &&
         locale == other.locale &&
         measurementSystem == other.measurementSystem &&
+        activityVisibility == other.activityVisibility &&
         signInMethods == other.signInMethods;
   }
 
@@ -183,6 +187,7 @@ class _$Me extends Me {
     _$hash = $jc(_$hash, role.hashCode);
     _$hash = $jc(_$hash, locale.hashCode);
     _$hash = $jc(_$hash, measurementSystem.hashCode);
+    _$hash = $jc(_$hash, activityVisibility.hashCode);
     _$hash = $jc(_$hash, signInMethods.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -209,6 +214,7 @@ class _$Me extends Me {
           ..add('role', role)
           ..add('locale', locale)
           ..add('measurementSystem', measurementSystem)
+          ..add('activityVisibility', activityVisibility)
           ..add('signInMethods', signInMethods))
         .toString();
   }
@@ -296,6 +302,11 @@ class MeBuilder implements Builder<Me, MeBuilder> {
   set measurementSystem(MeasurementSystem? measurementSystem) =>
       _$this._measurementSystem = measurementSystem;
 
+  ActivityVisibility? _activityVisibility;
+  ActivityVisibility? get activityVisibility => _$this._activityVisibility;
+  set activityVisibility(ActivityVisibility? activityVisibility) =>
+      _$this._activityVisibility = activityVisibility;
+
   ListBuilder<MeSignInMethodsEnum>? _signInMethods;
   ListBuilder<MeSignInMethodsEnum> get signInMethods =>
       _$this._signInMethods ??= ListBuilder<MeSignInMethodsEnum>();
@@ -327,6 +338,7 @@ class MeBuilder implements Builder<Me, MeBuilder> {
       _role = $v.role;
       _locale = $v.locale;
       _measurementSystem = $v.measurementSystem;
+      _activityVisibility = $v.activityVisibility;
       _signInMethods = $v.signInMethods.toBuilder();
       _$v = null;
     }
@@ -380,6 +392,8 @@ class MeBuilder implements Builder<Me, MeBuilder> {
                 BuiltValueNullFieldError.checkNotNull(locale, r'Me', 'locale'),
             measurementSystem: BuiltValueNullFieldError.checkNotNull(
                 measurementSystem, r'Me', 'measurementSystem'),
+            activityVisibility: BuiltValueNullFieldError.checkNotNull(
+                activityVisibility, r'Me', 'activityVisibility'),
             signInMethods: signInMethods.build(),
           );
     } catch (_) {

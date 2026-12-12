@@ -142,6 +142,8 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 - *Following:* recipes and cooked posts from people you follow, in reverse-chronological order.
 - *Discover:* a ranked mix of trending recipes (likes, saves and cooked posts with time decay, computed every 15 minutes), editor's picks, and new recipes from verified creators. Personalization by liked categories comes later.
 - Blocked users and hidden or under-review content never appear in either feed.
+- *Activity:* "Sarah cooked yeast cake, from Yeuda's recipe", with the cooked photo when there is one. Events: cooked, published, commented (an author answering on their own recipe is left out). Two tabs: people you follow (plus your own) and everyone.
+- Each member picks who sees their activity in Settings: **followers only** (the default: named, and only to followers), **public** (named, to everyone) or **anonymous** (to everyone as "someone", and kept out of followers' following tab, where it would give the name away). You always see your own. The choice applies to past activity too, because the feed is built when read. It covers the feed only: a cooked post or comment still shows its author on the recipe page. Following someone adds their activity to your feed, not to your notifications.
 
 ## 6. Discovery and search
 

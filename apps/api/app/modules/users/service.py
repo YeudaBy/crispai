@@ -67,6 +67,7 @@ def to_me(
         role=user.role,
         locale=user.locale,
         measurement_system=user.measurement_system,
+        activity_visibility=user.activity_visibility,
         sign_in_methods=cast("list[SignInMethod]", sorted(set(sign_in_methods))),
     )
 
@@ -201,7 +202,7 @@ async def update_me(
             if await handle_taken(session, data["handle"]):
                 raise ConflictError("This handle is taken.", code="handle_taken")
             user.handle = data["handle"]
-        for field in ("display_name", "locale", "measurement_system"):
+        for field in ("display_name", "locale", "measurement_system", "activity_visibility"):
             if data.get(field) is not None:
                 setattr(user, field, data[field])
         if "default_avatar" in data:
