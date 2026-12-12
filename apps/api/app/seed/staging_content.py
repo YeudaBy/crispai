@@ -26,6 +26,10 @@ class Persona:
 
 SPAMMER = "deals"
 
+# Who sees each test person's activity in the activity feed. Everyone else is public, so the
+# "everyone" tab has something in it; these two show the other choices.
+ACTIVITY_VISIBILITY = {"yossi": "anonymous", "dana": "followers"}
+
 PERSONAS: tuple[Persona, ...] = (
     Persona(
         "michal",

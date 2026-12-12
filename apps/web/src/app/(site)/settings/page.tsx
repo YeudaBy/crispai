@@ -7,7 +7,12 @@ import { NotificationsForm } from "@/features/settings/notifications-form";
 import { PasswordForm } from "@/features/settings/password-form";
 import { SettingsNav } from "@/features/settings/settings-nav";
 import { UnitsForm } from "@/features/settings/units-form";
-import { saveNotificationSettings, signOutEverywhere } from "@/features/settings/actions";
+import { ActivityVisibilityForm } from "@/features/settings/activity-visibility-form";
+import {
+  saveActivityVisibility,
+  saveNotificationSettings,
+  signOutEverywhere,
+} from "@/features/settings/actions";
 import { DeleteAccount } from "@/features/settings/delete-account";
 import { accessToken, getViewer, userApi } from "@/lib/session/server";
 import { Button } from "@/components/ui/button";
@@ -69,6 +74,10 @@ export default async function SettingsPage() {
 
       <section className={card}>
         <UnitsForm system={me.measurement_system} />
+      </section>
+
+      <section id="activity" className={card}>
+        <ActivityVisibilityForm value={me.activity_visibility} action={saveActivityVisibility} />
       </section>
 
       <section aria-labelledby="settings-notifications" className={card}>

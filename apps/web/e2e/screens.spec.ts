@@ -24,6 +24,7 @@ for (const scheme of ["light", "dark"] as const) {
     const routes: Array<[string, string]> = [
       ["home", "/"],
       ["search", "/search"],
+      ["feed", "/feed"],
       ["login", "/login"],
       ["profile", "/@noa_cooks"],
       ...(hebrew

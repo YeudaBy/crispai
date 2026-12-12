@@ -51,6 +51,10 @@ async def test_seed_staging_fills_the_site_and_is_idempotent(
     assert await db.scalar(select(func.count()).select_from(Notification))
     users = (await db.execute(select(User))).scalars().all()
     assert all(u.email_verified_at is not None for u in users)
+    # Most test people share their activity, so the activity feed has something in it.
+    visibility = {u.handle: u.activity_visibility.value for u in users}
+    assert sorted(visibility.values()).count("public") == len(PERSONAS) - 2
+    assert {"anonymous", "followers"} <= set(visibility.values())
 
     second = await seed_staging(test_sessionmaker, staging)
     assert (second.users_created, second.recipes_created, second.forks_created) == (0, 0, 0)
