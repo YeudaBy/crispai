@@ -114,6 +114,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 ### Session and offline
 - Progress (current step, ticked ingredients, completed steps, timers) is saved locally right away and synced to `PUT /cooking-sessions/{recipe_id}` with a debounce. Opening cooking mode again offers "Resume at step 4?".
 - Saved recipes work fully offline on mobile and in the PWA, including images.
+- **My book (Android):** a recipe book kept only on the phone, with no account and no network. The Saved tab is now "הספר שלי", with two views: *בטלפון* (the book) and *שמורים* (the cloud Saved list). In the book you can write a recipe (title, language, description, servings, times, ingredients and steps as text, tips, a 4:3 photo), edit or delete it, and open it on the normal recipe page and in chef mode. Quantity scaling and step timers ("20 דקות") work on the device. Any cloud recipe can be saved to the book from its menu: the book keeps a frozen, editable copy with the author's credit and the photo; saving it again opens the existing copy and never overwrites edits. Your own book recipes can be published to Crispai (this opens a draft; the book keeps its copy). Copies of other people's recipes cannot be published. Cooking progress for book recipes stays on the phone.
 - Finishing the last step shows a "Done! 🎉" screen with **Rate**, **Post a photo (I cooked this)**, and **Add a note to self**.
 
 **AC**

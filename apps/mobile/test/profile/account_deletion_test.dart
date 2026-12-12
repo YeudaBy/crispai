@@ -8,6 +8,7 @@ import 'package:crispai_api/crispai_api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Scrollable;
 
 import '../fakes.dart';
 
@@ -122,6 +123,12 @@ void main() {
 
     await tester.tap(find.byTooltip('הגדרות חשבון'));
     await tester.pumpAndSettle();
+    // The account actions are at the bottom of settings, below the fold on a phone.
+    await tester.scrollUntilVisible(
+      find.text('מחיקת החשבון'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('מחיקת החשבון'));
     await tester.pumpAndSettle();
     expect(find.textContaining('אי אפשר לבטל את זה'), findsOneWidget);

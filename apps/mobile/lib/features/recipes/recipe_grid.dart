@@ -204,7 +204,10 @@ class RecipeCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    t.byAuthor(recipe.author.displayName),
+                    // A recipe written in the book while signed out has no author name.
+                    recipe.author.displayName.isEmpty
+                        ? t.bookYourRecipe
+                        : t.byAuthor(recipe.author.displayName),
                     style: theme.textTheme.bodySmall,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

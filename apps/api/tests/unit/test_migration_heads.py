@@ -1,12 +1,14 @@
-"""Migrations written in parallel can both follow the same revision; deploys then fail."""
+"""Migrations written on parallel branches must join into one history before they ship."""
 
-from alembic.config import Config
 from alembic.script import ScriptDirectory
 
-from tests.conftest import API_ROOT
+from tests.conftest import alembic_config
 
 
 def test_migrations_have_a_single_head() -> None:
-    heads = ScriptDirectory.from_config(Config(str(API_ROOT / "alembic.ini"))).get_heads()
-    # More than one: add a merge migration (`alembic merge heads`), never edit a merged one.
-    assert len(heads) == 1, heads
+    script = ScriptDirectory.from_config(alembic_config("postgresql+psycopg://unused/unused"))
+    heads = script.get_heads()
+    assert len(heads) == 1, (
+        f"Alembic has {len(heads)} heads ({', '.join(sorted(heads))}). "
+        "Add a merge migration whose down_revision lists them all."
+    )

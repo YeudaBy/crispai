@@ -1103,4 +1103,215 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get cropStepPhoto => 'מיקום התמונה בשלב';
+
+  @override
+  String get bookDevice => 'בטלפון';
+
+  @override
+  String get bookCloudSaved => 'שמורים';
+
+  @override
+  String get bookEmptyTitle => 'עוד אין כאן מתכונים';
+
+  @override
+  String get bookEmptyBody =>
+      'כתבו מתכון משלכם, או שמרו לכאן מתכון שאהבתם ב־Crispai. הכול נשמר בטלפון ונפתח גם בלי אינטרנט.';
+
+  @override
+  String get bookSearchHint => 'חיפוש בספר';
+
+  @override
+  String get bookNoMatches => 'לא מצאנו בספר מתכון כזה';
+
+  @override
+  String get bookOnDevice => 'שמור בטלפון, נפתח גם בלי אינטרנט';
+
+  @override
+  String bookCopyOf(String name) {
+    return 'העותק שלך מהמתכון של $name';
+  }
+
+  @override
+  String get bookYourRecipe => 'המתכון שלך';
+
+  @override
+  String get bookSave => 'שמירה לספר בטלפון';
+
+  @override
+  String get bookOpen => 'פתיחה מהספר בטלפון';
+
+  @override
+  String get bookSavedToast => 'המתכון נשמר בספר שלך בטלפון';
+
+  @override
+  String get bookSavedOpen => 'לפתוח';
+
+  @override
+  String get bookEditorSaved => 'נשמר בטלפון';
+
+  @override
+  String get bookDelete => 'מחיקה מהספר';
+
+  @override
+  String get bookDeleteConfirm => 'למחוק את המתכון מהספר שבטלפון? אי אפשר לשחזר אותו אחר כך.';
+
+  @override
+  String get bookPublish => 'פרסום ב־Crispai';
+
+  @override
+  String get bookPublishNote => 'פתחנו טיוטה לפרסום. המתכון נשאר גם בספר שלך.';
+
+  @override
+  String get bookStepsHint =>
+      'שלב בכל שורה. שורה שמסתיימת בנקודתיים פותחת חלק. זמן כמו ״20 דקות״ יהפוך לטיימר במצב שף.';
+
+  @override
+  String get bookPhotoAdd => 'הוספת תמונה';
+
+  @override
+  String get bookPhotoChange => 'החלפת תמונה';
+
+  @override
+  String get bookPhotoRemove => 'הסרת התמונה';
+
+  @override
+  String get bookPhotoTitle => 'תמונת המתכון';
+
+  @override
+  String get bookOffline => 'אין חיבור לרשת. הספר שלך בטלפון פתוח גם עכשיו.';
+
+  @override
+  String get bookOfflineAction => 'לספר שלי';
+
+  @override
+  String get bookMissing => 'המתכון כבר לא נמצא בספר.';
+
+  @override
+  String get bookDone => 'סיום';
+
+  @override
+  String get activityTitle => 'מה מבשלים';
+
+  @override
+  String get activityIntro => 'מה אנשים הכינו, פרסמו וכתבו לאחרונה.';
+
+  @override
+  String get activityFollowing => 'במעקב';
+
+  @override
+  String get activityEveryone => 'כולם';
+
+  @override
+  String get activitySomeone => 'מישהו';
+
+  @override
+  String get activityCooked => 'הכנתי את';
+
+  @override
+  String get activityPublished => 'פרסמתי מתכון חדש:';
+
+  @override
+  String get activityCommented => 'הגבתי על';
+
+  @override
+  String activityFrom(String name) {
+    return 'מהמתכון של $name';
+  }
+
+  @override
+  String activityPhotoAlt(String title, String name) {
+    return '$title, כמו שיצא אצל $name';
+  }
+
+  @override
+  String activityPhotoAltSomeone(String title) {
+    return '$title, כמו שיצא במטבח של מישהו';
+  }
+
+  @override
+  String get activityEmptyFollowing => 'עוד שקט אצל מי שאתם עוקבים אחריו';
+
+  @override
+  String get activityEmptyFollowingBody =>
+      'עקבו אחרי אנשים שאוהבים לבשל כמוכם, ומה שהם מכינים יופיע כאן.';
+
+  @override
+  String get activityEmptyEveryone => 'המטבח עוד שקט';
+
+  @override
+  String get activityEmptyEveryoneBody => 'כשמישהו יכין מתכון, יפרסם או יגיב, זה יופיע כאן.';
+
+  @override
+  String get activitySignInForFollowing =>
+      'התחברו כדי לראות גם מה מכינים האנשים שאתם עוקבים אחריהם.';
+
+  @override
+  String get activityPrivacy => 'מי רואה את מה שאתם מכינים?';
+
+  @override
+  String get activityPrivacyAction => 'בוחרים בהגדרות';
+
+  @override
+  String get activityVisibility => 'מי רואה מה בישלתי';
+
+  @override
+  String get activityVisibilityHint =>
+      'ב„מה מבשלים” מופיע מה הכנתם, פרסמתם או הגבתם. הבחירה חלה גם על מה שכבר עשיתם. בדף המתכון עצמו השם שלכם מופיע תמיד ליד מה שכתבתם.';
+
+  @override
+  String get visibilityFollowers => 'רק מי שעוקב אחריי';
+
+  @override
+  String get visibilityFollowersHint => 'עם השם שלי. כך זה מוגדר אם לא בוחרים אחרת.';
+
+  @override
+  String get visibilityPublic => 'כולם';
+
+  @override
+  String get visibilityPublicHint => 'עם השם שלי, גם אצל מי שלא עוקב אחריי.';
+
+  @override
+  String get visibilityAnonymous => 'כולם, בלי שם';
+
+  @override
+  String get visibilityAnonymousHint =>
+      'יופיע „מישהו הכין…”. אצל מי שעוקב אחריי זה לא יופיע בכלל, כדי שלא יזהו אותי.';
+
+  @override
+  String get activityJustNow => 'עכשיו';
+
+  @override
+  String activityMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $count דקות',
+      one: 'לפני דקה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $count שעות',
+      two: 'לפני שעתיים',
+      one: 'לפני שעה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $count ימים',
+      two: 'לפני יומיים',
+      one: 'אתמול',
+    );
+    return '$_temp0';
+  }
 }

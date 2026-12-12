@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
+import '../activity/activity_repository.dart'
+    show ActivityVisibility, activityRepositoryProvider, activityVisibilityFrom;
 import '../recipes/domain.dart' show avatarKey;
 import 'google_auth.dart';
 
@@ -21,6 +23,7 @@ class Viewer {
     this.recipeCount = 0,
     this.followerCount = 0,
     this.signInMethods = const [],
+    this.activityVisibility = ActivityVisibility.followers,
   });
 
   final String id;
@@ -45,6 +48,9 @@ class Viewer {
 
   bool get hasPassword => signInMethods.contains('password');
 
+  /// Who sees what they make, publish and comment on in the activity feed.
+  final ActivityVisibility activityVisibility;
+
   factory Viewer.fromMe(api.Me me) => Viewer(
     id: me.id,
     handle: me.handle,
@@ -58,6 +64,7 @@ class Viewer {
     recipeCount: me.recipeCount,
     followerCount: me.followerCount,
     signInMethods: [for (final m in me.signInMethods) m.name],
+    activityVisibility: activityVisibilityFrom(me.activityVisibility),
   );
 }
 
@@ -141,6 +148,11 @@ class SessionController extends AsyncNotifier<Viewer?> {
         );
     final me = response.data;
     if (me != null) state = AsyncData(Viewer.fromMe(me));
+  }
+
+  /// Saves who sees the viewer's activity in the feed. Throws on failure.
+  Future<void> setActivityVisibility(ActivityVisibility visibility) async {
+    state = AsyncData(await ref.read(activityRepositoryProvider).setVisibility(visibility));
   }
 
   /// Sets the profile photo or the banner to an uploaded image, or removes it ([mediaId] null).

@@ -2,6 +2,7 @@ import 'package:crispai/app/appearance.dart';
 import 'package:crispai/core/api.dart';
 
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -11,8 +12,11 @@ import 'package:crispai/core/image_files.dart';
 import 'package:crispai/core/local_db.dart';
 import 'package:crispai/core/token_store.dart';
 import 'package:crispai/core/web_links.dart';
+import 'package:crispai/features/activity/activity_repository.dart';
 import 'package:crispai/features/auth/google_auth.dart';
 import 'package:crispai/features/auth/session.dart';
+import 'package:crispai/features/book/book_repository.dart';
+import 'package:crispai/features/book/book_store.dart';
 import 'package:crispai/features/cooking/cooking_progress.dart';
 import 'package:crispai/features/editor/recipe_remote.dart';
 import 'package:crispai/features/recipes/domain.dart';
@@ -181,13 +185,18 @@ List<Override> fakeOverrides(
   CookingSessionRemote? cooking,
   GoogleAuth? google,
   WebLinks? links,
+  ActivityRepository? activity,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
   final database = db ?? LocalDatabase(NativeDatabase.memory());
   return [
     clockTimersProvider.overrideWithValue(clock ?? FakeClockTimers()),
-    recipeRepositoryProvider.overrideWithValue(repo),
+    // The book sits in front of the fake, as in the app, so book recipes open in tests too.
+    recipeRepositoryProvider.overrideWith(
+      (ref) => BookFirstRecipeRepository(repo, ref.watch(bookStoreProvider)),
+    ),
+    bookPhotosProvider.overrideWithValue(FakeBookPhotos()),
     apiRecipeRepositoryProvider.overrideWithValue(repo),
     imageFilesProvider.overrideWithValue(FakeImageFiles()),
     tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
@@ -199,6 +208,7 @@ List<Override> fakeOverrides(
     googleAuthProvider.overrideWithValue(google ?? FakeGoogleAuth()),
     webLinksProvider.overrideWithValue(links ?? FakeWebLinks()),
     appearanceStoreProvider.overrideWithValue(MemoryAppearanceStore()),
+    activityRepositoryProvider.overrideWithValue(activity ?? FakeActivityRepository()),
   ];
 }
 
@@ -222,6 +232,28 @@ class FakeGoogleAuth implements GoogleAuth {
 
   @override
   Future<void> signOut() async => signOuts++;
+}
+
+/// The book's photos in memory: a photo's address is `mem://<n>`.
+class FakeBookPhotos implements BookPhotos {
+  final files = <String, List<int>>{};
+  final downloaded = <String>[];
+
+  @override
+  Future<String> download(String id, String url) async {
+    downloaded.add(url);
+    return write(id, Uint8List.fromList([1]));
+  }
+
+  @override
+  Future<String> write(String id, Uint8List bytes) async {
+    final uri = 'mem://$id/${files.length}';
+    files[uri] = bytes;
+    return uri;
+  }
+
+  @override
+  Future<void> remove(String uri) async => files.remove(uri);
 }
 
 /// Records image downloads without touching the network or the disk.
@@ -402,5 +434,36 @@ class FakeCookingSessionRemote implements CookingSessionRemote {
   Future<void> delete(String recipeId) async {
     if (offline) throw StateError('offline');
     sessions.remove(recipeId);
+  }
+}
+
+/// The activity feed, one page per scope, and the visibility the viewer last saved.
+class FakeActivityRepository implements ActivityRepository {
+  FakeActivityRepository({Map<ActivityScope, List<ActivityItem>>? items, this.failSave = false})
+    : items = items ?? {};
+
+  final Map<ActivityScope, List<ActivityItem>> items;
+  final bool failSave;
+  final asked = <ActivityScope>[];
+  final saved = <ActivityVisibility>[];
+
+  @override
+  Future<Paged<ActivityItem>> feed(ActivityScope scope, {String? cursor}) async {
+    asked.add(scope);
+    return Paged(items[scope] ?? const [], null);
+  }
+
+  @override
+  Future<Viewer> setVisibility(ActivityVisibility visibility) async {
+    if (failSave) throw StateError('offline');
+    saved.add(visibility);
+    return Viewer(
+      id: sampleViewer.id,
+      handle: sampleViewer.handle,
+      displayName: sampleViewer.displayName,
+      emailVerified: sampleViewer.emailVerified,
+      defaultAvatar: sampleViewer.defaultAvatar,
+      activityVisibility: visibility,
+    );
   }
 }
