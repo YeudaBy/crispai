@@ -62,7 +62,7 @@ export function ActivityVisibilityForm({
         </RadioGroup>
       </div>
       <div className="self-start">
-        <SubmitButton>{t("save")}</SubmitButton>
+        <SubmitButton>{t("saveVisibility")}</SubmitButton>
       </div>
     </form>
   );
