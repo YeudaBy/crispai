@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { ALL_ON } from "@/features/settings/notification-settings";
+import { DEFAULTS } from "@/features/settings/notification-settings";
 import { NotificationsForm } from "@/features/settings/notifications-form";
 import { PasswordForm } from "@/features/settings/password-form";
 import { SettingsNav } from "@/features/settings/settings-nav";
@@ -29,8 +29,8 @@ export default async function SettingsPage() {
   const me = await getViewer();
   if (!me) redirect("/login?next=/settings");
   const t = await getTranslations("settings");
-  // Falls back to the defaults (everything on) if the settings cannot be read.
-  const { data: notifications = ALL_ON } = await userApi(await accessToken())
+  // Falls back to the defaults if the settings cannot be read.
+  const { data: notifications = DEFAULTS } = await userApi(await accessToken())
     .GET("/v1/notifications/settings")
     .catch(() => ({ data: undefined }));
   const hasPassword = me.sign_in_methods.includes("password");
@@ -80,7 +80,7 @@ export default async function SettingsPage() {
         <ActivityVisibilityForm value={me.activity_visibility} action={saveActivityVisibility} />
       </section>
 
-      <section aria-labelledby="settings-notifications" className={card}>
+      <section id="notifications" aria-labelledby="settings-notifications" className={card}>
         <h2 id="settings-notifications" className="sr-only">
           {t("notifications")}
         </h2>

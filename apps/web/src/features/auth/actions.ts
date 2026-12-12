@@ -47,7 +47,12 @@ export async function signUp(_previous: FormState, form: FormData): Promise<Form
     return toFormState(error, values);
   }
   writeSession(await cookies(), result);
-  redirect(safeNextPath(form.get("next")));
+  redirect(welcomePath(form.get("next")));
+}
+
+/** New accounts get the welcome step first (notifications, activity), then go where they meant to. */
+function welcomePath(next: unknown): string {
+  return `/welcome?next=${encodeURIComponent(safeNextPath(next))}`;
 }
 
 /** Called with the ID token from Google's button (see `google-sign-in.tsx`). */
@@ -70,7 +75,7 @@ export async function signInWithGoogle(
     return toFormState(error);
   }
   writeSession(await cookies(), result);
-  redirect(safeNextPath(next));
+  redirect(result.is_new_user ? welcomePath(next) : safeNextPath(next));
 }
 
 export async function signOut(): Promise<void> {
