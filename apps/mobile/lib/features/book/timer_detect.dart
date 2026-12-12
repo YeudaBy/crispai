@@ -46,7 +46,7 @@ const _unicodeFractions = <String, double>{'½': 0.5, '¼': 0.25, '¾': 0.75, '�
 String _alt(Iterable<String> options) =>
     (options.toList()..sort((a, b) => b.length.compareTo(a.length))).map(RegExp.escape).join('|');
 
-const _num = r'\d+\s*/\s*\d+|\d+(?:[.,]\d+)?\s*[½¼¾⅓⅔]?|[½¼¾⅓⅔]';
+const _num = r'\d+\s*/\s*\d+|\d+(?:[.,]\d+)?(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔]';
 
 final _component = RegExp(
   '(?<![\\p{L}\\d])'

@@ -7,7 +7,7 @@ import 'timer_detect.dart' show parseNumber;
 final _fractions = <double, String>{0.25: '¼', 0.5: '½', 0.75: '¾', 1 / 3: '⅓', 2 / 3: '⅔'};
 const _words = <String, double>{'חצי': 0.5, 'רבע': 0.25, 'half': 0.5};
 
-const _number = r'\d+\s+\d+\s*/\s*\d+|\d+\s*/\s*\d+|\d+(?:[.,]\d+)?\s*[½¼¾⅓⅔]?|[½¼¾⅓⅔]';
+const _number = r'\d+\s+\d+\s*/\s*\d+|\d+\s*/\s*\d+|\d+(?:[.,]\d+)?(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔]';
 final _leading = RegExp(
   '^(?<lead>\\s*(?:[-•*]\\s*)?)'
   '(?:(?<num>$_number)(?:(?<dash>\\s*(?:-|–|עד|to)\\s*)(?<max>$_number))?'

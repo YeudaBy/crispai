@@ -241,7 +241,7 @@ class _BookEditorScreenState extends ConsumerState<BookEditorScreen> {
                     children: [
                       const AppIcon(TablerIcon.website, size: 20),
                       const SizedBox(width: 12),
-                      Text(t.bookPublish),
+                      Flexible(child: Text(t.bookPublish)),
                     ],
                   ),
                 ),

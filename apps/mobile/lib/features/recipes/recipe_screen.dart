@@ -522,7 +522,7 @@ class _ActionsRow extends ConsumerWidget {
           children: [
             AppIcon(icon, size: 20, color: color),
             const SizedBox(width: 12),
-            Text(label, style: TextStyle(color: color)),
+            Flexible(child: Text(label, style: TextStyle(color: color))),
           ],
         );
       },
