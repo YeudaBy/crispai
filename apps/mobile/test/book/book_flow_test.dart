@@ -48,7 +48,9 @@ void main() {
 
     expect(find.text('חביתה'), findsWidgets);
     expect(find.text('שמור בטלפון, נפתח גם בלי אינטרנט'), findsOneWidget);
-    final saved = await container.read(bookStoreProvider).watchAll().first;
+    final saved = (await tester.runAsync(
+      () => container.read(bookStoreProvider).watchAll().first,
+    ))!;
     expect(saved.single.recipe.steps.single.timers.single.seconds, 180);
   });
 
@@ -60,7 +62,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('המתכון נשמר בספר שלך בטלפון'), findsOneWidget);
 
-    final copy = (await container.read(bookStoreProvider).watchAll().first).single;
+    final copy = ((await tester.runAsync(
+      () => container.read(bookStoreProvider).watchAll().first,
+    ))!).single;
     expect(copy.sourceId, 'r1');
 
     await tester.tap(find.byTooltip('עוד פעולות'));
