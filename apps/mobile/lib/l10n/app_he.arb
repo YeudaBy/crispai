@@ -560,5 +560,38 @@
   },
   "stepTimePrep": "עבודה",
   "stepTimeCook": "בישול או אפייה",
-  "stepTimeRest": "המתנה"
+  "stepTimeRest": "המתנה",
+  "stepMediaTitle": "תמונות וסרטונים לשלבים",
+  "stepMediaHint": "שלב שקשה להסביר במילים? אפשר להוסיף לו תמונה, או סרטון של עד דקה.",
+  "stepMediaEmpty": "כשהשלבים כתובים, אפשר להוסיף כאן תמונה או סרטון לכל אחד מהם.",
+  "stepMediaAddPhoto": "הוספת תמונה ל{step}",
+  "@stepMediaAddPhoto": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "stepMediaAddVideo": "הוספת סרטון ל{step}",
+  "@stepMediaAddVideo": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "stepMediaRemove": "הסרת התמונה או הסרטון מ{step}",
+  "@stepMediaRemove": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "stepMediaUploading": "מעלים את התמונה…",
+  "stepVideoPreparing": "מעלים ומכינים את הסרטון…",
+  "stepVideoTooBig": "הסרטון גדול מדי. אפשר לבחור סרטון של עד 100MB ועד דקה.",
+  "stepVideoUnsupported": "את הסוג הזה של סרטון אי אפשר להעלות. אפשר לבחור קובץ MP4, MOV או WebM.",
+  "stepVideoFailed": "לא הצלחנו להעלות את הסרטון. אם הוא ארוך מדקה, כדאי לקצר אותו ולנסות שוב.",
+  "cropStepPhoto": "מיקום התמונה בשלב"
 }
