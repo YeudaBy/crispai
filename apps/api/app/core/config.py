@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     database_echo: bool = False
 
     redis_url: RedisDsn = RedisDsn("redis://localhost:6379/0")
+    # Anonymous recipe pages and public lists are kept in Valkey for this many seconds, so
+    # repeat visits skip the database. 0 turns the cache off.
+    response_cache_seconds: int = Field(default=60, ge=0, le=3600)
 
     web_base_url: str = "http://localhost:3000"
 

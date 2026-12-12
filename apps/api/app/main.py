@@ -7,7 +7,6 @@ import httpx
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.staticfiles import StaticFiles
 from redis.asyncio import Redis
 
 from app.core.config import Settings, get_settings
@@ -27,7 +26,7 @@ from app.modules.auth.oauth import build_verifiers
 from app.modules.auth.router import me_router as auth_me_router
 from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
-from app.modules.media.public import build_media_redirect_router
+from app.modules.media.public import MediaFiles, build_media_redirect_router
 from app.modules.media.router import router as media_router
 from app.modules.media.storage import LocalStorage, S3Storage, build_storage
 from app.modules.moderation.router import router as admin_router
@@ -139,7 +138,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if isinstance(app.state.storage, LocalStorage):
         # Files on this server's disk (development, and staging until R2 is switched on).
         app.state.storage.root.mkdir(parents=True, exist_ok=True)
-        app.mount("/media", StaticFiles(directory=app.state.storage.root), name="media")
+        app.mount("/media", MediaFiles(directory=app.state.storage.root), name="media")
     elif isinstance(app.state.storage, S3Storage):
         # A private bucket: /media answers with a redirect to a signed link.
         app.include_router(build_media_redirect_router(app.state.storage))
