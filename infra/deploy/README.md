@@ -220,6 +220,33 @@ If the domain's DNS later moves to Cloudflare, a custom domain on the bucket (fo
 `media.yeudaby.com`) adds Cloudflare's cache: connect it, set `MEDIA_PUBLIC_BASE_URL` to it and
 redeploy. No code change is needed.
 
+## Push notifications
+
+Push is off until its key is in `.env.prod`; the site and the app hide the push switches while it
+is off. Email notifications and announcements need nothing extra (they use the Resend setup).
+
+**Web push (browsers).** On the server, in the repo checkout:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm api \
+  python -m app.cli generate-vapid-key
+```
+
+Copy the `WEB_PUSH_VAPID_PRIVATE_KEY=...` line into `.env.prod` and redeploy. Keep the key: a new
+one makes every browser subscribe again.
+
+**Android push (Firebase Cloud Messaging).**
+
+1. In the Firebase console, create a project (or add Firebase to the Google Cloud project that
+   holds the Google sign-in client), then add an Android app with package `com.yeudaby.crispai`.
+2. Project settings > Service accounts > Generate new private key. Put the file's JSON on one line
+   in `.env.prod`, inside single quotes:
+   `FCM_SERVICE_ACCOUNT_JSON='{"type":"service_account",...}'`
+   (`jq -c . key.json` prints it on one line), then redeploy and delete the downloaded file.
+3. For the app, add the four values from Project settings > Your apps (Android) as repository
+   secrets, used by the release build: `FIREBASE_API_KEY`, `FIREBASE_APP_ID`,
+   `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_PROJECT_ID`. Builds without them simply have no push.
+
 ## Operate
 
 ```bash

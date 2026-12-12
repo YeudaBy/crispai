@@ -8,6 +8,7 @@ from app.modules.auth import models as auth_models
 from app.modules.jobs import models as jobs_models
 from app.modules.media import models as media_models
 from app.modules.moderation import models as moderation_models
+from app.modules.notifications import models as notifications_models
 from app.modules.recipes import models as recipes_models
 from app.modules.shopping import models as shopping_models
 from app.modules.social import models as social_models
@@ -20,6 +21,7 @@ __all__ = [
     "jobs_models",
     "media_models",
     "moderation_models",
+    "notifications_models",
     "recipes_models",
     "shopping_models",
     "social_models",

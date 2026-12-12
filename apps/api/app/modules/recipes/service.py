@@ -957,17 +957,17 @@ class RecipeService:
             forked.forked_from_revision_id = revision_id
             original.fork_count += 1
             if original.author_id != viewer.id:
-                from app.modules.social.models import Notification, NotificationType
+                from app.modules.notifications.dispatch import notify
+                from app.modules.social.models import NotificationType
 
-                self.session.add(
-                    Notification(
-                        user_id=original.author_id,
-                        type=NotificationType.FORK,
-                        actor_id=viewer.id,
-                        entity_type="recipe",
-                        entity_id=forked.id,
-                        data={"recipe_id": str(original.id), "recipe_title": original.title},
-                    )
+                await notify(
+                    self.session,
+                    original.author_id,
+                    NotificationType.FORK,
+                    viewer.id,
+                    entity_type="recipe",
+                    entity_id=forked.id,
+                    data={"recipe_id": str(original.id), "recipe_title": original.title},
                 )
         return result.model_copy(update={"forked_from_id": recipe_id})
 

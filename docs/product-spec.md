@@ -155,8 +155,11 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 ## 7. Notifications
 
 - Types: follow, like (grouped), comment, reply, mention, fork, cooked, system or announcement.
-- Channels: in-app (bell icon with unread count), push (mobile), and email (weekly digest plus account emails). Each channel can be turned on or off per type.
-- There are quiet hours for push.
+- Channels: in-app (bell icon with unread count), push (web browsers and the Android app), and email. Each channel can be turned on or off per type. Defaults: in-app all on; push on except likes; email off. Account emails (verification, password reset) are always sent.
+- There are quiet hours for push (off by default). A push due in quiet hours waits until they end.
+- Every notification email has a one-click unsubscribe link (RFC 8058) that turns notification emails off without signing in.
+- Announcements from the team: in-app on by default; push and email only for users who opt in. Staff (admin and up) send them from the admin console to everyone who opted in, after seeing how many each channel reaches, and can send a test to themselves first.
+- After signing up, people see a short "what would you like to get" step with these choices; they can skip it and change everything later in settings.
 
 ## 8. Admin console
 
@@ -171,7 +174,7 @@ Separate app at `admin.<domain>`, staff only, MFA required.
 | Moderation queue | Open reports sorted by age and severity. Claim, resolve (action plus note) or dismiss. Duplicate reports are grouped by target. Shows how long each report has been waiting against its SLA |
 | Taxonomy | CRUD for categories, cuisines, units, dietary flags, the ingredient catalog and equipment. Tags can be merged, renamed or blocked. Names are edited in Hebrew |
 | Feature flags | Toggle, rollout percentage, targeting rules |
-| Announcements | Create or schedule in-app banners |
+| Announcements | Send a message to users who opted in, in-app, by push and by email (admin and up). Shows how many each channel reaches and offers a test to yourself first |
 | Audit log | Filter by actor, action, target or date. Shows before and after diffs. Exportable as CSV |
 
 **Rules:** every mutating admin action asks for a reason when it affects a user, writes to the audit log, and is protected by role checks on the server. Moderators cannot change roles or taxonomy.
