@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'image_cache.dart';
+
 /// Image files kept on the device for the offline library (recipe covers).
 ///
 /// Files are named by a hash of the URL without its query string, so presigned URLs that differ
@@ -92,7 +94,9 @@ class DiskImageFiles implements ImageFiles {
   }
 }
 
-/// A recipe image: the copy on the device when there is one, otherwise the network.
+/// A recipe image: the copy on the device when there is one, otherwise the network. From the
+/// network it loads the stored size that fills the space (a small tile never downloads the
+/// 1600px photo) and keeps it on the device for next time.
 class RecipeImage extends ConsumerWidget {
   const RecipeImage(this.url, {super.key, this.semanticLabel, this.fit = BoxFit.cover});
 
@@ -116,6 +120,20 @@ class RecipeImage extends ConsumerWidget {
     if (file != null) {
       return Image.file(file, fit: fit, semanticLabel: semanticLabel, errorBuilder: fallback);
     }
-    return Image.network(url, fit: fit, semanticLabel: semanticLabel, errorBuilder: fallback);
+    final cache = ref.watch(networkImageCacheProvider);
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // A cover crop fills the box, so the photo must be as wide as the box's longer side.
+        final side = [constraints.maxWidth, constraints.maxHeight].where((v) => v.isFinite);
+        final width = side.isEmpty ? double.infinity : side.reduce((a, b) => a > b ? a : b);
+        return Image(
+          image: cache.provider(sizedImageUrl(url, width * ratio)),
+          fit: fit,
+          semanticLabel: semanticLabel,
+          errorBuilder: fallback,
+        );
+      },
+    );
   }
 }

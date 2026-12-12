@@ -1,20 +1,32 @@
 import 'package:crispai/app/app.dart';
 import 'package:crispai/app/router.dart';
+import 'package:crispai/core/snapshot_store.dart';
+import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/home/home_screen.dart';
 import 'package:crispai/features/recipes/recipe_repository.dart';
 import 'package:crispai/features/search/search_filters.dart';
 import 'package:crispai/l10n/generated/app_localizations_he.dart';
+
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fakes.dart';
 
-Future<ProviderContainer> _pump(WidgetTester tester, FakeRecipeRepository repo) async {
+Future<ProviderContainer> _pump(
+  WidgetTester tester,
+  FakeRecipeRepository repo, {
+  SnapshotStore? snapshots,
+}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final container = ProviderContainer(overrides: fakeOverrides(repo, viewer: sampleViewer));
+  forgetHomeSnapshots();
+  final container = ProviderContainer(
+    overrides: fakeOverrides(repo, viewer: sampleViewer, snapshots: snapshots),
+  );
   addTearDown(container.dispose);
   await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const CrispApp()));
   await tester.pumpAndSettle();
@@ -101,4 +113,39 @@ void main() {
     expect(find.text('מתכון חדש'), findsOneWidget);
     expect(find.text('המתכון של השבוע'), findsNothing);
   });
+
+  testWidgets('home opens on the rows saved last time while fresh ones load', (tester) async {
+    final snapshots = MemorySnapshotStore();
+    // A first run saves the rows it loaded.
+    await _pump(tester, FakeRecipeRepository(), snapshots: snapshots);
+    final saved = snapshots.values['home-trending-u1']! as List;
+    expect(saved, hasLength(3));
+    expect(RecipeCardData.fromJson((saved.first as Map).cast()).title, 'מתכון 0');
+
+    // The next run shows them before the network answers.
+    snapshots.values['home-trending-u1'] = [
+      {...(saved.first as Map).cast<String, Object?>(), 'title': 'מהפעם הקודמת'},
+    ];
+    final slow = _SlowRepository();
+    await tester.pumpWidget(const SizedBox());
+    await _pump(tester, slow, snapshots: snapshots);
+    expect(find.text('מהפעם הקודמת'), findsWidgets);
+    expect(slow.feeds, contains(Feed.trending));
+
+    slow.answer.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('מהפעם הקודמת'), findsNothing);
+  });
+}
+
+/// Feeds that wait until the test lets them answer.
+class _SlowRepository extends FakeRecipeRepository {
+  final answer = Completer<void>();
+
+  @override
+  Future<Paged<RecipeCardData>> feed(Feed feed, {String? cursor}) async {
+    final page = await super.feed(feed, cursor: cursor);
+    await answer.future;
+    return page;
+  }
 }
