@@ -164,6 +164,11 @@ class _Header extends StatelessWidget {
                   ),
                 ),
               ),
+              IconButton(
+                tooltip: t.activityTitle,
+                onPressed: () => context.push('/activity'),
+                icon: AppIcon(TablerIcon.flame, color: p.inkSoft, semanticLabel: t.activityTitle),
+              ),
               if (viewer != null)
                 Semantics(
                   button: true,

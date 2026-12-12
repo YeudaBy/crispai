@@ -58,6 +58,7 @@ enum TablerIcon {
   eyeOff('eye-off'),
   arrowRight('arrow-right'),
   arrowLeft('arrow-left'),
+  flame('flame'),
   // Recipe categories, matching the website's category row.
   breakfast('egg-fried'),
   meat('meat'),
