@@ -11,6 +11,7 @@ from app.modules.jobs.outbox import JobContext
 from app.modules.jobs.worker import run_forever
 from app.modules.media import jobs as _media_jobs  # noqa: F401 - registers handlers
 from app.modules.media.storage import build_storage
+from app.modules.notifications import jobs as _notification_jobs  # noqa: F401 - registers handlers
 
 
 async def main() -> None:

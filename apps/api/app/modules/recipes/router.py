@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
 
 from app.core.auth_deps import AuthUser, OptionalUser, Public
+from app.core.cache import ResponseCache
 from app.core.errors import PreconditionRequiredError, problem_responses
 from app.core.pagination import DEFAULT_LIMIT, MAX_LIMIT, Page
 from app.core.rate_limit import Limit, rate_limit
@@ -43,7 +44,9 @@ WriteLimit = Depends(rate_limit(RECIPE_WRITES))
 
 
 def get_service(request: Request, session: SessionDep) -> RecipeService:
-    return RecipeService(session=session, settings=request.app.state.settings)
+    settings = request.app.state.settings
+    cache = ResponseCache(request.app.state.redis, settings.response_cache_seconds)
+    return RecipeService(session=session, settings=settings, cache=cache)
 
 
 Service = Annotated[RecipeService, Depends(get_service)]

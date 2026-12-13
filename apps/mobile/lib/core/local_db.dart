@@ -71,18 +71,36 @@ class CookingProgressEntries extends Table {
   Set<Column> get primaryKey => {ownerId, recipeId};
 }
 
-@DriftDatabase(tables: [Drafts, SyncOps, OfflineRecipes, CookingProgressEntries])
+/// A recipe in the user's own book on this device: written here, or copied from the cloud.
+/// Needs no account or network. `detail` is JSON (`RecipeDetail.toJson`); `form` is the text the
+/// user typed in the book editor, so the editor reopens exactly as they left it. A copy of a
+/// cloud recipe keeps the original's id in `sourceId`.
+@DataClassName('BookRecipeRow')
+class BookRecipes extends Table {
+  TextColumn get id => text()();
+  TextColumn get detail => text()();
+  TextColumn get form => text().nullable()();
+  TextColumn get sourceId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Drafts, SyncOps, OfflineRecipes, CookingProgressEntries, BookRecipes])
 class LocalDatabase extends _$LocalDatabase {
   LocalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(offlineRecipes);
       if (from < 3) await m.createTable(cookingProgressEntries);
+      if (from < 4) await m.createTable(bookRecipes);
     },
   );
 }

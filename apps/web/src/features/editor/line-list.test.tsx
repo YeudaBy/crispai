@@ -21,6 +21,15 @@ describe("LineList", () => {
     expect(last()).toBe("2 ביצים\nמלח גס");
   });
 
+  it("reports a row edited in place with its old and new text", async () => {
+    const onRename = vi.fn();
+    renderWithProviders(
+      <LineList kind="steps" value="לערבב" onChange={() => {}} onRename={onRename} language="he" />,
+    );
+    await userEvent.type(screen.getByLabelText("שלב 1"), "!");
+    expect(onRename).toHaveBeenLastCalledWith("לערבב", "לערבב!");
+  });
+
   it("adds a row on Enter, focuses it, and removes an empty row on Backspace", async () => {
     const { last } = setup("קמח");
     await userEvent.type(screen.getByLabelText("מצרך 1"), "{Enter}");

@@ -16,6 +16,8 @@ class OutgoingEmail:
     subject: str
     text: str
     html: str
+    # Extra headers, e.g. List-Unsubscribe on notification emails.
+    headers: dict[str, str] = field(default_factory=dict)
 
 
 class EmailSender(Protocol):
@@ -35,6 +37,8 @@ class SmtpEmailSender:
         message["Date"] = formatdate(localtime=False, usegmt=True)
         domain = parseaddr(self._settings.email_from)[1].rpartition("@")[2] or None
         message["Message-ID"] = make_msgid(domain=domain)
+        for name, value in email.headers.items():
+            message[name] = value
         message.set_content(email.text)
         message.add_alternative(email.html, subtype="html")
         with smtplib.SMTP(self._settings.smtp_host, self._settings.smtp_port, timeout=10) as smtp:

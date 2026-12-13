@@ -187,6 +187,11 @@ async def test_create_reference_validation(
         {"ingredient_sections": [{"items": [{"name": "x", "quantity": {"min": 3, "max": 2}}]}]},
         {"ingredient_sections": [{"items": [{"name": "x", "quantity": {"min": 0}}]}]},
         {"step_sections": [{"steps": [{"text": "x", "timers": [{"duration_seconds": 0}]}]}]},
+        {"step_sections": [{"steps": [{"text": "x", "minutes": 10}]}]},  # minutes without a kind
+        {"step_sections": [{"steps": [{"text": "x", "time_kind": "rest"}]}]},  # a kind alone
+        {"step_sections": [{"steps": [{"text": "x", "minutes": 0, "time_kind": "prep"}]}]},
+        {"step_sections": [{"steps": [{"text": "x", "minutes": 2881, "time_kind": "rest"}]}]},
+        {"step_sections": [{"steps": [{"text": "x", "minutes": 5, "time_kind": "chill"}]}]},
         {"servings": {"amount": -1}},
         {"language": "fr"},
         {"source": {"type": "url", "url": "javascript:alert(1)"}},
@@ -435,6 +440,27 @@ async def test_scaled_view(client: AsyncClient) -> None:
     assert _steps(imperial)[0]["temperature_f"] == "355"
     bad = await client.get(url, params={"servings": 0}, headers=bearer(token))
     assert bad.status_code == 422
+
+
+async def test_step_times_are_saved_and_kept_on_edit(client: AsyncClient) -> None:
+    token = (await register(client))["access_token"]
+    body = full_recipe()
+    first, second = body["step_sections"][0]["steps"]
+    first.update(minutes=15, time_kind="prep")
+    second.update(minutes=90, time_kind="rest")
+    doc = await _create(client, token, body)
+    steps = _steps(doc)
+    assert [(s["minutes"], s["time_kind"]) for s in steps] == [(15, "prep"), (90, "rest")]
+
+    # Clearing one step's time and changing the other's kind.
+    first.update(id=steps[0]["id"], minutes=None, time_kind=None)
+    second.update(id=steps[1]["id"], time_kind="cook")
+    response = await _put(client, token, doc, body)
+    assert response.status_code == 200, response.text
+    assert [(s["minutes"], s["time_kind"]) for s in _steps(response.json())] == [
+        (None, None),
+        (90, "cook"),
+    ]
 
 
 # ── Lists ──────────────────────────────────────────────────────────────────

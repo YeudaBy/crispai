@@ -9,6 +9,7 @@ import {
   type Icon,
   type IconProps,
   IconBell,
+  IconFlame,
   IconLayoutGrid,
   IconBook,
   IconBookmark,
@@ -43,6 +44,7 @@ import {
   IconMinus,
   IconMoon,
   IconPencil,
+  IconPhoto,
   IconPin,
   IconPlayerPlay,
   IconPlus,
@@ -71,8 +73,13 @@ import {
   IconShoppingCartFilled,
   IconToolsKitchen2Filled,
   IconUserFilled,
+  IconVideo,
   IconSquareRoundedPlus,
   IconSquareRoundedPlusFilled,
+  IconBrandAndroid,
+  IconLanguage,
+  IconRuler2,
+  IconWifiOff,
 } from "@tabler/icons-react";
 
 function thin(Base: Icon) {
@@ -84,6 +91,7 @@ function thin(Base: Icon) {
 }
 
 export const BellIcon = thin(IconBell);
+export const ActivityIcon = thin(IconFlame);
 export const DeviceIcon = thin(IconDeviceDesktop);
 export const MoonIcon = thin(IconMoon);
 export const SunIcon = thin(IconSun);
@@ -114,6 +122,7 @@ export const LinkIcon = thin(IconLink);
 export const LogoutIcon = thin(IconLogout);
 export const MenuIcon = thin(IconMenu2);
 export const MinusIcon = thin(IconMinus);
+export const PhotoIcon = thin(IconPhoto);
 export const PinIcon = thin(IconPin);
 export const PlayIcon = thin(IconPlayerPlay);
 export const PlusIcon = thin(IconPlus);
@@ -138,6 +147,7 @@ export const TextLargerIcon = thin(IconTextIncrease);
 export const TrashIcon = thin(IconTrash);
 export const UserIcon = thin(IconUser);
 export const UserFilledIcon = thin(IconUserFilled);
+export const VideoIcon = thin(IconVideo);
 export const UserPlusIcon = thin(IconUserPlus);
 export const WebsiteIcon = thin(IconWorld);
 export const InstagramIcon = thin(IconBrandInstagram);
@@ -149,3 +159,9 @@ export const EyeIcon = thin(IconEye);
 export const EyeOffIcon = thin(IconEyeOff);
 
 export const AllCategoriesIcon = thin(IconLayoutGrid);
+
+// The about page's short list of extras.
+export const AndroidIcon = thin(IconBrandAndroid);
+export const LanguageIcon = thin(IconLanguage);
+export const RulerIcon = thin(IconRuler2);
+export const WifiOffIcon = thin(IconWifiOff);

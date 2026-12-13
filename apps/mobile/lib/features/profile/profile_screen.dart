@@ -63,6 +63,7 @@ class ProfileScreen extends ConsumerWidget {
           bio: viewer.bio,
           links: mine?.links ?? const [],
           joined: mine?.joined,
+          bannerUrl: viewer.bannerUrl,
           actions: Row(
             children: [
               Expanded(

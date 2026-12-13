@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,8 +16,10 @@ import '../../app/steam_loader.dart';
 import '../../app/theme.dart';
 import '../../app/user_avatar.dart';
 import '../../core/image_files.dart';
+import '../../core/snapshot_store.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
+import '../library/offline_library.dart' show isOffline;
 import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
 import '../search/category_row.dart';
@@ -28,17 +32,53 @@ enum HomeRow { trending, quick, newest, following }
 /// The quick row, and where its "all" link goes.
 const _quickFilters = SearchFilters(maxMinutes: 30);
 
+/// Rows painted from the device's copy in this app run. Their next build fetches fresh ones.
+final _paintedFromDevice = <String>{};
+
+/// Lets a test start as if the app had just opened.
+@visibleForTesting
+void forgetHomeSnapshots() => _paintedFromDevice.clear();
+
 final _rowProvider = FutureProvider.family<List<RecipeCardData>, HomeRow>((ref, row) async {
   final repo = ref.watch(recipeRepositoryProvider);
+  final viewer = ref.watch(sessionProvider).value;
+  final snapshots = ref.watch(snapshotStoreProvider);
+  final name = 'home-${row.name}-${viewer?.id ?? 'guest'}';
+  // The first time in an app run, show the rows saved last time at once and fetch fresh ones
+  // right after, so the home page doesn't open on a spinner.
+  if (_paintedFromDevice.add(name)) {
+    final saved = await snapshots.read(name, maxAge: const Duration(days: 7));
+    final cards = _cardsFrom(saved);
+    if (cards != null && cards.isNotEmpty) {
+      Timer.run(() {
+        try {
+          ref.invalidateSelf();
+        } on Object {
+          // Gone already: the next build fetches fresh rows anyway.
+        }
+      });
+      return cards;
+    }
+  }
   final page = switch (row) {
     HomeRow.trending => await repo.feed(Feed.trending),
     HomeRow.quick => await repo.search('', filters: _quickFilters),
     HomeRow.newest => await repo.feed(Feed.newest),
-    HomeRow.following =>
-      ref.watch(sessionProvider).value == null ? null : await repo.feed(Feed.following),
+    HomeRow.following => viewer == null ? null : await repo.feed(Feed.following),
   };
-  return page?.items ?? const [];
+  final items = page?.items ?? const <RecipeCardData>[];
+  unawaited(snapshots.write(name, [for (final card in items) card.toJson()]));
+  return items;
 });
+
+List<RecipeCardData>? _cardsFrom(Object? saved) {
+  if (saved is! List) return null;
+  try {
+    return [for (final c in saved) RecipeCardData.fromJson((c as Map).cast<String, Object?>())];
+  } on Object {
+    return null; // An older format: wait for the network instead.
+  }
+}
 
 /// "Good evening" by the hour of the day.
 String greetingFor(AppLocalizations t, int hour) => switch (hour) {
@@ -93,7 +133,9 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 )
               else if (trending.hasError && !trending.hasValue)
-                SliverToBoxAdapter(child: _RowError(onRetry: refresh))
+                SliverToBoxAdapter(
+                  child: _RowError(onRetry: refresh, offline: isOffline(trending.error!)),
+                )
               else if (nothingYet)
                 const SliverToBoxAdapter(child: _NothingYet())
               else ...[
@@ -160,6 +202,11 @@ class _Header extends StatelessWidget {
                     style: text.titleLarge?.copyWith(color: p.accent, fontWeight: FontWeight.w600),
                   ),
                 ),
+              ),
+              IconButton(
+                tooltip: t.activityTitle,
+                onPressed: () => context.push('/activity'),
+                icon: AppIcon(TablerIcon.flame, color: p.inkSoft, semanticLabel: t.activityTitle),
               ),
               if (viewer != null)
                 Semantics(
@@ -664,8 +711,11 @@ class _NothingYet extends StatelessWidget {
 }
 
 class _RowError extends StatelessWidget {
-  const _RowError({required this.onRetry});
+  const _RowError({required this.onRetry, this.offline = false});
   final Future<void> Function() onRetry;
+
+  /// No network: point to the book on the phone, which opens without one.
+  final bool offline;
 
   @override
   Widget build(BuildContext context) {
@@ -674,8 +724,20 @@ class _RowError extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          Text(t.errorGeneric, textAlign: TextAlign.center),
-          ShadButton.ghost(enabled: true, onPressed: onRetry, child: Text(t.retry)),
+          Text(offline ? t.bookOffline : t.errorGeneric, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            children: [
+              if (offline)
+                ShadButton(
+                  onPressed: () => context.go('/saved?view=book'),
+                  child: Text(t.bookOfflineAction),
+                ),
+              ShadButton.ghost(enabled: true, onPressed: onRetry, child: Text(t.retry)),
+            ],
+          ),
         ],
       ),
     );

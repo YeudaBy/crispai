@@ -13,6 +13,7 @@ import {
 const URL = "http://localhost:3000/r/x-shakshuka";
 const media = (url: string) => ({
   media_id: url,
+  kind: "image" as const,
   url,
   blurhash: null,
   width: 1600,
@@ -150,5 +151,17 @@ describe("profile and site JSON-LD", () => {
   it("names the site and its publisher", () => {
     const graph = siteJsonLd("Recipes")["@graph"] as { "@type": string }[];
     expect(graph.map((n) => n["@type"])).toEqual(["WebSite", "Organization"]);
+  });
+
+  it("tells agents how to search the site", () => {
+    const [site] = siteJsonLd("Recipes")["@graph"] as Record<string, unknown>[];
+    expect(site?.potentialAction).toEqual({
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: "http://localhost:3000/search?q={search_term_string}",
+      },
+      "query-input": "required name=search_term_string",
+    });
   });
 });

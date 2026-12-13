@@ -352,6 +352,18 @@ async def test_fork_copies_recipe_as_private_draft(client: AsyncClient, db: Asyn
     assert r.status_code == 404
 
 
+async def test_fork_keeps_step_times(client: AsyncClient, db: AsyncSession) -> None:
+    author, reader = await _users(client, db)
+    steps = [{"text": "Knead.", "minutes": 10, "time_kind": "prep"}]
+    recipe = await _published(client, author["access_token"], step_sections=[{"steps": steps}])
+    r = await client.post(
+        f"/v1/recipes/{recipe['id']}/fork", headers=bearer(reader["access_token"])
+    )
+    assert r.status_code == 201, r.text
+    step = r.json()["step_sections"][0]["steps"][0]
+    assert (step["minutes"], step["time_kind"]) == (10, "prep")
+
+
 # ── Search and feeds ───────────────────────────────────────────────────────
 
 
@@ -497,8 +509,8 @@ async def test_turning_a_type_off_stops_those_notifications(
     notes = (await client.get("/v1/notifications", headers=bearer(atoken))).json()["items"]
     assert [n["type"] for n in notes] == ["follow"]
 
-    # Turning it back on applies to new likes only.
-    await client.put("/v1/notifications/settings", json={}, headers=bearer(atoken))
+    # Turning it back on applies to new likes only. Sending a group replaces that group.
+    await client.put("/v1/notifications/settings", json={"in_app": {}}, headers=bearer(atoken))
     await client.delete(f"/v1/recipes/{recipe['id']}/like", headers=bearer(rtoken))
     await client.post(f"/v1/recipes/{recipe['id']}/like", headers=bearer(rtoken))
     notes = (await client.get("/v1/notifications", headers=bearer(atoken))).json()["items"]
@@ -522,7 +534,7 @@ async def test_notification_settings_validation(client: AsyncClient, db: AsyncSe
     bodies: list[dict[str, Any]] = [
         {"in_app": {"likes": False}},  # unknown type
         {"in_app": {"like": "nope"}},
-        {"push": {}},  # no such channel yet
+        {"sms": {}},  # no such channel
     ]
     for body in bodies:
         r = await client.put("/v1/notifications/settings", json=body, headers=headers)

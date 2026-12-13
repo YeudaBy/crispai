@@ -20,9 +20,13 @@ class _$MeUpdate extends MeUpdate {
   @override
   final MeasurementSystem? measurementSystem;
   @override
+  final ActivityVisibility? activityVisibility;
+  @override
   final String? avatarMediaId;
   @override
   final DefaultAvatar? defaultAvatar;
+  @override
+  final String? bannerMediaId;
 
   factory _$MeUpdate([void Function(MeUpdateBuilder)? updates]) =>
       (MeUpdateBuilder()..update(updates))._build();
@@ -34,8 +38,10 @@ class _$MeUpdate extends MeUpdate {
       this.links,
       this.locale,
       this.measurementSystem,
+      this.activityVisibility,
       this.avatarMediaId,
-      this.defaultAvatar})
+      this.defaultAvatar,
+      this.bannerMediaId})
       : super._();
   @override
   MeUpdate rebuild(void Function(MeUpdateBuilder) updates) =>
@@ -54,8 +60,10 @@ class _$MeUpdate extends MeUpdate {
         links == other.links &&
         locale == other.locale &&
         measurementSystem == other.measurementSystem &&
+        activityVisibility == other.activityVisibility &&
         avatarMediaId == other.avatarMediaId &&
-        defaultAvatar == other.defaultAvatar;
+        defaultAvatar == other.defaultAvatar &&
+        bannerMediaId == other.bannerMediaId;
   }
 
   @override
@@ -67,8 +75,10 @@ class _$MeUpdate extends MeUpdate {
     _$hash = $jc(_$hash, links.hashCode);
     _$hash = $jc(_$hash, locale.hashCode);
     _$hash = $jc(_$hash, measurementSystem.hashCode);
+    _$hash = $jc(_$hash, activityVisibility.hashCode);
     _$hash = $jc(_$hash, avatarMediaId.hashCode);
     _$hash = $jc(_$hash, defaultAvatar.hashCode);
+    _$hash = $jc(_$hash, bannerMediaId.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -82,8 +92,10 @@ class _$MeUpdate extends MeUpdate {
           ..add('links', links)
           ..add('locale', locale)
           ..add('measurementSystem', measurementSystem)
+          ..add('activityVisibility', activityVisibility)
           ..add('avatarMediaId', avatarMediaId)
-          ..add('defaultAvatar', defaultAvatar))
+          ..add('defaultAvatar', defaultAvatar)
+          ..add('bannerMediaId', bannerMediaId))
         .toString();
   }
 }
@@ -117,6 +129,11 @@ class MeUpdateBuilder implements Builder<MeUpdate, MeUpdateBuilder> {
   set measurementSystem(MeasurementSystem? measurementSystem) =>
       _$this._measurementSystem = measurementSystem;
 
+  ActivityVisibility? _activityVisibility;
+  ActivityVisibility? get activityVisibility => _$this._activityVisibility;
+  set activityVisibility(ActivityVisibility? activityVisibility) =>
+      _$this._activityVisibility = activityVisibility;
+
   String? _avatarMediaId;
   String? get avatarMediaId => _$this._avatarMediaId;
   set avatarMediaId(String? avatarMediaId) =>
@@ -126,6 +143,11 @@ class MeUpdateBuilder implements Builder<MeUpdate, MeUpdateBuilder> {
   DefaultAvatar? get defaultAvatar => _$this._defaultAvatar;
   set defaultAvatar(DefaultAvatar? defaultAvatar) =>
       _$this._defaultAvatar = defaultAvatar;
+
+  String? _bannerMediaId;
+  String? get bannerMediaId => _$this._bannerMediaId;
+  set bannerMediaId(String? bannerMediaId) =>
+      _$this._bannerMediaId = bannerMediaId;
 
   MeUpdateBuilder() {
     MeUpdate._defaults(this);
@@ -140,8 +162,10 @@ class MeUpdateBuilder implements Builder<MeUpdate, MeUpdateBuilder> {
       _links = $v.links?.toBuilder();
       _locale = $v.locale;
       _measurementSystem = $v.measurementSystem;
+      _activityVisibility = $v.activityVisibility;
       _avatarMediaId = $v.avatarMediaId;
       _defaultAvatar = $v.defaultAvatar;
+      _bannerMediaId = $v.bannerMediaId;
       _$v = null;
     }
     return this;
@@ -171,8 +195,10 @@ class MeUpdateBuilder implements Builder<MeUpdate, MeUpdateBuilder> {
             links: _links?.build(),
             locale: locale,
             measurementSystem: measurementSystem,
+            activityVisibility: activityVisibility,
             avatarMediaId: avatarMediaId,
             defaultAvatar: defaultAvatar,
+            bannerMediaId: bannerMediaId,
           );
     } catch (_) {
       late String _$failedField;

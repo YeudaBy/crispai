@@ -20,6 +20,7 @@ part 'user_profile.g.dart';
 /// * [avatarUrl] 
 /// * [defaultAvatar] - The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars.
 /// * [isVerifiedCreator] 
+/// * [bannerUrl] 
 /// * [bio] 
 /// * [links] 
 /// * [recipeCount] 
@@ -47,6 +48,9 @@ abstract class UserProfile implements Built<UserProfile, UserProfileBuilder> {
 
   @BuiltValueField(wireName: r'is_verified_creator')
   bool get isVerifiedCreator;
+
+  @BuiltValueField(wireName: r'banner_url')
+  String? get bannerUrl;
 
   @BuiltValueField(wireName: r'bio')
   String? get bio;
@@ -121,6 +125,13 @@ class _$UserProfileSerializer implements PrimitiveSerializer<UserProfile> {
       object.isVerifiedCreator,
       specifiedType: const FullType(bool),
     );
+    if (object.bannerUrl != null) {
+      yield r'banner_url';
+      yield serializers.serialize(
+        object.bannerUrl,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'bio';
     yield object.bio == null ? null : serializers.serialize(
       object.bio,
@@ -216,6 +227,14 @@ class _$UserProfileSerializer implements PrimitiveSerializer<UserProfile> {
             specifiedType: const FullType(bool),
           ) as bool;
           result.isVerifiedCreator = valueDes;
+          break;
+        case r'banner_url':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.bannerUrl = valueDes;
           break;
         case r'bio':
           final valueDes = serializers.deserialize(

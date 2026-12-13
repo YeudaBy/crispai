@@ -52,4 +52,5 @@ Map<String, Object?> meJson({String handle = 'noa_cooks'}) => {
   'role': 'member',
   'locale': 'he',
   'measurement_system': 'metric',
+  'activity_visibility': 'followers',
 };

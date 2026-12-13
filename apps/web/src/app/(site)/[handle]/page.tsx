@@ -147,8 +147,21 @@ export default async function ProfilePage({ params, searchParams }: Props) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(profileJsonLd(profile)) }}
       />
       <header className="flex flex-col gap-4">
+        {profile.banner_url && (
+          <div className="aspect-[3/1] overflow-hidden rounded-card bg-surface-2">
+            {/* eslint-disable-next-line @next/next/no-img-element -- already resized by the API */}
+            <img src={profile.banner_url} alt="" className="size-full object-cover" />
+          </div>
+        )}
         <div className="flex items-center gap-5 sm:gap-8">
-          <UserAvatar user={profile} className="size-20 sm:size-36" />
+          <UserAvatar
+            user={profile}
+            className={
+              profile.banner_url
+                ? "-mt-12 size-24 self-start ring-4 ring-background sm:-mt-20 sm:size-36"
+                : "size-20 sm:size-36"
+            }
+          />
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <div className="flex flex-col">
               <h1 className="flex items-center gap-1.5 text-xl font-semibold sm:text-3xl">

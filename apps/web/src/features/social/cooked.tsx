@@ -15,6 +15,7 @@ import { ChefHatIcon } from "@/components/icons";
 import { UserAvatar } from "@/components/user-avatar";
 import { imageSrc } from "@/lib/media";
 import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 
 type Post = Schemas["CookedOut"];
 
@@ -92,13 +93,13 @@ export function Cooked({
           {t("title")}
         </h2>
         {!open && (
-          <button
+          <Button
             type="button"
             onClick={() => (signedIn ? setOpen(true) : signIn())}
-            className="inline-flex min-h-11 items-center gap-2 rounded-card bg-fresh px-5 font-medium text-white"
+            className="bg-fresh text-bg hover:bg-fresh/90"
           >
             <ChefHatIcon /> {t("cta")}
-          </button>
+          </Button>
         )}
       </div>
       {open && (
@@ -121,20 +122,12 @@ export function Cooked({
             <input name="photo" type="file" accept={ACCEPTED_IMAGES} className="font-normal" />
           </label>
           <div className="flex gap-2">
-            <button
-              type="submit"
-              disabled={busy !== null}
-              className="min-h-11 rounded-card bg-accent px-5 font-medium text-accent-ink disabled:opacity-60"
-            >
+            <Button type="submit" disabled={busy !== null}>
               {busy ?? t("submit")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="min-h-11 rounded-card px-4 font-medium"
-            >
+            </Button>
+            <Button type="button" onClick={() => setOpen(false)} variant="ghost">
               {t("cancel")}
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -175,13 +168,15 @@ export function Cooked({
                   </p>
                 )}
                 {viewerId === p.user.id ? (
-                  <button
+                  <Button
                     type="button"
                     onClick={() => remove(p)}
-                    className="min-h-11 self-start text-sm text-danger"
+                    variant="ghost"
+                    size="sm"
+                    className="self-start px-2 font-normal text-danger"
                   >
                     {t("delete")}
-                  </button>
+                  </Button>
                 ) : (
                   <ReportButton
                     targetType="cooked_post"

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
 import '../auth/session.dart';
+import '../book/book_repository.dart';
+import '../book/book_store.dart';
 import '../library/offline_library.dart';
 import '../search/search_filters.dart';
 import 'domain.dart';
@@ -15,12 +17,16 @@ final apiRecipeRepositoryProvider = Provider<RecipeRepository>(
   (ref) => ApiRecipeRepository(ref.watch(apiProvider)),
 );
 
-/// The API with the offline library as a fallback for saved recipes.
+/// The user's book on the device for book recipes; otherwise the API, with the offline library
+/// as a fallback for saved recipes.
 final recipeRepositoryProvider = Provider<RecipeRepository>(
-  (ref) => OfflineFirstRecipeRepository(
-    ref.watch(apiRecipeRepositoryProvider),
-    ref.watch(offlineLibraryProvider),
-    () => ref.read(sessionProvider).value?.id,
+  (ref) => BookFirstRecipeRepository(
+    OfflineFirstRecipeRepository(
+      ref.watch(apiRecipeRepositoryProvider),
+      ref.watch(offlineLibraryProvider),
+      () => ref.read(sessionProvider).value?.id,
+    ),
+    ref.watch(bookStoreProvider),
   ),
 );
 

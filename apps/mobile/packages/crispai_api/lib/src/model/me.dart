@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
+import 'package:crispai_api/src/model/activity_visibility.dart';
 import 'package:crispai_api/src/model/default_avatar.dart';
 import 'package:crispai_api/src/model/profile_link.dart';
 import 'package:crispai_api/src/model/measurement_system.dart';
@@ -22,6 +23,7 @@ part 'me.g.dart';
 /// * [avatarUrl] 
 /// * [defaultAvatar] - The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars.
 /// * [isVerifiedCreator] 
+/// * [bannerUrl] 
 /// * [bio] 
 /// * [links] 
 /// * [recipeCount] 
@@ -33,6 +35,7 @@ part 'me.g.dart';
 /// * [role] 
 /// * [locale] 
 /// * [measurementSystem] 
+/// * [activityVisibility] - Who sees what you cook, publish and comment in the activity feed: `public` (everyone, with your name), `followers` (only people who follow you) or `anonymous` (everyone, as \"someone\"). Followers only until you change it.
 /// * [signInMethods] - How this account can sign in. Without `password` there is no password to change, so clients hide that form.
 @BuiltValue()
 abstract class Me implements Built<Me, MeBuilder> {
@@ -55,6 +58,9 @@ abstract class Me implements Built<Me, MeBuilder> {
 
   @BuiltValueField(wireName: r'is_verified_creator')
   bool get isVerifiedCreator;
+
+  @BuiltValueField(wireName: r'banner_url')
+  String? get bannerUrl;
 
   @BuiltValueField(wireName: r'bio')
   String? get bio;
@@ -90,6 +96,11 @@ abstract class Me implements Built<Me, MeBuilder> {
   @BuiltValueField(wireName: r'measurement_system')
   MeasurementSystem get measurementSystem;
   // enum measurementSystemEnum {  metric,  imperial,  };
+
+  /// Who sees what you cook, publish and comment in the activity feed: `public` (everyone, with your name), `followers` (only people who follow you) or `anonymous` (everyone, as \"someone\"). Followers only until you change it.
+  @BuiltValueField(wireName: r'activity_visibility')
+  ActivityVisibility get activityVisibility;
+  // enum activityVisibilityEnum {  public,  followers,  anonymous,  };
 
   /// How this account can sign in. Without `password` there is no password to change, so clients hide that form.
   @BuiltValueField(wireName: r'sign_in_methods')
@@ -151,6 +162,13 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
       object.isVerifiedCreator,
       specifiedType: const FullType(bool),
     );
+    if (object.bannerUrl != null) {
+      yield r'banner_url';
+      yield serializers.serialize(
+        object.bannerUrl,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'bio';
     yield object.bio == null ? null : serializers.serialize(
       object.bio,
@@ -205,6 +223,11 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
     yield serializers.serialize(
       object.measurementSystem,
       specifiedType: const FullType(MeasurementSystem),
+    );
+    yield r'activity_visibility';
+    yield serializers.serialize(
+      object.activityVisibility,
+      specifiedType: const FullType(ActivityVisibility),
     );
     yield r'sign_in_methods';
     yield serializers.serialize(
@@ -276,6 +299,14 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
             specifiedType: const FullType(bool),
           ) as bool;
           result.isVerifiedCreator = valueDes;
+          break;
+        case r'banner_url':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.bannerUrl = valueDes;
           break;
         case r'bio':
           final valueDes = serializers.deserialize(
@@ -354,6 +385,13 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
             specifiedType: const FullType(MeasurementSystem),
           ) as MeasurementSystem;
           result.measurementSystem = valueDes;
+          break;
+        case r'activity_visibility':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(ActivityVisibility),
+          ) as ActivityVisibility;
+          result.activityVisibility = valueDes;
           break;
         case r'sign_in_methods':
           final valueDes = serializers.deserialize(

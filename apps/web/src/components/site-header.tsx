@@ -16,6 +16,7 @@ import { MobileMenu } from "./mobile-menu";
 import { ThemePicker } from "./theme-picker";
 import { UserAvatar } from "./user-avatar";
 import {
+  ActivityIcon,
   BellIcon,
   BookIcon,
   BookmarkIcon,
@@ -56,6 +57,7 @@ export async function SiteHeader() {
     : 0;
   const sections = [
     { href: "/search", label: t("nav.search"), icon: SearchIcon },
+    { href: "/feed", label: t("nav.activity"), icon: ActivityIcon },
     { href: "/pantry", label: t("nav.pantry"), icon: PantryIcon },
     ...(viewer
       ? [

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { recipeFixture } from "@/test/fixtures";
 
 import { keyAction, swipeAction, tapAction } from "./input";
-import { DEFAULT_PREFS, parsePrefs, stepFont } from "./prefs";
+import { DEFAULT_PREFS, parsePrefs, pinchFont, stepFont } from "./prefs";
 import { clampStep, FRESH, parseSession, RESUME_WINDOW_MS, shouldOfferResume } from "./session";
 import { cookingSteps } from "./steps";
 
@@ -66,6 +66,22 @@ describe("prefs", () => {
     expect(stepFont(48, 1)).toBe(48);
     expect(stepFont(24, -1)).toBe(24);
   });
+
+  it("keeps a pinched size between the stops, and steps on from there", () => {
+    expect(parsePrefs({ fontSize: 37, theme: "auto" }).fontSize).toBe(37);
+    expect(parsePrefs({ fontSize: 10, theme: "auto" }).fontSize).toBe(DEFAULT_PREFS.fontSize);
+    expect(stepFont(37, 1)).toBe(40);
+    expect(stepFont(37, -1)).toBe(32);
+    expect(stepFont(60, 1)).toBe(60); // past the last stop: the button stays put
+    expect(stepFont(60, -1)).toBe(48);
+    expect(stepFont(20, -1)).toBe(20);
+  });
+
+  it("follows the fingers' spread within the limits", () => {
+    expect(pinchFont(28, 100, 150)).toBe(42);
+    expect(pinchFont(28, 100, 50)).toBe(20); // never smaller than 20
+    expect(pinchFont(40, 100, 400)).toBe(72); // never larger than 72
+  });
 });
 
 describe("cookingSteps", () => {
@@ -81,5 +97,15 @@ describe("cookingSteps", () => {
       "800 g tomatoes",
     ]);
     expect(steps[2]?.ingredients.map((i) => i.id)).toEqual(["i4"]);
+  });
+
+  it("carries the author's time for a step", () => {
+    const recipe = recipeFixture();
+    Object.assign(recipe.step_sections[0]!.steps[1]!, { minutes: 60, time_kind: "rest" });
+    expect(cookingSteps(recipe).map((s) => s.time)).toEqual([
+      null,
+      { minutes: 60, kind: "rest" },
+      null,
+    ]);
   });
 });

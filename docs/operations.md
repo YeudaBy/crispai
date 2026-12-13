@@ -37,14 +37,18 @@ Database migrations run as a **separate release job** (`alembic upgrade head`) b
 **Error budget policy:** if the budget is spent, feature deploys freeze until reliability work brings it back.
 
 ## Backups and disaster recovery
-- Managed Postgres with **PITR (14 days)** plus daily logical dumps to separate storage (encrypted, 30-day retention).
-- Object storage uses versioning, with lifecycle rules for `pending` uploads (deleted after 24 h).
-- **RPO** ≤ 5 min, **RTO** ≤ 2 h.
-- A restore drill runs every quarter. The results are recorded in `docs/runbooks/restore-drill-log.md`.
+- Today (single VPS): nightly `pg_dump` at 03:30, encrypted with gpg (AES-256), kept 7 days on the
+  server and copied to an R2 bucket of its own (every dump for 14 days, then weekly for 8 weeks and
+  monthly for 12 months). Media archives weekly while photos are on local disk. A backup runs
+  before every automatic deploy. See [infra/backup](../infra/backup/README.md).
+- **RPO** ≤ 24 h, **RTO** ≤ 1 h on the VPS. Move to WAL archiving or managed Postgres with PITR
+  (14 days) when a day of lost data is too much.
+- A restore drill runs automatically on the 1st of each month into a scratch database; results are
+  in `~/crispai-backups/restore-drill.log` on the server.
 
 ## Runbooks (to be written in phase 6, in `docs/runbooks/`)
-- `deploy-and-rollback.md`
-- `db-restore.md`
+- `deploy-and-rollback.md` ✅ [written](runbooks/deploy-and-rollback.md)
+- `db-restore.md` ✅ [written](runbooks/db-restore.md)
 - `rotate-secrets.md` (JWT keys, OAuth secrets, DB password)
 - `incident-response.md` (severity levels, communication, postmortem template)
 - `moderation-escalation.md` (illegal content, legal requests)

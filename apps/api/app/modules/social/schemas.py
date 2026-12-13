@@ -2,8 +2,9 @@ import uuid
 from datetime import datetime
 from decimal import Decimal
 from typing import Annotated, Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from app.modules.recipes.domain.units import MeasurementSystem
 from app.modules.recipes.schemas import MediaRef
@@ -209,13 +210,89 @@ class InAppNotificationSettings(BaseModel):
     cooked: bool = True
 
 
+class PushNotificationSettings(BaseModel):
+    """Which notification types are sent as a push to your phone and browsers. Likes are off by
+    default because they come in bursts."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    follow: bool = True
+    like: bool = False
+    comment: bool = True
+    reply: bool = True
+    mention: bool = True
+    fork: bool = True
+    cooked: bool = True
+
+
+class EmailNotificationSettings(BaseModel):
+    """Which notification types are also sent by email. All off by default; account emails
+    (verification, password reset) are always sent."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    follow: bool = False
+    like: bool = False
+    comment: bool = False
+    reply: bool = False
+    mention: bool = False
+    fork: bool = False
+    cooked: bool = False
+
+
+class AnnouncementSettings(BaseModel):
+    """News from the CrispAI team. Push and email are opt-in."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    in_app: bool = Field(default=True, description="Show announcements in the notification list.")
+    push: bool = Field(default=False, description="Send announcements as a push.")
+    email: bool = Field(default=False, description="Send announcements by email.")
+
+
+_HHMM = r"^([01][0-9]|2[0-3]):[0-5][0-9]$"
+
+
+class QuietHours(BaseModel):
+    """No pushes between `start` and `end` (local time in `time_zone`). Pushes due in that window
+    are sent when it ends; the in-app list is not affected."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    enabled: bool = False
+    start: Annotated[str, StringConstraints(pattern=_HHMM)] = Field(
+        default="22:00", description="HH:MM, 24-hour clock."
+    )
+    end: Annotated[str, StringConstraints(pattern=_HHMM)] = Field(
+        default="08:00", description="HH:MM, 24-hour clock. May be earlier than `start`."
+    )
+    time_zone: Annotated[str, StringConstraints(min_length=1, max_length=64)] = Field(
+        default="Asia/Jerusalem", description="IANA time zone name."
+    )
+
+    @field_validator("time_zone")
+    @classmethod
+    def _known_zone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise ValueError("Unknown time zone.") from exc
+        return value
+
+
 class NotificationSettings(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
-        json_schema_extra={"examples": [{"in_app": {"like": False}}]},
+        json_schema_extra={
+            "examples": [{"in_app": {"like": False}, "announcements": {"push": True}}]
+        },
     )
 
     in_app: InAppNotificationSettings = Field(default_factory=InAppNotificationSettings)
+    push: PushNotificationSettings = Field(default_factory=PushNotificationSettings)
+    email: EmailNotificationSettings = Field(default_factory=EmailNotificationSettings)
+    announcements: AnnouncementSettings = Field(default_factory=AnnouncementSettings)
+    quiet_hours: QuietHours = Field(default_factory=QuietHours)
 
 
 # ── Reports ────────────────────────────────────────────────────────────────

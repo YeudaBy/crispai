@@ -176,6 +176,8 @@ ServerRecipe serverRecipeFrom(api.RecipeDocument d, Serializers serializers) {
                 text: st.text,
                 temperatureC: st.temperatureC,
                 mediaId: st.media?.mediaId,
+                minutes: st.minutes,
+                timeKind: st.timeKind?.name,
                 ingredientIds: st.ingredientIds.toList(),
                 timers: [
                   for (final t in st.timers)
@@ -225,6 +227,26 @@ ServerRecipe serverRecipeFrom(api.RecipeDocument d, Serializers serializers) {
       ingredients: ingredientsText(base),
       steps: stepsText(base),
       tips: d.tips ?? '',
+      coverMediaId: d.cover?.mediaId ?? '',
+      coverUrl: d.cover?.url,
+      stepMedia: {
+        for (final section in d.stepSections)
+          for (final st in section.steps)
+            stepKey(st.text.replaceAll(RegExp(r'\s*\n\s*'), ' ')): ?draftStepMedia(st.media),
+      },
     ),
+  );
+}
+
+/// A step's media as the editor shows it; null while a video is still being prepared.
+DraftStepMedia? draftStepMedia(api.MediaRef? m) {
+  if (m == null) return null;
+  final video = m.kind == api.MediaKind.video;
+  if (video && m.videoUrl == null) return null;
+  return DraftStepMedia(
+    id: m.mediaId,
+    isVideo: video,
+    posterUrl: m.urls?['thumb'] ?? m.urls?['md'] ?? m.url,
+    durationMs: video ? m.durationMs : null,
   );
 }

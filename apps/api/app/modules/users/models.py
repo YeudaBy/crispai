@@ -43,6 +43,14 @@ class UserStatus(StrEnum):
     BANNED = "banned"
 
 
+class ActivityVisibility(StrEnum):
+    """Who sees your activity (cooked, published, commented) in the activity feed."""
+
+    PUBLIC = "public"  # everyone, with your name
+    FOLLOWERS = "followers"  # only people who follow you, with your name
+    ANONYMOUS = "anonymous"  # everyone, as "someone"; never in a follower's feed
+
+
 class User(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
     __tablename__ = "users"
     __table_args__ = (
@@ -59,12 +67,21 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
     avatar_media_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("media.id", ondelete="SET NULL", use_alter=True)
     )
+    # A wide photo across the top of the profile page.
+    banner_media_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("media.id", ondelete="SET NULL", use_alter=True)
+    )
     # Key of a drawing in packages/default-avatars; null = assigned from the id.
     default_avatar: Mapped[str | None] = mapped_column(String(32))
     links: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default="[]")
     locale: Mapped[str] = mapped_column(String(16), default="he", server_default="he")
     measurement_system: Mapped[MeasurementSystem] = mapped_column(
         str_enum(MeasurementSystem), default=MeasurementSystem.METRIC, server_default="metric"
+    )
+    activity_visibility: Mapped[ActivityVisibility] = mapped_column(
+        str_enum(ActivityVisibility),
+        default=ActivityVisibility.FOLLOWERS,
+        server_default="followers",
     )
     role: Mapped[Role] = mapped_column(str_enum(Role), default=Role.MEMBER, server_default="member")
     is_verified_creator: Mapped[bool] = mapped_column(

@@ -31,6 +31,17 @@ def export_openapi(
     typer.echo(f"wrote {out}")
 
 
+@cli.command("generate-vapid-key")
+def generate_vapid_key() -> None:
+    """Print a new web push key pair. Put the private key in WEB_PUSH_VAPID_PRIVATE_KEY."""
+    from app.modules.notifications.webpush import VapidKey
+
+    private = VapidKey.generate_private_b64()
+    typer.echo(f"WEB_PUSH_VAPID_PRIVATE_KEY={private}")
+    public = VapidKey.from_private_b64(private).public_key_b64
+    typer.echo(f"# public key (served by /v1/push/config): {public}")
+
+
 @cli.command("sync-reference-data")
 def sync_reference_data_command() -> None:
     """Insert/refresh units, dietary flags, categories and cuisines (idempotent)."""
@@ -66,6 +77,53 @@ def seed_command() -> None:
         typer.echo(f"sign in as any of {[u[0] for u in DEMO_USERS]} / {DEMO_PASSWORD}")
 
     asyncio.run(run())
+
+
+@cli.command("seed-staging")
+def seed_staging_command(
+    reset_passwords: Annotated[
+        bool, typer.Option(help="Give every test account a new password and sign it out.")
+    ] = False,
+) -> None:
+    """Fill a staging server with test people who post, comment, like and report (safe to re-run).
+
+    The accounts use reserved example.com addresses, so no mail reaches anyone. Passwords are
+    printed once, here, and never stored in plain text. Refuses to run in production.
+    """
+    from app.seed.staging import seed_staging
+
+    async def run() -> None:
+        engine = create_engine(get_settings())
+        try:
+            r = await seed_staging(
+                create_sessionmaker(engine), get_settings(), reset_passwords=reset_passwords
+            )
+        finally:
+            await engine.dispose()
+        typer.echo(
+            f"users created: {r.users_created}, recipes: {r.recipes_created}, "
+            f"forks: {r.forks_created}, photos added: {r.photos}"
+        )
+        if r.activity_ran:
+            typer.echo(
+                f"follows: {r.follows}, likes: {r.likes}, saves: {r.saves}, "
+                f"ratings: {r.ratings}, comments: {r.comments}, replies: {r.replies}, "
+                f"cooked posts: {r.cooked_posts}, reports: {r.reports}"
+            )
+        else:
+            typer.echo("activity already seeded; left as is")
+        if r.passwords:
+            typer.echo("test accounts (shown once):")
+            for email, password in r.passwords.items():
+                typer.echo(f"  {email}  {password}")
+        else:
+            typer.echo("passwords unchanged. Use --reset-passwords to set new ones.")
+
+    try:
+        asyncio.run(run())
+    except (RuntimeError, ValueError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
 
 
 @cli.command("create-review-account")

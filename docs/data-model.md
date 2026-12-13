@@ -30,9 +30,11 @@ The relational schema behind the API. The schema itself is defined by Alembic mi
 | display_name | text NOT NULL | 1–60 chars |
 | bio | text NULL | ≤ 500 chars |
 | avatar_media_id | uuid FK → media NULL | |
+| banner_media_id | uuid FK → media NULL | A wide photo (3:1) across the top of the profile page |
 | links | jsonb NOT NULL DEFAULT '[]' | `[{label, url}]`, at most 5 |
 | locale | text NOT NULL DEFAULT 'he' | BCP-47 |
 | measurement_system | text CHECK IN ('metric','imperial') DEFAULT 'metric' | |
+| activity_visibility | text CHECK IN ('public','followers','anonymous') DEFAULT 'followers' | Who sees their cooked posts, published recipes and comments in the activity feed |
 | role | text CHECK IN ('member','moderator','admin','super_admin') DEFAULT 'member' | |
 | is_verified_creator | bool DEFAULT false | Badge |
 | status | text CHECK IN ('active','suspended','banned') DEFAULT 'active' | |
@@ -71,7 +73,7 @@ One user can have several login methods.
 Verification and reset tokens: `id, user_id, purpose ('verify','reset'), token_hash, expires_at, used_at`.
 
 ### `device_tokens`
-Push notification targets: `id, user_id, platform ('ios','android','web'), token UNIQUE, last_used_at`.
+Push notification targets (`push_devices`): `id, user_id, platform ('web','android','ios'), token UNIQUE (web push endpoint or FCM token), p256dh, auth (web only), created_at, last_used_at`. A token registered by another account moves to it.
 
 ### `user_preferences`
 `user_id PK, notification_settings jsonb, cooking_mode_settings jsonb (font_scale, theme, keep_awake, sounds), feed_settings jsonb`.
@@ -85,13 +87,14 @@ Push notification targets: `id, user_id, platform ('ios','android','web'), token
 |---|---|---|
 | id | uuid PK | |
 | owner_id | uuid FK → users | |
-| kind | text CHECK IN ('image') | Video is planned later |
+| kind | text CHECK IN ('image','video') | Videos go only on recipe steps |
 | storage_key | text UNIQUE | `u/{owner}/{id}/original.{ext}` |
 | mime_type | text | Determined by sniffing the content, not from the client |
-| bytes | int | Max 15 MB |
+| bytes | int | Max 15 MB for photos, 100 MB for videos (uploaded); the kept clip is smaller |
 | width, height | int | |
 | blurhash | text NULL | Placeholder |
-| variants | jsonb | `{ "thumb": {key,w,h}, "md": ..., "lg": ... }` in WebP and AVIF |
+| variants | jsonb | `{ "thumb": {key,w,h}, "md": ..., "lg": ... }` in WebP. A video's are its poster frame, plus `"video": {key,w,h}` (H.264 MP4, at most 1280 px on the long side) |
+| duration_ms | int NULL | Videos only: the kept clip's length (at most one minute) |
 | status | text CHECK IN ('pending','processing','ready','failed','rejected') | |
 | alt_text | text NULL | Accessibility |
 | created_at | | |
@@ -164,8 +167,10 @@ Push notification targets: `id, user_id, platform ('ios','android','web'), token
 | section_id | uuid FK CASCADE | |
 | position | int | |
 | text | text NOT NULL | 1–2,000 chars, limited Markdown (bold, italic, links). No HTML |
-| media_id | uuid FK → media NULL | |
+| media_id | uuid FK → media NULL | A photo or a short video that explains the step |
 | temperature_c | numeric(5,1) NULL | Optional oven or pan temperature. Converted for display |
+| minutes | smallint NULL | The author's own time for the step, 1–2,880. Set together with `time_kind` |
+| time_kind | varchar(8) NULL | What `minutes` counts towards: `prep` (hands-on work), `cook` (cooking or baking) or `rest` (waiting). Both NULL or both set |
 
 ### `step_timers`
 `id, step_id FK CASCADE, label text NULL, duration_seconds int CHECK > 0 AND ≤ 172800, position`. One step can have several timers ("simmer 10 min, then rest 5 min").
@@ -235,7 +240,7 @@ Join tables `(recipe_id, tag_id)` and `(recipe_id, category_id)`. Limits: at mos
 | `moderation_actions` | id, actor_id, target_type, target_id, action ('hide','restore','warn','suspend','ban','delete','feature','unfeature'), reason, report_id NULL, created_at | History shown on targets |
 | `audit_logs` | id, actor_id, actor_role, action (e.g. `user.role.update`), target_type, target_id, before jsonb, after jsonb, ip inet, user_agent, request_id, created_at | **Append-only**: the app role has no UPDATE or DELETE permission on it. Every admin endpoint writes a row |
 | `feature_flags` | key PK, description, enabled bool, rollout_percent int, rules jsonb, updated_by, updated_at | Read through a cache |
-| `announcements` | id, title jsonb, body jsonb, audience ('all','web','mobile'), starts_at, ends_at, is_active | |
+| `announcements` | id, title, body, url (site path), channels jsonb (in_app, push, email), created_by, only_user_id (a test to its author), fanout_cursor, recipients, created_at, sent_at | Sent once to users who opted in (`user_preferences.notification_settings.announcements`) |
 | `outbox` | id, task, payload jsonb, available_at, processed_at, attempts, last_error | Transactional job queue drained by the worker (`FOR UPDATE SKIP LOCKED`). See ADR-0007 |
 | `idempotency_keys` | key, user_id, method, path, request_hash, response_status, response_body, created_at | TTL 24 h (purged by a job). Could live in Valkey instead |
 
@@ -287,4 +292,4 @@ The editor and the viewer exchange **one aggregate document**. A `PUT` replaces 
 }
 ```
 
-Scaling and unit conversion are **pure functions** that live in the API's domain layer and are exposed through `GET /recipes/{id}/scaled`. Clients may port the same algorithm for offline use. A shared test-vector file (`docs/fixtures/scaling-vectors.json`, added in phase 1) makes sure every implementation gives the same answers.
+Scaling and unit conversion are **pure functions** that live in the API's domain layer and are exposed through `GET /recipes/{id}/scaled`. Clients may port the same algorithm for offline use. The web app does: the recipe page scales servings in the browser (`apps/web/src/features/recipe/scaling.ts`), starting from the document the API sent, which is already in the reader's measurement system. Its tests repeat the API's scaling cases. A shared test-vector file (`docs/fixtures/scaling-vectors.json`, added in phase 1) makes sure every implementation gives the same answers.

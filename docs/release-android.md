@@ -33,6 +33,42 @@ base64 -w0 upload-keystore.jks > upload-keystore.b64   # macOS: base64 -i upload
 
 Never commit the keystore (`*.jks` and `key.properties` are git-ignored).
 
+#### Lost upload key (reset)
+
+The first CrispAI build (Dec 2026) was uploaded with a key that is no longer available, so the
+upload key has to be reset before CI can publish. This works only because Play App Signing holds
+the real app-signing key. Check that first: Play Console → **Test and release → App integrity →
+Play app signing** should say releases are signed by Google Play.
+
+On your own computer (`keytool` comes with Java; Android Studio ships one under `jbr/bin/`):
+
+```bash
+# 1. New upload keystore. Pick a strong password and answer the name questions.
+keytool -genkeypair -v -keystore upload-keystore.jks -storetype JKS \
+  -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+
+# 2. Its public certificate, for Google
+keytool -export -rfc -keystore upload-keystore.jks -alias upload -file upload_certificate.pem
+```
+
+3. Play Console → **App integrity → Play app signing → Request upload key reset**. Pick the
+   reason (lost key), upload `upload_certificate.pem` and send. Google emails when the new key
+   is accepted, usually within a few days. Uploads signed with it fail until then.
+4. Save `upload-keystore.jks` and its password in your password manager, plus one offline copy.
+   Never commit, mail or paste it into a chat.
+5. Add the secrets (step 2 below). With the [GitHub CLI](https://cli.github.com/), after the
+   `play-store` environment exists, this sends them without pasting the keystore anywhere:
+
+```bash
+base64 -w0 upload-keystore.jks | gh secret set ANDROID_KEYSTORE_BASE64 --env play-store -R YeudaBy/crispai
+# macOS: base64 -i upload-keystore.jks | gh secret set …
+gh secret set ANDROID_KEYSTORE_PASSWORD --env play-store -R YeudaBy/crispai   # prompts for the value
+gh secret set ANDROID_KEY_ALIAS --env play-store -R YeudaBy/crispai --body upload
+gh secret set ANDROID_KEY_PASSWORD --env play-store -R YeudaBy/crispai        # same as the keystore password
+```
+
+6. Delete `upload_certificate.pem` and any `.b64` file once the secrets are in.
+
 ### 2. GitHub secrets and variables
 
 In the repository: **Settings → Environments → New environment** named `play-store`

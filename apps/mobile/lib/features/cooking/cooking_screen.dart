@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,15 +9,19 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../app/app_icon.dart';
+import '../../app/durations.dart';
 import '../../app/feedback.dart';
 import '../../app/layout.dart';
 import '../../app/motion.dart';
 import '../../app/steam_loader.dart';
+import '../../app/theme.dart';
 import '../../app/toasts.dart';
 import '../../core/clock_timers.dart';
+import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
+import '../recipes/step_media.dart';
 import 'cooking_progress.dart';
 import 'timers.dart';
 
@@ -272,6 +277,7 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
                             child: _SidePanel(
                               ingredients: stepIngredients,
                               timers: _timers,
+                              coverUrl: recipe.coverUrl,
                               onChanged: _replaceTimer,
                             ),
                           ),
@@ -281,7 +287,11 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
                         children: [
                           Expanded(child: pager),
                           if (_timers.isNotEmpty)
-                            _TimerTray(timers: _timers, onChanged: _replaceTimer),
+                            _TimerTray(
+                              timers: _timers,
+                              coverUrl: recipe.coverUrl,
+                              onChanged: _replaceTimer,
+                            ),
                         ],
                       ),
               ),
@@ -341,6 +351,27 @@ class _StepPage extends StatelessWidget {
           if (step.section != null) Text(step.section!, style: theme.textTheme.titleSmall),
           const SizedBox(height: 16),
           Text(step.text, style: theme.textTheme.headlineSmall?.copyWith(height: 1.5)),
+          if (formatStepTime(t, step.minutes, step.timeKind) case final time?) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                AppIcon(TablerIcon.clock, size: 20, color: theme.colorScheme.onSurfaceVariant),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    time,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (step.media != null) ...[
+            const SizedBox(height: 16),
+            StepMediaView(media: step.media!, stepLabel: t.stepNumber(step.number)),
+          ],
           const SizedBox(height: 24),
           Wrap(
             spacing: 12,
@@ -381,9 +412,15 @@ class _StepPage extends StatelessWidget {
 }
 
 class _SidePanel extends StatelessWidget {
-  const _SidePanel({required this.ingredients, required this.timers, required this.onChanged});
+  const _SidePanel({
+    required this.ingredients,
+    required this.timers,
+    required this.onChanged,
+    this.coverUrl,
+  });
   final List<Ingredient> ingredients;
   final List<CookingTimer> timers;
+  final String? coverUrl;
   final void Function(CookingTimer?, String) onChanged;
 
   @override
@@ -394,8 +431,28 @@ class _SidePanel extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         if (timers.isNotEmpty) ...[
-          Text(t.timers, style: theme.textTheme.titleMedium),
-          for (final timer in timers) _TimerTile(timer: timer, onChanged: onChanged),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: _PhotoBackdrop(
+              url: coverUrl,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Builder(
+                        builder: (context) =>
+                            Text(t.timers, style: Theme.of(context).textTheme.titleMedium),
+                      ),
+                    ),
+                    for (final timer in timers) _TimerTile(timer: timer, onChanged: onChanged),
+                  ],
+                ),
+              ),
+            ),
+          ),
           const Divider(height: 32),
         ],
         Text(t.cookYouNeed, style: theme.textTheme.titleMedium),
@@ -411,18 +468,53 @@ class _SidePanel extends StatelessWidget {
 }
 
 class _TimerTray extends StatelessWidget {
-  const _TimerTray({required this.timers, required this.onChanged});
+  const _TimerTray({required this.timers, required this.onChanged, this.coverUrl});
   final List<CookingTimer> timers;
+  final String? coverUrl;
   final void Function(CookingTimer?, String) onChanged;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Theme.of(context).colorScheme.surfaceContainerHigh,
+  Widget build(BuildContext context) => _PhotoBackdrop(
+    url: coverUrl,
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [for (final timer in timers) _TimerTile(timer: timer, onChanged: onChanged)],
     ),
   );
+}
+
+/// The running timers sit on the recipe's own photo, blurred and darkened so the countdown
+/// stays readable; the text switches to the dark theme there. With no photo: a plain surface.
+class _PhotoBackdrop extends StatelessWidget {
+  const _PhotoBackdrop({required this.url, required this.child});
+  final String? url;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = this.url;
+    if (url == null) {
+      return Material(color: Theme.of(context).colorScheme.surfaceContainerHigh, child: child);
+    }
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: ExcludeSemantics(
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6, tileMode: TileMode.clamp),
+              child: RecipeImage(url),
+            ),
+          ),
+        ),
+        // A scrim strong enough for white text over any photo (WCAG AA on bright images).
+        const Positioned.fill(child: ColoredBox(color: Color(0xB3000000))),
+        Theme(
+          data: buildTheme(Brightness.dark),
+          child: Material(type: MaterialType.transparency, child: child),
+        ),
+      ],
+    );
+  }
 }
 
 class _TimerTile extends StatelessWidget {

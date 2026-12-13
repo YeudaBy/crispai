@@ -1,9 +1,12 @@
 import 'package:crispai/app/app.dart';
 import 'package:crispai/app/router.dart';
 import 'package:crispai/features/auth/session.dart';
+import 'package:crispai/features/recipes/domain.dart';
+import 'package:crispai/features/recipes/step_media.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../fakes.dart';
 
@@ -45,6 +48,19 @@ void main() {
     }
   });
 
+  testWidgets('the bar over a cover photo has a soft shade and no line', (tester) async {
+    final repo = FakeRecipeRepository()
+      ..detail = RecipeDetail.fromJson({
+        ...sampleRecipe.toJson(),
+        'cover_url': 'https://cdn.example/r1.webp',
+      });
+    await _pump(tester, repo: repo);
+    final bar = tester.widget<AppBar>(find.byType(AppBar).last);
+    expect(bar.shape, const Border());
+    expect(bar.flexibleSpace, isNotNull);
+    expect(bar.systemOverlayStyle, SystemUiOverlayStyle.light);
+  });
+
   testWidgets('a reader saves from the labelled pill', (tester) async {
     final repo = FakeRecipeRepository();
     await _pump(tester, repo: repo);
@@ -76,6 +92,17 @@ void main() {
     expect(find.text('טיפים'), findsOneWidget);
   });
 
+  testWidgets('a step shows its own time', (tester) async {
+    final json = sampleRecipe.toJson();
+    final steps = [...(json['steps']! as List).cast<Map<String, Object?>>()];
+    steps[1] = {...steps[1], 'minutes': 90, 'time_kind': 'rest'};
+    final repo = FakeRecipeRepository()..detail = RecipeDetail.fromJson({...json, 'steps': steps});
+    await _pump(tester, repo: repo);
+    await tester.tap(find.text('שלבים · 2'));
+    await tester.pumpAndSettle();
+    expect(find.text('המתנה: שעה ו־30 דק׳'), findsOneWidget);
+  });
+
   testWidgets('the menu copies the recipe link', (tester) async {
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
@@ -99,5 +126,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(copied, endsWith('/r/r1'));
     expect(find.text('הקישור הועתק'), findsOneWidget);
+  });
+
+  testWidgets('a step shows its video as a poster with a labelled play button', (tester) async {
+    final json = sampleRecipe.toJson();
+    final steps = [
+      for (final step in json['steps']! as List) Map<String, Object?>.from(step as Map),
+    ];
+    steps[1]['media'] = const StepMedia(
+      imageUrl: 'https://cdn.example/s2.webp',
+      videoUrl: 'https://cdn.example/s2.mp4',
+      durationMs: 24000,
+      width: 720,
+      height: 1280,
+    ).toJson();
+    final repo = FakeRecipeRepository()..detail = RecipeDetail.fromJson({...json, 'steps': steps});
+    await _pump(tester, repo: repo);
+    await tester.tap(find.text('שלבים · 2'));
+    await tester.pumpAndSettle();
+
+    final play = find.bySemanticsLabel('הפעלת הסרטון של שלב 2');
+    await tester.ensureVisible(play);
+    expect(play, findsOneWidget);
+    expect(find.text('סרטון · 0:24'), findsOneWidget);
+    expect(find.byType(StepMediaView), findsOneWidget);
   });
 }

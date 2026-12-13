@@ -66,5 +66,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>כדי לבחור תמונת פרופיל או באנר מהתמונות שלכם.</string>
 </dict>
 </plist>

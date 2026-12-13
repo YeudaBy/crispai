@@ -143,6 +143,11 @@ slider, a choice with chips. Keep a typed field as the fallback for exact values
 way in. This guides new screens on the web and on Android; existing screens change as we touch
 them.
 
+- Recipe editor (web): prep, cook and rest times are `MinutesSlider`s over stops a cook would
+  pick (5-minute steps up to 50, then wider, up to two days), read out as people say them. A time
+  from an older recipe that is not a stop keeps a stop of its own. Servings use the same −/+
+  stepper as the recipe page, and difficulty is a row of chips with their icons.
+
 ## Profile
 
 A cook's public page (`/@handle`) reads like a profile on a social network:

@@ -19,6 +19,7 @@ from pydantic import (
     model_validator,
 )
 
+from app.modules.media.models import MediaKind
 from app.modules.recipes.domain.units import MeasurementSystem
 from app.modules.recipes.models import Difficulty, RecipeStatus, SourceType, Visibility
 from app.modules.users.schemas import UserSummary
@@ -85,15 +86,32 @@ class TimerIn(_In):
     duration_seconds: Annotated[int, Field(gt=0, le=172_800)]
 
 
+StepTimeKind = Literal["prep", "cook", "rest"]
+"""What a step's time counts towards: hands-on work, cooking or baking, or waiting."""
+
+
 class StepIn(_In):
     id: ClientId | None = None
     text: Annotated[Text, StringConstraints(min_length=1, max_length=2000)]
     media_id: uuid.UUID | None = None
     temperature_c: Annotated[Decimal, Field(ge=-50, le=500, decimal_places=1)] | None = None
+    minutes: Annotated[int, Field(ge=1, le=2880)] | None = Field(
+        default=None, description="How long the step takes, set by the author."
+    )
+    time_kind: StepTimeKind | None = Field(
+        default=None,
+        description="Which recipe time the step's minutes count towards. Required with minutes.",
+    )
     timers: Annotated[list[TimerIn], Field(max_length=MAX_TIMERS_PER_STEP)] = []
     ingredient_ids: list[ClientId] = Field(
         default=[], description="Ingredients used in this step (shown in cooking mode)."
     )
+
+    @model_validator(mode="after")
+    def _time_needs_kind(self) -> "StepIn":
+        if (self.minutes is None) != (self.time_kind is None):
+            raise ValueError("minutes and time_kind go together: set both or neither")
+        return self
 
 
 class StepSectionIn(_In):
@@ -212,11 +230,17 @@ class Timer(_Out):
 
 class MediaRef(_Out):
     media_id: uuid.UUID
+    kind: MediaKind = MediaKind.IMAGE
     url: str | None
     urls: dict[str, str] = Field(
         default_factory=dict,
-        description="Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg.",
+        description="Variant name -> URL (thumb 320px, md 800px, lg 1600px). `url` is lg. "
+        "For a video these are its poster frame.",
     )
+    video_url: str | None = Field(
+        default=None, description="Videos only: the clip (H.264 MP4, at most 720p, one minute)."
+    )
+    duration_ms: int | None = Field(default=None, description="Videos only: the clip's length.")
     blurhash: str | None = None
     width: int | None = None
     height: int | None = None
@@ -229,6 +253,8 @@ class Step(_Out):
     media: MediaRef | None
     temperature_c: Decimal | None
     temperature_f: Decimal | None
+    minutes: int | None
+    time_kind: StepTimeKind | None
     timers: list[Timer]
     ingredient_ids: list[uuid.UUID]
 

@@ -19,8 +19,8 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 - Sign up with email and password (minimum 10 characters, checked against a list of breached passwords), Google, or Apple.
 - On sign-up, the user picks a handle. One is suggested from their name. Handles are unique and case-insensitive: 3–30 of a–z, 0–9 and _, and a few names (admin, support, crispai…) are reserved. The handle doubles as the username: people sign in with their email or their username, and can change the username on the profile page (Settings → Profile).
 - Until the email is verified, the user can create drafts but cannot publish or comment.
-- A profile shows the avatar, display name, handle, bio, links, counts (recipes, followers, following), and tabs: *Recipes*, *Cooked*, *Collections* (public ones only).
-- Settings come in two parts. **Profile** (`/settings/profile`) is the public face, for people who share recipes: display name, username, bio, avatar and social links. **Account** (`/settings`) is for everyone: email and sign-in methods, change password (only when the account has one), measurement system (metric/imperial: it decides how every recipe's units are shown), cooking-mode defaults, notification preferences, connected logins, active sessions (with "sign out everywhere"), export data, delete account.
+- A profile shows an optional wide banner photo, the avatar, display name, handle, bio, links, counts (recipes, followers, following), and tabs: *Recipes*, *Cooked*, *Collections* (public ones only).
+- Settings come in two parts. **Profile** (`/settings/profile`) is the public face, for people who share recipes: display name, username, bio, profile photo, banner, drawing (shown when there is no photo) and social links. A picked photo opens a cropper first: drag to position, pinch, scroll or use the slider to zoom; a round frame for the profile photo and a 3:1 frame for the banner. **Account** (`/settings`) is for everyone: email and sign-in methods, change password (only when the account has one), measurement system (metric/imperial: it decides how every recipe's units are shown), cooking-mode defaults, notification preferences, connected logins, active sessions (with "sign out everywhere"), export data, delete account.
 
 **AC**
 - Deleting an account soft-deletes it immediately. The user's content stops being visible and personal data is purged after 30 days. Recipes that others forked keep the attribution "deleted user".
@@ -41,8 +41,9 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
    - Lines can be marked optional.
 4. **Steps:** sections, each a list of steps.
    - Durations are detected automatically as you type ("bake for 25 minutes", "10–12 דקות"). They appear as suggested timer chips, which you accept with a click. You can also add timers manually.
+   - Each step can also have its own time, set with a slider, and a kind: hands-on work, cooking or baking, or waiting. The step times add up into the recipe's prep, cook and rest times, unless the author typed a different total. The recipe page and cooking mode show the time under the step.
    - "Link ingredients": a multi-select of this recipe's ingredients. The editor suggests links by matching ingredient names that appear in the step text.
-   - Optional photo per step. Optional temperature.
+   - Optional photo or short video (up to a minute) per step, to show a harder step. It appears under the step on the recipe page and in cooking mode. Videos never autoplay with sound: they show a poster frame and play when tapped. Optional temperature.
 5. **Extras:** equipment, tips, source attribution.
 6. **Publish panel:** visibility, a validation checklist, a preview button and a publish button.
 
@@ -63,7 +64,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 
 - Layout: hero image, title, author (with a follow button), stats, actions (like, save, share, fork, print, **Start cooking**).
 - The meta row shows times, servings, difficulty and dietary badges.
-- **Servings scaler:** ± buttons or direct entry. All quantities update. Quantities are shown as fractions where natural ("1½ cups"). Each unit has its own rounding rules.
+- **Servings scaler:** ± buttons or direct entry. All quantities update at once, without a trip to the server. Quantities are shown as fractions where natural ("1½ cups"). Each unit has its own rounding rules.
 - **Units** follow the reader's settings (metric/imperial). There is no toggle on the page. Anonymous readers see the recipe as written. Amounts already in the reader's system are never altered.
 - **Sections:** ingredients and steps can be grouped under titles ("לרוטב", "לזיגוג"). Pasting a header line such as `לרוטב:` or `# Glaze` starts a new section.
 - **Ingredient checklist:** tick ingredients off. The ticks are kept on the device for the recipe.
@@ -83,7 +84,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 - To leave, use the ✕ button (it asks for confirmation if timers are running) or Esc. Leaving releases the wake lock and saves the session.
 
 ### Display
-- **One step per screen.** The step text is shown at a large size: at least 28 px or sp by default, adjustable in steps from 24 to 48. Line length is at most about 60 characters on tablets.
+- **One step per screen.** The step text is shown at a large size: at least 28 px or sp by default, adjustable in steps from 24 to 48 with the A−/A+ buttons, or freely from 20 to 72 by pinching the step with two fingers. A pinch never turns the page, and the size is kept for next time. Line length is at most about 60 characters on tablets.
 - Under the step: **"You'll need"** lists the linked ingredients with scaled quantities, each tickable.
 - Progress: step *n / N*, plus a section title when the recipe has sections.
 - Themes: *Light*, *Dark* (default at night), *High contrast*. Every theme meets WCAG AAA contrast for step text.
@@ -113,6 +114,7 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 ### Session and offline
 - Progress (current step, ticked ingredients, completed steps, timers) is saved locally right away and synced to `PUT /cooking-sessions/{recipe_id}` with a debounce. Opening cooking mode again offers "Resume at step 4?".
 - Saved recipes work fully offline on mobile and in the PWA, including images.
+- **My book (Android):** a recipe book kept only on the phone, with no account and no network. The Saved tab is now "הספר שלי", with two views: *בטלפון* (the book) and *שמורים* (the cloud Saved list). In the book you can write a recipe (title, language, description, servings, times, ingredients and steps as text, tips, a 4:3 photo), edit or delete it, and open it on the normal recipe page and in chef mode. Quantity scaling and step timers ("20 דקות") work on the device. Any cloud recipe can be saved to the book from its menu: the book keeps a frozen, editable copy with the author's credit and the photo; saving it again opens the existing copy and never overwrites edits. Your own book recipes can be published to Crispai (this opens a draft; the book keeps its copy). Copies of other people's recipes cannot be published. Cooking progress for book recipes stays on the phone.
 - Finishing the last step shows a "Done! 🎉" screen with **Rate**, **Post a photo (I cooked this)**, and **Add a note to self**.
 
 **AC**
@@ -141,6 +143,8 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 - *Following:* recipes and cooked posts from people you follow, in reverse-chronological order.
 - *Discover:* a ranked mix of trending recipes (likes, saves and cooked posts with time decay, computed every 15 minutes), editor's picks, and new recipes from verified creators. Personalization by liked categories comes later.
 - Blocked users and hidden or under-review content never appear in either feed.
+- *Activity:* "Sarah cooked yeast cake, from Yeuda's recipe", with the cooked photo when there is one. Events: cooked, published, commented (an author answering on their own recipe is left out). Two tabs: people you follow (plus your own) and everyone.
+- Each member picks who sees their activity in Settings: **followers only** (the default: named, and only to followers), **public** (named, to everyone) or **anonymous** (to everyone as "someone", and kept out of followers' following tab, where it would give the name away). You always see your own. The choice applies to past activity too, because the feed is built when read. It covers the feed only: a cooked post or comment still shows its author on the recipe page. Following someone adds their activity to your feed, not to your notifications.
 
 ## 6. Discovery and search
 
@@ -152,8 +156,11 @@ The behavioral spec for every user-facing feature. Acceptance criteria (**AC**) 
 ## 7. Notifications
 
 - Types: follow, like (grouped), comment, reply, mention, fork, cooked, system or announcement.
-- Channels: in-app (bell icon with unread count), push (mobile), and email (weekly digest plus account emails). Each channel can be turned on or off per type.
-- There are quiet hours for push.
+- Channels: in-app (bell icon with unread count), push (web browsers and the Android app), and email. Each channel can be turned on or off per type. Defaults: in-app all on; push on except likes; email off. Account emails (verification, password reset) are always sent.
+- There are quiet hours for push (off by default). A push due in quiet hours waits until they end.
+- Every notification email has a one-click unsubscribe link (RFC 8058) that turns notification emails off without signing in.
+- Announcements from the team: in-app on by default; push and email only for users who opt in. Staff (admin and up) send them from the staff area (`/staff/announcements`; the separate admin console comes later) to everyone who opted in, after seeing how many each channel reaches, and can send a test to themselves first.
+- After signing up (email or a new Google account), people see a short welcome step (`/welcome`): browser push, emails about replies, team updates, and who sees their activity in the feed. They can skip it and change everything later in settings. The email unsubscribe link opens `/unsubscribe`, which asks before it stops anything, so a mail scanner opening the link changes nothing.
 
 ## 8. Admin console
 
@@ -168,7 +175,7 @@ Separate app at `admin.<domain>`, staff only, MFA required.
 | Moderation queue | Open reports sorted by age and severity. Claim, resolve (action plus note) or dismiss. Duplicate reports are grouped by target. Shows how long each report has been waiting against its SLA |
 | Taxonomy | CRUD for categories, cuisines, units, dietary flags, the ingredient catalog and equipment. Tags can be merged, renamed or blocked. Names are edited in Hebrew |
 | Feature flags | Toggle, rollout percentage, targeting rules |
-| Announcements | Create or schedule in-app banners |
+| Announcements | Send a message to users who opted in, in-app, by push and by email (admin and up). Shows how many each channel reaches and offers a test to yourself first |
 | Audit log | Filter by actor, action, target or date. Shows before and after diffs. Exportable as CSV |
 
 **Rules:** every mutating admin action asks for a reason when it affects a user, writes to the audit log, and is protected by role checks on the server. Moderators cannot change roles or taxonomy.

@@ -1,8 +1,11 @@
+import 'package:built_value/serializer.dart' show FullType;
 import 'package:crispai_api/crispai_api.dart' as api;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
+import '../activity/activity_repository.dart'
+    show ActivityVisibility, activityRepositoryProvider, activityVisibilityFrom;
 import '../recipes/domain.dart' show avatarKey;
 import 'google_auth.dart';
 
@@ -15,10 +18,12 @@ class Viewer {
     this.email,
     this.bio,
     this.avatarUrl,
+    this.bannerUrl,
     this.defaultAvatar,
     this.recipeCount = 0,
     this.followerCount = 0,
     this.signInMethods = const [],
+    this.activityVisibility = ActivityVisibility.followers,
   });
 
   final String id;
@@ -28,6 +33,9 @@ class Viewer {
   final String? email;
   final String? bio;
   final String? avatarUrl;
+
+  /// The wide photo across the top of their profile.
+  final String? bannerUrl;
 
   /// The kitchen drawing shown without a photo (`pot`, `whisk`…).
   final String? defaultAvatar;
@@ -40,6 +48,9 @@ class Viewer {
 
   bool get hasPassword => signInMethods.contains('password');
 
+  /// Who sees what they make, publish and comment on in the activity feed.
+  final ActivityVisibility activityVisibility;
+
   factory Viewer.fromMe(api.Me me) => Viewer(
     id: me.id,
     handle: me.handle,
@@ -48,10 +59,12 @@ class Viewer {
     email: me.email,
     bio: me.bio,
     avatarUrl: me.avatarUrl,
+    bannerUrl: me.bannerUrl,
     defaultAvatar: avatarKey(me.defaultAvatar),
     recipeCount: me.recipeCount,
     followerCount: me.followerCount,
     signInMethods: [for (final m in me.signInMethods) m.name],
+    activityVisibility: activityVisibilityFrom(me.activityVisibility),
   );
 }
 
@@ -63,6 +76,9 @@ bool isValidHandle(String handle) => RegExp(r'^[a-z0-9_]{3,30}$').hasMatch(handl
 
 api.ClientKind get _clientKind =>
     defaultTargetPlatform == TargetPlatform.iOS ? api.ClientKind.ios : api.ClientKind.android;
+
+/// The round photo next to their name, or the wide one across the top of their profile.
+enum ProfilePhoto { avatar, banner }
 
 /// The signed-in user (null when signed out). Restored from secure storage on start.
 final sessionProvider = AsyncNotifierProvider<SessionController, Viewer?>(SessionController.new);
@@ -131,6 +147,32 @@ class SessionController extends AsyncNotifier<Viewer?> {
           }),
         );
     final me = response.data;
+    if (me != null) state = AsyncData(Viewer.fromMe(me));
+  }
+
+  /// Saves who sees the viewer's activity in the feed. Throws on failure.
+  Future<void> setActivityVisibility(ActivityVisibility visibility) async {
+    state = AsyncData(await ref.read(activityRepositoryProvider).setVisibility(visibility));
+  }
+
+  /// Sets the profile photo or the banner to an uploaded image, or removes it ([mediaId] null).
+  Future<void> setPhoto(ProfilePhoto which, String? mediaId) async {
+    final client = ref.read(apiProvider);
+    // A raw request: the generated model leaves out null fields, and null is how a photo is
+    // removed.
+    final response = await client.dio.patch<Object>(
+      '/v1/me',
+      data: {
+        switch (which) {
+          ProfilePhoto.avatar => 'avatar_media_id',
+          ProfilePhoto.banner => 'banner_media_id',
+        }: mediaId,
+      },
+    );
+    final me = client.serializers.deserialize(
+      response.data,
+      specifiedType: const FullType(api.Me),
+    ) as api.Me?;
     if (me != null) state = AsyncData(Viewer.fromMe(me));
   }
 

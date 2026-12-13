@@ -13,7 +13,7 @@ from app.core.clock import now
 from app.core.config import Settings
 from app.core.errors import ConflictError, FieldError, NotFoundError, ValidationFailedError
 from app.modules.auth.models import AuthIdentity, RefreshToken
-from app.modules.media.models import Media, MediaStatus
+from app.modules.media.models import Media, MediaKind, MediaStatus
 from app.modules.media.urls import media_url
 from app.modules.users.default_avatars import resolve_avatar
 from app.modules.users.models import User
@@ -39,9 +39,12 @@ def to_summary(user: User, avatar_url: str | None = None) -> UserSummary:
     )
 
 
-def to_profile(user: User, avatar_url: str | None = None) -> UserProfile:
+def to_profile(
+    user: User, avatar_url: str | None = None, banner_url: str | None = None
+) -> UserProfile:
     return UserProfile(
         **to_summary(user, avatar_url).model_dump(),
+        banner_url=banner_url,
         bio=user.bio,
         links=[ProfileLink.model_validate(link) for link in user.links],
         recipe_count=user.recipe_count,
@@ -51,14 +54,20 @@ def to_profile(user: User, avatar_url: str | None = None) -> UserProfile:
     )
 
 
-def to_me(user: User, avatar_url: str | None = None, sign_in_methods: Iterable[str] = ()) -> Me:
+def to_me(
+    user: User,
+    avatar_url: str | None = None,
+    sign_in_methods: Iterable[str] = (),
+    banner_url: str | None = None,
+) -> Me:
     return Me(
-        **to_profile(user, avatar_url).model_dump(),
+        **to_profile(user, avatar_url, banner_url).model_dump(),
         email=user.email,
         email_verified=user.is_verified,
         role=user.role,
         locale=user.locale,
         measurement_system=user.measurement_system,
+        activity_visibility=user.activity_visibility,
         sign_in_methods=cast("list[SignInMethod]", sorted(set(sign_in_methods))),
     )
 
@@ -72,9 +81,12 @@ async def sign_in_methods(session: AsyncSession, user_id: uuid.UUID) -> list[str
 
 
 async def load_me(session: AsyncSession, settings: Settings, user: User) -> Me:
-    """`Me` with its avatar URL and sign-in methods filled in."""
+    """`Me` with its avatar and banner URLs and sign-in methods filled in."""
     return to_me(
-        user, await avatar_url(session, settings, user), await sign_in_methods(session, user.id)
+        user,
+        await avatar_url(session, settings, user),
+        await sign_in_methods(session, user.id),
+        await banner_url(session, settings, user),
     )
 
 
@@ -91,6 +103,13 @@ async def avatar_urls(
 
 async def avatar_url(session: AsyncSession, settings: Settings, user: User) -> str | None:
     return (await avatar_urls(session, settings, [user])).get(user.id)
+
+
+async def banner_url(session: AsyncSession, settings: Settings, user: User) -> str | None:
+    if user.banner_media_id is None:
+        return None
+    media = await session.get(Media, user.banner_media_id)
+    return media_url(settings, media, "lg") if media else None
 
 
 # Handles nobody can pick, so no one can pass as the service or its staff.
@@ -155,7 +174,9 @@ async def get_profile_by_handle(
     )
     if user is None:
         raise NotFoundError("User not found.")
-    return to_profile(user, await avatar_url(session, settings, user))
+    return to_profile(
+        user, await avatar_url(session, settings, user), await banner_url(session, settings, user)
+    )
 
 
 async def get_me(session: AsyncSession, settings: Settings, viewer: CurrentUser) -> Me:
@@ -170,12 +191,18 @@ async def update_me(
         user = await get_active_user(session, viewer.id)
         data = changes.model_dump(exclude_unset=True)
         if "avatar_media_id" in data:
-            user.avatar_media_id = await _checked_avatar(session, viewer, changes.avatar_media_id)
+            user.avatar_media_id = await _checked_image(
+                session, viewer, changes.avatar_media_id, "avatar_media_id"
+            )
+        if "banner_media_id" in data:
+            user.banner_media_id = await _checked_image(
+                session, viewer, changes.banner_media_id, "banner_media_id"
+            )
         if "handle" in data and data["handle"] is not None and data["handle"] != user.handle:
             if await handle_taken(session, data["handle"]):
                 raise ConflictError("This handle is taken.", code="handle_taken")
             user.handle = data["handle"]
-        for field in ("display_name", "locale", "measurement_system"):
+        for field in ("display_name", "locale", "measurement_system", "activity_visibility"):
             if data.get(field) is not None:
                 setattr(user, field, data[field])
         if "default_avatar" in data:
@@ -188,18 +215,23 @@ async def update_me(
         return await load_me(session, settings, user)
 
 
-async def _checked_avatar(
-    session: AsyncSession, viewer: CurrentUser, media_id: uuid.UUID | None
+async def _checked_image(
+    session: AsyncSession, viewer: CurrentUser, media_id: uuid.UUID | None, field: str
 ) -> uuid.UUID | None:
     if media_id is None:
         return None
     media = await session.get(Media, media_id)
-    if media is None or media.owner_id != viewer.id or media.status is not MediaStatus.READY:
+    if (
+        media is None
+        or media.owner_id != viewer.id
+        or media.status is not MediaStatus.READY
+        or media.kind is not MediaKind.IMAGE
+    ):
         raise ValidationFailedError(
             "Upload and process the image first.",
             errors=[
                 FieldError(
-                    loc=["body", "avatar_media_id"],
+                    loc=["body", field],
                     code="unknown_media",
                     message="The image is not yours or is not ready yet.",
                 )

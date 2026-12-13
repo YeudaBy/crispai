@@ -21,6 +21,9 @@ import '../../core/config.dart';
 import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
+import '../book/book_actions.dart';
+import '../book/book_recipe.dart';
+import '../book/book_screen.dart';
 import '../editor/draft_actions.dart';
 import '../editor/recipe_remote.dart';
 import '../search/search_filters.dart';
@@ -30,6 +33,7 @@ import '../social/social_bar.dart';
 import '../social/social_repository.dart' show ReportTarget;
 import 'domain.dart';
 import 'recipe_repository.dart';
+import 'step_media.dart';
 
 final _recipeProvider = FutureProvider.autoDispose.family<RecipeDetail, (String, double?)>(
   (ref, key) => ref.watch(recipeRepositoryProvider).recipe(key.$1, servings: key.$2),
@@ -106,6 +110,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
       extendBodyBehindAppBar: hasCover,
       appBar: AppBar(
         forceMaterialTransparency: hasCover,
+        // Over the photo: no hairline, light status-bar icons, and a soft shade behind them.
+        shape: hasCover ? const Border() : null,
+        systemOverlayStyle: hasCover ? SystemUiOverlayStyle.light : null,
+        flexibleSpace: hasCover ? const _PhotoScrim() : null,
         leading: Navigator.of(context).canPop()
             ? Padding(
                 padding: const EdgeInsets.all(4),
@@ -134,7 +142,14 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                       child: RecipeImage(recipe.coverUrl!, semanticLabel: recipe.title),
                     ),
                   ),
-                SliverToBoxAdapter(child: _Header(recipe: recipe)),
+                SliverToBoxAdapter(
+                  child: _Header(
+                    recipe: recipe,
+                    bookCopy:
+                        isBookRecipeId(recipe.id) &&
+                        ref.watch(bookEntryProvider(recipe.id)).value?.sourceId != null,
+                  ),
+                ),
                 SliverToBoxAdapter(
                   child: _ActionsRow(
                     recipe: recipe,
@@ -209,6 +224,12 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
 
   /// Opens the recipe in the offline editor (a local draft of it).
   Future<void> _edit(RecipeDetail recipe) async {
+    if (isBookRecipeId(recipe.id)) {
+      // A recipe in the book: its own editor, on the device.
+      await context.push('/book/${recipe.id}');
+      if (mounted) ref.invalidate(_recipeProvider);
+      return;
+    }
     final viewer = ref.read(sessionProvider).value;
     if (viewer == null) return;
     final toaster = AppToaster.of(context);
@@ -246,6 +267,28 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
   }
 }
 
+/// A soft shade from the top of the cover photo, so the status bar and back button read on any
+/// picture without a hard edge.
+class _PhotoScrim extends StatelessWidget {
+  const _PhotoScrim();
+
+  @override
+  Widget build(BuildContext context) {
+    return const IgnorePointer(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x73000000), Color(0x00000000)],
+          ),
+        ),
+        child: SizedBox.expand(),
+      ),
+    );
+  }
+}
+
 /// The back button; a round chip over the photo so it reads on any picture.
 class _RoundBack extends StatelessWidget {
   const _RoundBack({required this.onPhoto});
@@ -266,31 +309,41 @@ class _RoundBack extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.recipe});
+  const _Header({required this.recipe, this.bookCopy = false});
   final RecipeDetail recipe;
+
+  /// A copy of a cloud recipe in the user's book: the author is credited as the original's.
+  final bool bookCopy;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final p = AppPalette.of(theme.brightness);
+    final inBook = isBookRecipeId(recipe.id);
+    // A recipe written in the book while signed out has no author to show.
+    final hasAuthor = recipe.author.handle.isNotEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (recipe.fromDevice)
+          if (recipe.fromDevice || inBook)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Directionality(
                 textDirection: TextDirection.rtl,
                 child: Row(
                   children: [
-                    AppIcon(TablerIcon.offline, size: 18, color: p.inkMuted),
+                    AppIcon(
+                      inBook ? TablerIcon.device : TablerIcon.offline,
+                      size: 18,
+                      color: p.inkMuted,
+                    ),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        t.offlineCopy,
+                        inBook ? t.bookOnDevice : t.offlineCopy,
                         style: theme.textTheme.bodyMedium?.copyWith(color: p.inkMuted),
                       ),
                     ),
@@ -305,35 +358,39 @@ class _Header extends StatelessWidget {
               height: 1.2,
             ),
           ),
-          const SizedBox(height: 8),
-          Directionality(
-            textDirection: TextDirection.rtl,
-            child: InkWell(
-              onTap: () => context.push('/u/${recipe.author.handle}'),
-              borderRadius: BorderRadius.circular(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    UserAvatar(
-                      name: recipe.author.displayName,
-                      url: recipe.author.avatarUrl,
-                      defaultAvatar: recipe.author.defaultAvatar,
-                      size: 32,
-                    ),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: Text(
-                        t.byAuthor(recipe.author.displayName),
-                        style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+          if (hasAuthor) ...[
+            const SizedBox(height: 8),
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: InkWell(
+                onTap: () => context.push('/u/${recipe.author.handle}'),
+                borderRadius: BorderRadius.circular(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      UserAvatar(
+                        name: recipe.author.displayName,
+                        url: recipe.author.avatarUrl,
+                        defaultAvatar: recipe.author.defaultAvatar,
+                        size: 32,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Text(
+                          bookCopy
+                              ? t.bookCopyOf(recipe.author.displayName)
+                              : t.byAuthor(recipe.author.displayName),
+                          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
           if (recipe.description != null) ...[
             const SizedBox(height: 8),
             Text(
@@ -366,6 +423,7 @@ class _ActionsRow extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final signedIn = ref.watch(sessionProvider).value != null;
     final social = recipe.published;
+    final bookCopyId = social ? ref.watch(bookCopyIdProvider(recipe.id)).value : null;
     final edit = ShadButton.ghost(
       onPressed: onEdit,
       leading: const AppIcon(TablerIcon.pencil, size: 18),
@@ -411,19 +469,29 @@ class _ActionsRow extends ConsumerWidget {
                 ],
               ),
             ),
-            if (social && !recipe.fromDevice)
+            if (social)
               PopupMenuButton<void>(
                 tooltip: t.moreActions,
                 icon: AppIcon(TablerIcon.more, semanticLabel: t.moreActions),
                 itemBuilder: (_) => [
-                  if (signedIn)
+                  if (bookCopyId != null)
+                    _menuItem(TablerIcon.device, t.bookOpen, () => context.push('/r/$bookCopyId'))
+                  else
+                    _menuItem(
+                      TablerIcon.device,
+                      t.bookSave,
+                      () => saveToBook(context, ref, recipe),
+                    ),
+                  // The rest needs the network.
+                  if (signedIn && !recipe.fromDevice)
                     _menuItem(
                       TablerIcon.bookmark,
                       t.addToCollection,
                       () => showCollectionsSheet(context, recipe.id),
                     ),
-                  _menuItem(TablerIcon.link, t.copyLink, () => _copyLink(context)),
-                  if (!recipe.canEdit) ...[
+                  if (!recipe.fromDevice)
+                    _menuItem(TablerIcon.link, t.copyLink, () => _copyLink(context)),
+                  if (!recipe.canEdit && !recipe.fromDevice) ...[
                     const PopupMenuDivider(),
                     _menuItem(
                       TablerIcon.flag,
@@ -455,7 +523,9 @@ class _ActionsRow extends ConsumerWidget {
           children: [
             AppIcon(icon, size: 20, color: color),
             const SizedBox(width: 12),
-            Text(label, style: TextStyle(color: color)),
+            Flexible(
+              child: Text(label, style: TextStyle(color: color)),
+            ),
           ],
         );
       },
@@ -879,7 +949,10 @@ class _StepList extends StatelessWidget {
               ),
             ],
             Semantics(
-              label: '${t.stepNumber(step.number)}. ${step.text}',
+              label: [
+                '${t.stepNumber(step.number)}. ${step.text}',
+                ?formatStepTime(t, step.minutes, step.timeKind),
+              ].join('. '),
               excludeSemantics: true,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -903,9 +976,19 @@ class _StepList extends StatelessWidget {
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: Text(
-                          step.text,
-                          style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              step.text,
+                              style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
+                            ),
+                            if (formatStepTime(t, step.minutes, step.timeKind) case final time?)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: _StepTime(label: time),
+                              ),
+                          ],
                         ),
                       ),
                     ),
@@ -913,9 +996,35 @@ class _StepList extends StatelessWidget {
                 ),
               ),
             ),
+            if (step.media != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 50, bottom: 10),
+                child: StepMediaView(media: step.media!, stepLabel: t.stepNumber(step.number)),
+              ),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// A step's own time ("המתנה: שעה"), quiet, with a clock.
+class _StepTime extends StatelessWidget {
+  const _StepTime({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppIcon(TablerIcon.clock, size: 16, color: p.inkMuted),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(label, style: TextStyle(fontSize: 14, color: p.inkMuted)),
+        ),
+      ],
     );
   }
 }

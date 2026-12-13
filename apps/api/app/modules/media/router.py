@@ -32,9 +32,10 @@ Service = Annotated[MediaService, Depends(get_service)]
 @router.post(
     "/uploads",
     operation_id="media_create_upload",
-    summary="Start an image upload",
+    summary="Start a photo or video upload",
     description="Returns a short-lived URL. PUT the file there with the given headers, then call "
-    "`POST /media/{media_id}/complete`. JPEG, PNG and WebP up to 15 MB.",
+    "`POST /media/{media_id}/complete`. Photos: JPEG, PNG and WebP up to 15 MB. Videos (recipe "
+    "steps only): MP4, MOV and WebM up to 100 MB and one minute.",
     status_code=status.HTTP_201_CREATED,
     response_model=UploadTicket,
     responses=problem_responses(401, 413, 422, 429),
@@ -60,7 +61,7 @@ async def complete_upload(media_id: uuid.UUID, user: AuthUser, service: Service)
 @router.get(
     "/{media_id}",
     operation_id="media_get",
-    summary="Get an uploaded image's status and URLs",
+    summary="Get an upload's status and URLs",
     response_model=MediaOut,
     responses=problem_responses(401, 404),
 )
@@ -89,9 +90,5 @@ async def local_upload(
     content_type = request.headers.get("content-type", "")
     if not storage.verify_upload(key, expires, content_type, size, sig):
         raise ForbiddenError("The upload link is invalid or expired.", code="invalid_upload_link")
-    data = bytearray()
-    async for chunk in request.stream():
-        data += chunk
-        if len(data) > size:
-            raise PayloadTooLargeError(code="file_too_large")
-    await storage.write(key, bytes(data), content_type=content_type)
+    if not await storage.write_stream(key, request.stream(), max_bytes=size):
+        raise PayloadTooLargeError(code="file_too_large")

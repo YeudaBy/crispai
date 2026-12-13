@@ -6,7 +6,7 @@ from pydantic import AnyHttpUrl, BaseModel, BeforeValidator, ConfigDict, Field, 
 
 from app.modules.recipes.domain.units import MeasurementSystem
 from app.modules.users.default_avatars import DefaultAvatar
-from app.modules.users.models import HANDLE_PATTERN, Role
+from app.modules.users.models import HANDLE_PATTERN, ActivityVisibility, Role
 
 
 def _normalize_handle(value: object) -> object:
@@ -47,6 +47,9 @@ class UserSummary(BaseModel):
 
 
 class UserProfile(UserSummary):
+    banner_url: str | None = Field(
+        default=None, description="A wide photo (about 3:1) for the top of the profile page."
+    )
     bio: str | None
     links: list[ProfileLink]
     recipe_count: int
@@ -64,6 +67,11 @@ class Me(UserProfile):
     role: Role
     locale: str
     measurement_system: MeasurementSystem
+    activity_visibility: ActivityVisibility = Field(
+        description="Who sees what you cook, publish and comment in the activity feed: "
+        "`public` (everyone, with your name), `followers` (only people who follow you) or "
+        '`anonymous` (everyone, as "someone"). Followers only until you change it.'
+    )
     sign_in_methods: list[SignInMethod] = Field(
         description=(
             "How this account can sign in. Without `password` there is no password to change, "
@@ -83,10 +91,15 @@ class MeUpdate(BaseModel):
     links: Annotated[list[ProfileLink], Field(max_length=5)] | None = None
     locale: Locale | None = None
     measurement_system: MeasurementSystem | None = None
+    activity_visibility: ActivityVisibility | None = None
     avatar_media_id: uuid.UUID | None = Field(
         default=None, description="A processed image you uploaded; null removes the avatar."
     )
     default_avatar: DefaultAvatar | None = Field(
         default=None,
         description="The drawing shown when you have no photo; null goes back to the assigned one.",
+    )
+    banner_media_id: uuid.UUID | None = Field(
+        default=None,
+        description="A processed wide image you uploaded for your profile page; null removes it.",
     )

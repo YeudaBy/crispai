@@ -59,6 +59,7 @@ class Profile {
     this.verifiedCreator = false,
     this.links = const [],
     this.joined,
+    this.bannerUrl,
   });
 
   final Author author;
@@ -73,6 +74,9 @@ class Profile {
 
   /// When they joined CrispAI.
   final DateTime? joined;
+
+  /// The wide photo across the top of their profile.
+  final String? bannerUrl;
 }
 
 class ProfileLink {
@@ -228,6 +232,7 @@ class ApiSocialRepository implements SocialRepository {
       verifiedCreator: p.isVerifiedCreator,
       links: [for (final l in p.links) ProfileLink(label: l.label, url: l.url)],
       joined: p.createdAt,
+      bannerUrl: p.bannerUrl,
     );
   }
 

@@ -2,14 +2,20 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { ALL_ON } from "@/features/settings/notification-settings";
+import { DEFAULTS } from "@/features/settings/notification-settings";
 import { NotificationsForm } from "@/features/settings/notifications-form";
 import { PasswordForm } from "@/features/settings/password-form";
 import { SettingsNav } from "@/features/settings/settings-nav";
 import { UnitsForm } from "@/features/settings/units-form";
-import { saveNotificationSettings, signOutEverywhere } from "@/features/settings/actions";
+import { ActivityVisibilityForm } from "@/features/settings/activity-visibility-form";
+import {
+  saveActivityVisibility,
+  saveNotificationSettings,
+  signOutEverywhere,
+} from "@/features/settings/actions";
 import { DeleteAccount } from "@/features/settings/delete-account";
 import { accessToken, getViewer, userApi } from "@/lib/session/server";
+import { Button } from "@/components/ui/button";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("settings");
@@ -23,8 +29,8 @@ export default async function SettingsPage() {
   const me = await getViewer();
   if (!me) redirect("/login?next=/settings");
   const t = await getTranslations("settings");
-  // Falls back to the defaults (everything on) if the settings cannot be read.
-  const { data: notifications = ALL_ON } = await userApi(await accessToken())
+  // Falls back to the defaults if the settings cannot be read.
+  const { data: notifications = DEFAULTS } = await userApi(await accessToken())
     .GET("/v1/notifications/settings")
     .catch(() => ({ data: undefined }));
   const hasPassword = me.sign_in_methods.includes("password");
@@ -70,7 +76,11 @@ export default async function SettingsPage() {
         <UnitsForm system={me.measurement_system} />
       </section>
 
-      <section aria-labelledby="settings-notifications" className={card}>
+      <section id="activity" className={card}>
+        <ActivityVisibilityForm value={me.activity_visibility} action={saveActivityVisibility} />
+      </section>
+
+      <section id="notifications" aria-labelledby="settings-notifications" className={card}>
         <h2 id="settings-notifications" className="sr-only">
           {t("notifications")}
         </h2>
@@ -82,12 +92,9 @@ export default async function SettingsPage() {
           {t("account")}
         </h2>
         <form action={signOutEverywhere}>
-          <button
-            type="submit"
-            className="min-h-11 rounded-card border border-line px-5 font-medium hover:bg-surface-2"
-          >
+          <Button type="submit" variant="outline" className="self-start">
             {t("signOutEverywhere")}
-          </button>
+          </Button>
         </form>
         <DeleteAccount />
       </section>

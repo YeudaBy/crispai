@@ -13,8 +13,11 @@ describe("DeleteAccount", () => {
   it("asks before deleting and can be cancelled", async () => {
     renderWithProviders(<DeleteAccount />);
     await userEvent.click(screen.getByRole("button", { name: "מחיקת החשבון" }));
-    expect(screen.getByText(/תוך 30 יום/)).toBeInTheDocument();
+    expect(screen.getByRole("alertdialog", { name: "למחוק את החשבון?" })).toHaveTextContent(
+      /תוך 30 יום/,
+    );
     await userEvent.click(screen.getByRole("button", { name: "ביטול" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(deleteAccount).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "מחיקת החשבון" })).toBeInTheDocument();
   });
@@ -26,5 +29,6 @@ describe("DeleteAccount", () => {
     await userEvent.click(screen.getByRole("button", { name: "כן, למחוק את החשבון" }));
     expect(deleteAccount).toHaveBeenCalledTimes(1);
     expect(await screen.findByRole("alert")).toHaveTextContent("לא הצלחנו למחוק");
+    expect(screen.getByRole("alertdialog")).toBeVisible();
   });
 });

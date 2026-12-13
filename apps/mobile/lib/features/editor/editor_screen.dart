@@ -7,13 +7,21 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 import '../../app/controls.dart';
+import '../../app/feedback.dart';
+import '../../app/palette.dart';
 import '../../app/steam_loader.dart';
 import '../../app/toasts.dart';
+import '../../core/image_files.dart';
+import '../../core/media_upload.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../profile/photo_cropper.dart';
+import '../profile/profile_photos.dart';
 import 'draft.dart';
 import 'draft_actions.dart';
 import 'draft_store.dart';
+import 'recipe_in.dart';
 import 'recipe_remote.dart';
+import 'step_media_editor.dart';
 
 final draftProvider = StreamProvider.autoDispose.family<Draft?, String>(
   (ref, localId) => ref.watch(draftStoreProvider).watch(localId),
@@ -56,6 +64,17 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   ];
 
   String _language = 'he';
+  String? _coverId;
+  String? _coverUrl;
+  bool _coverBusy = false;
+
+  /// Each step's photo or video, by step text; see [DraftForm.stepMedia].
+  Map<String, DraftStepMedia?> _stepMedia = const {};
+
+  /// The steps text the media map was last matched to, to follow a step when it is edited.
+  String _stepsText = '';
+  String? _stepBusy;
+  bool _stepBusyVideo = false;
   bool _loaded = false;
   bool _leaving = false;
   String? _serverId;
@@ -87,6 +106,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     _steps.text = form.steps;
     _tips.text = form.tips;
     _language = form.language;
+    _coverId = form.coverMediaId;
+    _coverUrl = form.coverUrl;
+    _stepMedia = form.stepMedia;
+    _stepsText = form.steps;
   }
 
   DraftForm get _form => DraftForm(
@@ -101,7 +124,130 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     ingredients: _ingredients.text,
     steps: _steps.text,
     tips: _tips.text,
+    coverMediaId: _coverId,
+    coverUrl: _coverUrl,
+    stepMedia: _stepMedia,
   );
+
+  /// Picks a photo, lets the cook frame it at 4:3, and uploads it. The draft keeps only its id.
+  Future<void> _chooseCover() async {
+    final t = AppLocalizations.of(context);
+    final toaster = AppToaster.of(context);
+    final bytes = await ref.read(photoChooserProvider)(context, CropShape.photo, t.cropCover);
+    if (bytes == null || !mounted) return;
+    setState(() => _coverBusy = true);
+    try {
+      final photo = await ref
+          .read(mediaUploaderProvider)
+          .uploadImage(bytes, contentType: 'image/png');
+      if (!mounted) return;
+      setState(() {
+        _coverId = photo.id;
+        _coverUrl = photo.url;
+      });
+      _changed();
+      AppFeedback.confirm();
+    } catch (_) {
+      AppFeedback.warning();
+      toaster.error(t.photoFailed);
+    } finally {
+      if (mounted) setState(() => _coverBusy = false);
+    }
+  }
+
+  void _removeCover() {
+    setState(() {
+      _coverId = '';
+      _coverUrl = null;
+    });
+    _changed();
+  }
+
+  /// Keeps each photo or video on its step while the steps text is edited.
+  void _stepsChanged() {
+    final now = _steps.text;
+    setState(() {
+      _stepMedia = moveStepMedia(_stepsText, now, _stepMedia);
+      _stepsText = now;
+    });
+    _changed();
+  }
+
+  Future<void> _stepPhoto(StepEntry step) async {
+    final t = AppLocalizations.of(context);
+    final bytes = await ref.read(photoChooserProvider)(context, CropShape.photo, t.cropStepPhoto);
+    if (bytes == null || !mounted) return;
+    await _uploadStep(
+      step,
+      video: false,
+      upload: (uploader) => uploader.uploadStepMedia(
+        Stream.value(bytes),
+        size: bytes.length,
+        contentType: 'image/png',
+      ),
+    );
+  }
+
+  Future<void> _stepVideo(StepEntry step) async {
+    final picked = await ref.read(stepVideoChooserProvider)();
+    if (picked == null || !mounted) return;
+    await _uploadStep(
+      step,
+      video: true,
+      upload: (uploader) {
+        final type = picked.contentType;
+        if (type == null) throw const UploadFailed('unsupported');
+        if (picked.size > maxStepVideoBytes) throw const UploadFailed('too big');
+        return uploader.uploadStepMedia(picked.open(), size: picked.size, contentType: type);
+      },
+    );
+  }
+
+  Future<void> _uploadStep(
+    StepEntry step, {
+    required bool video,
+    required Future<UploadedMedia> Function(MediaUploader uploader) upload,
+  }) async {
+    final t = AppLocalizations.of(context);
+    final toaster = AppToaster.of(context);
+    setState(() {
+      _stepBusy = step.key;
+      _stepBusyVideo = video;
+    });
+    try {
+      final out = await upload(ref.read(mediaUploaderProvider));
+      if (!mounted) return;
+      // The steps may have been edited while it uploaded: follow the step by its place.
+      final now = stepEntries(_steps.text);
+      final key = now.any((s) => s.key == step.key)
+          ? step.key
+          : (step.number <= now.length ? now[step.number - 1].key : null);
+      if (key == null) return;
+      setState(() {
+        _stepMedia = {
+          ..._stepMedia,
+          key: DraftStepMedia(
+            id: out.id,
+            isVideo: out.isVideo,
+            posterUrl: out.posterUrl,
+            durationMs: out.durationMs,
+          ),
+        };
+      });
+      _changed();
+      AppFeedback.confirm();
+    } catch (error) {
+      AppFeedback.warning();
+      toaster.error(stepUploadError(t, error, video: video));
+    } finally {
+      if (mounted) setState(() => _stepBusy = null);
+    }
+  }
+
+  void _removeStepMedia(StepEntry step) {
+    setState(() => _stepMedia = {..._stepMedia, step.key: null});
+    _changed();
+  }
 
   void _changed() {
     _debounce?.cancel();
@@ -187,12 +333,13 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       String label, {
       bool content = true,
       int? minLines,
+      ValueChanged<String>? onChanged,
       String? hint,
       TextInputType? keyboard,
       TextStyle? style,
     }) => TextField(
       controller: controller,
-      onChanged: (_) => _changed(),
+      onChanged: onChanged ?? (_) => _changed(),
       textDirection: content ? contentDirection : null,
       minLines: minLines,
       maxLines: minLines == null ? 1 : null,
@@ -249,7 +396,15 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                     ),
                     const SizedBox(height: 16),
                     field(_description, t.editorDescription, minLines: 2),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 24),
+                    _CoverPhoto(
+                      url: _coverUrl,
+                      has: _coverId?.isNotEmpty ?? false,
+                      busy: _coverBusy,
+                      onChoose: _chooseCover,
+                      onRemove: _removeCover,
+                    ),
+                    const SizedBox(height: 24),
                     Row(
                       children: [
                         Expanded(
@@ -282,7 +437,24 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                     const SizedBox(height: 24),
                     field(_ingredients, t.ingredients, minLines: 6, hint: t.editorIngredientsHint),
                     const SizedBox(height: 24),
-                    field(_steps, t.steps, minLines: 6, hint: t.editorStepsHint),
+                    field(
+                      _steps,
+                      t.steps,
+                      minLines: 6,
+                      hint: t.editorStepsHint,
+                      onChanged: (_) => _stepsChanged(),
+                    ),
+                    const SizedBox(height: 16),
+                    StepMediaEditor(
+                      steps: stepEntries(_steps.text),
+                      media: _stepMedia,
+                      busyKey: _stepBusy,
+                      busyVideo: _stepBusyVideo,
+                      direction: contentDirection,
+                      onPhoto: _stepPhoto,
+                      onVideo: _stepVideo,
+                      onRemove: _removeStepMedia,
+                    ),
                     const SizedBox(height: 24),
                     field(_tips, t.tips, minLines: 2),
                   ],
@@ -370,3 +542,87 @@ String syncErrorText(AppLocalizations t, String? code) => switch (code) {
   'not_ready' => t.syncNotReady,
   _ => t.syncFailed,
 };
+
+/// The recipe photo in the editor: a 4:3 preview, the way the feed shows it, and its actions.
+class _CoverPhoto extends StatelessWidget {
+  const _CoverPhoto({
+    required this.url,
+    required this.has,
+    required this.busy,
+    required this.onChoose,
+    required this.onRemove,
+  });
+
+  final String? url;
+  final bool has;
+  final bool busy;
+  final VoidCallback onChoose;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final p = AppPalette.of(theme.brightness);
+    final url = this.url;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(header: true, child: Text(t.coverPhoto, style: theme.textTheme.labelLarge)),
+        const SizedBox(height: 8),
+        AspectRatio(
+          aspectRatio: CropShape.photo.aspect,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: p.surface2,
+                border: Border.all(color: p.line),
+              ),
+              child: has && url != null && url.isNotEmpty
+                  ? RecipeImage(url, semanticLabel: t.coverAlt)
+                  : Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: has
+                            ? AppIcon(TablerIcon.photo, size: 32, semanticLabel: t.coverAlt)
+                            : Text(
+                                t.coverEmpty,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(color: p.inkMuted),
+                              ),
+                      ),
+                    ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ShadButton.outline(
+              size: ShadButtonSize.sm,
+              enabled: !busy,
+              onPressed: busy ? null : onChoose,
+              leading: busy ? const ButtonSpinner() : const AppIcon(TablerIcon.photo, size: 16),
+              child: Flexible(
+                child: Text(
+                  busy ? t.photoUploading : (has ? t.coverChange : t.coverAdd),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            if (has)
+              ShadButton.ghost(
+                size: ShadButtonSize.sm,
+                enabled: !busy,
+                onPressed: busy ? null : onRemove,
+                child: Flexible(child: Text(t.coverRemove, overflow: TextOverflow.ellipsis)),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}

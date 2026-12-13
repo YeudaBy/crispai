@@ -1,7 +1,7 @@
 """Enqueue jobs inside the current transaction, and the registry of job handlers."""
 
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
@@ -14,6 +14,7 @@ from app.modules.jobs.models import OutboxMessage
 if TYPE_CHECKING:
     from app.modules.emails.sender import EmailSender
     from app.modules.media.storage import Storage
+    from app.modules.notifications.push import PushSender
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,6 +23,8 @@ class JobContext:
     sessionmaker: async_sessionmaker[AsyncSession]
     email_sender: "EmailSender"
     storage: "Storage"
+    # Built from settings on first use when not given (tests pass one with a fake transport).
+    push: "PushSender | None" = field(default=None)
 
 
 JobHandler = Callable[[JobContext, dict[str, Any]], Awaitable[None]]

@@ -187,6 +187,14 @@ test("sign up, read the terms line, then delete the account from settings", asyn
   await page.getByLabel("אימייל").fill(email);
   await page.getByLabel("סיסמה", { exact: true }).fill(password);
   await page.getByRole("button", { name: "יצירת חשבון" }).click();
+  // New accounts get the welcome step first; skipping keeps the defaults.
+  await expect(
+    page.getByRole("heading", { level: 1, name: "ברוכים הבאים ל-CrispAI" }),
+  ).toBeVisible();
+  // The welcome step itself (the header and the verify banner are shared by every page).
+  expect((await new AxeBuilder({ page }).include("main").analyze()).violations).toEqual([]);
+  await page.getByRole("link", { name: "דילוג, אחליט אחר כך" }).click();
+  await expect(page).toHaveURL(/\/$/);
   await expect(await profileLink(page)).toContainText("חשבון למחיקה");
 
   await page.goto("/settings");

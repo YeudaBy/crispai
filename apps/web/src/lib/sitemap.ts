@@ -16,13 +16,14 @@ export const PAGE_SIZE = 100;
 /** One sitemap file holds up to 50,000 URLs. Split with generateSitemaps before this fills. */
 const MAX_RECIPES = 10_000;
 
-const STATIC_PATHS = ["/", HUB_PATH, "/beta", "/privacy", "/terms"];
+const STATIC_PATHS = ["/", "/about", HUB_PATH, "/beta", "/privacy", "/terms"];
 
 /** Every public, published recipe, newest first, as the anonymous discover feed lists them. */
 export async function publicRecipes(
   fetchPage: (
     cursor: string | null,
   ) => Promise<{ items: RecipeSummary[]; next_cursor: string | null }>,
+  max = MAX_RECIPES,
 ): Promise<RecipeSummary[]> {
   const recipes: RecipeSummary[] = [];
   let cursor: string | null = null;
@@ -30,8 +31,10 @@ export async function publicRecipes(
     const page = await fetchPage(cursor);
     recipes.push(...page.items);
     cursor = page.next_cursor;
-  } while (cursor && recipes.length < MAX_RECIPES);
-  return recipes.filter((r) => r.visibility === "public" && r.status === "published");
+  } while (cursor && recipes.length < max);
+  return recipes
+    .filter((r) => r.visibility === "public" && r.status === "published")
+    .slice(0, max);
 }
 
 /**

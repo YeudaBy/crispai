@@ -15,6 +15,11 @@ import 'package:crispai_api/src/date_serializer.dart';
 import 'package:crispai_api/src/model/date.dart';
 
 import 'package:crispai_api/src/model/accepted.dart';
+import 'package:crispai_api/src/model/activity_item.dart';
+import 'package:crispai_api/src/model/activity_kind.dart';
+import 'package:crispai_api/src/model/activity_recipe.dart';
+import 'package:crispai_api/src/model/activity_scope.dart';
+import 'package:crispai_api/src/model/activity_visibility.dart';
 import 'package:crispai_api/src/model/admin_report.dart';
 import 'package:crispai_api/src/model/admin_report_page.dart';
 import 'package:crispai_api/src/model/amount.dart';
@@ -64,6 +69,7 @@ import 'package:crispai_api/src/model/max.dart';
 import 'package:crispai_api/src/model/me.dart';
 import 'package:crispai_api/src/model/me_update.dart';
 import 'package:crispai_api/src/model/measurement_system.dart';
+import 'package:crispai_api/src/model/media_kind.dart';
 import 'package:crispai_api/src/model/media_out.dart';
 import 'package:crispai_api/src/model/media_ref.dart';
 import 'package:crispai_api/src/model/media_status.dart';
@@ -77,6 +83,7 @@ import 'package:crispai_api/src/model/notification_settings.dart';
 import 'package:crispai_api/src/model/notification_type.dart';
 import 'package:crispai_api/src/model/notifications_read_in.dart';
 import 'package:crispai_api/src/model/o_auth_login_request.dart';
+import 'package:crispai_api/src/model/page_activity_item.dart';
 import 'package:crispai_api/src/model/page_comment_out.dart';
 import 'package:crispai_api/src/model/page_cooked_out.dart';
 import 'package:crispai_api/src/model/page_ingredient_match.dart';
@@ -162,6 +169,11 @@ part 'serializers.g.dart';
 
 @SerializersFor([
   Accepted,
+  ActivityItem,
+  ActivityKind,
+  ActivityRecipe,
+  ActivityScope,
+  ActivityVisibility,
   AdminReport,
   AdminReportPage,
   Amount,
@@ -211,6 +223,7 @@ part 'serializers.g.dart';
   Me,
   MeUpdate,
   MeasurementSystem,
+  MediaKind,
   MediaOut,
   MediaRef,
   MediaStatus,
@@ -224,6 +237,7 @@ part 'serializers.g.dart';
   NotificationType,
   NotificationsReadIn,
   OAuthLoginRequest,
+  PageActivityItem,
   PageCommentOut,
   PageCookedOut,
   PageIngredientMatch,

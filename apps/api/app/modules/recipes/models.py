@@ -254,7 +254,14 @@ class StepSection(UUIDPrimaryKeyMixin, Base):
 
 class RecipeStep(UUIDPrimaryKeyMixin, Base):
     __tablename__ = "recipe_steps"
-    __table_args__ = (CheckConstraint("char_length(text) BETWEEN 1 AND 2000", name="text_length"),)
+    __table_args__ = (
+        CheckConstraint("char_length(text) BETWEEN 1 AND 2000", name="text_length"),
+        CheckConstraint("minutes IS NULL OR minutes BETWEEN 1 AND 2880", name="minutes_range"),
+        CheckConstraint(
+            "time_kind IS NULL OR time_kind IN ('prep', 'cook', 'rest')", name="time_kind_values"
+        ),
+        CheckConstraint("(minutes IS NULL) = (time_kind IS NULL)", name="time_with_kind"),
+    )
 
     section_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("recipe_step_sections.id", ondelete="CASCADE"), index=True
@@ -263,6 +270,9 @@ class RecipeStep(UUIDPrimaryKeyMixin, Base):
     text: Mapped[str] = mapped_column(Text)
     media_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media.id", ondelete="SET NULL"))
     temperature_c: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
+    # The author's own time for the step, and which recipe time it counts towards.
+    minutes: Mapped[int | None] = mapped_column(SmallInteger)
+    time_kind: Mapped[str | None] = mapped_column(String(8))
 
     timers: Mapped[list["StepTimer"]] = relationship(
         order_by="StepTimer.position", cascade="all, delete-orphan", lazy="raise"

@@ -19,7 +19,7 @@ part 'upload_request.g.dart';
 abstract class UploadRequest implements Built<UploadRequest, UploadRequestBuilder> {
   @BuiltValueField(wireName: r'content_type')
   UploadRequestContentTypeEnum get contentType;
-  // enum contentTypeEnum {  image/jpeg,  image/png,  image/webp,  };
+  // enum contentTypeEnum {  image/jpeg,  image/png,  image/webp,  video/mp4,  video/quicktime,  video/webm,  };
 
   /// Exact file size in bytes.
   @BuiltValueField(wireName: r'size')
@@ -150,6 +150,12 @@ class UploadRequestContentTypeEnum extends EnumClass {
   static const UploadRequestContentTypeEnum imageSlashPng = _$uploadRequestContentTypeEnum_imageSlashPng;
   @BuiltValueEnumConst(wireName: r'image/webp')
   static const UploadRequestContentTypeEnum imageSlashWebp = _$uploadRequestContentTypeEnum_imageSlashWebp;
+  @BuiltValueEnumConst(wireName: r'video/mp4')
+  static const UploadRequestContentTypeEnum videoSlashMp4 = _$uploadRequestContentTypeEnum_videoSlashMp4;
+  @BuiltValueEnumConst(wireName: r'video/quicktime')
+  static const UploadRequestContentTypeEnum videoSlashQuicktime = _$uploadRequestContentTypeEnum_videoSlashQuicktime;
+  @BuiltValueEnumConst(wireName: r'video/webm')
+  static const UploadRequestContentTypeEnum videoSlashWebm = _$uploadRequestContentTypeEnum_videoSlashWebm;
 
   static Serializer<UploadRequestContentTypeEnum> get serializer => _$uploadRequestContentTypeEnumSerializer;
 

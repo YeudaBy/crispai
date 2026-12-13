@@ -109,6 +109,7 @@ class UserScreen extends ConsumerWidget {
           bio: profile.bio,
           links: profile.links,
           joined: profile.joined,
+          bannerUrl: profile.bannerUrl,
           actions: Row(
             children: [
               Expanded(child: main),

@@ -162,6 +162,33 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String stepPhoto(String step) {
+    return 'תמונה ל$step';
+  }
+
+  @override
+  String playStepVideo(String step) {
+    return 'הפעלת הסרטון של $step';
+  }
+
+  @override
+  String videoLength(String time) {
+    return 'סרטון · $time';
+  }
+
+  @override
+  String get closeVideo => 'סגירת הסרטון';
+
+  @override
+  String get pauseVideo => 'השהיה';
+
+  @override
+  String get resumeVideo => 'המשך';
+
+  @override
+  String get videoFailed => 'לא הצלחנו לנגן את הסרטון. כדאי לבדוק את החיבור ולנסות שוב.';
+
+  @override
   String get startCooking => 'מתחילים להכין';
 
   @override
@@ -507,6 +534,27 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get editorLanguage => 'שפת המתכון';
+
+  @override
+  String get coverPhoto => 'תמונת המתכון';
+
+  @override
+  String get coverEmpty => 'תמונה אחת טובה של המנה עוזרת לאחרים לבחור במתכון';
+
+  @override
+  String get coverAlt => 'תמונת המתכון';
+
+  @override
+  String get coverAdd => 'הוספת תמונה';
+
+  @override
+  String get coverChange => 'החלפת התמונה';
+
+  @override
+  String get coverRemove => 'הסרת התמונה';
+
+  @override
+  String get cropCover => 'מיקום התמונה';
 
   @override
   String get languageHe => 'עברית';
@@ -882,6 +930,72 @@ class AppLocalizationsHe extends AppLocalizations {
   String get avatarHint => 'כך תופיעו ליד המתכונים והתגובות שלכם.';
 
   @override
+  String get profilePhotos => 'תמונות';
+
+  @override
+  String get avatarPhotoAdd => 'העלאת תמונת פרופיל';
+
+  @override
+  String get avatarPhotoChange => 'החלפת התמונה';
+
+  @override
+  String get avatarPhotoRemove => 'הסרת התמונה';
+
+  @override
+  String get avatarPhotoSaved => 'תמונת הפרופיל נשמרה.';
+
+  @override
+  String get avatarPhotoRemoved => 'תמונת הפרופיל הוסרה.';
+
+  @override
+  String get bannerEmpty => 'כאן תופיע תמונה רחבה בראש העמוד שלכם';
+
+  @override
+  String get bannerAlt => 'הבאנר בראש עמוד הפרופיל';
+
+  @override
+  String get bannerAdd => 'הוספת באנר';
+
+  @override
+  String get bannerChange => 'החלפת הבאנר';
+
+  @override
+  String get bannerRemove => 'הסרת הבאנר';
+
+  @override
+  String get bannerSaved => 'הבאנר נשמר.';
+
+  @override
+  String get bannerRemoved => 'הבאנר הוסר.';
+
+  @override
+  String get photoUploading => 'מעלים את התמונה…';
+
+  @override
+  String get photoFailed => 'לא הצלחנו לשמור את התמונה. אפשר לנסות שוב.';
+
+  @override
+  String get cropAvatar => 'מיקום תמונת הפרופיל';
+
+  @override
+  String get cropBanner => 'מיקום הבאנר';
+
+  @override
+  String get cropHint => 'גררו כדי למקם, וצבטו או השתמשו בפס כדי להגדיל.';
+
+  @override
+  String get cropFrame => 'אזור חיתוך. גררו כדי להזיז וצבטו כדי להגדיל';
+
+  @override
+  String get cropZoom => 'הגדלה';
+
+  @override
+  String get cropSave => 'שמירה';
+
+  @override
+  String get cropFailed => 'לא הצלחנו לפתוח את התמונה. אפשר לבחור תמונה אחרת.';
+
+  @override
   String get avatarDrawing => 'הציור שלכם';
 
   @override
@@ -931,4 +1045,273 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get signedInAs => 'מחובר/ת בתור';
+
+  @override
+  String stepTime(String kind, String time) {
+    return '$kind: $time';
+  }
+
+  @override
+  String get stepTimePrep => 'עבודה';
+
+  @override
+  String get stepTimeCook => 'בישול או אפייה';
+
+  @override
+  String get stepTimeRest => 'המתנה';
+
+  @override
+  String get stepMediaTitle => 'תמונות וסרטונים לשלבים';
+
+  @override
+  String get stepMediaHint => 'שלב שקשה להסביר במילים? אפשר להוסיף לו תמונה, או סרטון של עד דקה.';
+
+  @override
+  String get stepMediaEmpty => 'כשהשלבים כתובים, אפשר להוסיף כאן תמונה או סרטון לכל אחד מהם.';
+
+  @override
+  String stepMediaAddPhoto(String step) {
+    return 'הוספת תמונה ל$step';
+  }
+
+  @override
+  String stepMediaAddVideo(String step) {
+    return 'הוספת סרטון ל$step';
+  }
+
+  @override
+  String stepMediaRemove(String step) {
+    return 'הסרת התמונה או הסרטון מ$step';
+  }
+
+  @override
+  String get stepMediaUploading => 'מעלים את התמונה…';
+
+  @override
+  String get stepVideoPreparing => 'מעלים ומכינים את הסרטון…';
+
+  @override
+  String get stepVideoTooBig => 'הסרטון גדול מדי. אפשר לבחור סרטון של עד 100MB ועד דקה.';
+
+  @override
+  String get stepVideoUnsupported =>
+      'את הסוג הזה של סרטון אי אפשר להעלות. אפשר לבחור קובץ MP4, MOV או WebM.';
+
+  @override
+  String get stepVideoFailed =>
+      'לא הצלחנו להעלות את הסרטון. אם הוא ארוך מדקה, כדאי לקצר אותו ולנסות שוב.';
+
+  @override
+  String get cropStepPhoto => 'מיקום התמונה בשלב';
+
+  @override
+  String get bookDevice => 'בטלפון';
+
+  @override
+  String get bookCloudSaved => 'שמורים';
+
+  @override
+  String get bookEmptyTitle => 'עוד אין כאן מתכונים';
+
+  @override
+  String get bookEmptyBody =>
+      'כתבו מתכון משלכם, או שמרו לכאן מתכון שאהבתם ב־Crispai. הכול נשמר בטלפון ונפתח גם בלי אינטרנט.';
+
+  @override
+  String get bookSearchHint => 'חיפוש בספר';
+
+  @override
+  String get bookNoMatches => 'לא מצאנו בספר מתכון כזה';
+
+  @override
+  String get bookOnDevice => 'שמור בטלפון, נפתח גם בלי אינטרנט';
+
+  @override
+  String bookCopyOf(String name) {
+    return 'העותק שלך מהמתכון של $name';
+  }
+
+  @override
+  String get bookYourRecipe => 'המתכון שלך';
+
+  @override
+  String get bookSave => 'שמירה לספר בטלפון';
+
+  @override
+  String get bookOpen => 'פתיחה מהספר בטלפון';
+
+  @override
+  String get bookSavedToast => 'המתכון נשמר בספר שלך בטלפון';
+
+  @override
+  String get bookSavedOpen => 'לפתוח';
+
+  @override
+  String get bookEditorSaved => 'נשמר בטלפון';
+
+  @override
+  String get bookDelete => 'מחיקה מהספר';
+
+  @override
+  String get bookDeleteConfirm => 'למחוק את המתכון מהספר שבטלפון? אי אפשר לשחזר אותו אחר כך.';
+
+  @override
+  String get bookPublish => 'פרסום ב־Crispai';
+
+  @override
+  String get bookPublishNote => 'פתחנו טיוטה לפרסום. המתכון נשאר גם בספר שלך.';
+
+  @override
+  String get bookStepsHint =>
+      'שלב בכל שורה. שורה שמסתיימת בנקודתיים פותחת חלק. זמן כמו ״20 דקות״ יהפוך לטיימר במצב שף.';
+
+  @override
+  String get bookPhotoAdd => 'הוספת תמונה';
+
+  @override
+  String get bookPhotoChange => 'החלפת תמונה';
+
+  @override
+  String get bookPhotoRemove => 'הסרת התמונה';
+
+  @override
+  String get bookPhotoTitle => 'תמונת המתכון';
+
+  @override
+  String get bookOffline => 'אין חיבור לרשת. הספר שלך בטלפון פתוח גם עכשיו.';
+
+  @override
+  String get bookOfflineAction => 'לספר שלי';
+
+  @override
+  String get bookMissing => 'המתכון כבר לא נמצא בספר.';
+
+  @override
+  String get bookDone => 'סיום';
+
+  @override
+  String get activityTitle => 'מה מבשלים';
+
+  @override
+  String get activityIntro => 'מה אנשים הכינו, פרסמו וכתבו לאחרונה.';
+
+  @override
+  String get activityFollowing => 'במעקב';
+
+  @override
+  String get activityEveryone => 'כולם';
+
+  @override
+  String get activitySomeone => 'מישהו';
+
+  @override
+  String get activityCooked => 'הכנתי את';
+
+  @override
+  String get activityPublished => 'פרסמתי מתכון חדש:';
+
+  @override
+  String get activityCommented => 'הגבתי על';
+
+  @override
+  String activityFrom(String name) {
+    return 'מהמתכון של $name';
+  }
+
+  @override
+  String activityPhotoAlt(String title, String name) {
+    return '$title, כמו שיצא אצל $name';
+  }
+
+  @override
+  String activityPhotoAltSomeone(String title) {
+    return '$title, כמו שיצא במטבח של מישהו';
+  }
+
+  @override
+  String get activityEmptyFollowing => 'עוד שקט אצל מי שאתם עוקבים אחריו';
+
+  @override
+  String get activityEmptyFollowingBody =>
+      'עקבו אחרי אנשים שאוהבים לבשל כמוכם, ומה שהם מכינים יופיע כאן.';
+
+  @override
+  String get activityEmptyEveryone => 'המטבח עוד שקט';
+
+  @override
+  String get activityEmptyEveryoneBody => 'כשמישהו יכין מתכון, יפרסם או יגיב, זה יופיע כאן.';
+
+  @override
+  String get activitySignInForFollowing =>
+      'התחברו כדי לראות גם מה מכינים האנשים שאתם עוקבים אחריהם.';
+
+  @override
+  String get activityPrivacy => 'מי רואה את מה שאתם מכינים?';
+
+  @override
+  String get activityPrivacyAction => 'בוחרים בהגדרות';
+
+  @override
+  String get activityVisibility => 'מי רואה מה בישלתי';
+
+  @override
+  String get activityVisibilityHint =>
+      'ב„מה מבשלים” מופיע מה הכנתם, פרסמתם או הגבתם. הבחירה חלה גם על מה שכבר עשיתם. בדף המתכון עצמו השם שלכם מופיע תמיד ליד מה שכתבתם.';
+
+  @override
+  String get visibilityFollowers => 'רק מי שעוקב אחריי';
+
+  @override
+  String get visibilityFollowersHint => 'עם השם שלי. כך זה מוגדר אם לא בוחרים אחרת.';
+
+  @override
+  String get visibilityPublic => 'כולם';
+
+  @override
+  String get visibilityPublicHint => 'עם השם שלי, גם אצל מי שלא עוקב אחריי.';
+
+  @override
+  String get visibilityAnonymous => 'כולם, בלי שם';
+
+  @override
+  String get visibilityAnonymousHint =>
+      'יופיע „מישהו הכין…”. אצל מי שעוקב אחריי זה לא יופיע בכלל, כדי שלא יזהו אותי.';
+
+  @override
+  String get activityJustNow => 'עכשיו';
+
+  @override
+  String activityMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $count דקות',
+      one: 'לפני דקה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $count שעות',
+      two: 'לפני שעתיים',
+      one: 'לפני שעה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $count ימים',
+      two: 'לפני יומיים',
+      one: 'אתמול',
+    );
+    return '$_temp0';
+  }
 }

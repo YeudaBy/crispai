@@ -14,6 +14,24 @@ type IngredientSectionIn = Schemas["IngredientSectionIn"];
 type StepSectionIn = Schemas["StepSectionIn"];
 type StepIn = Schemas["StepIn"];
 
+/** What a step's own time counts towards: hands-on work, cooking or baking, or waiting. */
+export type StepTimeKind = "prep" | "cook" | "rest";
+export const STEP_TIME_KINDS: readonly StepTimeKind[] = ["prep", "cook", "rest"];
+export interface StepTime {
+  minutes: number;
+  kind: StepTimeKind;
+}
+
+/** A step's photo or short video. */
+export interface StepMediaValue {
+  id: string;
+  kind: "image" | "video";
+  /** A photo, or a video's poster frame. */
+  posterUrl: string | null;
+  videoUrl: string | null;
+  durationMs: number | null;
+}
+
 export interface EditorForm {
   title: string;
   description: string;
@@ -31,6 +49,10 @@ export interface EditorForm {
   diets: string[];
   ingredients: string;
   steps: string;
+  /** The author's time per step, keyed by the step's text (see `stepKey`). */
+  stepTimes: Record<string, StepTime>;
+  /** A photo or short video per step, keyed by the step's text like `stepTimes`. */
+  stepMedia: Record<string, StepMediaValue>;
   equipment: string;
   tips: string;
   links: string;
@@ -100,6 +122,22 @@ export function toForm(doc: RecipeDocument): EditorForm {
     diets: doc.dietary_flags,
     ingredients: ingredientsText(doc),
     steps: stepsText(doc),
+    stepTimes: Object.fromEntries(
+      doc.step_sections.flatMap((section) =>
+        section.steps.flatMap((step) =>
+          step.minutes && step.time_kind
+            ? [[stepKey(step.text), { minutes: step.minutes, kind: step.time_kind }]]
+            : [],
+        ),
+      ),
+    ),
+    stepMedia: Object.fromEntries(
+      doc.step_sections.flatMap((section) =>
+        section.steps.flatMap((step) =>
+          step.media ? [[stepKey(step.text), stepMediaValue(step.media)]] : [],
+        ),
+      ),
+    ),
     equipment: doc.equipment.map((e) => e.name).join("\n"),
     tips: doc.tips ?? "",
     links: (doc.links ?? []).map((l) => l.url).join("\n"),
@@ -108,6 +146,102 @@ export function toForm(doc: RecipeDocument): EditorForm {
     sourceUrl: doc.source.url ?? "",
     visibility: doc.visibility,
   };
+}
+
+export function stepMediaValue(media: Schemas["MediaRef"]): StepMediaValue {
+  return {
+    id: media.media_id,
+    kind: media.kind === "video" ? "video" : "image",
+    posterUrl: media.urls?.md ?? media.url ?? null,
+    videoUrl: media.video_url ?? null,
+    durationMs: media.duration_ms ?? null,
+  };
+}
+
+/** A step row's text as `splitSteps` keeps it: the key for the step's own time and media. */
+export function stepKey(text: string): string {
+  return text
+    .replace(/\s*\n\s*/g, " ")
+    .trim()
+    .replace(NUMBERING, "")
+    .trim()
+    .slice(0, 2000);
+}
+
+/** Minutes per kind across the steps in `text` that have a time of their own. */
+export function stepTimeTotals(
+  text: string,
+  times: Record<string, StepTime>,
+): Record<StepTimeKind, number> {
+  const totals: Record<StepTimeKind, number> = { prep: 0, cook: 0, rest: 0 };
+  for (const section of splitSteps(text)) {
+    for (const step of section.steps) {
+      const time = times[step];
+      if (time) totals[time.kind] += time.minutes;
+    }
+  }
+  return totals;
+}
+
+/**
+ * Carries a change from `prev` to `next` over to the recipe's prep, cook and rest times: when the
+ * steps' total for a kind changes, a recipe time that was empty or matched the old total follows
+ * it. A time the author set by hand, which no longer matches the steps, is left alone.
+ */
+export function rollUpStepTimes(prev: EditorForm, next: EditorForm): EditorForm {
+  const before = stepTimeTotals(prev.steps, prev.stepTimes);
+  const after = stepTimeTotals(next.steps, next.stepTimes);
+  let out = next;
+  for (const kind of STEP_TIME_KINDS) {
+    if (after[kind] === before[kind]) continue;
+    const current = prev[kind].trim();
+    if (current === "" || Number(current) === before[kind]) {
+      out = { ...out, [kind]: after[kind] ? String(Math.min(after[kind], 10_080)) : "" };
+    }
+  }
+  return out;
+}
+
+/** Sets (or with `null` or 0 minutes, clears) one step's time, rolling it up into the recipe's. */
+export function withStepTime(form: EditorForm, step: string, time: StepTime | null): EditorForm {
+  const key = stepKey(step);
+  const stepTimes = { ...form.stepTimes };
+  if (time && time.minutes > 0) stepTimes[key] = time;
+  else delete stepTimes[key];
+  return rollUpStepTimes(form, { ...form, stepTimes });
+}
+
+/** Sets (or with `null`, removes) one step's photo or video. */
+export function withStepMedia(
+  form: EditorForm,
+  step: string,
+  media: StepMediaValue | null,
+): EditorForm {
+  const key = stepKey(step);
+  const stepMedia = { ...form.stepMedia };
+  if (media) stepMedia[key] = media;
+  else delete stepMedia[key];
+  return { ...form, stepMedia };
+}
+
+/** Keeps a step's time, photo and video with it when its text is edited in place. */
+export function renameStepTime(form: EditorForm, from: string, to: string): EditorForm {
+  const [a, b] = [stepKey(from), stepKey(to)];
+  if (a === b) return form;
+  let out = form;
+  const time = form.stepTimes[a];
+  if (time) {
+    const stepTimes = { ...form.stepTimes, [b]: time };
+    delete stepTimes[a];
+    out = { ...out, stepTimes };
+  }
+  const media = form.stepMedia[a];
+  if (media) {
+    const stepMedia = { ...form.stepMedia, [b]: media };
+    delete stepMedia[a];
+    out = { ...out, stepMedia };
+  }
+  return out;
 }
 
 /** Step lines grouped by section. */
@@ -210,13 +344,19 @@ export function buildRecipeIn({ form, previous, parsed, detected }: BuildInput):
     ...((id) => (id ? { id } : {}))(stepSectionId(section.title)),
     title: section.title,
     steps: section.steps.map((text): StepIn => {
+      const time = form.stepTimes[text];
+      const own = time
+        ? { minutes: Math.min(Math.max(Math.round(time.minutes), 1), 2880), time_kind: time.kind }
+        : { minutes: null, time_kind: null };
+      const mediaId = form.stepMedia[text]?.id ?? null;
       const old = previousSteps.get(text)?.shift();
       if (old) {
         return {
           id: old.id,
           text,
+          ...own,
           temperature_c: old.temperature_c ?? null,
-          media_id: old.media?.media_id ?? null,
+          media_id: mediaId,
           timers: old.timers.map((t) => ({
             id: t.id,
             label: t.label ?? null,
@@ -229,7 +369,7 @@ export function buildRecipeIn({ form, previous, parsed, detected }: BuildInput):
         label: null,
         duration_seconds: Math.min(Math.max(t.duration_seconds, 1), 172_800),
       }));
-      return { text, timers, ingredient_ids: [] };
+      return { text, ...own, media_id: mediaId, timers, ingredient_ids: [] };
     }),
   }));
 

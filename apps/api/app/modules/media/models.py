@@ -11,6 +11,7 @@ from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin, str_enum
 
 class MediaKind(StrEnum):
     IMAGE = "image"
+    VIDEO = "video"
 
 
 class MediaStatus(StrEnum):
@@ -39,3 +40,5 @@ class Media(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         str_enum(MediaStatus), default=MediaStatus.PENDING, server_default="pending"
     )
     alt_text: Mapped[str | None] = mapped_column(Text)
+    # Videos only: the length of the processed clip.
+    duration_ms: Mapped[int | None] = mapped_column(Integer)

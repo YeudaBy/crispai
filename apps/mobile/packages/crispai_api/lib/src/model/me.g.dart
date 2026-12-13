@@ -80,6 +80,8 @@ class _$Me extends Me {
   @override
   final bool isVerifiedCreator;
   @override
+  final String? bannerUrl;
+  @override
   final String? bio;
   @override
   final BuiltList<ProfileLink> links;
@@ -102,6 +104,8 @@ class _$Me extends Me {
   @override
   final MeasurementSystem measurementSystem;
   @override
+  final ActivityVisibility activityVisibility;
+  @override
   final BuiltList<MeSignInMethodsEnum> signInMethods;
 
   factory _$Me([void Function(MeBuilder)? updates]) =>
@@ -114,6 +118,7 @@ class _$Me extends Me {
       this.avatarUrl,
       required this.defaultAvatar,
       required this.isVerifiedCreator,
+      this.bannerUrl,
       this.bio,
       required this.links,
       required this.recipeCount,
@@ -125,6 +130,7 @@ class _$Me extends Me {
       required this.role,
       required this.locale,
       required this.measurementSystem,
+      required this.activityVisibility,
       required this.signInMethods})
       : super._();
   @override
@@ -144,6 +150,7 @@ class _$Me extends Me {
         avatarUrl == other.avatarUrl &&
         defaultAvatar == other.defaultAvatar &&
         isVerifiedCreator == other.isVerifiedCreator &&
+        bannerUrl == other.bannerUrl &&
         bio == other.bio &&
         links == other.links &&
         recipeCount == other.recipeCount &&
@@ -155,6 +162,7 @@ class _$Me extends Me {
         role == other.role &&
         locale == other.locale &&
         measurementSystem == other.measurementSystem &&
+        activityVisibility == other.activityVisibility &&
         signInMethods == other.signInMethods;
   }
 
@@ -167,6 +175,7 @@ class _$Me extends Me {
     _$hash = $jc(_$hash, avatarUrl.hashCode);
     _$hash = $jc(_$hash, defaultAvatar.hashCode);
     _$hash = $jc(_$hash, isVerifiedCreator.hashCode);
+    _$hash = $jc(_$hash, bannerUrl.hashCode);
     _$hash = $jc(_$hash, bio.hashCode);
     _$hash = $jc(_$hash, links.hashCode);
     _$hash = $jc(_$hash, recipeCount.hashCode);
@@ -178,6 +187,7 @@ class _$Me extends Me {
     _$hash = $jc(_$hash, role.hashCode);
     _$hash = $jc(_$hash, locale.hashCode);
     _$hash = $jc(_$hash, measurementSystem.hashCode);
+    _$hash = $jc(_$hash, activityVisibility.hashCode);
     _$hash = $jc(_$hash, signInMethods.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -192,6 +202,7 @@ class _$Me extends Me {
           ..add('avatarUrl', avatarUrl)
           ..add('defaultAvatar', defaultAvatar)
           ..add('isVerifiedCreator', isVerifiedCreator)
+          ..add('bannerUrl', bannerUrl)
           ..add('bio', bio)
           ..add('links', links)
           ..add('recipeCount', recipeCount)
@@ -203,6 +214,7 @@ class _$Me extends Me {
           ..add('role', role)
           ..add('locale', locale)
           ..add('measurementSystem', measurementSystem)
+          ..add('activityVisibility', activityVisibility)
           ..add('signInMethods', signInMethods))
         .toString();
   }
@@ -236,6 +248,10 @@ class MeBuilder implements Builder<Me, MeBuilder> {
   bool? get isVerifiedCreator => _$this._isVerifiedCreator;
   set isVerifiedCreator(bool? isVerifiedCreator) =>
       _$this._isVerifiedCreator = isVerifiedCreator;
+
+  String? _bannerUrl;
+  String? get bannerUrl => _$this._bannerUrl;
+  set bannerUrl(String? bannerUrl) => _$this._bannerUrl = bannerUrl;
 
   String? _bio;
   String? get bio => _$this._bio;
@@ -286,6 +302,11 @@ class MeBuilder implements Builder<Me, MeBuilder> {
   set measurementSystem(MeasurementSystem? measurementSystem) =>
       _$this._measurementSystem = measurementSystem;
 
+  ActivityVisibility? _activityVisibility;
+  ActivityVisibility? get activityVisibility => _$this._activityVisibility;
+  set activityVisibility(ActivityVisibility? activityVisibility) =>
+      _$this._activityVisibility = activityVisibility;
+
   ListBuilder<MeSignInMethodsEnum>? _signInMethods;
   ListBuilder<MeSignInMethodsEnum> get signInMethods =>
       _$this._signInMethods ??= ListBuilder<MeSignInMethodsEnum>();
@@ -305,6 +326,7 @@ class MeBuilder implements Builder<Me, MeBuilder> {
       _avatarUrl = $v.avatarUrl;
       _defaultAvatar = $v.defaultAvatar;
       _isVerifiedCreator = $v.isVerifiedCreator;
+      _bannerUrl = $v.bannerUrl;
       _bio = $v.bio;
       _links = $v.links.toBuilder();
       _recipeCount = $v.recipeCount;
@@ -316,6 +338,7 @@ class MeBuilder implements Builder<Me, MeBuilder> {
       _role = $v.role;
       _locale = $v.locale;
       _measurementSystem = $v.measurementSystem;
+      _activityVisibility = $v.activityVisibility;
       _signInMethods = $v.signInMethods.toBuilder();
       _$v = null;
     }
@@ -350,6 +373,7 @@ class MeBuilder implements Builder<Me, MeBuilder> {
                 defaultAvatar, r'Me', 'defaultAvatar'),
             isVerifiedCreator: BuiltValueNullFieldError.checkNotNull(
                 isVerifiedCreator, r'Me', 'isVerifiedCreator'),
+            bannerUrl: bannerUrl,
             bio: bio,
             links: links.build(),
             recipeCount: BuiltValueNullFieldError.checkNotNull(
@@ -368,6 +392,8 @@ class MeBuilder implements Builder<Me, MeBuilder> {
                 BuiltValueNullFieldError.checkNotNull(locale, r'Me', 'locale'),
             measurementSystem: BuiltValueNullFieldError.checkNotNull(
                 measurementSystem, r'Me', 'measurementSystem'),
+            activityVisibility: BuiltValueNullFieldError.checkNotNull(
+                activityVisibility, r'Me', 'activityVisibility'),
             signInMethods: signInMethods.build(),
           );
     } catch (_) {

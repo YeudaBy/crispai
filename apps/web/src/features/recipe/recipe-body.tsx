@@ -3,7 +3,7 @@
 import type { RecipeDocument } from "@crispai/api-client";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { TimerTray } from "@/features/timers/timer-tray";
 import { useTimers } from "@/features/timers/use-timers";
@@ -15,7 +15,8 @@ import { cn } from "@/lib/utils";
 import { cleanNumber } from "./format";
 import { recipePath } from "./params";
 import { ServingsControl } from "./servings-control";
-import { useScaledRecipe } from "./use-scaled-recipe";
+import { StepMedia } from "./step-media";
+import { scaleRecipe } from "./scaling";
 import {
   CartPlusIcon,
   CheckIcon,
@@ -43,7 +44,8 @@ export function RecipeBody({
   const [servings, setServings] = useState(() =>
     Math.max(1, Math.round(Number(initial.servings.amount))),
   );
-  const { recipe, loading, error } = useScaledRecipe(initial, servings);
+  // Scaling runs here in the browser: a change of servings needs no request.
+  const recipe = useMemo(() => scaleRecipe(initial, servings), [initial, servings]);
   const checks = useStoredSet(checksKey(initial.id));
   const timers = useTimers(timersKey(initial.id), (label) => tc("timerDone", { label }));
 
@@ -123,9 +125,6 @@ export function RecipeBody({
             onChange={setServings}
           />
         </div>
-        <p aria-live="polite" className="min-h-5 text-sm text-ink-muted">
-          {loading ? t("loadingScaled") : error ? t("scaleError") : null}
-        </p>
 
         {recipe.ingredient_sections.map((section) => (
           <div key={section.id}>
@@ -235,15 +234,31 @@ export function RecipeBody({
                     >
                       {stepNumber}
                     </span>
-                    <div className="flex flex-col gap-2">
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
                       <span className="sr-only">{t("stepNumber", { n: stepNumber })}</span>
                       <p className="text-lg leading-relaxed">{step.text}</p>
+                      {step.media && (
+                        <StepMedia
+                          media={step.media}
+                          stepName={t("stepNumber", { n: stepNumber })}
+                          className="my-1 max-w-xl"
+                        />
+                      )}
                       {step.temperature_c && step.temperature_f && (
                         <p className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted">
                           <TemperatureIcon size={18} />
                           {tc("temperature", {
                             c: cleanNumber(step.temperature_c),
                             f: cleanNumber(step.temperature_f),
+                          })}
+                        </p>
+                      )}
+                      {step.minutes && step.time_kind && (
+                        <p className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted">
+                          <ClockIcon size={18} />
+                          {tc("stepTime", {
+                            kind: tc(`timeKind_${step.time_kind}`),
+                            time: duration.minutes(step.minutes),
                           })}
                         </p>
                       )}

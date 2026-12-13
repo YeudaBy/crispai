@@ -8,6 +8,7 @@ import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } 
 import { useConfirm } from "@/components/confirm";
 import { checksKey, timersKey } from "@/features/recipe/recipe-body";
 import { cleanNumber } from "@/features/recipe/format";
+import { StepMedia } from "@/features/recipe/step-media";
 import { TimerTray } from "@/features/timers/timer-tray";
 import { useTimers } from "@/features/timers/use-timers";
 import { primeAudio } from "@/features/timers/alarm";
@@ -17,7 +18,7 @@ import { useStoredJson, writeStored } from "@/lib/local-store";
 import { useStoredSet } from "@/lib/use-stored-set";
 
 import { keyAction, swipeAction, tapAction, type NavAction } from "./input";
-import { DEFAULT_PREFS, parsePrefs, PREFS_KEY, stepFont, type CookTheme } from "./prefs";
+import { DEFAULT_PREFS, parsePrefs, pinchFont, PREFS_KEY, stepFont, type CookTheme } from "./prefs";
 import { clampStep, FRESH, parseSession, sessionKey, shouldOfferResume } from "./session";
 import { cookingSteps } from "./steps";
 import { useFullscreen } from "./use-fullscreen";
@@ -35,7 +36,9 @@ import {
 } from "@/components/icons";
 
 const DEBOUNCE_MS = 300;
-const INTERACTIVE = "button, a, input, label, select, textarea, [role='dialog']";
+// Taps here never turn the page. A step's photo or video counts, so its controls work.
+const INTERACTIVE =
+  "button, a, input, label, select, textarea, video, [role='dialog'], [data-step-media]";
 
 export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; backHref: string }) {
   const t = useTranslations("cook");
@@ -99,7 +102,8 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       // The target is not always an element (e.g. the document when nothing has focus).
       const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest("input, textarea, select")) return;
+      // A focused video keeps its own keys (space plays, arrows seek).
+      if (target?.closest("input, textarea, select, video")) return;
       // Enter/Space on a focused button must activate the button, not turn the page.
       if ((event.key === " " || event.key === "Enter") && target?.closest("button, a")) return;
       if (event.key === "Escape") {
@@ -117,11 +121,49 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
     return () => window.removeEventListener("keydown", onKey);
   }, [dir, navigate, panel]);
 
+  // Two fingers on the reading area pinch the text bigger or smaller. While they move, the size
+  // lives here; it is saved when they lift. A pinch never turns the page.
+  const [liveFont, setLiveFont] = useState<number | null>(null);
+  const fontSize = liveFont ?? prefs.fontSize;
+  const fingers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ spread: number; size: number } | null>(null);
+  const pinched = useRef(false);
+  const spread = () => {
+    const [a, b] = [...fingers.current.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
+
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const onPointerDown = (e: PointerEvent) => {
+    if (fingers.current.size === 0) pinched.current = false;
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.current.size === 2) {
+      pinch.current = { spread: spread(), size: fontSize };
+      pinched.current = true;
+      pointerStart.current = null;
+      return;
+    }
     pointerStart.current = { x: e.clientX, y: e.clientY };
   };
+  const onPointerMove = (e: PointerEvent) => {
+    if (!fingers.current.has(e.pointerId)) return;
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const start = pinch.current;
+    if (start && fingers.current.size >= 2) {
+      setLiveFont(pinchFont(start.size, start.spread, spread()));
+    }
+  };
+  const endPinch = (e: PointerEvent) => {
+    fingers.current.delete(e.pointerId);
+    if (pinch.current && fingers.current.size < 2) {
+      if (liveFont !== null && liveFont !== prefs.fontSize) setPrefs({ fontSize: liveFont });
+      setLiveFont(null);
+      pinch.current = null;
+    }
+  };
   const onPointerUp = (e: PointerEvent<HTMLElement>) => {
+    endPinch(e);
+    if (pinched.current) return;
     const start = pointerStart.current;
     pointerStart.current = null;
     if (!start || panel !== "none" || offerResume) return;
@@ -172,7 +214,7 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
             />
             <span
               className={checks.values.has(item.id) ? "text-ink-muted line-through" : ""}
-              style={{ fontSize: Math.round(prefs.fontSize * 0.8) }}
+              style={{ fontSize: Math.round(fontSize * 0.8) }}
             >
               <bdi>{item.display}</bdi>
               {item.optional && <span className="text-ink-muted"> ({tr("optional")})</span>}
@@ -257,16 +299,16 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
             <button
               type="button"
               className={icon}
-              onClick={() => setPrefs({ fontSize: stepFont(prefs.fontSize, -1) })}
+              onClick={() => setPrefs({ fontSize: stepFont(fontSize, -1) })}
               aria-label={t("smaller")}
             >
               <TextSmallerIcon size={24} />
             </button>
-            <span className="w-12 text-center tabular-nums">{prefs.fontSize}</span>
+            <span className="w-12 text-center tabular-nums">{fontSize}</span>
             <button
               type="button"
               className={icon}
-              onClick={() => setPrefs({ fontSize: stepFont(prefs.fontSize, 1) })}
+              onClick={() => setPrefs({ fontSize: stepFont(fontSize, 1) })}
               aria-label={t("larger")}
             >
               <TextLargerIcon size={24} />
@@ -301,9 +343,11 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
         id="content"
         dir={dir}
         lang={recipe.language}
-        className="relative flex flex-1 flex-col overflow-y-auto px-5 py-6 sm:px-10"
+        className="relative flex flex-1 touch-pan-y flex-col overflow-y-auto px-5 py-6 sm:px-10"
         onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
+        onPointerCancel={endPinch}
       >
         {offerResume ? (
           <section
@@ -376,18 +420,32 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
                   {current.sectionTitle}
                 </p>
               )}
-              <p
-                className="max-w-[60ch] text-pretty leading-snug font-medium"
-                style={{ fontSize: prefs.fontSize }}
-              >
+              <p className="max-w-[60ch] text-pretty leading-snug font-medium" style={{ fontSize }}>
                 {current.text}
               </p>
+              {current.media && (
+                <StepMedia
+                  key={current.id}
+                  media={current.media}
+                  stepName={tr("stepNumber", { n: current.number })}
+                  className="max-w-2xl"
+                />
+              )}
               {current.temperatureC && current.temperatureF && (
                 <p className="inline-flex items-center gap-2 text-xl font-medium text-ink-muted">
                   <TemperatureIcon size={24} />
                   {t("temperature", {
                     c: cleanNumber(current.temperatureC),
                     f: cleanNumber(current.temperatureF),
+                  })}
+                </p>
+              )}
+              {current.time && (
+                <p className="inline-flex items-center gap-2 text-xl font-medium text-ink-muted">
+                  <ClockIcon size={24} />
+                  {t("stepTime", {
+                    kind: t(`timeKind_${current.time.kind}`),
+                    time: duration.minutes(current.time.minutes),
                   })}
                 </p>
               )}

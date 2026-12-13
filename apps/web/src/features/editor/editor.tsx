@@ -8,8 +8,11 @@ import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "rea
 import { useTranslations } from "next-intl";
 
 import { ChipSelect } from "@/components/chip-select";
+import { ImageCropper } from "@/components/image-cropper";
+import { MinutesSlider } from "@/components/minutes-slider";
 import { ClockIcon } from "@/components/icons";
 import { recipePath } from "@/features/recipe/params";
+import { ServingsControl } from "@/features/recipe/servings-control";
 import { Dialog } from "@/features/social/dialog";
 import { useConfirm } from "@/components/confirm";
 import { browserApi } from "@/lib/api/browser";
@@ -18,7 +21,21 @@ import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 
 import { LineList } from "./line-list";
 import type { Line } from "./lines";
-import { buildRecipeIn, type EditorForm, stepsNeedingTimers, timerMinutes, toForm } from "./model";
+import {
+  buildRecipeIn,
+  type EditorForm,
+  renameStepTime,
+  rollUpStepTimes,
+  stepKey,
+  stepTimeTotals,
+  stepsNeedingTimers,
+  timerMinutes,
+  toForm,
+  withStepMedia,
+  withStepTime,
+} from "./model";
+import { StepMediaControl } from "./step-media";
+import { StepTimeControl } from "./step-time";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
@@ -57,6 +74,8 @@ export function RecipeEditor({
   const [conflict, setConflict] = useState<number | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // A picked cover photo, open in the cropper until it is saved or dropped.
+  const [cropping, setCropping] = useState<string | null>(null);
   const [upload, setUpload] = useState<string | null>(null);
   // The latest form and document, for saves that start after more typing.
   const latest = useRef({ form, doc });
@@ -67,10 +86,27 @@ export function RecipeEditor({
   const edits = useRef(0);
 
   function update<K extends keyof EditorForm>(key: K, value: EditorForm[K]) {
+    change((f) => ({ ...f, [key]: value }));
+  }
+
+  function change(edit: (form: EditorForm) => EditorForm) {
     edits.current += 1;
-    setForm((f) => ({ ...f, [key]: value }));
+    setForm(edit);
     setState("dirty");
   }
+
+  // A step row edited in place reports its old and new text just before the new steps text, so
+  // its time can move with it in the same change.
+  const renamed = useRef<{ from: string; to: string } | null>(null);
+  function changeSteps(steps: string) {
+    const rename = renamed.current;
+    renamed.current = null;
+    change((f) => {
+      const moved = rename ? renameStepTime(f, rename.from, rename.to) : f;
+      return rollUpStepTimes(f, { ...moved, steps });
+    });
+  }
+  const stepTimesSet = Object.values(stepTimeTotals(form.steps, form.stepTimes)).some(Boolean);
 
   async function buildBody(current: EditorForm, previous: RecipeDocument) {
     const parsed = current.ingredients.trim()
@@ -206,6 +242,11 @@ export function RecipeEditor({
     router.refresh();
   }
 
+  function closeCropper() {
+    if (cropping) URL.revokeObjectURL(cropping);
+    setCropping(null);
+  }
+
   async function onCover(file: File | undefined) {
     if (!file) return;
     try {
@@ -299,10 +340,21 @@ export function RecipeEditor({
               src={form.cover.url}
               alt=""
               width={640}
-              height={427}
-              className="max-h-64 w-full max-w-md rounded-card object-cover"
+              height={480}
+              sizes="(min-width: 480px) 448px, 100vw"
+              className="aspect-[4/3] w-full max-w-md rounded-card object-cover"
             />
           )}
+          <ImageCropper
+            src={cropping}
+            shape="photo"
+            title={t("cropCover")}
+            onCancel={closeCropper}
+            onDone={(file) => {
+              closeCropper();
+              void onCover(file);
+            }}
+          />
           <div className="flex flex-wrap items-center gap-2">
             <label className={`${button} cursor-pointer border border-line bg-surface`}>
               {form.cover ? t("replaceCover") : t("uploadCover")}
@@ -310,7 +362,11 @@ export function RecipeEditor({
                 type="file"
                 accept={ACCEPTED_IMAGES}
                 className="sr-only"
-                onChange={(e) => onCover(e.target.files?.[0])}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) setCropping(URL.createObjectURL(file));
+                }}
               />
             </label>
             {form.cover && (
@@ -343,11 +399,28 @@ export function RecipeEditor({
         kind="steps"
         value={form.steps}
         language={form.language}
-        onChange={(v) => update("steps", v)}
-        annotate={(line) => <StepTimers doc={doc} text={line.text} />}
+        onChange={changeSteps}
+        onRename={(from, to) => {
+          renamed.current = { from, to };
+        }}
+        annotate={(line, name) => (
+          <div className="flex flex-wrap items-center gap-2 ps-8">
+            <StepTimeControl
+              name={name}
+              value={form.stepTimes[stepKey(line.text)]}
+              onChange={(time) => change((f) => withStepTime(f, line.text, time))}
+            />
+            <StepMediaControl
+              name={name}
+              value={form.stepMedia[stepKey(line.text)]}
+              onChange={(media) => change((f) => withStepMedia(f, line.text, media))}
+            />
+            <StepTimers doc={doc} text={line.text} />
+          </div>
+        )}
       >
         <TimerSummary doc={doc} />
-        {timerMinutes(doc) > 0 && (
+        {!stepTimesSet && timerMinutes(doc) > 0 && (
           <div className="flex flex-wrap items-center gap-3 rounded-xl bg-surface-2 p-3 text-sm">
             <span>{t("estimatedTime", { time: duration.minutes(timerMinutes(doc)) })}</span>
             {String(timerMinutes(doc)) !== form.cook && (
@@ -378,15 +451,14 @@ export function RecipeEditor({
 
       <Section title={t("details")}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <label className={label}>
+          <div className={label}>
             {t("servings")}
-            <Input
-              className="px-3 text-base"
-              inputMode="decimal"
-              value={form.servingsAmount}
-              onChange={(e) => update("servingsAmount", e.target.value)}
+            <ServingsControl
+              value={Math.max(1, Math.round(Number(form.servingsAmount) || 1))}
+              unit=""
+              onChange={(n) => update("servingsAmount", String(n))}
             />
-          </label>
+          </div>
           <label className={label}>
             {t("servingsUnit")}
             <Input
@@ -398,28 +470,14 @@ export function RecipeEditor({
               onChange={(e) => update("servingsUnit", e.target.value)}
             />
           </label>
-          <label className={label}>
-            {t("difficulty")}
-            <NativeSelect
-              value={form.difficulty}
-              onChange={(e) => update("difficulty", e.target.value as EditorForm["difficulty"])}
-            >
-              <option value="">{t("noDifficulty")}</option>
-              <option value="easy">{td("easy")}</option>
-              <option value="medium">{td("medium")}</option>
-              <option value="hard">{td("hard")}</option>
-            </NativeSelect>
-          </label>
           {(["prep", "cook", "rest"] as const).map((key) => (
-            <label key={key} className={label}>
-              {t(key)}
-              <Input
-                className="px-3 text-base"
-                inputMode="numeric"
-                value={form[key]}
-                onChange={(e) => update(key, e.target.value.replace(/[^\d]/g, ""))}
-              />
-            </label>
+            <MinutesSlider
+              key={key}
+              label={t(key)}
+              noneLabel={t("noTime")}
+              value={Number(form[key]) || 0}
+              onChange={(minutes) => update(key, minutes ? String(minutes) : "")}
+            />
           ))}
           <label className={label}>
             {t("cuisine")}
@@ -449,6 +507,14 @@ export function RecipeEditor({
             </span>
           </label>
         </div>
+        <ChipSelect
+          legend={t("difficulty")}
+          options={(["easy", "medium", "hard"] as const).map((d) => ({ value: d, label: td(d) }))}
+          withIcons
+          value={form.difficulty ? [form.difficulty] : []}
+          // One pick: a new chip replaces the old one, a second tap clears it.
+          onChange={(v) => update("difficulty", (v.at(-1) ?? "") as EditorForm["difficulty"])}
+        />
         <ChipSelect
           legend={t("categories")}
           options={taxonomy.categories.map((c) => ({ value: c.id, label: c.name }))}
@@ -679,6 +745,7 @@ function LinesSection({
   value,
   language,
   onChange,
+  onRename,
   annotate,
   children,
 }: {
@@ -686,7 +753,8 @@ function LinesSection({
   value: string;
   language: "he" | "en";
   onChange: (text: string) => void;
-  annotate: (line: Line) => ReactNode;
+  onRename?: (from: string, to: string) => void;
+  annotate: (line: Line, name: string) => ReactNode;
   children: ReactNode;
 }) {
   const t = useTranslations("editor");
@@ -722,6 +790,7 @@ function LinesSection({
           value={value}
           language={language}
           onChange={onChange}
+          onRename={onRename}
           annotate={annotate}
         />
       ) : (
@@ -757,7 +826,7 @@ function StepTimers({ doc, text }: { doc: RecipeDocument; text: string }) {
   const step = doc.step_sections.flatMap((s) => s.steps).find((s) => s.text === text.trim());
   if (!step?.timers.length) return null;
   return (
-    <ul className="flex flex-wrap gap-2 ps-8" aria-label={t("stepTimers")}>
+    <ul className="flex flex-wrap gap-2" aria-label={t("stepTimers")}>
       {step.timers.map((timer) => (
         <li
           key={timer.id}

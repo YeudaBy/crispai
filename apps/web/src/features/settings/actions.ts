@@ -10,6 +10,7 @@ import { DEFAULT_AVATAR_KEYS, type DefaultAvatarKey } from "@/generated/default-
 import { clearSession } from "@/lib/session/cookies";
 import { accessToken, userApi } from "@/lib/session/server";
 
+import { isActivityVisibility } from "./activity-visibility";
 import { settingsFromForm } from "./notification-settings";
 import { NETWORKS, socialUrl } from "./social";
 
@@ -65,6 +66,25 @@ export async function saveUnits(_previous: FormState, form: FormData): Promise<F
     return toFormState(error);
   }
   revalidatePath("/", "layout");
+  return { status: "done" };
+}
+
+/** Who sees your cooking, publishing and comments in the activity feed. */
+export async function saveActivityVisibility(
+  _previous: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const value = text(form, "activity_visibility");
+  if (!isActivityVisibility(value)) return { status: "error", error: "generic" };
+  try {
+    unwrap(
+      await userApi(await accessToken()).PATCH("/v1/me", { body: { activity_visibility: value } }),
+    );
+  } catch (error) {
+    return toFormState(error);
+  }
+  revalidatePath("/feed");
+  revalidatePath("/settings");
   return { status: "done" };
 }
 

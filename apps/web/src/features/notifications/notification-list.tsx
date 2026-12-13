@@ -8,11 +8,21 @@ import { useFormatter, useNow, useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/empty-state";
 import { browserApi } from "@/lib/api/browser";
+import { Button } from "@/components/ui/button";
 
 type Notification = Schemas["NotificationOut"];
 type Page = { items: Notification[]; next_cursor: string | null };
 
+const str = (value: unknown) => (typeof value === "string" ? value : "");
+
+/** A message from the CrispAI team (sent from the admin console). */
+const isAnnouncement = (n: Notification) => n.type === "system" && n.entity_type === "announcement";
+
 function href(n: Notification): string {
+  if (isAnnouncement(n)) {
+    const url = str(n.data.url);
+    return url.startsWith("/") && !url.startsWith("//") ? url : "/notifications";
+  }
   const recipeId = typeof n.data.recipe_id === "string" ? n.data.recipe_id : null;
   if (n.type === "fork" && n.entity_id) return `/r/${n.entity_id}`;
   if (recipeId) return `/r/${recipeId}`;
@@ -51,20 +61,21 @@ export function NotificationList({ initial }: { initial: Page }) {
   return (
     <div className="flex flex-col gap-4">
       {anyUnread && (
-        <button
-          type="button"
-          onClick={markAll}
-          className="min-h-11 self-start rounded-card border border-line px-4 font-medium"
-        >
+        <Button type="button" onClick={markAll} variant="outline" className="self-start">
           {t("markAll")}
-        </button>
+        </Button>
       )}
       <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
         {items.map((n) => {
           const name = n.actor?.display_name ?? t("someone");
           const title = typeof n.data.recipe_title === "string" ? n.data.recipe_title : "";
-          const text =
-            n.type === "system" || n.type === "mention" ? t("system") : t(n.type, { name, title });
+          const announcement = isAnnouncement(n);
+          const text = announcement
+            ? str(n.data.title) || t("announcement")
+            : n.type === "system" || n.type === "mention"
+              ? t("system")
+              : t(n.type, { name, title });
+          const detail = announcement ? str(n.data.body) : "";
           return (
             <li key={n.id}>
               <Link
@@ -81,6 +92,9 @@ export function NotificationList({ initial }: { initial: Page }) {
                       “{n.data.comment_excerpt}”
                     </span>
                   )}
+                  {detail && (
+                    <span className="block text-sm font-normal text-ink-muted">{detail}</span>
+                  )}
                 </span>
                 <time dateTime={n.created_at} className="shrink-0 text-sm text-ink-muted">
                   {format.relativeTime(new Date(n.created_at), now)}
@@ -91,13 +105,9 @@ export function NotificationList({ initial }: { initial: Page }) {
         })}
       </ul>
       {cursor && (
-        <button
-          type="button"
-          onClick={more}
-          className="min-h-11 self-center rounded-card border border-line px-6 font-medium"
-        >
+        <Button type="button" onClick={more} variant="outline" className="self-center px-6">
           {th("loadMore")}
-        </button>
+        </Button>
       )}
     </div>
   );

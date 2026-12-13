@@ -55,6 +55,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # Deploy and backup scripts run on the live server; check them on every change.
+  infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck -x infra/backup/*.sh infra/deploy/remote-deploy.sh
+      - run: python3 -m unittest discover -s infra/backup
+
   api:
     needs: detect
     if: needs.detect.outputs.api == 'true'
@@ -78,6 +86,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with: { enable-cache: true }
+      # The media worker re-encodes step videos with ffmpeg; the tests make and process clips.
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .

@@ -16,9 +16,14 @@ def media_url(settings: Settings, media: Media, variant: str = DEFAULT_VARIANT) 
 
 
 def media_urls(settings: Settings, media: Media) -> dict[str, str]:
-    """Every ready variant's URL by name (thumb, md, lg), for picking a size per use."""
+    """Every ready variant's URL by name (thumb, md, lg, and video for a clip)."""
     return {
         name: url
         for name in media.variants
         if (url := media_url(settings, media, name)) is not None
     }
+
+
+def video_url(settings: Settings, media: Media) -> str | None:
+    """The re-encoded clip, for video media that is ready."""
+    return media_url(settings, media, "video") if "video" in media.variants else None

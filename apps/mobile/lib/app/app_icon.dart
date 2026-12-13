@@ -40,6 +40,8 @@ enum TablerIcon {
   filter('adjustments-horizontal'),
   pantry('tools-kitchen-2'),
   pencil('pencil'),
+  photo('photo'),
+  video('video'),
   trash('trash'),
   notes('notes'),
   offline('cloud-off'),
@@ -56,6 +58,7 @@ enum TablerIcon {
   eyeOff('eye-off'),
   arrowRight('arrow-right'),
   arrowLeft('arrow-left'),
+  flame('flame'),
   // Recipe categories, matching the website's category row.
   breakfast('egg-fried'),
   meat('meat'),

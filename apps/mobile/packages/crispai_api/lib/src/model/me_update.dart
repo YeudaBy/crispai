@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
+import 'package:crispai_api/src/model/activity_visibility.dart';
 import 'package:crispai_api/src/model/default_avatar.dart';
 import 'package:crispai_api/src/model/profile_link.dart';
 import 'package:crispai_api/src/model/measurement_system.dart';
@@ -21,8 +22,10 @@ part 'me_update.g.dart';
 /// * [links] 
 /// * [locale] - UI language.
 /// * [measurementSystem] 
+/// * [activityVisibility] 
 /// * [avatarMediaId] 
 /// * [defaultAvatar] 
+/// * [bannerMediaId] 
 @BuiltValue()
 abstract class MeUpdate implements Built<MeUpdate, MeUpdateBuilder> {
   /// Unique public handle: 3–30 of a–z, 0–9, _
@@ -46,12 +49,19 @@ abstract class MeUpdate implements Built<MeUpdate, MeUpdateBuilder> {
   MeasurementSystem? get measurementSystem;
   // enum measurementSystemEnum {  metric,  imperial,  };
 
+  @BuiltValueField(wireName: r'activity_visibility')
+  ActivityVisibility? get activityVisibility;
+  // enum activityVisibilityEnum {  public,  followers,  anonymous,  };
+
   @BuiltValueField(wireName: r'avatar_media_id')
   String? get avatarMediaId;
 
   @BuiltValueField(wireName: r'default_avatar')
   DefaultAvatar? get defaultAvatar;
   // enum defaultAvatarEnum {  pot,  whisk,  rolling_pin,  bread,  cookie,  egg,  mug,  spoon,  cupcake,  pan,  };
+
+  @BuiltValueField(wireName: r'banner_media_id')
+  String? get bannerMediaId;
 
   MeUpdate._();
 
@@ -118,6 +128,13 @@ class _$MeUpdateSerializer implements PrimitiveSerializer<MeUpdate> {
         specifiedType: const FullType.nullable(MeasurementSystem),
       );
     }
+    if (object.activityVisibility != null) {
+      yield r'activity_visibility';
+      yield serializers.serialize(
+        object.activityVisibility,
+        specifiedType: const FullType.nullable(ActivityVisibility),
+      );
+    }
     if (object.avatarMediaId != null) {
       yield r'avatar_media_id';
       yield serializers.serialize(
@@ -130,6 +147,13 @@ class _$MeUpdateSerializer implements PrimitiveSerializer<MeUpdate> {
       yield serializers.serialize(
         object.defaultAvatar,
         specifiedType: const FullType.nullable(DefaultAvatar),
+      );
+    }
+    if (object.bannerMediaId != null) {
+      yield r'banner_media_id';
+      yield serializers.serialize(
+        object.bannerMediaId,
+        specifiedType: const FullType.nullable(String),
       );
     }
   }
@@ -203,6 +227,14 @@ class _$MeUpdateSerializer implements PrimitiveSerializer<MeUpdate> {
           if (valueDes == null) continue;
           result.measurementSystem = valueDes;
           break;
+        case r'activity_visibility':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(ActivityVisibility),
+          ) as ActivityVisibility?;
+          if (valueDes == null) continue;
+          result.activityVisibility = valueDes;
+          break;
         case r'avatar_media_id':
           final valueDes = serializers.deserialize(
             value,
@@ -218,6 +250,14 @@ class _$MeUpdateSerializer implements PrimitiveSerializer<MeUpdate> {
           ) as DefaultAvatar?;
           if (valueDes == null) continue;
           result.defaultAvatar = valueDes;
+          break;
+        case r'banner_media_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.bannerMediaId = valueDes;
           break;
         default:
           unhandled.add(key);

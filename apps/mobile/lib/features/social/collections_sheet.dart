@@ -120,7 +120,7 @@ class _CollectionsSheetState extends ConsumerState<CollectionsSheet> {
                         child: AppCheckRow(
                           value: c.containsRecipe,
                           onChanged: _busy.contains(c.id) ? null : (v) => _toggle(c, v),
-                          label: c.isDefault ? t.tabSaved : c.name,
+                          label: c.isDefault ? t.bookCloudSaved : c.name,
                         ),
                       ),
                   ],

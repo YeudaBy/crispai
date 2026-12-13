@@ -194,6 +194,7 @@ export default async function RecipePage({ params }: Props) {
             alt={recipe.cover.alt ?? recipe.title}
             width={recipe.cover.width ?? 1600}
             height={recipe.cover.height ?? 1067}
+            sizes="(min-width: 1152px) 1120px, 100vw"
             priority
             className="max-h-[28rem] w-full rounded-card object-cover"
           />

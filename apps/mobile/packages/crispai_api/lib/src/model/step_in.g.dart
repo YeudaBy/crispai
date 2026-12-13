@@ -6,6 +6,66 @@ part of 'step_in.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
+const StepInTimeKindEnum _$stepInTimeKindEnum_prep =
+    const StepInTimeKindEnum._('prep');
+const StepInTimeKindEnum _$stepInTimeKindEnum_cook =
+    const StepInTimeKindEnum._('cook');
+const StepInTimeKindEnum _$stepInTimeKindEnum_rest =
+    const StepInTimeKindEnum._('rest');
+
+StepInTimeKindEnum _$stepInTimeKindEnumValueOf(String name) {
+  switch (name) {
+    case 'prep':
+      return _$stepInTimeKindEnum_prep;
+    case 'cook':
+      return _$stepInTimeKindEnum_cook;
+    case 'rest':
+      return _$stepInTimeKindEnum_rest;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<StepInTimeKindEnum> _$stepInTimeKindEnumValues =
+    BuiltSet<StepInTimeKindEnum>(const <StepInTimeKindEnum>[
+  _$stepInTimeKindEnum_prep,
+  _$stepInTimeKindEnum_cook,
+  _$stepInTimeKindEnum_rest,
+]);
+
+Serializer<StepInTimeKindEnum> _$stepInTimeKindEnumSerializer =
+    _$StepInTimeKindEnumSerializer();
+
+class _$StepInTimeKindEnumSerializer
+    implements PrimitiveSerializer<StepInTimeKindEnum> {
+  static const Map<String, Object> _toWire = const <String, Object>{
+    'prep': 'prep',
+    'cook': 'cook',
+    'rest': 'rest',
+  };
+  static const Map<Object, String> _fromWire = const <Object, String>{
+    'prep': 'prep',
+    'cook': 'cook',
+    'rest': 'rest',
+  };
+
+  @override
+  final Iterable<Type> types = const <Type>[StepInTimeKindEnum];
+  @override
+  final String wireName = 'StepInTimeKindEnum';
+
+  @override
+  Object serialize(Serializers serializers, StepInTimeKindEnum object,
+          {FullType specifiedType = FullType.unspecified}) =>
+      _toWire[object.name] ?? object.name;
+
+  @override
+  StepInTimeKindEnum deserialize(Serializers serializers, Object serialized,
+          {FullType specifiedType = FullType.unspecified}) =>
+      StepInTimeKindEnum.valueOf(
+          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
+}
+
 class _$StepIn extends StepIn {
   @override
   final IngredientLineInId? id;
@@ -15,6 +75,10 @@ class _$StepIn extends StepIn {
   final String? mediaId;
   @override
   final TemperatureC? temperatureC;
+  @override
+  final int? minutes;
+  @override
+  final StepInTimeKindEnum? timeKind;
   @override
   final BuiltList<TimerIn>? timers;
   @override
@@ -28,6 +92,8 @@ class _$StepIn extends StepIn {
       required this.text,
       this.mediaId,
       this.temperatureC,
+      this.minutes,
+      this.timeKind,
       this.timers,
       this.ingredientIds})
       : super._();
@@ -46,6 +112,8 @@ class _$StepIn extends StepIn {
         text == other.text &&
         mediaId == other.mediaId &&
         temperatureC == other.temperatureC &&
+        minutes == other.minutes &&
+        timeKind == other.timeKind &&
         timers == other.timers &&
         ingredientIds == other.ingredientIds;
   }
@@ -57,6 +125,8 @@ class _$StepIn extends StepIn {
     _$hash = $jc(_$hash, text.hashCode);
     _$hash = $jc(_$hash, mediaId.hashCode);
     _$hash = $jc(_$hash, temperatureC.hashCode);
+    _$hash = $jc(_$hash, minutes.hashCode);
+    _$hash = $jc(_$hash, timeKind.hashCode);
     _$hash = $jc(_$hash, timers.hashCode);
     _$hash = $jc(_$hash, ingredientIds.hashCode);
     _$hash = $jf(_$hash);
@@ -70,6 +140,8 @@ class _$StepIn extends StepIn {
           ..add('text', text)
           ..add('mediaId', mediaId)
           ..add('temperatureC', temperatureC)
+          ..add('minutes', minutes)
+          ..add('timeKind', timeKind)
           ..add('timers', timers)
           ..add('ingredientIds', ingredientIds))
         .toString();
@@ -98,6 +170,14 @@ class StepInBuilder implements Builder<StepIn, StepInBuilder> {
   set temperatureC(TemperatureCBuilder? temperatureC) =>
       _$this._temperatureC = temperatureC;
 
+  int? _minutes;
+  int? get minutes => _$this._minutes;
+  set minutes(int? minutes) => _$this._minutes = minutes;
+
+  StepInTimeKindEnum? _timeKind;
+  StepInTimeKindEnum? get timeKind => _$this._timeKind;
+  set timeKind(StepInTimeKindEnum? timeKind) => _$this._timeKind = timeKind;
+
   ListBuilder<TimerIn>? _timers;
   ListBuilder<TimerIn> get timers => _$this._timers ??= ListBuilder<TimerIn>();
   set timers(ListBuilder<TimerIn>? timers) => _$this._timers = timers;
@@ -119,6 +199,8 @@ class StepInBuilder implements Builder<StepIn, StepInBuilder> {
       _text = $v.text;
       _mediaId = $v.mediaId;
       _temperatureC = $v.temperatureC?.toBuilder();
+      _minutes = $v.minutes;
+      _timeKind = $v.timeKind;
       _timers = $v.timers?.toBuilder();
       _ingredientIds = $v.ingredientIds?.toBuilder();
       _$v = null;
@@ -149,6 +231,8 @@ class StepInBuilder implements Builder<StepIn, StepInBuilder> {
                 BuiltValueNullFieldError.checkNotNull(text, r'StepIn', 'text'),
             mediaId: mediaId,
             temperatureC: _temperatureC?.build(),
+            minutes: minutes,
+            timeKind: timeKind,
             timers: _timers?.build(),
             ingredientIds: _ingredientIds?.build(),
           );
@@ -160,6 +244,7 @@ class StepInBuilder implements Builder<StepIn, StepInBuilder> {
 
         _$failedField = 'temperatureC';
         _temperatureC?.build();
+
         _$failedField = 'timers';
         _timers?.build();
         _$failedField = 'ingredientIds';

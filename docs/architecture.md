@@ -50,6 +50,11 @@ app/
 5. Service runs within **one transaction per request** (`async with session.begin()`), enforces authorization, writes data, and enqueues jobs **after commit** (transactional outbox pattern: `outbox` rows are drained by the worker, so no job is lost if the broker is down).
 6. Errors are mapped to RFC 9457 `application/problem+json`.
 
+### Caching
+- **Valkey response cache** (`app/core/cache.py`, `RESPONSE_CACHE_SECONDS`, default 60, 0 = off). Only answers that are the same for every signed-out visitor: a recipe page with no `servings`/`system`, and the public lists (`/feed/discover`, `/feed/trending`, `/recipes` search). A cached recipe is served only after one small query confirms its version, status, visibility, moderation state and `updated_at` are unchanged, so an edit, archive, delete or moderation action shows at once; counts (likes, saves) may lag by up to the TTL. Lists live for half the TTL and are invalidated together by a generation counter that recipe writes bump. Keys carry a fingerprint of the response schemas, so a deploy that changes their shape starts afresh. Everything fails open if Valkey is down. Valkey's own `maxmemory` + `allkeys-lru` bounds memory (a recipe page is about 7 KB, a list page about 14 KB).
+- **Media** is immutable per key (a new photo gets a new media id), so photo sizes and step clips are served with `Cache-Control: public, max-age=31536000, immutable`, from local disk or from R2 (set on upload).
+- **Clients** pick the smallest photo size that fills the space on screen (`thumb` 320, `md` 800, `lg` 1600). The Android app keeps photos in a size-capped disk cache.
+
 ### Background jobs
 Jobs are rows in the `outbox` table, written in the same transaction as the change they belong to. The worker claims due rows with `FOR UPDATE SKIP LOCKED`, so it is safe to run several workers. Failures retry with exponential backoff, up to 8 attempts. See [ADR-0007](adr/0007-postgres-outbox-worker.md) (proposed). It amends the Celery choice in ADR-0003 until throughput or scheduling needs justify a broker.
 
@@ -104,7 +109,7 @@ Pydantic schemas ──▶ FastAPI ──▶ apps/api/openapi.json (committed)
 Configuration follows the 12-factor approach: everything comes from environment variables, validated at startup by `pydantic-settings`. If a required setting is missing, the app fails fast.
 
 ## 8. Scaling path (do this only when metrics show it is needed)
-1. Read replica for feeds and search. Cache hot recipe documents in Valkey (keyed by `id:version`).
+1. Read replica for feeds and search. (Hot anonymous recipe documents are already cached in Valkey: see Caching.)
 2. Move search to Meilisearch or OpenSearch, kept in sync through outbox events.
 3. Fan-out-on-write for followed feeds, but only for very large followings.
 4. Separate the media worker pool and put a CDN in front of image transforms.
