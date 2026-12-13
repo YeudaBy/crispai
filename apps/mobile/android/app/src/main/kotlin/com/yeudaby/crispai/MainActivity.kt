@@ -17,26 +17,31 @@ import io.flutter.plugin.common.MethodChannel
  *
  * Google Play in-app updates live in [InAppUpdates]; home-screen widgets and the launcher's
  * "continue cooking" shortcut in [HomeSurfaces]. Shortcuts and widgets open screens through
- * `crispai://open/` links, which [DeepLinks] checks before Flutter routes them.
+ * `crispai://open/` links, which [DeepLinks] checks before Flutter routes them. Text and photos
+ * shared into the app from other apps arrive through [ShareInbox].
  */
 class MainActivity : FlutterActivity() {
     private var updates: InAppUpdates? = null
     private var home: HomeSurfaces? = null
+    private var shares: ShareInbox? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         DeepLinks.clean(intent)
         super.onCreate(savedInstanceState)
+        shares?.accept(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         DeepLinks.clean(intent)
         super.onNewIntent(intent)
+        shares?.accept(intent)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         updates = InAppUpdates(this, flutterEngine.dartExecutor.binaryMessenger)
         home = HomeSurfaces(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        shares = ShareInbox(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.crispai/clock")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -87,6 +92,8 @@ class MainActivity : FlutterActivity() {
         updates = null
         home?.dispose()
         home = null
+        shares?.dispose()
+        shares = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

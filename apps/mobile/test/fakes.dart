@@ -20,12 +20,14 @@ import 'package:crispai/features/auth/google_auth.dart';
 import 'package:crispai/features/auth/session.dart';
 import 'package:crispai/features/book/book_repository.dart';
 import 'package:crispai/features/book/book_store.dart';
+import 'package:crispai/features/book/share_inbox.dart';
 import 'package:crispai/features/cooking/cooking_progress.dart';
 import 'package:crispai/features/editor/recipe_remote.dart';
 import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/recipes/recipe_repository.dart';
 import 'package:crispai/features/search/search_filters.dart';
 import 'package:crispai/features/social/social_repository.dart';
+import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 const _author = Author(id: 'u1', handle: 'noa_cooks', displayName: 'נועה כהן');
@@ -191,6 +193,7 @@ List<Override> fakeOverrides(
   ActivityRepository? activity,
   SnapshotStore? snapshots,
   FakeTimerNotifications? notifications,
+  ShareSource? shares,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -218,7 +221,30 @@ List<Override> fakeOverrides(
     webLinksProvider.overrideWithValue(links ?? FakeWebLinks()),
     appearanceStoreProvider.overrideWithValue(MemoryAppearanceStore()),
     activityRepositoryProvider.overrideWithValue(activity ?? FakeActivityRepository()),
+    shareSourceProvider.overrideWithValue(shares ?? FakeShareSource()),
   ];
+}
+
+/// Android's share sheet: [send] hands the app an item, as when someone shares to Crispai.
+class FakeShareSource implements ShareSource {
+  FakeShareSource([Iterable<SharedItem> waiting = const []]) : _waiting = [...waiting];
+
+  final List<SharedItem> _waiting;
+  VoidCallback? _onShared;
+
+  void send(SharedItem item) {
+    _waiting.add(item);
+    _onShared?.call();
+  }
+
+  @override
+  Future<SharedItem?> take() async => _waiting.isEmpty ? null : _waiting.removeAt(0);
+
+  @override
+  void listen(VoidCallback onShared) => _onShared = onShared;
+
+  @override
+  void dispose() => _onShared = null;
 }
 
 /// Google's account picker: returns [token] (null = the person backed out) or throws [error].
