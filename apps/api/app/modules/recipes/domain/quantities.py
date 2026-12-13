@@ -109,15 +109,22 @@ def quantity_from_match(match: re.Match[str]) -> Quantity | None:
 # ── Formatting ─────────────────────────────────────────────────────────────
 
 
+_THIRDS = (Decimal(1) / 3, Decimal(2) / 3)
+
+
 def format_number(value: Decimal, *, exact: bool = False) -> str:
-    """Human display in plain decimals: 1.5 -> "1.5", 0.5 -> "0.5", 0.333 -> "0.33",
-    0.125 -> "0.125" (eighths keep three places), 12.50 -> "12.5".
+    """Human display. Halves keep their glyph, everything else is a decimal:
+    0.5 -> "½", 1.5 -> "1½", 0.25 -> "0.25", 0.333 -> "0.3" (thirds get one place),
+    0.125 -> "0.13", 12.50 -> "12½", 2 -> "2".
 
     `exact` keeps every stored digit (0.333 stays "0.333"), for text that is parsed back.
     """
     if not exact:
-        eighths = value * 8
-        places = 3 if eighths == eighths.to_integral_value() else 2
+        whole = int(value)
+        remainder = value - whole
+        if abs(remainder - Decimal("0.5")) < Decimal("0.005"):
+            return f"{whole}½" if whole else "½"
+        places = 1 if any(abs(remainder - third) < Decimal("0.01") for third in _THIRDS) else 2
         value = value.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
     text = format(value.normalize(), "f")
     return text.rstrip("0").rstrip(".") if "." in text else text

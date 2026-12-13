@@ -148,13 +148,16 @@ export function scaleAmount(
 }
 
 /**
- * Plain decimals, the way the API writes them: 1.5 -> "1.5", 0.5 -> "0.5", 0.333 -> "0.33",
- * 0.125 -> "0.125" (eighths keep three places), 12.5 -> "12.5".
+ * The way the API writes amounts: halves keep their glyph, everything else is a decimal.
+ * 0.5 -> "½", 1.5 -> "1½", 0.25 -> "0.25", 1/3 -> "0.3" (thirds get one place),
+ * 0.125 -> "0.13", 2 -> "2".
  */
 export function formatNumber(value: number): string {
-  const eighths = value * 8;
-  const places = Math.abs(eighths - Math.round(eighths)) < 1e-9 ? 3 : 2;
-  const factor = 10 ** places;
+  const whole = Math.trunc(value);
+  const remainder = value - whole;
+  if (Math.abs(remainder - 0.5) < 0.005) return whole ? `${whole}½` : "½";
+  const third = [1 / 3, 2 / 3].some((t) => Math.abs(remainder - t) < 0.01);
+  const factor = third ? 10 : 100;
   return String(Math.round(value * factor + 1e-9) / factor);
 }
 
