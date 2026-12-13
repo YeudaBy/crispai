@@ -65,7 +65,7 @@ def unit_name(code: str, quantity: DomainQuantity | None, locale: str) -> str:
     if unit is None:
         return code
     singular, plural = unit.names.get(locale) or unit.names["en"]
-    # "1 cup", "0.25 cup", "1.5 cups", "2–3 cups"
+    # "1 cup", "0.25 cup", "1½ cups", "2–3 cups"
     singular_amount = quantity is None or (quantity.max is None and quantity.min <= 1)
     return singular if singular_amount else plural
 

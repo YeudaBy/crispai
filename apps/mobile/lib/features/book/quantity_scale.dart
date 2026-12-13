@@ -23,12 +23,16 @@ double? _amount(String text) {
   return parseNumber(text);
 }
 
-/// Plain decimals, the way the server writes them: "1.5", "0.5", "0.33" for a third,
-/// "0.125" (eighths keep three places).
+/// The way the server writes amounts: halves keep their glyph, everything else is a decimal.
+/// "½", "1½", "0.25", "0.3" for a third (thirds get one place), "0.13" for an eighth.
 String formatQuantity(double value) {
-  final eighths = value * 8;
-  final places = (eighths - eighths.roundToDouble()).abs() < 1e-9 ? 3 : 2;
-  final text = value.toStringAsFixed(places);
+  final whole = value.truncate();
+  final rest = value - whole;
+  if ((rest - 0.5).abs() < 0.005) return whole == 0 ? '½' : '$whole½';
+  final third = [1 / 3, 2 / 3].any((t) => (rest - t).abs() < 0.01);
+  final factor = third ? 10 : 100;
+  final rounded = (value * factor + 1e-9).round() / factor;
+  final text = rounded.toStringAsFixed(third ? 1 : 2);
   return text.contains('.') ? text.replaceFirst(RegExp(r'\.?0+$'), '') : text;
 }
 
