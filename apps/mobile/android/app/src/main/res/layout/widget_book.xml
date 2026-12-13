@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--  The "from my book" home-screen widget (BookWidget.kt). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background" style="@style/Widget.Crispai.Root"
+    >
+    <ImageView android:id="@+id/book_photo" android:visibility="gone"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="centerCrop" android:importantForAccessibility="no"/>
+    <ImageView android:id="@+id/book_placeholder"
+        android:layout_width="72dp" android:layout_height="72dp" android:layout_gravity="center"
+        android:layout_marginBottom="20dp" android:alpha="0.9"
+        android:src="@drawable/ic_widget_bowl" android:importantForAccessibility="no"/>
+    <FrameLayout android:id="@+id/book_scrim" android:visibility="gone"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@drawable/widget_photo_scrim"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:padding="@dimen/widget_padding">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/book_eyebrow" style="@style/Widget.Crispai.Eyebrow"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/widget_book_label"/>
+            <FrameLayout android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1"/>
+            <FrameLayout android:id="@+id/book_next" android:visibility="gone"
+                android:layout_width="44dp" android:layout_height="44dp"
+                android:layout_marginTop="-10dp" android:layout_marginEnd="-10dp"
+                android:contentDescription="@string/widget_book_next">
+                <ImageView android:id="@+id/book_next_icon" android:layout_width="20dp" android:layout_height="20dp"
+                    android:layout_gravity="center" android:src="@drawable/ic_widget_shuffle"
+                    android:importantForAccessibility="no"/>
+            </FrameLayout>
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+        <TextView android:id="@+id/book_title" style="@style/Widget.Crispai.Title"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2"
+            />
+        <TextView android:id="@+id/book_meta" style="@style/Widget.Crispai.Meta"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+            android:textAlignment="viewStart" />
+    </LinearLayout>
+</FrameLayout>

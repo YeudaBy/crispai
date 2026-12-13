@@ -17,6 +17,7 @@ import '../../app/steam_loader.dart';
 import '../../app/theme.dart';
 import '../../app/toasts.dart';
 import '../../core/clock_timers.dart';
+import '../../core/home_surfaces.dart';
 import '../../core/image_files.dart';
 import '../../core/timer_notifications.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -57,10 +58,13 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
   bool _restoreStarted = false;
   Timer? _saveSoon;
   late final CookingProgressStore _progress = ref.read(cookingProgressStoreProvider);
+  late final HomeSurfaces _homeSurfaces;
 
   @override
   void initState() {
     super.initState();
+    // Read now: the last save runs from dispose(), when ref can no longer be used.
+    _homeSurfaces = ref.read(homeSurfacesProvider);
     WakelockPlus.enable();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
@@ -154,6 +158,7 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
       unawaited(_notifyRunning(timer));
     }
     if (page > 0) _pages.jumpToPage(page);
+    _changed();
     AppToaster.of(context).message(t.cookResumed, action: t.cookStartOver, onAction: _startOver);
   }
 
@@ -168,7 +173,9 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     _pages.jumpToPage(0);
     _saveSoon?.cancel();
     final recipe = _recipe;
-    if (recipe != null) unawaited(_progress.clear(recipe.id));
+    if (recipe == null) return;
+    unawaited(_progress.clear(recipe.id));
+    unawaited(_homeSurfaces.cooking(cookingNow(recipe, 0, const [], DateTime.now())));
   }
 
   /// Saves progress shortly after a change (page turns and timer taps come in bursts).
@@ -181,6 +188,7 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     _saveSoon?.cancel();
     final recipe = _recipe;
     if (recipe == null) return;
+    unawaited(_homeSurfaces.cooking(cookingNow(recipe, _page, _timers, DateTime.now())));
     if (_page >= recipe.steps.length) {
       await _progress.clear(recipe.id); // finished: nothing to resume
       return;
@@ -687,3 +695,28 @@ class _DonePage extends StatelessWidget {
 /// (a height of 0 lets the button size itself).
 double _navHeight(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(16) > 16.5 ? 0 : 64;
+
+/// What the "cooking now" widget and the "continue cooking" shortcut show for [page] of
+/// [recipe]. Null once the cook has turned past the last step.
+CookingNow? cookingNow(RecipeDetail recipe, int page, List<CookingTimer> timers, DateTime now) {
+  if (page < 0 || page >= recipe.steps.length) return null;
+  final step = recipe.steps[page];
+  return CookingNow(
+    recipeId: recipe.id,
+    title: recipe.title,
+    stepNumber: page + 1,
+    stepCount: recipe.steps.length,
+    stepText: step.text,
+    rtl: recipe.isRtl,
+    updatedAt: now,
+    timers: [
+      for (final timer in timers)
+        if (!timer.isDone(now))
+          CookingNowTimer(
+            label: timer.label,
+            remaining: timer.remaining(now),
+            endsAt: timer.isRunning ? now.add(timer.remaining(now)) : null,
+          ),
+    ],
+  );
+}
