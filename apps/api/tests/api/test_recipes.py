@@ -430,13 +430,13 @@ async def test_scaled_view(client: AsyncClient) -> None:
     }  # author setting
     assert doubled["servings"]["amount"] == "8"
     assert [i["display"] for i in _items(doubled)] == [
-        "¼ cup olive oil",  # 4 tbsp is a clean quarter cup
+        "0.25 cup olive oil",  # 4 tbsp is a clean quarter cup
         "1.6 kg tomatoes, crushed",
         "8–12 eggs",
         "salt, to taste",
     ]
     imperial = (await client.get(url, params={"system": "imperial"}, headers=bearer(token))).json()
-    assert _items(imperial)[1]["display"] == "1¾ lb tomatoes, crushed"
+    assert _items(imperial)[1]["display"] == "1.75 lb tomatoes, crushed"
     assert _steps(imperial)[0]["temperature_f"] == "355"
     bad = await client.get(url, params={"servings": 0}, headers=bearer(token))
     assert bad.status_code == 422
@@ -516,7 +516,7 @@ async def test_units_follow_the_viewers_settings(client: AsyncClient, db: AsyncS
     await client.patch("/v1/me", json={"measurement_system": "imperial"}, headers=bearer(reader))
 
     as_reader = (await client.get(url, headers=bearer(reader))).json()
-    assert _items(as_reader)[1]["display"] == "1¾ lb tomatoes, crushed"
+    assert _items(as_reader)[1]["display"] == "1.75 lb tomatoes, crushed"
     assert as_reader["scaling"]["system"] == "imperial"
 
     anonymous = (await client.get(url)).json()

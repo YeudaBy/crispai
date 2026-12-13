@@ -18,6 +18,7 @@ import '../../app/theme.dart';
 import '../../app/toasts.dart';
 import '../../core/clock_timers.dart';
 import '../../core/image_files.dart';
+import '../../core/timer_notifications.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
@@ -44,6 +45,10 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
   final _pages = PageController();
   final _timers = <CookingTimer>[];
   final _alerted = <String>{};
+
+  /// Timers whose notification already says "done".
+  final _notifiedDone = <String>{};
+  late final TimerNotifications _notifications = ref.read(timerNotificationsProvider);
   Timer? _ticker;
   int _page = 0;
 
@@ -76,6 +81,9 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     if (_timers.isEmpty || !mounted) return;
     final now = DateTime.now();
     for (final timer in _timers) {
+      if (timer.isRunning && timer.isDone(now) && _notifiedDone.add(timer.id)) {
+        unawaited(_notifyDone(timer));
+      }
       if (timer.isRunning && timer.isDone(now) && _alerted.add(timer.id)) {
         AppFeedback.attention();
         SystemSound.play(SystemSoundType.alert);
@@ -95,8 +103,10 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
       _timers.removeWhere((timer) => timer.id == id);
       _alerted.remove(id);
       _timers.add(CookingTimer.start(id, label, duration, DateTime.now()));
+      _notifiedDone.remove(id);
     });
     _changed();
+    unawaited(_notifyRunning(_timers.last));
     // Also set the timer in the phone's Clock app: it rings even if CrispAI is closed.
     final inClock = await ref.read(clockTimersProvider).start(duration, '${t.appName}: $label');
     if (inClock && mounted) {
@@ -138,12 +148,19 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
         ..addAll(restored);
       // Timers that ran out while the app was closed have already rung (or were missed).
       _alerted.addAll(restored.where((timer) => timer.isDone(now)).map((timer) => timer.id));
+      _notifiedDone.addAll(restored.where((timer) => timer.isDone(now)).map((timer) => timer.id));
     });
+    for (final timer in restored.where((timer) => timer.isRunning && !timer.isDone(now))) {
+      unawaited(_notifyRunning(timer));
+    }
     if (page > 0) _pages.jumpToPage(page);
     AppToaster.of(context).message(t.cookResumed, action: t.cookStartOver, onAction: _startOver);
   }
 
   void _startOver() {
+    for (final timer in _timers) {
+      unawaited(_notifications.cancel(timer.id));
+    }
     setState(() {
       _timers.clear();
       _alerted.clear();
@@ -308,7 +325,44 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     );
   }
 
+  TimerNotificationText _notificationText(CookingTimer timer) {
+    final t = AppLocalizations.of(context);
+    return (
+      channel: t.timerNotificationChannel,
+      recipe: _recipe?.title ?? '',
+      label: timer.label,
+      doneTitle: t.timerDone,
+    );
+  }
+
+  /// The countdown in the notification shade, with the recipe's photo.
+  Future<void> _notifyRunning(CookingTimer timer) async {
+    final text = _notificationText(timer);
+    final picture = await ref.read(timerPicturesProvider).load(_recipe?.coverUrl);
+    // The timer may have been paused or removed while the photo loaded.
+    final current = _timers.where((t) => t.id == timer.id).firstOrNull;
+    if (current == null || !current.isRunning) return;
+    await _notifications.running(
+      timer.id,
+      text: text,
+      endsAt: DateTime.now().add(current.remaining(DateTime.now())),
+      picture: picture,
+    );
+  }
+
+  Future<void> _notifyDone(CookingTimer timer) async {
+    final text = _notificationText(timer);
+    final picture = await ref.read(timerPicturesProvider).load(_recipe?.coverUrl);
+    await _notifications.done(timer.id, text: text, picture: picture);
+  }
+
   void _replaceTimer(CookingTimer? updated, String id) {
+    if (updated == null || !updated.isRunning) {
+      unawaited(_notifications.cancel(id));
+    } else {
+      _notifiedDone.remove(id);
+      unawaited(_notifyRunning(updated));
+    }
     setState(() {
       final i = _timers.indexWhere((t) => t.id == id);
       if (i < 0) return;
