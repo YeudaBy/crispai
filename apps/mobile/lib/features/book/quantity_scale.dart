@@ -4,7 +4,6 @@ import 'timer_detect.dart' show parseNumber;
 /// "חצי כוס סוכר") for recipes kept only on the device, where the server cannot scale them.
 /// A line with no leading quantity ("מלח לפי הטעם") stays as written.
 
-final _fractions = <double, String>{0.25: '¼', 0.5: '½', 0.75: '¾', 1 / 3: '⅓', 2 / 3: '⅔'};
 const _words = <String, double>{'חצי': 0.5, 'רבע': 0.25, 'half': 0.5};
 
 const _number = r'\d+\s+\d+\s*/\s*\d+|\d+\s*/\s*\d+|\d+(?:[.,]\d+)?(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔]';
@@ -24,17 +23,13 @@ double? _amount(String text) {
   return parseNumber(text);
 }
 
-/// "1.5" → "1½", "0.333" → "⅓", "2.4" → "2.4".
+/// Plain decimals, the way the server writes them: "1.5", "0.5", "0.33" for a third,
+/// "0.125" (eighths keep three places).
 String formatQuantity(double value) {
-  final whole = value.floor();
-  final rest = value - whole;
-  if (rest < 0.02) return '$whole';
-  if (rest > 0.98) return '${whole + 1}';
-  for (final MapEntry(key: f, value: glyph) in _fractions.entries) {
-    if ((rest - f).abs() < 0.02) return whole == 0 ? glyph : '$whole$glyph';
-  }
-  final rounded = value >= 10 ? value.toStringAsFixed(0) : value.toStringAsFixed(2);
-  return rounded.contains('.') ? rounded.replaceFirst(RegExp(r'\.?0+$'), '') : rounded;
+  final eighths = value * 8;
+  final places = (eighths - eighths.roundToDouble()).abs() < 1e-9 ? 3 : 2;
+  final text = value.toStringAsFixed(places);
+  return text.contains('.') ? text.replaceFirst(RegExp(r'\.?0+$'), '') : text;
 }
 
 String scaleIngredientLine(String line, double factor) {

@@ -475,8 +475,8 @@ def _compose_raw(line: dict[str, Any]) -> str:
     quantity = line.get("quantity")
     if quantity:
         low, high = quantity["min"], quantity.get("max")
-        text = format_number(low, fractions=False)
-        parts.append(text + (f"–{format_number(high, fractions=False)}" if high else ""))
+        text = format_number(low, exact=True)
+        parts.append(text + (f"–{format_number(high, exact=True)}" if high else ""))
     if line.get("unit_code"):
         parts.append(str(line["unit_code"]))
     elif line.get("unit_text"):

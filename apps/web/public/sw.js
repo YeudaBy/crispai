@@ -204,9 +204,22 @@ self.addEventListener("notificationclick", (event) => {
     self.location.origin,
   );
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (windows) => {
+      // A tab already on that page (a timer's cooking page): just bring it back, no reload.
+      const same = windows.find((client) => {
+        const url = new URL(client.url);
+        return url.origin === target.origin && url.pathname === target.pathname;
+      });
+      if (same) return same.focus();
       const open = windows.find((client) => new URL(client.url).origin === target.origin);
-      if (open) return open.navigate(target.href).then((client) => (client ?? open).focus());
+      if (open) {
+        try {
+          const client = await open.navigate(target.href);
+          return (client ?? open).focus();
+        } catch {
+          // A tab this worker does not control cannot be navigated: open a new one.
+        }
+      }
       return self.clients.openWindow(target.href);
     }),
   );
