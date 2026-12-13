@@ -104,7 +104,7 @@ function bestSpoonOrCup(baseMl: number): string {
     if (value >= minimum && Math.abs(steps - Math.round(steps)) < 0.05) return code;
   }
   if (baseMl >= 60) return "cup";
-  if (baseMl >= 45) return "tbsp"; // "4 tsp" reads better than "1⅜ tbsp"
+  if (baseMl >= 45) return "tbsp"; // "4 tsp" reads better than "1.375 tbsp"
   return "tsp";
 }
 
@@ -147,27 +147,18 @@ export function scaleAmount(
   return { amount: roundAmount(converted, best), code: best };
 }
 
-const FRACTIONS: [number, string][] = [
-  [1 / 8, "⅛"],
-  [1 / 4, "¼"],
-  [1 / 3, "⅓"],
-  [3 / 8, "⅜"],
-  [1 / 2, "½"],
-  [5 / 8, "⅝"],
-  [2 / 3, "⅔"],
-  [3 / 4, "¾"],
-  [7 / 8, "⅞"],
-];
-
-/** 1.5 -> "1½", 0.25 -> "¼", 12.5 -> "12½", 0.15 -> "0.15". */
+/**
+ * The way the API writes amounts: halves keep their glyph, everything else is a decimal.
+ * 0.5 -> "½", 1.5 -> "1½", 0.25 -> "0.25", 1/3 -> "0.3" (thirds get one place),
+ * 0.125 -> "0.13", 2 -> "2".
+ */
 export function formatNumber(value: number): string {
   const whole = Math.trunc(value);
   const remainder = value - whole;
-  if (Math.abs(remainder) < 1e-9) return String(whole);
-  for (const [fraction, glyph] of FRACTIONS) {
-    if (Math.abs(remainder - fraction) < 0.01) return whole ? `${whole}${glyph}` : glyph;
-  }
-  return String(tidy(value));
+  if (Math.abs(remainder - 0.5) < 0.005) return whole ? `${whole}½` : "½";
+  const third = [1 / 3, 2 / 3].some((t) => Math.abs(remainder - t) < 0.01);
+  const factor = third ? 10 : 100;
+  return String(Math.round(value * factor + 1e-9) / factor);
 }
 
 export function formatAmount(amount: Amount): string {

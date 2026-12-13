@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -163,25 +165,54 @@ class NewBookRecipeButton extends ConsumerWidget {
     return FloatingActionButton.extended(
       heroTag: 'new-book-recipe',
       onPressed: () async {
-        final viewer = ref.read(sessionProvider).value;
-        final entry = await ref
-            .read(bookStoreProvider)
-            .create(
-              form: const DraftForm(),
-              author: viewer == null
-                  ? const Author(id: '', handle: '', displayName: '')
-                  : Author(
-                      id: viewer.id,
-                      handle: viewer.handle,
-                      displayName: viewer.displayName,
-                      avatarUrl: viewer.avatarUrl,
-                      defaultAvatar: viewer.defaultAvatar,
-                    ),
-            );
+        final entry = await startBookRecipe(ref);
         if (context.mounted) await context.push('/book/${entry.id}?new=1');
       },
       icon: const AppIcon(TablerIcon.plus),
       label: Text(t.newRecipe),
     );
   }
+}
+
+/// Adds an empty recipe to the book, credited to the signed-in user (or to no one).
+Future<BookEntry> startBookRecipe(WidgetRef ref) => ref
+    .read(bookStoreProvider)
+    .create(form: const DraftForm(), author: bookAuthor(ref.read(sessionProvider).value));
+
+/// Who a recipe written on this phone is credited to: [viewer], or no one when signed out.
+Author bookAuthor(Viewer? viewer) => viewer == null
+    ? const Author(id: '', handle: '', displayName: '')
+    : Author(
+        id: viewer.id,
+        handle: viewer.handle,
+        displayName: viewer.displayName,
+        avatarUrl: viewer.avatarUrl,
+        defaultAvatar: viewer.defaultAvatar,
+      );
+
+/// Opened by the launcher's "new recipe" shortcut: starts a recipe in the book and opens it
+/// in the editor, with the book underneath so that Back lands there.
+class NewBookRecipeLauncher extends ConsumerStatefulWidget {
+  const NewBookRecipeLauncher({super.key});
+
+  @override
+  ConsumerState<NewBookRecipeLauncher> createState() => _NewBookRecipeLauncherState();
+}
+
+class _NewBookRecipeLauncherState extends ConsumerState<NewBookRecipeLauncher> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+  }
+
+  Future<void> _start() async {
+    final router = GoRouter.of(context);
+    final entry = await startBookRecipe(ref);
+    router.go('/saved?view=book');
+    unawaited(router.push('/book/${entry.id}?new=1'));
+  }
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(body: Center(child: SteamLoader()));
 }

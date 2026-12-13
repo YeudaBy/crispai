@@ -1320,4 +1320,7 @@ class AppLocalizationsHe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get timerNotificationChannel => 'טיימרים לבישול';
 }

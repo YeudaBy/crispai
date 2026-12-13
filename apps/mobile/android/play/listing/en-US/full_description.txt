@@ -1,0 +1,17 @@
+CrispAI is a place to write recipes, find other people's recipes and cook from them.
+
+Cooking mode keeps the screen on and shows one step at a time in large type, with the ingredients that step needs. A time written in a step becomes a timer with one tap. The timer is also added to your phone's Clock app, so it rings even when the app is closed. If you leave halfway, you come back to the same step.
+
+Changing the number of servings updates every quantity in the recipe.
+
+You can write a recipe without a connection. The draft stays on your phone and uploads when you're back online.
+
+Recipes you save are kept on your phone too, with their photos, so you can open them and cook without internet. You can sort them into collections, follow cooks, comment, and mark a recipe as cooked.
+
+Found a recipe on a website or in another app? Share it to CrispAI from the share menu. The text is split into a title, ingredients and steps by its headings, and opens in the editor for you to check. You can share a photo into a recipe too.
+
+There are two home-screen widgets. One shows the step you're on and the timers that are running. The other shows a recipe from your book, a different one each day.
+
+The app's screens are in Hebrew. Recipes written in English are shown left to right.
+
+No ads and no tracking tools.

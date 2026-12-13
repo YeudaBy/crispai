@@ -12,6 +12,7 @@ import 'package:crispai/core/image_cache.dart';
 import 'package:crispai/core/image_files.dart';
 import 'package:crispai/core/local_db.dart';
 import 'package:crispai/core/snapshot_store.dart';
+import 'package:crispai/core/timer_notifications.dart';
 import 'package:crispai/core/token_store.dart';
 import 'package:crispai/core/web_links.dart';
 import 'package:crispai/features/cooking/cook_text_size.dart';
@@ -20,12 +21,14 @@ import 'package:crispai/features/auth/google_auth.dart';
 import 'package:crispai/features/auth/session.dart';
 import 'package:crispai/features/book/book_repository.dart';
 import 'package:crispai/features/book/book_store.dart';
+import 'package:crispai/features/book/share_inbox.dart';
 import 'package:crispai/features/cooking/cooking_progress.dart';
 import 'package:crispai/features/editor/recipe_remote.dart';
 import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/recipes/recipe_repository.dart';
 import 'package:crispai/features/search/search_filters.dart';
 import 'package:crispai/features/social/social_repository.dart';
+import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 const _author = Author(id: 'u1', handle: 'noa_cooks', displayName: 'נועה כהן');
@@ -191,6 +194,8 @@ List<Override> fakeOverrides(
   ActivityRepository? activity,
   SnapshotStore? snapshots,
   CookTextStore? cookText,
+  FakeTimerNotifications? notifications,
+  ShareSource? shares,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -202,6 +207,8 @@ List<Override> fakeOverrides(
       (ref) => BookFirstRecipeRepository(repo, ref.watch(bookStoreProvider)),
     ),
     bookPhotosProvider.overrideWithValue(FakeBookPhotos()),
+    timerNotificationsProvider.overrideWithValue(notifications ?? FakeTimerNotifications()),
+    timerPicturesProvider.overrideWithValue(FakeTimerPictures()),
     apiRecipeRepositoryProvider.overrideWithValue(repo),
     imageFilesProvider.overrideWithValue(FakeImageFiles()),
     networkImageCacheProvider.overrideWithValue(const PlainNetworkImageCache()),
@@ -217,7 +224,30 @@ List<Override> fakeOverrides(
     appearanceStoreProvider.overrideWithValue(MemoryAppearanceStore()),
     cookTextStoreProvider.overrideWithValue(cookText ?? MemoryCookTextStore()),
     activityRepositoryProvider.overrideWithValue(activity ?? FakeActivityRepository()),
+    shareSourceProvider.overrideWithValue(shares ?? FakeShareSource()),
   ];
+}
+
+/// Android's share sheet: [send] hands the app an item, as when someone shares to Crispai.
+class FakeShareSource implements ShareSource {
+  FakeShareSource([Iterable<SharedItem> waiting = const []]) : _waiting = [...waiting];
+
+  final List<SharedItem> _waiting;
+  VoidCallback? _onShared;
+
+  void send(SharedItem item) {
+    _waiting.add(item);
+    _onShared?.call();
+  }
+
+  @override
+  Future<SharedItem?> take() async => _waiting.isEmpty ? null : _waiting.removeAt(0);
+
+  @override
+  void listen(VoidCallback onShared) => _onShared = onShared;
+
+  @override
+  void dispose() => _onShared = null;
 }
 
 /// Google's account picker: returns [token] (null = the person backed out) or throws [error].
@@ -240,6 +270,41 @@ class FakeGoogleAuth implements GoogleAuth {
 
   @override
   Future<void> signOut() async => signOuts++;
+}
+
+/// Records the timer notifications the app would post.
+class FakeTimerNotifications implements TimerNotifications {
+  /// Timer id → what its notification shows now: `running`, `done` or gone.
+  final shown = <String, String>{};
+  final pictures = <String, Uint8List?>{};
+  final recipes = <String, String>{};
+
+  @override
+  Future<void> running(
+    String id, {
+    required TimerNotificationText text,
+    required DateTime endsAt,
+    Uint8List? picture,
+  }) async {
+    shown[id] = 'running';
+    pictures[id] = picture;
+    recipes[id] = text.recipe;
+  }
+
+  @override
+  Future<void> done(String id, {required TimerNotificationText text, Uint8List? picture}) async =>
+      shown[id] = 'done';
+
+  @override
+  Future<void> cancel(String id) async => shown.remove(id);
+}
+
+/// A photo is "loaded" as one byte for any recipe that has one.
+class FakeTimerPictures extends TimerPictures {
+  FakeTimerPictures() : super(FakeImageFiles());
+
+  @override
+  Future<Uint8List?> load(String? url) async => url == null ? null : Uint8List.fromList([1]);
 }
 
 /// The book's photos in memory: a photo's address is `mem://<n>`.

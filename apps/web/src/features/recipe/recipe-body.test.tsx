@@ -57,7 +57,7 @@ describe("RecipeBody", () => {
 
     const more = screen.getByRole("button", { name: "יותר מנות" });
     for (let i = 0; i < 4; i++) await userEvent.click(more); // 4 -> 8 servings
-    expect(panel).toHaveTextContent("¼ cup olive oil"); // 4 tbsp reads better as a cup measure
+    expect(panel).toHaveTextContent("0.25 cup olive oil"); // 4 tbsp reads better as a cup measure
     expect(browserApi.GET).not.toHaveBeenCalled();
   });
 

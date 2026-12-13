@@ -17,7 +17,9 @@ import '../../app/steam_loader.dart';
 import '../../app/theme.dart';
 import '../../app/toasts.dart';
 import '../../core/clock_timers.dart';
+import '../../core/home_surfaces.dart';
 import '../../core/image_files.dart';
+import '../../core/timer_notifications.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
@@ -45,6 +47,10 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
   final _pages = PageController();
   final _timers = <CookingTimer>[];
   final _alerted = <String>{};
+
+  /// Timers whose notification already says "done".
+  final _notifiedDone = <String>{};
+  late final TimerNotifications _notifications = ref.read(timerNotificationsProvider);
   Timer? _ticker;
   int _page = 0;
 
@@ -53,6 +59,7 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
   bool _restoreStarted = false;
   Timer? _saveSoon;
   late final CookingProgressStore _progress = ref.read(cookingProgressStoreProvider);
+  late final HomeSurfaces _homeSurfaces;
 
   /// The step text size on top of the phone's own, kept between visits.
   double _textScale = 1;
@@ -113,6 +120,8 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
         if (mounted && _pinch == null) setState(() => _textScale = scale);
       }),
     );
+    // Read now: the last save runs from dispose(), when ref can no longer be used.
+    _homeSurfaces = ref.read(homeSurfacesProvider);
     WakelockPlus.enable();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
@@ -133,6 +142,9 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     if (_timers.isEmpty || !mounted) return;
     final now = DateTime.now();
     for (final timer in _timers) {
+      if (timer.isRunning && timer.isDone(now) && _notifiedDone.add(timer.id)) {
+        unawaited(_notifyDone(timer));
+      }
       if (timer.isRunning && timer.isDone(now) && _alerted.add(timer.id)) {
         AppFeedback.attention();
         SystemSound.play(SystemSoundType.alert);
@@ -152,8 +164,10 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
       _timers.removeWhere((timer) => timer.id == id);
       _alerted.remove(id);
       _timers.add(CookingTimer.start(id, label, duration, DateTime.now()));
+      _notifiedDone.remove(id);
     });
     _changed();
+    unawaited(_notifyRunning(_timers.last));
     // Also set the timer in the phone's Clock app: it rings even if CrispAI is closed.
     final inClock = await ref.read(clockTimersProvider).start(duration, '${t.appName}: $label');
     if (inClock && mounted) {
@@ -195,12 +209,20 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
         ..addAll(restored);
       // Timers that ran out while the app was closed have already rung (or were missed).
       _alerted.addAll(restored.where((timer) => timer.isDone(now)).map((timer) => timer.id));
+      _notifiedDone.addAll(restored.where((timer) => timer.isDone(now)).map((timer) => timer.id));
     });
+    for (final timer in restored.where((timer) => timer.isRunning && !timer.isDone(now))) {
+      unawaited(_notifyRunning(timer));
+    }
     if (page > 0) _pages.jumpToPage(page);
+    _changed();
     AppToaster.of(context).message(t.cookResumed, action: t.cookStartOver, onAction: _startOver);
   }
 
   void _startOver() {
+    for (final timer in _timers) {
+      unawaited(_notifications.cancel(timer.id));
+    }
     setState(() {
       _timers.clear();
       _alerted.clear();
@@ -208,7 +230,9 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     _pages.jumpToPage(0);
     _saveSoon?.cancel();
     final recipe = _recipe;
-    if (recipe != null) unawaited(_progress.clear(recipe.id));
+    if (recipe == null) return;
+    unawaited(_progress.clear(recipe.id));
+    unawaited(_homeSurfaces.cooking(cookingNow(recipe, 0, const [], DateTime.now())));
   }
 
   /// Saves progress shortly after a change (page turns and timer taps come in bursts).
@@ -221,6 +245,7 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     _saveSoon?.cancel();
     final recipe = _recipe;
     if (recipe == null) return;
+    unawaited(_homeSurfaces.cooking(cookingNow(recipe, _page, _timers, DateTime.now())));
     if (_page >= recipe.steps.length) {
       await _progress.clear(recipe.id); // finished: nothing to resume
       return;
@@ -388,7 +413,44 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     );
   }
 
+  TimerNotificationText _notificationText(CookingTimer timer) {
+    final t = AppLocalizations.of(context);
+    return (
+      channel: t.timerNotificationChannel,
+      recipe: _recipe?.title ?? '',
+      label: timer.label,
+      doneTitle: t.timerDone,
+    );
+  }
+
+  /// The countdown in the notification shade, with the recipe's photo.
+  Future<void> _notifyRunning(CookingTimer timer) async {
+    final text = _notificationText(timer);
+    final picture = await ref.read(timerPicturesProvider).load(_recipe?.coverUrl);
+    // The timer may have been paused or removed while the photo loaded.
+    final current = _timers.where((t) => t.id == timer.id).firstOrNull;
+    if (current == null || !current.isRunning) return;
+    await _notifications.running(
+      timer.id,
+      text: text,
+      endsAt: DateTime.now().add(current.remaining(DateTime.now())),
+      picture: picture,
+    );
+  }
+
+  Future<void> _notifyDone(CookingTimer timer) async {
+    final text = _notificationText(timer);
+    final picture = await ref.read(timerPicturesProvider).load(_recipe?.coverUrl);
+    await _notifications.done(timer.id, text: text, picture: picture);
+  }
+
   void _replaceTimer(CookingTimer? updated, String id) {
+    if (updated == null || !updated.isRunning) {
+      unawaited(_notifications.cancel(id));
+    } else {
+      _notifiedDone.remove(id);
+      unawaited(_notifyRunning(updated));
+    }
     setState(() {
       final i = _timers.indexWhere((t) => t.id == id);
       if (i < 0) return;
@@ -713,3 +775,28 @@ class _DonePage extends StatelessWidget {
 /// (a height of 0 lets the button size itself).
 double _navHeight(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(16) > 16.5 ? 0 : 64;
+
+/// What the "cooking now" widget and the "continue cooking" shortcut show for [page] of
+/// [recipe]. Null once the cook has turned past the last step.
+CookingNow? cookingNow(RecipeDetail recipe, int page, List<CookingTimer> timers, DateTime now) {
+  if (page < 0 || page >= recipe.steps.length) return null;
+  final step = recipe.steps[page];
+  return CookingNow(
+    recipeId: recipe.id,
+    title: recipe.title,
+    stepNumber: page + 1,
+    stepCount: recipe.steps.length,
+    stepText: step.text,
+    rtl: recipe.isRtl,
+    updatedAt: now,
+    timers: [
+      for (final timer in timers)
+        if (!timer.isDone(now))
+          CookingNowTimer(
+            label: timer.label,
+            remaining: timer.remaining(now),
+            endsAt: timer.isRunning ? now.add(timer.remaining(now)) : null,
+          ),
+    ],
+  );
+}

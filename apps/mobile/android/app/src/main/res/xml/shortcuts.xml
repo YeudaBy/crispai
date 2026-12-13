@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon. Each opens a screen in the app through a crispai://open/ link,
+     which MainActivity checks before Flutter routes it (see DeepLinks.kt). A "continue cooking"
+     shortcut is added from code while a recipe is open in chef mode (HomeSurfaces.kt). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="search"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_search"
+        android:shortcutShortLabel="@string/shortcut_search_short"
+        android:shortcutLongLabel="@string/shortcut_search_long"
+        android:shortcutDisabledMessage="@string/shortcut_disabled">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.yeudaby.crispai"
+            android:targetClass="com.yeudaby.crispai.MainActivity"
+            android:data="crispai://open/search" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_recipe"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_new"
+        android:shortcutShortLabel="@string/shortcut_new_short"
+        android:shortcutLongLabel="@string/shortcut_new_long"
+        android:shortcutDisabledMessage="@string/shortcut_disabled">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.yeudaby.crispai"
+            android:targetClass="com.yeudaby.crispai.MainActivity"
+            android:data="crispai://open/new" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="book"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_book"
+        android:shortcutShortLabel="@string/shortcut_book_short"
+        android:shortcutLongLabel="@string/shortcut_book_long"
+        android:shortcutDisabledMessage="@string/shortcut_disabled">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.yeudaby.crispai"
+            android:targetClass="com.yeudaby.crispai.MainActivity"
+            android:data="crispai://open/saved?view=book" />
+    </shortcut>
+</shortcuts>

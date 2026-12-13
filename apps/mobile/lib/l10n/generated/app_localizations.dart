@@ -2455,6 +2455,12 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'{count, plural, =1{אתמול} =2{לפני יומיים} other{לפני {count} ימים}}'**
   String activityDaysAgo(int count);
+
+  /// No description provided for @timerNotificationChannel.
+  ///
+  /// In he, this message translates to:
+  /// **'טיימרים לבישול'**
+  String get timerNotificationChannel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

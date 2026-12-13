@@ -31,16 +31,35 @@ Other account requirements seen in Google's mail, with their dates:
 | Android developer verification: register every published package name and signing key | 30 Sep 2026 | Check in Play Console; unregistered apps are removed |
 | Memory (P90) and DEX optimization product requirements | 15 Feb 2027 | Applies once Crispai has users; R8 is on by default for Flutter release builds |
 
-## Store listing (Hebrew, `iw-IL`)
+## Store listing (Hebrew `iw-IL`, English `en-US`)
 
-The listing lives in [`apps/mobile/android/play/listing/iw-IL/`](../apps/mobile/android/play/listing/iw-IL):
-`title.txt` (30 characters max), `short_description.txt` (80) and `full_description.txt`
-(4,000). It is written with the humanizer rules in [design.md](design.md#writing), and every
-sentence describes something the Android app does today. Edit those files, not Play Console,
-so the next push doesn't overwrite a change made by hand.
+The listing lives in [`apps/mobile/android/play/listing/`](../apps/mobile/android/play/listing),
+one folder per language. Hebrew (`iw-IL`) is the default language; English (`en-US`) is a
+translation, shown to people whose phone is set to English. Each folder has `title.txt` (30
+characters max), `short_description.txt` (80) and `full_description.txt` (4,000). They are
+written with the humanizer rules in [design.md](design.md#writing), and every sentence
+describes something the Android app does today. The English text says the app's screens are
+in Hebrew, so nobody installs it expecting an English interface. Edit those files, not Play
+Console, so the next push doesn't overwrite a change made by hand.
 
-Graphics go in `images/` next to them and are uploaded when present: `icon.png` (512×512),
-`featureGraphic.png` (1024×500) and `phoneScreenshots/*.png` (at least two). None exist yet.
+Graphics go in each language's `images/` folder and are uploaded when present:
+
+| File | Size | State |
+|---|---|---|
+| `icon.png` | 512×512 | Done. A copy of [`docs/brand/play-icon-512.png`](brand/play-icon-512.png) |
+| `featureGraphic.png` | 1024×500 | Done. Logo, name and one line, in each language |
+| `phoneScreenshots/*.png` | 9:16, 1080×1920 | Missing. 2 to 8 per language, from the current app |
+
+[`docs/brand/build_play.py`](brand/build_play.py) makes the icon and feature graphic from the
+logo: `uv run --with pillow python docs/brand/build_play.py`. Rerun it after the logo changes.
+
+Play Console still shows the four screenshots added by hand on 11 Dec 2026. They were rendered
+before the home screen was redesigned and show grey boxes where photos go, so replace them
+before sending the listing for review. Take them on a phone running a current build, signed
+in to an account whose feed has recipes with photos: home, a recipe, cooking mode with a
+timer, the editor, and the book or a widget. Save them as `phoneScreenshots/1-home.png` and so
+on; the workflow uploads them in name order and replaces what Play has. The same set can go in
+both languages, since the app's screens are Hebrew either way.
 
 ### Pushing it to Play Console
 
@@ -65,8 +84,10 @@ The app must exist in Play Console first: the API cannot create one.
 These are in Play Console only. Each one is a statement made by the account owner, so the owner
 fills and submits them (answers below):
 
-- **Policy links:** App content → Privacy policy: `<site>/privacy`. Data safety → Data deletion:
-  `<site>/delete-account`. Terms of use are at `<site>/terms`.
+- **Policy links:** App content → Privacy policy: `<site>/privacy` (today
+  `https://crispai.yeudaby.com/privacy`, which names Yeuda Borodyanski as the data
+  controller). Data safety → Data deletion: `<site>/delete-account`. Terms of use are at
+  `<site>/terms`.
 - **App content:** ads, app access (see [Review account](#review-account)),
   content rating questionnaire, target audience, data safety.
 - **Category and tags:** Store settings → App category: Food & Drink.
@@ -108,19 +129,80 @@ Taken from the privacy policy (`privacy` in `apps/web/messages/he.json`) and the
 manifest. Re-check them before submitting if either changed.
 
 - **Ads:** no ads.
-- **Data safety, collected:** email address, name (username and display name), user IDs,
-  photos the user uploads, other user-generated content (recipes, comments, ratings). Purpose:
-  app functionality and account management. Shared with third parties: no (hosting, image
-  storage and email providers act as service providers). Encrypted in transit: yes.
+- **Data safety, overview:** collects data: yes. Encrypted in transit: yes. Users can ask for
+  their data to be deleted: yes (in the app, and `<site>/delete-account` on the web). Shared
+  with third parties: no; hosting, image storage and email providers process data on our
+  behalf, which Google does not count as sharing. Sign-in with Google is the user's own
+  choice, so it is not sharing either.
+- **Data safety, by type** (all collected, none shared, none processed only on the device):
+
+  | Play data type | What it is in CrispAI | Required or optional | Purposes |
+  |---|---|---|---|
+  | Personal info → Email address | Account email | Required | App functionality, Account management |
+  | Personal info → Name | Username and display name | Required | App functionality, Account management |
+  | Personal info → User IDs | Account ID, Google account ID when signing in with Google | Required | App functionality, Account management, Fraud prevention and security |
+  | Photos and videos → Photos | Recipe, profile and "I cooked this" photos | Optional | App functionality |
+  | App activity → Other user-generated content | Recipes, comments, ratings, collections, reports | Optional | App functionality |
+  | App activity → App interactions | Likes, saved recipes, follows | Optional | App functionality |
+
+  Not collected: location, contacts, calendar, messages, audio, health, financial info, web
+  browsing, search history (searches are not stored), crash logs and diagnostics (the app has
+  no crash reporting SDK), device or advertising IDs.
 - **IP address:** stored with each sign-in for security and abuse prevention. Check Google's
   current Data safety guidance on whether this needs declaring before submitting.
 - **Account deletion:** in the app, Profile → the settings icon → Delete account calls
   `DELETE /v1/me` after a confirmation, then clears that account's drafts, offline recipes and
-  cooking progress from the device. On the web, users request it by email, as `/delete-account`
-  explains, and that page is the web link Play asks for.
-- **Not collected:** location, contacts, calendar, sensors, advertising ID.
+  cooking progress from the device. On the web, Settings has the same button, and users can also
+  ask by email; `/delete-account` explains both and is the web link Play asks for.
 - **Permissions:** `INTERNET`; `SET_ALARM` (adds a cooking timer to the phone's Clock app).
-- **Target audience:** 13 and older; the app has user-generated content and is not designed
-  for children.
-- **Content rating:** user-generated content with moderation and reporting; no violence,
-  gambling or purchases.
+  Photos shared into the app from other apps arrive through the share sheet and need no
+  storage permission.
+- **Target audience:** age groups 13–15, 16–17 and 18 and over. Not under 13: the app has
+  user-generated content and public profiles, and the privacy policy sets 13 as the minimum.
+  "Could the store listing appeal to children?": no.
+- **Content rating:** category "Social or communication" if Play asks, since people publish
+  recipes, comment and follow each other. Users interact or exchange content: yes. Users share
+  their location with others: no. Digital purchases: no. Gambling, violence, sexual content,
+  crude language, drugs: no. Recipes can list wine or beer as an ingredient, so if the
+  questionnaire asks about references to alcohol, the honest answer is yes. On 11 Dec 2026 the
+  questionnaire gave 12+ (PEGI) and Teen (ESRB); that matches.
+- **Other declarations:** advertising ID: no (no `AD_ID` permission). Financial features:
+  none. Health features: none. News app: no. Government app: no.
+
+## Release checklist
+
+Where the Play release stands on 13 Dec 2026. "Yeuda" marks steps only the account owner
+can do, because each is a statement, a key or an approval in the owner's name.
+
+### Done
+
+- Developer account open, contact email and phone verified, trader status declared.
+- App created in Play Console (`com.yeudaby.crispai`, default language Hebrew, free).
+- Play App Signing on. Android OAuth clients for Google sign-in registered for the Play
+  signing key and the upload key.
+- Store listing text in Hebrew and English, icon and feature graphic, in the repo.
+- Privacy policy, terms and account deletion pages live on the site; deletion also in the app.
+- App content forms filled on 11 Dec 2026 (rating, ads, advertising ID, financial and health
+  features, AI-asset declaration). Re-check data safety and target audience against the
+  answers above before review.
+- Closed testing track (Alpha) set up for the Google Group `crispai-testers`, Israel.
+- Release workflow (`mobile-release.yml`) and listing workflow (`play-listing.yml`) ready.
+
+### Left
+
+1. **Yeuda:** reset the lost upload key (release-android.md, "Lost upload key (reset)") and
+   wait for Google's email accepting it.
+2. **Yeuda:** add the four `ANDROID_*` signing secrets and, for automatic uploads, the
+   `PLAY_SERVICE_ACCOUNT_JSON` secret to the `play-store` environment.
+3. Build and upload a release to the Alpha closed test with the workflow.
+4. New phone screenshots from that build (see
+   [Store listing](#store-listing-hebrew-iw-il-english-en-us)).
+5. Push the listing with the **Play store listing** workflow (validate first).
+6. **Yeuda:** create the review account and enter its email and password in App access.
+7. **Yeuda:** send the closed test for review (Publishing overview).
+8. At least 12 testers opted in to the closed test for 14 days in a row.
+9. **Yeuda:** apply for production access, answering Google's questions about the test.
+10. **Yeuda:** send the production release for review.
+
+Decide before step 10 which domain production uses: the privacy, deletion and website links
+on the listing should point at the address that will stay.

@@ -106,7 +106,13 @@ class _BookEditorScreenState extends ConsumerState<BookEditorScreen> {
     tips: _tips.text,
   );
 
+  /// The recipe has a photo, as last built. Kept here because [_empty] is also read in
+  /// dispose, when ref can no longer be used.
+  bool _hasPhoto = false;
+
+  /// Nothing written and no photo (a photo shared into the app counts as a start).
   bool get _empty =>
+      !_hasPhoto &&
       _title.text.trim().isEmpty &&
       _ingredients.text.trim().isEmpty &&
       _steps.text.trim().isEmpty &&
@@ -195,6 +201,7 @@ class _BookEditorScreenState extends ConsumerState<BookEditorScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final entry = ref.watch(bookEntryProvider(widget.id)).value;
+    _hasPhoto = entry?.recipe.coverUrl != null;
     final contentDirection = _language == 'he' ? TextDirection.rtl : TextDirection.ltr;
 
     Widget field(

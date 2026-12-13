@@ -38,9 +38,13 @@ void main() {
       expect(scaleIngredientLine('מלח לפי הטעם', 3), 'מלח לפי הטעם');
     });
 
-    test('writes fractions with their glyphs', () {
+    test('keeps halves as ½ and writes other amounts as decimals', () {
       expect(formatQuantity(1.5), '1½');
-      expect(formatQuantity(0.25), '¼');
+      expect(formatQuantity(0.5), '½');
+      expect(formatQuantity(0.25), '0.25');
+      expect(formatQuantity(1 / 3), '0.3');
+      expect(formatQuantity(2 / 3), '0.7');
+      expect(formatQuantity(0.125), '0.13');
       expect(formatQuantity(3), '3');
     });
   });

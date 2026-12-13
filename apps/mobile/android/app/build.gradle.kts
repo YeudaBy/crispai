@@ -18,10 +18,13 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.yeudaby.crispai"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications and androidx.core 1.19 need API 37 to compile against.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications (cooking timer notifications) needs library desugaring.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -76,4 +79,5 @@ flutter {
 dependencies {
     // Google Play In-App Updates (see InAppUpdates.kt). 2.1.0 is required for targetSdk 34+.
     implementation("com.google.android.play:app-update:2.1.0")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

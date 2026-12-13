@@ -704,5 +704,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "timerNotificationChannel": "טיימרים לבישול"
 }

@@ -108,31 +108,30 @@ def quantity_from_match(match: re.Match[str]) -> Quantity | None:
 
 # ── Formatting ─────────────────────────────────────────────────────────────
 
-_DISPLAY_FRACTIONS: dict[Fraction, str] = {
-    Fraction(1, 8): "⅛", Fraction(1, 4): "¼", Fraction(1, 3): "⅓", Fraction(3, 8): "⅜",
-    Fraction(1, 2): "½", Fraction(5, 8): "⅝", Fraction(2, 3): "⅔", Fraction(3, 4): "¾",
-    Fraction(7, 8): "⅞",
-}  # fmt: skip
+
+_THIRDS = (Decimal(1) / 3, Decimal(2) / 3)
 
 
-def format_number(value: Decimal, *, fractions: bool = True) -> str:
-    """Human display: 1.5 -> "1½", 0.333 -> "⅓", 2.25 -> "2¼", 12.5 -> "12½", 0.15 -> "0.15"."""
-    if fractions:
+def format_number(value: Decimal, *, exact: bool = False) -> str:
+    """Human display. Halves keep their glyph, everything else is a decimal:
+    0.5 -> "½", 1.5 -> "1½", 0.25 -> "0.25", 0.333 -> "0.3" (thirds get one place),
+    0.125 -> "0.13", 12.50 -> "12½", 2 -> "2".
+
+    `exact` keeps every stored digit (0.333 stays "0.333"), for text that is parsed back.
+    """
+    if not exact:
         whole = int(value)
         remainder = value - whole
-        if remainder == 0:
-            return str(whole)
-        for frac, glyph in _DISPLAY_FRACTIONS.items():
-            if abs(remainder - Decimal(frac.numerator) / Decimal(frac.denominator)) < Decimal(
-                "0.01"
-            ):
-                return f"{whole}{glyph}" if whole else glyph
+        if abs(remainder - Decimal("0.5")) < Decimal("0.005"):
+            return f"{whole}½" if whole else "½"
+        places = 1 if any(abs(remainder - third) < Decimal("0.01") for third in _THIRDS) else 2
+        value = value.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
     text = format(value.normalize(), "f")
     return text.rstrip("0").rstrip(".") if "." in text else text
 
 
-def format_quantity(quantity: Quantity, *, fractions: bool = True) -> str:
-    low = format_number(quantity.min, fractions=fractions)
+def format_quantity(quantity: Quantity) -> str:
+    low = format_number(quantity.min)
     if quantity.max is None:
         return low
-    return f"{low}–{format_number(quantity.max, fractions=fractions)}"
+    return f"{low}–{format_number(quantity.max)}"

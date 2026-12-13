@@ -79,7 +79,7 @@ export async function SiteHeader() {
       {unread > 0 && (
         <span
           aria-hidden
-          className="min-w-5 rounded-full bg-accent px-1.5 text-center text-xs text-accent-ink"
+          className="absolute end-0.5 top-0.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-accent px-1 text-[0.6875rem] leading-none font-semibold text-accent-ink tabular-nums ring-2 ring-bg"
         >
           {unread > 99 ? "99+" : unread}
         </span>

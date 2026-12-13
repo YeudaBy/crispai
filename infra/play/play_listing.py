@@ -1,9 +1,9 @@
 """Push the Google Play store listing for CrispAI through the Play Developer API.
 
-Reads the text from apps/mobile/android/play/listing/<language>/ and, when present, the
-graphics from its images/ folder (icon.png, featureGraphic.png, phoneScreenshots/*.png).
-Then it opens an edit, sets the app details and the listing, uploads the graphics and
-commits. With --validate it checks the edit with Google and throws it away instead.
+Reads the text of every language folder in apps/mobile/android/play/listing/ (iw-IL is the
+default language, en-US a translation) and, when present, the graphics from each folder's
+images/ (icon.png, featureGraphic.png, phoneScreenshots/*.png). Then it opens an edit, sets
+the app details and each listing, uploads the graphics and commits. With --validate it checks the edit with Google and throws it away instead.
 
 Credentials come from the PLAY_SERVICE_ACCOUNT_JSON environment variable (the JSON key of a
 service account invited in Play Console). The key is never printed.
@@ -56,6 +56,16 @@ def read_listing(language: str) -> dict[str, str]:
         "shortDescription": texts["short_description.txt"],
         "fullDescription": texts["full_description.txt"],
     }
+
+
+def languages(default: str) -> list[str]:
+    """The default language first, then every other folder that has a listing."""
+    found = sorted(
+        folder.name
+        for folder in LISTING_DIR.iterdir()
+        if (folder / "title.txt").is_file() and folder.name != default
+    )
+    return [default, *found]
 
 
 def access_token(key_json: str) -> str:
@@ -126,7 +136,9 @@ def upload_images(client: httpx.Client, edit: str, language: str) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--language", default="iw-IL")
+    parser.add_argument(
+        "--language", default="iw-IL", help="the default language; others are pushed too"
+    )
     parser.add_argument(
         "--contact-email", default=os.environ.get("PLAY_CONTACT_EMAIL", "")
     )
@@ -136,7 +148,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    listing = read_listing(args.language)
+    listings = [read_listing(language) for language in languages(args.language)]
     key_json = os.environ.get("PLAY_SERVICE_ACCOUNT_JSON", "")
     if not key_json:
         sys.exit("PLAY_SERVICE_ACCOUNT_JSON is not set. See docs/play-store.md")
@@ -162,22 +174,26 @@ def main() -> None:
             "set the app details",
         )
 
-        check(
-            client.put(f"{API}/edits/{edit}/listings/{args.language}", json=listing),
-            "set the store listing",
-        )
-        images = upload_images(client, edit, args.language)
+        images = 0
+        for listing in listings:
+            language = listing["language"]
+            check(
+                client.put(f"{API}/edits/{edit}/listings/{language}", json=listing),
+                f"set the {language} store listing",
+            )
+            images += upload_images(client, edit, language)
+        names = ", ".join(listing["language"] for listing in listings)
 
         if args.validate:
             check(client.post(f"{API}/edits/{edit}:validate"), "validate the edit")
             client.delete(f"{API}/edits/{edit}")
             print(
-                f"Valid. Listing {args.language} and {images} image(s) checked, nothing changed."
+                f"Valid. Listings {names} and {images} image(s) checked, nothing changed."
             )
         else:
             check(client.post(f"{API}/edits/{edit}:commit"), "commit the edit")
             print(
-                f"Done. Listing {args.language} and {images} image(s) are in Play Console."
+                f"Done. Listings {names} and {images} image(s) are in Play Console."
             )
 
 
