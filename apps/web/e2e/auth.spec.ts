@@ -78,12 +78,12 @@ test("sign up, switch to imperial units, and see recipes converted", async ({ pa
   await expect(toast(page, "נשמר.")).toBeVisible();
 
   await page.goto(shakshuka);
-  await expect(page.getByText("1¾ ליברות עגבניות מרוסקות")).toBeVisible();
+  await expect(page.getByText("1.75 ליברות עגבניות מרוסקות")).toBeVisible();
 
   // Scaling goes through the same-origin proxy and keeps the user's units.
   await page.getByRole("button", { name: "יותר מנות" }).click();
   await expect(page.getByText(/ליברות עגבניות מרוסקות/)).not.toHaveText(
-    "1¾ ליברות עגבניות מרוסקות",
+    "1.75 ליברות עגבניות מרוסקות",
   );
   await expect(page.getByText("800 גרם")).toHaveCount(0);
 
