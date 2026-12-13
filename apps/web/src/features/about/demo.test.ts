@@ -17,7 +17,7 @@ describe("servings demo", () => {
 
   it("scales with the recipe page's rules: kilograms past 1000 g, fractions you can measure", () => {
     expect(demoLine(byName("עגבניות מרוסקות"), 6)).toBe('1.2 ק"ג עגבניות מרוסקות');
-    expect(demoLine(byName("כמון"), 6)).toBe("1½ כפיות כמון");
+    expect(demoLine(byName("כמון"), 6)).toBe("1.5 כפיות כמון");
     expect(demoLine(byName("ביצים"), 2)).toBe("3 ביצים");
   });
 

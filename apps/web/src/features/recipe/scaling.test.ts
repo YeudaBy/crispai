@@ -43,10 +43,12 @@ describe("scaleAmount", () => {
 
 describe("formatAmount", () => {
   it.each([
-    [amount(1.5), "1½"],
-    [amount(0.25), "¼"],
-    [amount(0.375), "⅜"],
-    [amount(12.5), "12½"],
+    [amount(1.5), "1.5"],
+    [amount(0.5), "0.5"],
+    [amount(0.25), "0.25"],
+    [amount(0.375), "0.375"],
+    [amount(1 / 3), "0.33"],
+    [amount(12.5), "12.5"],
     [amount(0.15), "0.15"],
     [amount(800), "800"],
     [amount(2, 3), "2–3"],

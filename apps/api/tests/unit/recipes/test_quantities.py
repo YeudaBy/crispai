@@ -40,21 +40,23 @@ def test_parse_quantity_rejects_non_quantities(text: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("value", "fractions", "expected"),
+    ("value", "exact", "expected"),
     [
-        (D(2), True, "2"),
-        (D("1.5"), True, "1½"),
-        (D("0.25"), True, "¼"),
-        (D("0.333"), True, "⅓"),
-        (D("2.75"), True, "2¾"),
-        (D("0.15"), True, "0.15"),
+        (D(2), False, "2"),
         (D("1.5"), False, "1.5"),
+        (D("0.5"), False, "0.5"),
+        (D("0.25"), False, "0.25"),
+        (D("0.333"), False, "0.33"),
+        (D("0.125"), False, "0.125"),
+        (D("2.75"), False, "2.75"),
+        (D("0.15"), False, "0.15"),
         (D("12.50"), False, "12.5"),
-        (D("100"), False, "100"),
+        (D("0.333"), True, "0.333"),
+        (D("100"), True, "100"),
     ],
 )
-def test_format_number(value: D, fractions: bool, expected: str) -> None:
-    assert format_number(value, fractions=fractions) == expected
+def test_format_number(value: D, exact: bool, expected: str) -> None:
+    assert format_number(value, exact=exact) == expected
 
 
 def test_format_range() -> None:
