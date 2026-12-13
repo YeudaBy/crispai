@@ -3,6 +3,7 @@ package com.yeudaby.crispai
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import android.provider.AlarmClock
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -14,14 +15,28 @@ import io.flutter.plugin.common.MethodChannel
  * https pages (the website's terms, a profile's own links) in the phone's browser, and hands a
  * link to Android's share sheet.
  *
- * Google Play in-app updates live in [InAppUpdates].
+ * Google Play in-app updates live in [InAppUpdates]; home-screen widgets and the launcher's
+ * "continue cooking" shortcut in [HomeSurfaces]. Shortcuts and widgets open screens through
+ * `crispai://open/` links, which [DeepLinks] checks before Flutter routes them.
  */
 class MainActivity : FlutterActivity() {
     private var updates: InAppUpdates? = null
+    private var home: HomeSurfaces? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        DeepLinks.clean(intent)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        DeepLinks.clean(intent)
+        super.onNewIntent(intent)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         updates = InAppUpdates(this, flutterEngine.dartExecutor.binaryMessenger)
+        home = HomeSurfaces(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.crispai/clock")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -70,6 +85,8 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         updates?.dispose()
         updates = null
+        home?.dispose()
+        home = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

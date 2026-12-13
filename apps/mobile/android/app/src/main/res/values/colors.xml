@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home-screen widgets and launcher shortcuts, from the app's tokens (lib/app/palette.dart). -->
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_ink">#171615</color>
+    <color name="widget_ink_soft">#3F3C39</color>
+    <color name="widget_ink_muted">#68645F</color>
+    <color name="widget_line">#E6E4E1</color>
+    <color name="widget_accent">#B5381F</color>
+    <color name="widget_accent_soft">#FBE8E2</color>
+    <color name="widget_fresh">#55702E</color>
+    <!-- Text and icons over a photo, which always has a dark scrim under them. -->
+    <color name="widget_on_photo">#FFFFFF</color>
+    <color name="widget_on_photo_soft">#E6FFFFFF</color>
+    <color name="widget_photo_chip">#59000000</color>
+    <color name="shortcut_background">#FBE8E2</color>
+</resources>

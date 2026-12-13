@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../features/auth/session.dart';
+import '../features/book/book_widget_sync.dart';
 import '../features/editor/draft_actions.dart';
 import '../features/library/offline_library.dart';
 import '../features/updates/update_gate.dart';
@@ -26,6 +27,8 @@ class CrispApp extends ConsumerWidget {
       ref.read(draftActionsProvider).resume();
       refreshOfflineLibrary(ref, viewer.id);
     });
+    // The "from my book" home-screen widget follows the book.
+    ref.watch(bookWidgetSyncProvider);
     final mode = ref.watch(themeModeProvider);
     // shadcn_ui components on top of a Material app (scaffolds, routes, text fields' plumbing),
     // both themed from the same tokens (palette.dart).
