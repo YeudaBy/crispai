@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--  The "cooking now" home-screen widget (CookingWidget.kt). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background" style="@style/Widget.Crispai.Root">
+    <LinearLayout android:id="@+id/cooking_content"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:padding="@dimen/widget_padding">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="16dp" android:layout_height="16dp"
+                android:src="@drawable/ic_widget_chef_hat" android:importantForAccessibility="no"/>
+            <TextView style="@style/Widget.Crispai.Eyebrow" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp"
+                android:text="@string/widget_cooking_label"/>
+            <TextView android:id="@+id/cooking_step_count" style="@style/Widget.Crispai.Meta"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                />
+        </LinearLayout>
+        <TextView android:id="@+id/cooking_title" style="@style/Widget.Crispai.Title"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" />
+        <ProgressBar android:id="@+id/cooking_progress"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="8dp"
+            android:progressDrawable="@drawable/widget_progress" android:max="7" android:progress="4"
+            android:importantForAccessibility="no"/>
+        <TextView android:id="@+id/cooking_step" style="@style/Widget.Crispai.Body"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+        <LinearLayout android:id="@+id/timer1" 
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+            android:minHeight="44dp" android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingStart="12dp" android:paddingEnd="12dp"
+            android:background="@drawable/widget_timer_background">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp"
+                android:src="@drawable/ic_widget_clock" android:importantForAccessibility="no"/>
+            <TextView android:id="@+id/timer1_label" style="@style/Widget.Crispai.TimerLabel"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="8dp" android:layout_marginEnd="8dp" />
+            <Chronometer android:id="@+id/timer1_clock" style="@style/Widget.Crispai.TimerClock"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:countDown="true"/>
+            <TextView android:id="@+id/timer1_done" style="@style/Widget.Crispai.TimerClock"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="15sp" android:textDirection="firstStrong"
+                android:textColor="@color/widget_fresh" android:text="@string/widget_timer_done"
+                android:visibility="gone"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/timer2" android:visibility="gone"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:minHeight="44dp" android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingStart="12dp" android:paddingEnd="12dp"
+            android:background="@drawable/widget_timer_background">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp"
+                android:src="@drawable/ic_widget_clock" android:importantForAccessibility="no"/>
+            <TextView android:id="@+id/timer2_label" style="@style/Widget.Crispai.TimerLabel"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="8dp" android:layout_marginEnd="8dp" />
+            <Chronometer android:id="@+id/timer2_clock" style="@style/Widget.Crispai.TimerClock"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:countDown="true"/>
+            <TextView android:id="@+id/timer2_done" style="@style/Widget.Crispai.TimerClock"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="15sp" android:textDirection="firstStrong"
+                android:textColor="@color/widget_fresh" android:text="@string/widget_timer_done"
+                android:visibility="gone"/>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/cooking_empty" android:visibility="gone"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:padding="@dimen/widget_padding">
+        <FrameLayout android:layout_width="48dp" android:layout_height="48dp"
+            android:background="@drawable/widget_timer_background">
+            <ImageView android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center"
+                android:src="@drawable/ic_widget_chef_hat" android:importantForAccessibility="no"/>
+        </FrameLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="14dp" android:orientation="vertical">
+            <TextView style="@style/Widget.Crispai.Title" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="@string/widget_cooking_empty_title"/>
+            <TextView style="@style/Widget.Crispai.Body" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="13sp"
+                android:textColor="@color/widget_ink_muted" android:text="@string/widget_cooking_empty_body"/>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

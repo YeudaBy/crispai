@@ -24,7 +24,7 @@ export function clampServings(value: number): number {
   return Math.min(DEMO_MAX_SERVINGS, Math.max(DEMO_MIN_SERVINGS, Math.round(value)));
 }
 
-/** One ingredient line for this many servings, in Hebrew ("1.5 כפות שמן זית"). */
+/** One ingredient line for this many servings, in Hebrew ("1½ כפות שמן זית"). */
 export function demoLine(item: DemoIngredient, servings: number): string {
   const factor = servings / DEMO_BASE_SERVINGS;
   const { amount, code } = scaleAmount({ min: item.amount, max: null }, item.unit, factor);

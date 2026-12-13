@@ -8,6 +8,7 @@ import 'floating_nav.dart';
 import '../features/activity/activity_screen.dart';
 import '../features/auth/auth_screens.dart';
 import '../features/book/book_editor_screen.dart';
+import '../features/book/book_screen.dart' show NewBookRecipeLauncher;
 import '../features/cooking/cooking_screen.dart';
 import '../features/editor/drafts_screen.dart';
 import '../features/editor/editor_screen.dart';
@@ -30,6 +31,9 @@ import 'layout.dart';
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/',
+    // Launcher shortcuts and home-screen widgets open the app with a whole link
+    // (crispai://open/search); route by its path and query alone.
+    redirect: (_, state) => inAppLocation(state.uri),
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
@@ -82,6 +86,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/activity', builder: (_, _) => const ActivityScreen()),
+      // The launcher's "new recipe" shortcut.
+      GoRoute(path: '/new', builder: (_, _) => const NewBookRecipeLauncher()),
       GoRoute(
         path: '/feed/:kind',
         builder: (_, state) => FeedScreen(
@@ -192,4 +198,12 @@ class AppShell extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The in-app location of a link that carries a scheme (from a shortcut or a widget), such as
+/// `crispai://open/saved?view=book` → `/saved?view=book`. Null for a plain location.
+String? inAppLocation(Uri uri) {
+  if (!uri.hasScheme) return null;
+  final path = uri.path.isEmpty ? '/' : uri.path;
+  return uri.hasQuery ? '$path?${uri.query}' : path;
 }

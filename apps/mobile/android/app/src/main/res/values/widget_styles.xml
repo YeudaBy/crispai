@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Widget.Crispai.Root" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:background">@drawable/widget_background</item>
+        <item name="android:clipToOutline">true</item>
+        <!-- The app's UI is Hebrew whatever the phone's language; recipe text follows itself. -->
+        <item name="android:layoutDirection">rtl</item>
+    </style>
+    <style name="Widget.Crispai.Eyebrow" parent="">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/widget_accent</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+    <style name="Widget.Crispai.Meta" parent="">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/widget_ink_muted</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="Widget.Crispai.Title" parent="">
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/widget_ink</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textDirection">firstStrong</item>
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+    <style name="Widget.Crispai.Body" parent="">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/widget_ink_soft</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textDirection">firstStrong</item>
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+    <style name="Widget.Crispai.TimerLabel" parent="">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/widget_ink_soft</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textDirection">firstStrong</item>
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+    <style name="Widget.Crispai.TimerClock" parent="">
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/widget_accent</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <!-- Digits read left to right inside the RTL widget. -->
+        <item name="android:textDirection">ltr</item>
+        <item name="android:maxLines">1</item>
+    </style>
+</resources>
