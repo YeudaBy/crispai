@@ -12,6 +12,7 @@ import 'package:crispai/core/image_cache.dart';
 import 'package:crispai/core/image_files.dart';
 import 'package:crispai/core/local_db.dart';
 import 'package:crispai/core/snapshot_store.dart';
+import 'package:crispai/core/timer_notifications.dart';
 import 'package:crispai/core/token_store.dart';
 import 'package:crispai/core/web_links.dart';
 import 'package:crispai/features/activity/activity_repository.dart';
@@ -189,6 +190,7 @@ List<Override> fakeOverrides(
   WebLinks? links,
   ActivityRepository? activity,
   SnapshotStore? snapshots,
+  FakeTimerNotifications? notifications,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -200,6 +202,8 @@ List<Override> fakeOverrides(
       (ref) => BookFirstRecipeRepository(repo, ref.watch(bookStoreProvider)),
     ),
     bookPhotosProvider.overrideWithValue(FakeBookPhotos()),
+    timerNotificationsProvider.overrideWithValue(notifications ?? FakeTimerNotifications()),
+    timerPicturesProvider.overrideWithValue(FakeTimerPictures()),
     apiRecipeRepositoryProvider.overrideWithValue(repo),
     imageFilesProvider.overrideWithValue(FakeImageFiles()),
     networkImageCacheProvider.overrideWithValue(const PlainNetworkImageCache()),
@@ -237,6 +241,41 @@ class FakeGoogleAuth implements GoogleAuth {
 
   @override
   Future<void> signOut() async => signOuts++;
+}
+
+/// Records the timer notifications the app would post.
+class FakeTimerNotifications implements TimerNotifications {
+  /// Timer id → what its notification shows now: `running`, `done` or gone.
+  final shown = <String, String>{};
+  final pictures = <String, Uint8List?>{};
+  final recipes = <String, String>{};
+
+  @override
+  Future<void> running(
+    String id, {
+    required TimerNotificationText text,
+    required DateTime endsAt,
+    Uint8List? picture,
+  }) async {
+    shown[id] = 'running';
+    pictures[id] = picture;
+    recipes[id] = text.recipe;
+  }
+
+  @override
+  Future<void> done(String id, {required TimerNotificationText text, Uint8List? picture}) async =>
+      shown[id] = 'done';
+
+  @override
+  Future<void> cancel(String id) async => shown.remove(id);
+}
+
+/// A photo is "loaded" as one byte for any recipe that has one.
+class FakeTimerPictures extends TimerPictures {
+  FakeTimerPictures() : super(FakeImageFiles());
+
+  @override
+  Future<Uint8List?> load(String? url) async => url == null ? null : Uint8List.fromList([1]);
 }
 
 /// The book's photos in memory: a photo's address is `mem://<n>`.
