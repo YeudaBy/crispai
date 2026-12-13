@@ -42,13 +42,49 @@ export function startAlarm(message: string) {
     "Notification" in window &&
     Notification.permission === "granted"
   ) {
-    new Notification(message, { tag: "crispai-timer", requireInteraction: true });
+    void showTimerNotification(message);
+  }
+}
+
+const TIMER_TAG = "crispai-timer";
+
+/**
+ * Shows the "timer done" notification. Android Chrome has no `new Notification()` (it throws
+ * "Illegal constructor", which used to crash the cooking page), so the service worker shows it
+ * when there is one. A tap brings back the page the timer runs on (see sw.js).
+ */
+async function showTimerNotification(message: string) {
+  const path = `${window.location.pathname}${window.location.search}`;
+  const options: NotificationOptions = {
+    tag: TIMER_TAG,
+    requireInteraction: true,
+    icon: "/icon-192.png",
+    badge: "/icon-192.png",
+    lang: "he",
+    dir: "rtl",
+    data: { path },
+  };
+  try {
+    const registration =
+      "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration("/") : undefined;
+    if (registration) {
+      await registration.showNotification(message, options);
+      return;
+    }
+    const notification = new Notification(message, options);
+    notification.onclick = () => {
+      window.focus();
+      notification.close();
+    };
+  } catch {
+    // No way to notify on this browser: the sound and vibration still play.
   }
 }
 
 export function stopAlarm() {
   if (!active) return;
   active = false;
+  void closeTimerNotifications();
   if (loop) clearInterval(loop);
   loop = null;
   navigator.vibrate?.(0);
@@ -58,4 +94,16 @@ export function stopAlarm() {
 export function requestNotificationPermission() {
   if (typeof window === "undefined" || !("Notification" in window)) return;
   if (Notification.permission === "default") void Notification.requestPermission();
+}
+
+/** Once the alarm stops, a "timer done" notification still on screen is out of date. */
+async function closeTimerNotifications() {
+  try {
+    const registration =
+      "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration("/") : undefined;
+    const open = (await registration?.getNotifications({ tag: TIMER_TAG })) ?? [];
+    for (const notification of open) notification.close();
+  } catch {
+    // Nothing to close.
+  }
 }
