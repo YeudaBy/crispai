@@ -175,23 +175,20 @@ class NewBookRecipeButton extends ConsumerWidget {
 }
 
 /// Adds an empty recipe to the book, credited to the signed-in user (or to no one).
-Future<BookEntry> startBookRecipe(WidgetRef ref) {
-  final viewer = ref.read(sessionProvider).value;
-  return ref
-      .read(bookStoreProvider)
-      .create(
-        form: const DraftForm(),
-        author: viewer == null
-            ? const Author(id: '', handle: '', displayName: '')
-            : Author(
-                id: viewer.id,
-                handle: viewer.handle,
-                displayName: viewer.displayName,
-                avatarUrl: viewer.avatarUrl,
-                defaultAvatar: viewer.defaultAvatar,
-              ),
+Future<BookEntry> startBookRecipe(WidgetRef ref) => ref
+    .read(bookStoreProvider)
+    .create(form: const DraftForm(), author: bookAuthor(ref.read(sessionProvider).value));
+
+/// Who a recipe written on this phone is credited to: [viewer], or no one when signed out.
+Author bookAuthor(Viewer? viewer) => viewer == null
+    ? const Author(id: '', handle: '', displayName: '')
+    : Author(
+        id: viewer.id,
+        handle: viewer.handle,
+        displayName: viewer.displayName,
+        avatarUrl: viewer.avatarUrl,
+        defaultAvatar: viewer.defaultAvatar,
       );
-}
 
 /// Opened by the launcher's "new recipe" shortcut: starts a recipe in the book and opens it
 /// in the editor, with the book underneath so that Back lands there.

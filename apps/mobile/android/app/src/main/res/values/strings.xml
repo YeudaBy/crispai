@@ -11,6 +11,8 @@
     <string name="shortcut_continue_long">להמשיך לבשל: %1$s</string>
     <string name="shortcut_disabled">המתכון הזה כבר לא זמין</string>
 
+    <string name="share_target_label">לספר המתכונים</string>
+
     <string name="widget_cooking_name">מבשלים עכשיו</string>
     <string name="widget_cooking_description">השלב שאתם בו והטיימרים שרצים, בלי לפתוח את האפליקציה</string>
     <string name="widget_cooking_label">מבשלים עכשיו</string>
