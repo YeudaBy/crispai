@@ -33,6 +33,7 @@ function report(overrides: Partial<Schemas["AdminReport"]> = {}): Schemas["Admin
     },
     reason: "abuse",
     details: "כתב דברים לא יפים",
+    urgent: false,
     status: "open",
     reporter: { ...author, id: "00000000-0000-4000-8000-000000000005", display_name: "יוסי" },
     assignee: null,
@@ -67,6 +68,12 @@ describe("ReportCard", () => {
     expect(screen.getByText("תגובה מעליבה")).toBeInTheDocument();
     expect(screen.getByText("עוד 2 דיווחים פתוחים על אותו תוכן")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "לקחת לטיפול" })).toBeInTheDocument();
+    expect(screen.queryByText("דחוף")).not.toBeInTheDocument();
+  });
+
+  it("marks an urgent report", () => {
+    renderWithProviders(<ReportCard report={report({ urgent: true })} actions={actions()} />);
+    expect(screen.getByText("דחוף")).toBeInTheDocument();
   });
 
   it("sends the note with the chosen decision and confirms it", async () => {

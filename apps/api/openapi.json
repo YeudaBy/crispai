@@ -8879,6 +8879,11 @@
             ],
             "title": "Details"
           },
+          "urgent": {
+            "type": "boolean",
+            "title": "Urgent",
+            "description": "The reporter marked it urgent. Listed first."
+          },
           "status": {
             "$ref": "#/components/schemas/ReportStatus"
           },
@@ -8942,6 +8947,7 @@
           "target",
           "reason",
           "details",
+          "urgent",
           "status",
           "reporter",
           "assignee",
@@ -13511,6 +13517,12 @@
               }
             ],
             "title": "Details"
+          },
+          "urgent": {
+            "type": "boolean",
+            "title": "Urgent",
+            "description": "Someone may get hurt, or it can't wait. Staff get an email about it.",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -13557,7 +13569,7 @@
           "dismissed"
         ],
         "title": "ReportQueue",
-        "description": "Which reports to list. `active` is open and in-review reports, oldest first."
+        "description": "Which reports to list. `active` is open and in-review reports, urgent ones first, then\noldest first."
       },
       "ReportReason": {
         "type": "string",

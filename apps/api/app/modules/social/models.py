@@ -283,6 +283,9 @@ class Report(UUIDPrimaryKeyMixin, Base):
     target_id: Mapped[uuid.UUID] = mapped_column(Uuid)
     reason: Mapped[ReportReason] = mapped_column(str_enum(ReportReason))
     details: Mapped[str | None] = mapped_column(Text)
+    # The reporter says someone may get hurt or it can't wait: staff get an email and the
+    # report goes to the top of the queue.
+    urgent: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     status: Mapped[ReportStatus] = mapped_column(
         str_enum(ReportStatus), default=ReportStatus.OPEN, server_default="open"
     )

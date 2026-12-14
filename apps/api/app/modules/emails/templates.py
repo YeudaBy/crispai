@@ -92,9 +92,51 @@ _TEMPLATES: dict[str, dict[str, _Copy]] = {
             footer="Sent automatically by Crispi. No need to reply.",
         ),
     },
+    "urgent_report": {
+        "he": _Copy(
+            subject="דיווח דחוף בקריספי",
+            heading="דיווח דחוף מחכה לבדיקה",
+            intro="היי {name}, משתמש סימן דיווח כדחוף. הסיבה שבחר: {reason}. "
+            "כדאי לבדוק אותו עכשיו בתור הדיווחים.",
+            button="פתיחת תור הדיווחים",
+            fallback="הכפתור לא עובד? אפשר להעתיק את הקישור הזה לדפדפן:",
+            outro="נשלח מייל אחד לכל תוכן, גם אם עוד משתמשים יסמנו אותו כדחוף.",
+            footer="המייל נשלח אוטומטית לצוות קריספי, ואין צורך להשיב עליו.",
+        ),
+        "en": _Copy(
+            subject="Urgent report on Crispi",
+            heading="An urgent report is waiting",
+            intro="Hi {name}, someone marked a report as urgent. Their reason: {reason}. "
+            "Please look at it in the report queue now.",
+            button="Open the report queue",
+            fallback="Button not working? Copy this link into your browser:",
+            outro="You get one email per piece of content, even if more people mark it urgent.",
+            footer="Sent automatically to the Crispi team. No need to reply.",
+        ),
+    },
 }
 
 TEMPLATE_NAMES = frozenset(_TEMPLATES)
+
+# Report reasons as people read them, for the urgent report email.
+_REASONS: dict[str, dict[str, str]] = {
+    "he": {
+        "spam": "ספאם",
+        "abuse": "פגיעה או הטרדה",
+        "copyright": "הפרת זכויות יוצרים",
+        "dangerous": "תוכן מסוכן",
+        "nsfw": "תוכן לא הולם",
+        "other": "סיבה אחרת",
+    },
+    "en": {
+        "spam": "spam",
+        "abuse": "abuse or harassment",
+        "copyright": "copyright",
+        "dangerous": "dangerous content",
+        "nsfw": "inappropriate content",
+        "other": "something else",
+    },
+}
 
 # Light theme of the web app.
 _BG = "#f6f1e7"
@@ -190,7 +232,8 @@ def render(template: str, locale: str, *, to: str, params: dict[str, str]) -> Ou
     copy = variants[lang]
     name, link = params["name"], params["link"]
     direction = "rtl" if lang == "he" else "ltr"
-    intro = copy.intro.format(name=name)
+    reason = params.get("reason", "")
+    intro = copy.intro.format(name=name, reason=_REASONS[lang].get(reason, reason))
     return OutgoingEmail(
         to=to,
         subject=copy.subject,
