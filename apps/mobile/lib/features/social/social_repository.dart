@@ -17,6 +17,7 @@ class Comment {
     this.pinned = false,
     this.byRecipeAuthor = false,
     this.canDelete = false,
+    this.canEdit = false,
     this.edited = false,
     this.replies = const [],
   });
@@ -29,8 +30,25 @@ class Comment {
   final bool pinned;
   final bool byRecipeAuthor;
   final bool canDelete;
+
+  /// Only its writer can edit a comment.
+  final bool canEdit;
   final bool edited;
   final List<Comment> replies;
+
+  Comment copyWith({String? body, bool? pinned, bool? edited, List<Comment>? replies}) => Comment(
+    id: id,
+    parentId: parentId,
+    author: author,
+    body: body ?? this.body,
+    createdAt: createdAt,
+    pinned: pinned ?? this.pinned,
+    byRecipeAuthor: byRecipeAuthor,
+    canDelete: canDelete,
+    canEdit: canEdit,
+    edited: edited ?? this.edited,
+    replies: replies ?? this.replies,
+  );
 }
 
 class CookedPost {
@@ -133,9 +151,16 @@ abstract class SocialRepository {
   Future<Paged<Comment>> comments(String recipeId, {String? cursor});
   Future<Comment> addComment(String recipeId, String body, {String? parentId});
   Future<void> deleteComment(String commentId);
+  Future<Comment> editComment(String commentId, String body);
+
+  /// Pins a top-level comment to the top, or unpins it. Only the recipe's author can.
+  Future<Comment> setPinned(String commentId, bool pinned);
 
   Future<Paged<CookedPost>> cooked(String recipeId, {String? cursor});
   Future<CookedPost> addCooked(String recipeId, String note);
+
+  /// Deletes one of the viewer's own "I cooked this" posts.
+  Future<void> deleteCooked(String postId);
 
   /// [stars] 1–5, or null to clear the viewer's rating.
   Future<RatingSummary> rate(String recipeId, int? stars);
@@ -183,6 +208,27 @@ class ApiSocialRepository implements SocialRepository {
 
   @override
   Future<void> deleteComment(String commentId) => _social.commentsDelete(commentId: commentId);
+
+  @override
+  Future<Comment> editComment(String commentId, String body) async {
+    final response = await _social.commentsUpdate(
+      commentId: commentId,
+      commentUpdate: api.CommentUpdate((b) => b.body = body.trim()),
+    );
+    return _comment(response.data!);
+  }
+
+  @override
+  Future<Comment> setPinned(String commentId, bool pinned) async {
+    final response = await _social.commentsPin(
+      commentId: commentId,
+      commentPinIn: api.CommentPinIn((b) => b.pinned = pinned),
+    );
+    return _comment(response.data!);
+  }
+
+  @override
+  Future<void> deleteCooked(String postId) => _social.cookedDelete(postId: postId);
 
   @override
   Future<Paged<CookedPost>> cooked(String recipeId, {String? cursor}) async {
@@ -317,6 +363,7 @@ class ApiSocialRepository implements SocialRepository {
     pinned: c.isPinned,
     byRecipeAuthor: c.isRecipeAuthor,
     canDelete: c.canDelete,
+    canEdit: c.canEdit,
     edited: c.editedAt != null,
     replies: [for (final r in c.replies ?? <api.CommentOut>[]) _comment(r)],
   );
