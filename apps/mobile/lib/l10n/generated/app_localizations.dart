@@ -476,6 +476,42 @@ abstract class AppLocalizations {
   /// **'העתקת קישור'**
   String get copyLink;
 
+  /// No description provided for @recipeFork.
+  ///
+  /// In he, this message translates to:
+  /// **'גרסה משלי'**
+  String get recipeFork;
+
+  /// No description provided for @recipeForkHint.
+  ///
+  /// In he, this message translates to:
+  /// **'יוצר טיוטה פרטית שלך מהמתכון הזה'**
+  String get recipeForkHint;
+
+  /// No description provided for @recipeForking.
+  ///
+  /// In he, this message translates to:
+  /// **'יוצר עותק…'**
+  String get recipeForking;
+
+  /// No description provided for @recipeForkOf.
+  ///
+  /// In he, this message translates to:
+  /// **'גרסה של {title} מאת {name}'**
+  String recipeForkOf(String title, String name);
+
+  /// No description provided for @recipeForkOfGone.
+  ///
+  /// In he, this message translates to:
+  /// **'גרסה של מתכון שכבר לא זמין'**
+  String get recipeForkOfGone;
+
+  /// No description provided for @recipeForksCount.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{גרסה אחת} other{{count} גרסאות}}'**
+  String recipeForksCount(int count);
+
   /// No description provided for @linkCopied.
   ///
   /// In he, this message translates to:

@@ -149,6 +149,9 @@ class OfflineFirstRecipeRepository implements RecipeRepository {
   }
 
   @override
+  Future<String> fork(String id) => _remote.fork(id);
+
+  @override
   Future<({bool saved, int saves})> setSaved(String id, bool saved) async {
     final result = await _remote.setSaved(id, saved);
     final owner = _ownerId();
