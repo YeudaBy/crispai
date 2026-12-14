@@ -699,9 +699,9 @@
   "activityFollowing": "במעקב",
   "activityEveryone": "כולם",
   "activitySomeone": "מישהו",
-  "activityCooked": "הכנתי את",
+  "activityMadeItNow": "הכנתי את זה עכשיו",
   "activityPublished": "פרסמתי מתכון חדש:",
-  "activityCommented": "הגבתי על",
+  "activityPublishedNew": "פרסמתי מתכון חדש",
   "activityFrom": "מהמתכון של {name}",
   "@activityFrom": {
     "placeholders": {

@@ -21,7 +21,7 @@ export function ActivityPreview({
   if (!items.length) return null;
   return (
     <div className="overflow-hidden rounded-card border border-line bg-chat-wall">
-      <ol aria-label={t("chatLabel")} className="flex flex-col px-2 pt-1 sm:px-4">
+      <ol aria-label={t("chatLabel")} className="flex flex-col ps-1 pe-6 pt-1 sm:ps-2 sm:pe-12">
         <ChatRows rows={chatRows(items, viewerId)} compact />
       </ol>
       <Link

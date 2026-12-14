@@ -56,10 +56,10 @@ void main() {
     // The home page's preview reads everyone; the chat opens on the people you follow.
     expect(activity.asked.last, ActivityScope.following);
     expect(find.text('שרה'), findsOneWidget);
-    expect(find.textContaining('הכנתי את', findRichText: true), findsOneWidget);
-    // In the message, and in the quote of the recipe under it.
-    expect(find.textContaining('עוגת שמרים', findRichText: true), findsWidgets);
+    // The recipe leads as a quote, so the message is just their words.
+    expect(find.text('עוגת שמרים'), findsOneWidget);
     expect(find.text('יצא אוורירי'), findsOneWidget);
+    expect(find.text('הכנתי את זה עכשיו'), findsNothing);
     expect(find.text('מהמתכון של יהודה בורודיאנסקי'), findsOneWidget);
     // Like a chat: a day divider, and the time on the bubble.
     expect(find.text('היום').evaluate().length + find.text('אתמול').evaluate().length, 1);
@@ -70,6 +70,8 @@ void main() {
     expect(activity.asked.last, ActivityScope.everyone);
     expect(find.text('מישהו'), findsOneWidget);
     expect(find.text('שרה'), findsNothing);
+    // Made it, with nothing to say.
+    expect(find.text('הכנתי את זה עכשיו'), findsOneWidget);
   });
 
   testWidgets('tapping a post opens its recipe', (tester) async {
@@ -82,7 +84,7 @@ void main() {
     // The author's own recipe: no "from" line.
     expect(find.textContaining('מהמתכון של'), findsNothing);
 
-    await tester.tap(find.textContaining('פרסמתי מתכון חדש:', findRichText: true));
+    await tester.tap(find.text('פרסמתי מתכון חדש'));
     await tester.pumpAndSettle();
     expect(find.byType(RecipeScreen), findsOneWidget);
   });
@@ -100,7 +102,8 @@ void main() {
     expect(activity.asked.last, ActivityScope.everyone);
     expect(find.text('במעקב'), findsNothing);
     expect(find.textContaining('התחברו כדי לראות'), findsOneWidget);
-    expect(find.textContaining('הגבתי על', findRichText: true), findsOneWidget);
+    expect(find.text('כמה שמרים?'), findsOneWidget);
+    expect(find.textContaining('הגבתי על', findRichText: true), findsNothing);
   });
 
   testWidgets('an empty following tab says how to fill it', (tester) async {
@@ -194,7 +197,7 @@ void main() {
       },
     );
     await _pump(tester, activity, viewer: sampleViewer);
-    expect(find.textContaining('הכנתי את', findRichText: true), findsOneWidget);
+    expect(find.text('הכנתי את זה עכשיו'), findsOneWidget);
     expect(find.text('אני'), findsNothing);
   });
 

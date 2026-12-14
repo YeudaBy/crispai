@@ -2618,11 +2618,11 @@ abstract class AppLocalizations {
   /// **'מישהו'**
   String get activitySomeone;
 
-  /// No description provided for @activityCooked.
+  /// No description provided for @activityMadeItNow.
   ///
   /// In he, this message translates to:
-  /// **'הכנתי את'**
-  String get activityCooked;
+  /// **'הכנתי את זה עכשיו'**
+  String get activityMadeItNow;
 
   /// No description provided for @activityPublished.
   ///
@@ -2630,11 +2630,11 @@ abstract class AppLocalizations {
   /// **'פרסמתי מתכון חדש:'**
   String get activityPublished;
 
-  /// No description provided for @activityCommented.
+  /// No description provided for @activityPublishedNew.
   ///
   /// In he, this message translates to:
-  /// **'הגבתי על'**
-  String get activityCommented;
+  /// **'פרסמתי מתכון חדש'**
+  String get activityPublishedNew;
 
   /// No description provided for @activityFrom.
   ///

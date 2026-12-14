@@ -192,7 +192,8 @@ class _ActivityListState extends ConsumerState<_ActivityList> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(8, 8, 12, 4),
+                    // Bubbles hug the start edge, with more room on the far side.
+                    padding: const EdgeInsetsDirectional.fromSTEB(0, 8, 16, 4),
                     sliver: SliverList.builder(
                       itemCount: rows.length,
                       itemBuilder: (context, index) {
@@ -352,10 +353,13 @@ class ChatBubble extends StatelessWidget {
     final recipe = item.recipe;
     // A published recipe shows its cover; a cooked post only its own photo.
     final photo = item.photoUrl ?? (item.kind == ActivityKind.published ? recipe.coverUrl : null);
-    final verb = switch (item.kind) {
-      ActivityKind.cooked => t.activityCooked,
-      ActivityKind.published => t.activityPublished,
-      ActivityKind.commented => t.activityCommented,
+    // The recipe leads every message as a quote, so the words need not name it. A published
+    // recipe with a cover is the exception: the cover and its title say it.
+    final quote = item.kind != ActivityKind.published || photo == null;
+    final words = switch (item.kind) {
+      ActivityKind.cooked => item.text ?? t.activityMadeItNow,
+      ActivityKind.commented => item.text,
+      ActivityKind.published => item.text,
     };
     final showFrom =
         item.kind != ActivityKind.published && (actor == null || actor.id != recipe.author.id);
@@ -379,7 +383,7 @@ class ChatBubble extends StatelessWidget {
     final bubble = ConstrainedBox(
       constraints: photo != null
           ? BoxConstraints.tightFor(width: photoWidth + 6)
-          : BoxConstraints(maxWidth: (width * 0.78).clamp(0, 360), minWidth: 96),
+          : BoxConstraints(maxWidth: (width * 0.74).clamp(0, 340), minWidth: 96),
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: radius,
@@ -395,100 +399,99 @@ class ChatBubble extends StatelessWidget {
             borderRadius: radius.resolve(Directionality.of(context)),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(3, 3, 3, 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const SizedBox(height: 3),
-                  if (first && !own) ...[
-                    inset(
-                      ExcludeSemantics(
-                        child: Text(
-                          actor?.displayName ?? t.activitySomeone,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: actor == null
-                                ? p.inkMuted
-                                : nameColor(actor.id, theme.brightness),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                  ],
-                  if (photo != null) ...[
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(13),
-                      child: SizedBox(
-                        width: photoWidth,
-                        child: AspectRatio(
-                          aspectRatio: compact ? 16 / 10 : 4 / 5,
-                          child: ColoredBox(
-                            color: p.surface2,
-                            child: RecipeImage(
-                              photo,
-                              semanticLabel: actor == null
-                                  ? t.activityPhotoAltSomeone(recipe.title)
-                                  : t.activityPhotoAlt(recipe.title, actor.displayName),
+              // As wide as its widest line, so the quote runs the bubble's full width.
+              child: IntrinsicWidth(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(height: 3),
+                    if (first && !own) ...[
+                      inset(
+                        ExcludeSemantics(
+                          child: Text(
+                            actor?.displayName ?? t.activitySomeone,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: actor == null
+                                  ? p.inkMuted
+                                  : nameColor(actor.id, theme.brightness),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                  ],
-                  inset(
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(text: '$verb '),
-                          // Isolated, so an English title keeps its own order inside the Hebrew.
-                          TextSpan(
-                            text: '\u2068${recipe.title}\u2069',
-                            style: TextStyle(color: p.ink, fontWeight: FontWeight.w600),
+                      const SizedBox(height: 2),
+                    ],
+                    if (quote) ...[
+                      inset(_RecipeQuote(recipe: recipe, showFrom: showFrom)),
+                      const SizedBox(height: 6),
+                    ],
+                    if (photo != null) ...[
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(13),
+                        child: SizedBox(
+                          width: photoWidth,
+                          child: AspectRatio(
+                            aspectRatio: compact ? 16 / 10 : 4 / 5,
+                            child: ColoredBox(
+                              color: p.surface2,
+                              child: RecipeImage(
+                                photo,
+                                semanticLabel: actor == null
+                                    ? t.activityPhotoAltSomeone(recipe.title)
+                                    : t.activityPhotoAlt(recipe.title, actor.displayName),
+                              ),
+                            ),
                           ),
-                        ],
+                        ),
                       ),
-                      style: text.bodyLarge?.copyWith(color: p.inkSoft),
-                    ),
-                  ),
-                  if (item.text != null) ...[
-                    const SizedBox(height: 2),
+                      const SizedBox(height: 6),
+                    ],
+                    if (item.kind == ActivityKind.published)
+                      inset(
+                        quote
+                            ? Text(
+                                t.activityPublishedNew,
+                                style: text.bodyLarge?.copyWith(color: p.inkSoft),
+                              )
+                            : Text.rich(
+                                TextSpan(
+                                  children: [
+                                    TextSpan(text: '${t.activityPublished} '),
+                                    // Isolated, so an English title keeps its own order in Hebrew.
+                                    TextSpan(
+                                      text: '\u2068${recipe.title}\u2069',
+                                      style: TextStyle(color: p.ink, fontWeight: FontWeight.w600),
+                                    ),
+                                  ],
+                                ),
+                                style: text.bodyLarge?.copyWith(color: p.inkSoft),
+                              ),
+                      ),
+                    if (words != null && words.isNotEmpty)
+                      inset(
+                        Text(
+                          words,
+                          textDirection: textDirectionOf(words),
+                          style: text.bodyLarge?.copyWith(color: p.ink),
+                        ),
+                      ),
                     inset(
-                      Text(
-                        item.text!,
-                        textDirection: textDirectionOf(item.text!),
-                        style: text.bodyLarge?.copyWith(color: p.ink),
-                      ),
-                    ),
-                  ],
-                  if (photo == null) ...[
-                    const SizedBox(height: 6),
-                    inset(_RecipeQuote(recipe: recipe, showFrom: showFrom)),
-                  ] else if (showFrom) ...[
-                    const SizedBox(height: 2),
-                    inset(
-                      Text(
-                        t.activityFrom(recipe.author.displayName),
-                        style: text.bodySmall?.copyWith(color: p.inkMuted),
-                      ),
-                    ),
-                  ],
-                  inset(
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: Text(
-                        DateFormat.Hm('he').format(item.createdAt.toLocal()),
-                        style: text.labelSmall?.copyWith(
-                          color: p.inkMuted,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text(
+                          DateFormat.Hm('he').format(item.createdAt.toLocal()),
+                          style: text.labelSmall?.copyWith(
+                            color: p.inkMuted,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -532,7 +535,6 @@ class ChatBubble extends StatelessWidget {
                 width: kControlHeight,
                 child: first ? _Avatar(actor: actor) : null,
               ),
-            if (!own) const SizedBox(width: 4),
             Flexible(child: withTail),
           ],
         ),
@@ -573,7 +575,7 @@ class _Avatar extends StatelessWidget {
     final who = actor;
     if (who == null) {
       return Align(
-        alignment: AlignmentDirectional.topEnd,
+        alignment: const AlignmentDirectional(-0.6, -1),
         child: Container(
           width: 34,
           height: 34,
@@ -592,7 +594,7 @@ class _Avatar extends StatelessWidget {
         child: SizedBox(
           height: kControlHeight,
           child: Align(
-            alignment: AlignmentDirectional.topEnd,
+            alignment: const AlignmentDirectional(-0.6, -1),
             child: UserAvatar(
               name: who.displayName,
               url: who.avatarUrl,

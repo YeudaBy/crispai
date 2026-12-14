@@ -54,6 +54,10 @@ export function ChatMessage({
   const photo =
     item.kind === "cooked" ? item.photo : item.kind === "published" ? recipe.cover : null;
   const fromSomeoneElse = item.kind !== "published" && actor?.id !== recipe.author.id;
+  // The recipe leads every message as a quote, so the words need not name it. A published
+  // recipe with a cover is the exception: the cover and its title say it.
+  const quote = item.kind !== "published" || !photo;
+  const words = item.kind === "cooked" ? (item.text ?? t("madeItNow")) : item.text;
   const showName = first && !own;
 
   return (
@@ -73,7 +77,7 @@ export function ChatMessage({
 
       <div
         className={cn(
-          "relative flex max-w-[min(85%,24rem)] min-w-[7rem] flex-col gap-1.5 rounded-2xl px-2.5 pt-1.5 pb-1 text-ink shadow-[0_1px_1px_rgb(0_0_0/0.08)]",
+          "relative flex max-w-[min(80%,24rem)] min-w-[7rem] flex-col gap-1.5 rounded-2xl px-2.5 pt-1.5 pb-1 text-ink shadow-[0_1px_1px_rgb(0_0_0/0.08)]",
           own ? "bg-accent-soft" : "bg-chat-bubble",
           first && (own ? "rounded-se-none" : "rounded-ss-none"),
           // A photo sets the bubble's width and runs almost to its edge, as in a chat app.
@@ -95,6 +99,8 @@ export function ChatMessage({
             <span className="-mb-1 text-sm font-semibold text-ink-muted">{name}</span>
           ))}
 
+        {quote && <RecipeQuote item={item} showFrom={fromSomeoneElse} />}
+
         {photo && (
           <Link
             href={href}
@@ -102,7 +108,7 @@ export function ChatMessage({
             className={cn(
               "relative -mx-1.5 block w-[calc(100%+0.75rem)] overflow-hidden rounded-xl bg-surface-2",
               compact ? "aspect-[16/10]" : "aspect-[4/5]",
-              !showName && "-mt-0.5",
+              !showName && !quote && "-mt-0.5",
             )}
           >
             <Image
@@ -119,23 +125,18 @@ export function ChatMessage({
           </Link>
         )}
 
-        <p className="text-ink-soft">{t.rich(item.kind, { title: recipe.title, recipe: title })}</p>
-
-        {item.text && (
-          <p dir="auto" className="text-ink whitespace-pre-line [overflow-wrap:anywhere]">
-            {item.text}
+        {item.kind === "published" && (
+          <p className="text-ink-soft">
+            {quote
+              ? t("publishedNew")
+              : t.rich("published", { title: recipe.title, recipe: title })}
           </p>
         )}
 
-        {!photo && <RecipeQuote item={item} showFrom={fromSomeoneElse} />}
-
-        {photo && fromSomeoneElse && (
-          <Link
-            href={`/@${recipe.author.handle}`}
-            className="self-start text-sm text-ink-muted hover:text-ink"
-          >
-            {t("from", { name: recipe.author.display_name })}
-          </Link>
+        {words && (
+          <p dir="auto" className="text-ink whitespace-pre-line [overflow-wrap:anywhere]">
+            {words}
+          </p>
         )}
 
         <time

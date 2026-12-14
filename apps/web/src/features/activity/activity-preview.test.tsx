@@ -49,3 +49,22 @@ it("stays out of the way when the chat is empty", () => {
   renderWithProviders(<ActivityPreview items={[]} />);
   expect(screen.queryByRole("link", { name: "לכל השיחה" })).toBeNull();
 });
+
+it("says they made it when a cooked post has no words", () => {
+  renderWithProviders(
+    <ActivityPreview
+      items={[
+        {
+          id: "cooked:p2",
+          kind: "cooked",
+          actor: sarah,
+          recipe,
+          photo: null,
+          text: null,
+          created_at: "2026-12-10T10:00:00Z",
+        },
+      ]}
+    />,
+  );
+  expect(screen.getByText("הכנתי את זה עכשיו")).toBeVisible();
+});

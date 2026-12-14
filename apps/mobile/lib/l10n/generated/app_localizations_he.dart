@@ -1389,13 +1389,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get activitySomeone => 'מישהו';
 
   @override
-  String get activityCooked => 'הכנתי את';
+  String get activityMadeItNow => 'הכנתי את זה עכשיו';
 
   @override
   String get activityPublished => 'פרסמתי מתכון חדש:';
 
   @override
-  String get activityCommented => 'הגבתי על';
+  String get activityPublishedNew => 'פרסמתי מתכון חדש';
 
   @override
   String activityFrom(String name) {
