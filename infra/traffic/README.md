@@ -11,7 +11,10 @@ Nothing writes to the database directly, and no content or password is in the re
 15:00 to the end of Saturday. A run posts 6 or 7 recipes and does 25 to 40
 other things (`--recipes`, `--actions`). Pool recipes go up first. Once they are all up, members
 post their own versions of them (a new title and a note) or fork them, and once the helper has
-more than 300 recipes up (`--keep`) it deletes the oldest of those copies.
+more than 300 recipes up (`--keep`) it deletes the oldest of those copies. Like real members,
+most recipes get a cover photo and many get a few step photos, and most "I cooked this" posts
+come with a photo. Recipes it posted earlier without photos get them in a later run, edited by
+their own authors through the API.
 
 ## Set up
 
@@ -21,10 +24,11 @@ Everything the helper reads lives in `~/crispai-traffic` on the server (`TRAFFIC
 |---|---|
 | `traffic.env` | `TRAFFIC_BASE_URL=https://...` (the API root the site uses) and one password variable per account, `NAME=value` with no quotes. chmod 600. |
 | `accounts.json` | `{"dana": {"login": "dana_quick", "password_env": "DANA_PASSWORD"}, ...}` |
-| `pool.json` | The recipes, comments and notes to use (format in [apps/api/README.md](../../apps/api/README.md#clearing-test-content-and-daily-traffic)). Each recipe's cover photo needs a credit line. |
+| `pool.json` | The recipes, comments, notes and photos to use (format in [apps/api/README.md](../../apps/api/README.md#clearing-test-content-and-daily-traffic)). Every photo needs a credit line. `build-pool.sh` makes it. |
 | `state.json` | Written by the helper. Delete it to let the pool be posted again. |
 
 ```bash
+infra/traffic/build-pool.sh       # pool.json: old staging recipes from git history + free photos
 infra/traffic/run.sh traffic      # one run by hand, to check the settings
 infra/traffic/install.sh          # install and start the timer
 journalctl -u crispai-traffic.service -n 30
