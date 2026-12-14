@@ -8,6 +8,7 @@
 import {
   type Icon,
   type IconProps,
+  IconArrowRight,
   IconBell,
   IconFlame,
   IconLayoutGrid,
@@ -40,6 +41,7 @@ import {
   IconLogout,
   IconMaximize,
   IconMenu2,
+  IconMessageCircle,
   IconMinimize,
   IconMinus,
   IconMoon,
@@ -121,6 +123,9 @@ export const HomeFilledIcon = thin(IconHomeFilled);
 export const LinkIcon = thin(IconLink);
 export const LogoutIcon = thin(IconLogout);
 export const MenuIcon = thin(IconMenu2);
+export const CommentIcon = thin(IconMessageCircle);
+/** Points back toward the start of the line: right in Hebrew, left in English. */
+export const BackIcon = thin(IconArrowRight);
 export const MinusIcon = thin(IconMinus);
 export const PhotoIcon = thin(IconPhoto);
 export const PinIcon = thin(IconPin);
