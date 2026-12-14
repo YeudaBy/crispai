@@ -47,6 +47,7 @@ flutter:
   assets:
     - assets/icons/
     - assets/brand/
+    - assets/patterns/
     - assets/fonts/OFL.txt
   fonts:
     - family: Heebo

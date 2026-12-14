@@ -131,8 +131,7 @@ class _ActivityListState extends ConsumerState<_ActivityList> {
     final viewerId = ref.watch(sessionProvider).value?.id;
     final rows = chatRows(_items, viewerId);
     final muted = Theme.of(context).textTheme.bodySmall?.copyWith(color: p.inkMuted);
-    return ColoredBox(
-      color: chatWall(p),
+    return ChatWallpaper(
       child: Column(
         children: [
           Expanded(
@@ -205,6 +204,63 @@ class _ActivityListState extends ConsumerState<_ActivityList> {
 
 /// The chat's wall: quiet, and darker than the bubbles in the dark, the way chat apps do it.
 Color chatWall(AppPalette p) => p.brightness == Brightness.dark ? p.bg : p.surface2;
+
+/// The chat's wall with its wallpaper: faint kitchen doodles in the avatars' line style
+/// (packages/chat-pattern), tiled behind [child] and still while the messages scroll.
+class ChatWallpaper extends StatelessWidget {
+  const ChatWallpaper({super.key, required this.child});
+  final Widget child;
+
+  static const _tile = 480.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final doodle = p.ink.withValues(alpha: p.brightness == Brightness.dark ? 0.12 : 0.1);
+    return ColoredBox(
+      color: chatWall(p),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: RepaintBoundary(
+                  child: ClipRect(
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final across = (box.maxWidth / _tile).ceil();
+                        final down = (box.maxHeight / _tile).ceil();
+                        return Stack(
+                          children: [
+                            for (var i = 0; i < across; i++)
+                              for (var j = 0; j < down; j++)
+                                Positioned(
+                                  left: i * _tile,
+                                  top: j * _tile,
+                                  width: _tile,
+                                  height: _tile,
+                                  child: SvgPicture.asset(
+                                    'assets/patterns/chat.svg',
+                                    width: _tile,
+                                    height: _tile,
+                                    colorFilter: ColorFilter.mode(doodle, BlendMode.srcIn),
+                                  ),
+                                ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          child,
+        ],
+      ),
+    );
+  }
+}
 
 /// Other people's bubbles; the viewer's own are [AppPalette.accentSoft].
 Color chatBubble(AppPalette p) => p.brightness == Brightness.dark ? p.surface2 : p.surface;

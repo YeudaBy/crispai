@@ -102,7 +102,8 @@ export function ActivityFeed({
     );
   }
   return (
-    <div className="flex flex-col overflow-hidden rounded-card border border-line bg-chat-wall">
+    <div className="relative isolate flex flex-col overflow-hidden rounded-card border border-line bg-chat-wall">
+      <div aria-hidden="true" className="chat-wallpaper" />
       {header}
       <div
         ref={box}

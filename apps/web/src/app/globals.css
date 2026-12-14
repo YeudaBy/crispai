@@ -213,6 +213,29 @@
   --chat-bubble: var(--surface-2);
 }
 
+/*
+ * The chat's wallpaper: faint kitchen doodles in the avatars' line style
+ * (packages/chat-pattern), tinted to the theme through a mask. It sits behind the messages and
+ * stays still while they scroll.
+ */
+.chat-wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: color-mix(in oklab, var(--ink) 10%, transparent);
+  -webkit-mask: url("/patterns/chat.svg") 0 0 / 480px 480px repeat;
+  mask: url("/patterns/chat.svg") 0 0 / 480px 480px repeat;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chat-wallpaper {
+    background-color: color-mix(in oklab, var(--ink) 12%, transparent);
+  }
+}
+:root[data-theme="dark"] .chat-wallpaper {
+  background-color: color-mix(in oklab, var(--ink) 12%, transparent);
+}
+
 /* Cooking mode themes (product-spec §4): step text meets WCAG AAA (7:1) in all three. */
 [data-cook-theme="light"] {
   color-scheme: light;

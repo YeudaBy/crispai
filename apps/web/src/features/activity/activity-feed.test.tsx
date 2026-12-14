@@ -61,7 +61,7 @@ it("shows the feed as a chat: oldest first, earlier messages above, own posts ma
     },
     response: new Response(null),
   });
-  renderWithProviders(
+  const { container } = renderWithProviders(
     <ActivityFeed
       scope="everyone"
       viewerId="a1"
@@ -74,6 +74,8 @@ it("shows the feed as a chat: oldest first, earlier messages above, own posts ma
       }}
     />,
   );
+  // A quiet doodle wallpaper sits behind the messages.
+  expect(container.querySelector(".chat-wallpaper")).toHaveAttribute("aria-hidden", "true");
   const [sarahs, mine] = screen.getAllByRole("article");
   // The API sends newest first; the chat reads top to bottom, oldest first.
   expect(within(sarahs!).getByRole("link", { name: "Sarah" })).toHaveAttribute("href", "/@sarah");
