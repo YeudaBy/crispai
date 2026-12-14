@@ -66,6 +66,8 @@ enum TablerIcon {
   fork('git-fork'),
   folders('folders'),
   lock('lock'),
+  comment('message-circle'),
+  newRecipe('square-rounded-plus'),
   // Recipe categories, matching the website's category row.
   breakfast('egg-fried'),
   meat('meat'),

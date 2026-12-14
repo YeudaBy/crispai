@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
-import '../../app/controls.dart';
 import '../../app/drawing.dart';
 import '../../app/empty_state.dart';
 import '../../app/motion_widgets.dart';
@@ -19,10 +18,12 @@ import '../recipes/domain.dart' show Author;
 import '../social/comments_screen.dart' show textDirectionOf;
 import 'activity_repository.dart';
 import 'chat.dart';
+import 'chat_group.dart';
 
-/// "What's cooking" as a group chat: what people made, published and commented on, each as a
-/// message, the newest at the bottom. Signed in, it opens on the people you follow and has a
-/// second tab for everyone; signed out, it shows everyone. The same chat as the website's /feed.
+/// "What's cooking?" as a group chat: what people made, published and commented on, each as a
+/// message, the newest at the bottom. Signed in, it opens on the people you follow; the group's
+/// details (tap the top bar) switch to everyone. Signed out, it shows everyone. The same chat as
+/// the website's /feed.
 class ActivityScreen extends ConsumerStatefulWidget {
   const ActivityScreen({super.key, this.everyone = false});
 
@@ -38,69 +39,20 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
     final signedIn = ref.watch(sessionProvider).value != null;
     final scope = signedIn ? (_picked ?? ActivityScope.following) : ActivityScope.everyone;
     return Scaffold(
-      appBar: AppBar(title: Text(t.activityTitle)),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _Header(
-            signedIn: signedIn,
-            scope: scope,
-            onScope: (value) => setState(() => _picked = value),
-          ),
-          Expanded(
-            child: _ActivityList(key: ValueKey(scope), scope: scope),
-          ),
-        ],
+      appBar: AppBar(
+        titleSpacing: 0,
+        title: GroupHeader(
+          scope: scope,
+          onTap: () async {
+            final picked = await context.push<ActivityScope>('/activity/info', extra: scope);
+            if (picked != null && mounted) setState(() => _picked = picked);
+          },
+        ),
       ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.signedIn, required this.scope, required this.onScope});
-  final bool signedIn;
-  final ActivityScope scope;
-  final ValueChanged<ActivityScope> onScope;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final p = AppPalette.of(Theme.of(context).brightness);
-    final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(color: p.inkMuted);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (signedIn) ...[
-            AppSegmented<ActivityScope>(
-              value: scope,
-              onChanged: onScope,
-              options: [
-                (ActivityScope.following, t.activityFollowing, null),
-                (ActivityScope.everyone, t.activityEveryone, null),
-              ],
-            ),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(t.activityPrivacy, style: muted),
-                AppLink(label: t.activityPrivacyAction, onTap: () => context.push('/settings')),
-              ],
-            ),
-          ] else
-            Row(
-              children: [
-                Expanded(child: Text(t.activitySignInForFollowing, style: muted)),
-                ShadButton.ghost(onPressed: () => context.push('/login'), child: Text(t.signIn)),
-              ],
-            ),
-        ],
-      ),
+      body: _ActivityList(key: ValueKey(scope), scope: scope),
     );
   }
 }

@@ -252,10 +252,18 @@ void main() {
         });
       }
     }
-    for (final (name, location) in [('chat', '/activity'), ('home-chat', '/')]) {
+    for (final (name, location) in [
+      ('chat', '/activity'),
+      ('chat-info', '/activity/info'),
+      ('home-chat', '/'),
+    ]) {
       testWidgets('${brightness.name}-$name', skip: !enabled, (tester) async {
         // The chat shot is tall, to show a good stretch of the conversation.
-        tester.view.physicalSize = Size(390, location == '/' ? 844 : 1500);
+        tester.view.physicalSize = Size(390, switch (location) {
+          '/' => 844,
+          '/activity' => 1500,
+          _ => 1250,
+        });
         tester.view.devicePixelRatio = 1;
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);

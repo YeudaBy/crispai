@@ -1463,12 +1463,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'התחברו כדי לראות גם מה מכינים האנשים שאתם עוקבים אחריהם.';
 
   @override
-  String get activityPrivacy => 'מי רואה את מה שאתם מכינים?';
-
-  @override
-  String get activityPrivacyAction => 'בוחרים בהגדרות';
-
-  @override
   String get activityVisibility => 'מי רואה מה בישלתי';
 
   @override
@@ -1508,6 +1502,79 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get activityOpenChat => 'לכל השיחה';
+
+  @override
+  String get activityGroupName => 'What\'s cooking?';
+
+  @override
+  String get activityGroupFollowing => 'מהאנשים שבמעקב · לחצו לפרטים';
+
+  @override
+  String get activityGroupEveryone => 'מכל קריספי · לחצו לפרטים';
+
+  @override
+  String get activityGroupInfo => 'פרטי השיחה';
+
+  @override
+  String get activityGroupKind => 'שיחה קבוצתית של כל מי שמבשל בקריספי';
+
+  @override
+  String get activityActionNew => 'מתכון חדש';
+
+  @override
+  String get activityActionSearch => 'חיפוש';
+
+  @override
+  String get activityActionVisibility => 'הנראות שלי';
+
+  @override
+  String get activityActionSignIn => 'התחברות';
+
+  @override
+  String get activityAboutTitle => 'מה רואים כאן';
+
+  @override
+  String get activityAboutBody =>
+      'מה אנשים מכינים, מפרסמים וכותבים בקריספי, כהודעות בשיחה אחת. ההודעה החדשה ביותר למטה, ולחיצה על מתכון בהודעה פותחת אותו.';
+
+  @override
+  String get activityJoinTitle => 'איך מופיעים בשיחה';
+
+  @override
+  String get activityJoinCooked =>
+      'פותחים „הכינו את זה” בעמוד של מתכון שהכנתם ושולחים „הכנתי!”. אפשר להוסיף תמונה ומילה.';
+
+  @override
+  String get activityJoinPublish => 'מפרסמים מתכון חדש.';
+
+  @override
+  String get activityJoinComment => 'כותבים תגובה על מתכון.';
+
+  @override
+  String get activityShowTitle => 'מה להציג בשיחה';
+
+  @override
+  String get activityShowFollowing => 'האנשים שבמעקב';
+
+  @override
+  String get activityShowFollowingHint => 'מה שמכינים האנשים שאתם עוקבים אחריהם.';
+
+  @override
+  String get activityShowEveryone => 'כל קריספי';
+
+  @override
+  String get activityShowEveryoneHint => 'כל מי שבחר להופיע לכולם.';
+
+  @override
+  String get activityVisibilityTitle => 'מי רואה אותי בשיחה';
+
+  @override
+  String activityVisibilityNow(String value) {
+    return 'כרגע: $value';
+  }
+
+  @override
+  String get activityVisibilityChange => 'שינוי בהגדרות';
 
   @override
   String get activityJustNow => 'עכשיו';
