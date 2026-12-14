@@ -106,7 +106,7 @@ to `.env.prod` and pass it through in `x-api-env`; the API refuses to start in p
 | `build-and-ship.sh` | Builds `linux/amd64` images on a dev machine and streams them over SSH |
 | `remote-deploy.sh` | Server side of the GitHub deploy workflow: pull, back up, deploy, check, roll back |
 
-Secrets (`.env.prod`, `secrets/jwt_ed25519.pem`) are created on the server and git-ignored.
+Secrets (`.env.prod`, `secrets/jwt_ed25519.pem`, `secrets/firebase-admin.json`) are created on the server and git-ignored.
 
 ## Deploy
 
@@ -239,13 +239,15 @@ one makes every browser subscribe again.
 
 1. In the Firebase console, create a project (or add Firebase to the Google Cloud project that
    holds the Google sign-in client), then add an Android app with package `com.yeudaby.crispai`.
-2. Project settings > Service accounts > Generate new private key. Put the file's JSON on one line
-   in `.env.prod`, inside single quotes:
-   `FCM_SERVICE_ACCOUNT_JSON='{"type":"service_account",...}'`
-   (`jq -c . key.json` prints it on one line), then redeploy and delete the downloaded file.
-3. For the app, add the four values from Project settings > Your apps (Android) as repository
-   secrets, used by the release build: `FIREBASE_API_KEY`, `FIREBASE_APP_ID`,
-   `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_PROJECT_ID`. Builds without them simply have no push.
+2. Project settings > Service accounts > Generate new private key. Put the file on the server as
+   `infra/deploy/secrets/firebase-admin.json` with `chmod 644` (the container user must read it;
+   the `secrets` folder is 700), then redeploy and delete any other copy. `deploy.sh` leaves an
+   empty file there until then, which keeps Android push off. (`FCM_SERVICE_ACCOUNT_JSON` in
+   `.env.prod`, the JSON on one line, still works and wins over the file.)
+3. For the app, download `google-services.json` from Project settings > Your apps (Android) and
+   save its contents as the `ANDROID_GOOGLE_SERVICES_JSON` secret of the `play-store` GitHub
+   environment. The release build reads the four client values from it and passes them in as
+   `--dart-define`s; the file itself is never committed. Builds without it simply have no push.
 
 ## Operate
 

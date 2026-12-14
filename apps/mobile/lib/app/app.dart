@@ -9,6 +9,7 @@ import '../features/book/book_widget_sync.dart';
 import '../features/book/share_inbox.dart';
 import '../features/editor/draft_actions.dart';
 import '../features/library/offline_library.dart';
+import '../features/notifications/push.dart';
 import '../features/updates/update_gate.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'appearance.dart';
@@ -32,6 +33,8 @@ class CrispApp extends ConsumerWidget {
     ref.watch(bookWidgetSyncProvider);
     // Text and photos shared from other apps become new recipes in the book.
     ref.watch(shareInboxProvider);
+    // Push notifications: this phone's registration, taps, and pushes while the app is open.
+    ref.watch(pushMessagesProvider);
     final mode = ref.watch(themeModeProvider);
     // shadcn_ui components on top of a Material app (scaffolds, routes, text fields' plumbing),
     // both themed from the same tokens (palette.dart).

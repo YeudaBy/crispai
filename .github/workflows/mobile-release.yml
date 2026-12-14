@@ -93,6 +93,18 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > android/key.properties
 
+      # Firebase's client config for push notifications. Kept out of git; the build reads it from
+      # android/app/google-services.json when present. Without it the app builds with push off.
+      - name: Write Firebase config
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          else
+            echo "::warning::ANDROID_GOOGLE_SERVICES_JSON is not set, so this build has no push notifications."
+          fi
+
       # versionCode is the run number + 10, which only goes up (1-10 are reserved for bundles built
       # by hand, such as the first upload). versionName follows it: major.minor from pubspec.yaml,
       # then the versionCode, so build 52 is 0.1.52.
@@ -108,7 +120,7 @@ jobs:
 
       - name: Remove signing material
         if: always()
-        run: rm -f android/app/upload-keystore.jks android/key.properties
+        run: rm -f android/app/upload-keystore.jks android/key.properties android/app/google-services.json
 
       - uses: actions/upload-artifact@v4
         with:

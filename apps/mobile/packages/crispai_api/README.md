@@ -48,12 +48,12 @@ import 'package:crispai_api/crispai_api.dart';
 
 
 final api = CrispaiApi().getAdminApi();
-final RestoreIn restoreIn = ; // RestoreIn | 
 
 try {
-    api.adminModerationRestore(restoreIn);
+    final response = await api.adminAnnouncementsAudience();
+    print(response);
 } catch on DioException (e) {
-    print("Exception when calling AdminApi->adminModerationRestore: $e\n");
+    print("Exception when calling AdminApi->adminAnnouncementsAudience: $e\n");
 }
 
 ```
@@ -64,6 +64,10 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AdminApi*](doc/AdminApi.md) | [**adminAnnouncementsAudience**](doc/AdminApi.md#adminannouncementsaudience) | **GET** /v1/admin/announcements/audience | How many users each announcement channel reaches
+[*AdminApi*](doc/AdminApi.md) | [**adminAnnouncementsCreate**](doc/AdminApi.md#adminannouncementscreate) | **POST** /v1/admin/announcements | Send an announcement to users who opted in
+[*AdminApi*](doc/AdminApi.md) | [**adminAnnouncementsGet**](doc/AdminApi.md#adminannouncementsget) | **GET** /v1/admin/announcements/{announcement_id} | One announcement and how far its delivery got
+[*AdminApi*](doc/AdminApi.md) | [**adminAnnouncementsList**](doc/AdminApi.md#adminannouncementslist) | **GET** /v1/admin/announcements | Recent announcements, newest first
 [*AdminApi*](doc/AdminApi.md) | [**adminModerationRestore**](doc/AdminApi.md#adminmoderationrestore) | **POST** /v1/admin/moderation/restore | Show hidden content again
 [*AdminApi*](doc/AdminApi.md) | [**adminReportsClaim**](doc/AdminApi.md#adminreportsclaim) | **POST** /v1/admin/reports/{report_id}/claim | Take a report: marks it in review and assigns it to you
 [*AdminApi*](doc/AdminApi.md) | [**adminReportsDismiss**](doc/AdminApi.md#adminreportsdismiss) | **POST** /v1/admin/reports/{report_id}/dismiss | Close a report without acting on it
@@ -111,6 +115,12 @@ Class | Method | HTTP request | Description
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsSettingsGet**](doc/NotificationsApi.md#notificationssettingsget) | **GET** /v1/notifications/settings | Which notifications you get
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsSettingsPut**](doc/NotificationsApi.md#notificationssettingsput) | **PUT** /v1/notifications/settings | Choose which notifications you get
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsUnreadCount**](doc/NotificationsApi.md#notificationsunreadcount) | **GET** /v1/notifications/unread-count | How many notifications you have not read
+[*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsUnsubscribe**](doc/NotificationsApi.md#notificationsunsubscribe) | **POST** /v1/notifications/unsubscribe | Stop notification or announcement emails with the link from an email
+[*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsUnsubscribeOneClick**](doc/NotificationsApi.md#notificationsunsubscribeoneclick) | **POST** /v1/notifications/unsubscribe/one-click | One-click unsubscribe (RFC 8058) for mail apps
+[*NotificationsApi*](doc/NotificationsApi.md) | [**pushConfig**](doc/NotificationsApi.md#pushconfig) | **GET** /v1/push/config | Which kinds of push the server can send, and the web push key
+[*NotificationsApi*](doc/NotificationsApi.md) | [**pushDevicesList**](doc/NotificationsApi.md#pushdeviceslist) | **GET** /v1/push/devices | Browsers and phones that get your pushes
+[*NotificationsApi*](doc/NotificationsApi.md) | [**pushDevicesRegister**](doc/NotificationsApi.md#pushdevicesregister) | **POST** /v1/push/devices | Start sending pushes to this browser or phone
+[*NotificationsApi*](doc/NotificationsApi.md) | [**pushDevicesRemove**](doc/NotificationsApi.md#pushdevicesremove) | **POST** /v1/push/devices/remove | Stop sending pushes to this browser or phone
 [*OpsApi*](doc/OpsApi.md) | [**healthLiveness**](doc/OpsApi.md#healthliveness) | **GET** /healthz | Liveness probe
 [*OpsApi*](doc/OpsApi.md) | [**healthReadiness**](doc/OpsApi.md#healthreadiness) | **GET** /readyz | Readiness probe
 [*ParsingApi*](doc/ParsingApi.md) | [**parseIngredients**](doc/ParsingApi.md#parseingredients) | **POST** /v1/parse/ingredients | Parse pasted ingredient lines
@@ -176,6 +186,12 @@ Class | Method | HTTP request | Description
  - [AdminReport](doc/AdminReport.md)
  - [AdminReportPage](doc/AdminReportPage.md)
  - [Amount](doc/Amount.md)
+ - [AnnouncementAudience](doc/AnnouncementAudience.md)
+ - [AnnouncementChannels](doc/AnnouncementChannels.md)
+ - [AnnouncementIn](doc/AnnouncementIn.md)
+ - [AnnouncementList](doc/AnnouncementList.md)
+ - [AnnouncementOut](doc/AnnouncementOut.md)
+ - [AnnouncementSettings](doc/AnnouncementSettings.md)
  - [AuthProvider](doc/AuthProvider.md)
  - [AuthResult](doc/AuthResult.md)
  - [CategoryOut](doc/CategoryOut.md)
@@ -201,6 +217,7 @@ Class | Method | HTTP request | Description
  - [Difficulty](doc/Difficulty.md)
  - [Dimension](doc/Dimension.md)
  - [DismissReportIn](doc/DismissReportIn.md)
+ - [EmailNotificationSettings](doc/EmailNotificationSettings.md)
  - [Equipment](doc/Equipment.md)
  - [EquipmentIn](doc/EquipmentIn.md)
  - [FieldError](doc/FieldError.md)
@@ -248,8 +265,16 @@ Class | Method | HTTP request | Description
  - [ParsedIngredient](doc/ParsedIngredient.md)
  - [Problem](doc/Problem.md)
  - [ProfileLink](doc/ProfileLink.md)
+ - [PushConfig](doc/PushConfig.md)
+ - [PushDeviceIn](doc/PushDeviceIn.md)
+ - [PushDeviceList](doc/PushDeviceList.md)
+ - [PushDeviceOut](doc/PushDeviceOut.md)
+ - [PushDeviceRemoveIn](doc/PushDeviceRemoveIn.md)
+ - [PushNotificationSettings](doc/PushNotificationSettings.md)
+ - [PushPlatform](doc/PushPlatform.md)
  - [Quantity](doc/Quantity.md)
  - [QuantityIn](doc/QuantityIn.md)
+ - [QuietHours](doc/QuietHours.md)
  - [RatingIn](doc/RatingIn.md)
  - [RatingState](doc/RatingState.md)
  - [Readiness](doc/Readiness.md)
@@ -308,6 +333,8 @@ Class | Method | HTTP request | Description
  - [UnitRef](doc/UnitRef.md)
  - [UnitSystem](doc/UnitSystem.md)
  - [UnreadCount](doc/UnreadCount.md)
+ - [UnsubscribeIn](doc/UnsubscribeIn.md)
+ - [UnsubscribeOut](doc/UnsubscribeOut.md)
  - [UploadInstructions](doc/UploadInstructions.md)
  - [UploadRequest](doc/UploadRequest.md)
  - [UploadTicket](doc/UploadTicket.md)
@@ -317,6 +344,8 @@ Class | Method | HTTP request | Description
  - [VerifyEmailRequest](doc/VerifyEmailRequest.md)
  - [ViewerState](doc/ViewerState.md)
  - [Visibility](doc/Visibility.md)
+ - [WebPushConfig](doc/WebPushConfig.md)
+ - [WebPushKeys](doc/WebPushKeys.md)
 
 
 ## Documentation For Authorization

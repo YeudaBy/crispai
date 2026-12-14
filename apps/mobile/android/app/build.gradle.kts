@@ -16,11 +16,43 @@ if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
 
+// Push notifications (Firebase Cloud Messaging). `android/app/google-services.json` is
+// git-ignored: CI writes it from the ANDROID_GOOGLE_SERVICES_JSON secret, and you can download it
+// from the Firebase console to build with push locally. Its client values become the string
+// resources Firebase reads at startup (what the google-services Gradle plugin would generate),
+// so the app needs no extra plugin. Without the file the app builds and runs without push.
+fun firebaseResources(applicationId: String): Map<String, String> {
+    val file = file("google-services.json")
+    if (!file.exists()) return emptyMap()
+    @Suppress("UNCHECKED_CAST")
+    val json = groovy.json.JsonSlurper().parse(file) as Map<String, Any?>
+    val project = json["project_info"] as Map<String, Any?>
+    val clients = json["client"] as List<Map<String, Any?>>
+    val client =
+        clients.firstOrNull {
+            val info = it["client_info"] as Map<String, Any?>
+            val android = info["android_client_info"] as Map<String, Any?>
+            android["package_name"] == applicationId
+        } ?: throw GradleException("google-services.json has no client for $applicationId")
+    val info = client["client_info"] as Map<String, Any?>
+    val apiKey = (client["api_key"] as List<Map<String, Any?>>).first()["current_key"]
+    return mapOf(
+        "google_app_id" to info["mobilesdk_app_id"] as String,
+        "google_api_key" to apiKey as String,
+        "gcm_defaultSenderId" to project["project_number"] as String,
+        "project_id" to project["project_id"] as String,
+        "google_storage_bucket" to (project["storage_bucket"] as String? ?: ""),
+    )
+}
+
 android {
     namespace = "com.yeudaby.crispai"
     // flutter_local_notifications and androidx.core 1.19 need API 37 to compile against.
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
+
+    // The Firebase values above are added as generated string resources.
+    buildFeatures { resValues = true }
 
     compileOptions {
         // flutter_local_notifications (cooking timer notifications) needs library desugaring.
@@ -41,6 +73,9 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        for ((name, value) in firebaseResources(applicationId!!)) {
+            if (value.isNotEmpty()) resValue("string", name, value)
+        }
     }
 
     signingConfigs {

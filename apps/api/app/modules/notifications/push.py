@@ -42,14 +42,30 @@ class PushSender:
 
     @cached_property
     def fcm(self) -> FcmClient | None:
-        raw = self._settings.fcm_service_account_json
+        raw = self._fcm_key()
         if raw is None:
             return None
         try:
-            return FcmClient.from_service_account_json(raw.get_secret_value())
+            return FcmClient.from_service_account_json(raw)
         except (ValueError, KeyError, TypeError):
             log.error("fcm_bad_service_account")
             return None
+
+    def _fcm_key(self) -> str | None:
+        """The service account key, from the setting or else from the key file."""
+        if self._settings.fcm_service_account_json is not None:
+            return self._settings.fcm_service_account_json.get_secret_value()
+        path = self._settings.fcm_service_account_file
+        if path is None:
+            return None
+        try:
+            text = path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return None
+        except OSError:
+            log.error("fcm_key_file_unreadable")
+            return None
+        return text if text.strip() else None
 
     @property
     def contact(self) -> str:

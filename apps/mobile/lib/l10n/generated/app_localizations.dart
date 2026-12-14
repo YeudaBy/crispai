@@ -1634,6 +1634,108 @@ abstract class AppLocalizations {
   /// **'הגדרות חשבון'**
   String get settings;
 
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'התראות'**
+  String get notificationsTitle;
+
+  /// No description provided for @pushThisPhone.
+  ///
+  /// In he, this message translates to:
+  /// **'התראות בטלפון הזה'**
+  String get pushThisPhone;
+
+  /// No description provided for @pushThisPhoneHint.
+  ///
+  /// In he, this message translates to:
+  /// **'נעדכן כשמישהו מגיב, עוקב או מבשל מתכון שלכם, גם כשהאפליקציה סגורה.'**
+  String get pushThisPhoneHint;
+
+  /// No description provided for @pushBlocked.
+  ///
+  /// In he, this message translates to:
+  /// **'הטלפון חוסם התראות מהאפליקציה. אפשר לאשר אותן בהגדרות של אנדרואיד ולסמן כאן שוב.'**
+  String get pushBlocked;
+
+  /// No description provided for @pushTypes.
+  ///
+  /// In he, this message translates to:
+  /// **'על מה לקבל התראות'**
+  String get pushTypes;
+
+  /// No description provided for @pushTypesHint.
+  ///
+  /// In he, this message translates to:
+  /// **'הבחירה חלה על כל הטלפונים והדפדפנים שבהם הפעלתם התראות.'**
+  String get pushTypesHint;
+
+  /// No description provided for @pushTypesFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לטעון את ההגדרות. בדקו את החיבור ונסו שוב.'**
+  String get pushTypesFailed;
+
+  /// No description provided for @notifyFollow.
+  ///
+  /// In he, this message translates to:
+  /// **'מישהו התחיל לעקוב אחריי'**
+  String get notifyFollow;
+
+  /// No description provided for @notifyLike.
+  ///
+  /// In he, this message translates to:
+  /// **'לייק למתכון שלי'**
+  String get notifyLike;
+
+  /// No description provided for @notifyComment.
+  ///
+  /// In he, this message translates to:
+  /// **'תגובה על מתכון שלי'**
+  String get notifyComment;
+
+  /// No description provided for @notifyReply.
+  ///
+  /// In he, this message translates to:
+  /// **'תשובה לתגובה שלי'**
+  String get notifyReply;
+
+  /// No description provided for @notifyMention.
+  ///
+  /// In he, this message translates to:
+  /// **'אזכור שלי'**
+  String get notifyMention;
+
+  /// No description provided for @notifyFork.
+  ///
+  /// In he, this message translates to:
+  /// **'גרסה חדשה של מתכון שלי'**
+  String get notifyFork;
+
+  /// No description provided for @notifyCooked.
+  ///
+  /// In he, this message translates to:
+  /// **'מישהו בישל מתכון שלי'**
+  String get notifyCooked;
+
+  /// No description provided for @pushChannelName.
+  ///
+  /// In he, this message translates to:
+  /// **'התראות'**
+  String get pushChannelName;
+
+  /// No description provided for @pushChannelDescription.
+  ///
+  /// In he, this message translates to:
+  /// **'תגובות, עוקבים חדשים ומי שבישל מתכון שלכם'**
+  String get pushChannelDescription;
+
+  /// No description provided for @pushOpen.
+  ///
+  /// In he, this message translates to:
+  /// **'פתיחה'**
+  String get pushOpen;
+
   /// No description provided for @appearance.
   ///
   /// In he, this message translates to:

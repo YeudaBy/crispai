@@ -106,6 +106,9 @@ class Settings(BaseSettings):
     # Android push: the Firebase service account key file's contents (JSON), from Firebase
     # console > Project settings > Service accounts > Generate new private key.
     fcm_service_account_json: SecretStr | None = None
+    # Or the path to that key file. Used when FCM_SERVICE_ACCOUNT_JSON is empty; a missing or
+    # empty file leaves Android push off.
+    fcm_service_account_file: Path | None = None
     # Contact address sent to push services with each web push (RFC 8292). Defaults to the
     # address in EMAIL_FROM.
     push_contact_email: str | None = None
@@ -126,6 +129,7 @@ class Settings(BaseSettings):
     @field_validator(
         "web_push_vapid_private_key",
         "fcm_service_account_json",
+        "fcm_service_account_file",
         "push_contact_email",
         mode="before",
     )

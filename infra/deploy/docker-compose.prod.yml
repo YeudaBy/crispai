@@ -46,6 +46,9 @@ x-api-env: &api-env
   # Push notifications, both optional: empty keeps that kind of push off (README "Push").
   WEB_PUSH_VAPID_PRIVATE_KEY: ${WEB_PUSH_VAPID_PRIVATE_KEY:-}
   FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
+  # secrets/firebase-admin.json on the server; deploy.sh leaves an empty file (push off) until
+  # the real key is put there.
+  FCM_SERVICE_ACCOUNT_FILE: /run/secrets/fcm_key
 
 services:
   postgres:
@@ -117,7 +120,7 @@ services:
       - --forwarded-allow-ips=172.30.42.0/24
       - --no-access-log
     environment: *api-env
-    secrets: [jwt_key]
+    secrets: [jwt_key, fcm_key]
     volumes: [media:/data/media]
     depends_on:
       migrate: { condition: service_completed_successfully }
@@ -131,7 +134,7 @@ services:
     restart: unless-stopped
     command: ["python", "-m", "app.worker"]
     environment: *api-env
-    secrets: [jwt_key]
+    secrets: [jwt_key, fcm_key]
     volumes: [media:/data/media]
     healthcheck: { disable: true }
     depends_on:
@@ -186,6 +189,8 @@ services:
 secrets:
   jwt_key:
     file: ./secrets/jwt_ed25519.pem
+  fcm_key:
+    file: ./secrets/firebase-admin.json
 
 volumes:
   pgdata:
