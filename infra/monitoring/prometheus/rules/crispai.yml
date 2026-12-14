@@ -222,3 +222,23 @@ groups:
         annotations:
           summary: "Postgres detected a deadlock"
           description: "{{ $value | humanize }} in 30 minutes."
+
+  - name: storage
+    rules:
+      - alert: StorageCountFailing
+        expr: crispi_storage_listing_success == 0
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "The API cannot list media storage"
+          description: "Counting the bucket has failed for an hour. Uploads and photos may fail too: check the R2 keys in .env.prod and the API's logs (storage_listing_failed)."
+
+      - alert: R2FreeStorageNearlyUsed
+        expr: |
+          crispi_storage_bytes / (10 * 1024 * 1024 * 1024) > 0.8
+          and on() crispi_storage_info{backend="s3"}
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "Media storage is at {{ $value | humanizePercentage }} of R2's free 10 GB"
+          description: "Past 10 GB a month, R2 bills for storage. Look for unused originals or plan for the cost."

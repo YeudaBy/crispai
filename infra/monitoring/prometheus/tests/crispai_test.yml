@@ -141,3 +141,54 @@ tests:
             exp_annotations:
               summary: "The site returned HTTP 502 in the last 15 minutes"
               description: "Counted at Caddy, so it covers web pages as well as the API (3 responses)."
+
+  - name: a failing storage count warns after an hour, a working one never
+    interval: 5m
+    input_series:
+      - series: 'crispi_storage_listing_success{job="api", instance="api:8000"}'
+        values: "1 1 0x14"
+    alert_rule_test:
+      - eval_time: 50m
+        alertname: StorageCountFailing
+        exp_alerts: []
+      - eval_time: 75m
+        alertname: StorageCountFailing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: api
+              instance: api:8000
+            exp_annotations:
+              summary: "The API cannot list media storage"
+              description: "Counting the bucket has failed for an hour. Uploads and photos may fail too: check the R2 keys in .env.prod and the API's logs (storage_listing_failed)."
+
+  - name: R2 near its free storage warns, the server's disk does not
+    interval: 5m
+    input_series:
+      - series: 'crispi_storage_bytes{job="api", instance="api:8000"}'
+        values: "9000000000x20"
+      - series: 'crispi_storage_info{job="api", instance="api:8000", backend="s3", bucket="crispi-media"}'
+        values: "1x20"
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: R2FreeStorageNearlyUsed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: api
+              instance: api:8000
+            exp_annotations:
+              summary: "Media storage is at 83.82% of R2's free 10 GB"
+              description: "Past 10 GB a month, R2 bills for storage. Look for unused originals or plan for the cost."
+
+  - name: the same size on local disk is not an R2 alert
+    interval: 5m
+    input_series:
+      - series: 'crispi_storage_bytes{job="api", instance="api:8000"}'
+        values: "9000000000x20"
+      - series: 'crispi_storage_info{job="api", instance="api:8000", backend="local", bucket=""}'
+        values: "1x20"
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: R2FreeStorageNearlyUsed
+        exp_alerts: []

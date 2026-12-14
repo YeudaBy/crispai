@@ -25,6 +25,8 @@ from app.modules.activity.router import activity_router
 from app.modules.auth.oauth import build_verifiers
 from app.modules.auth.router import me_router as auth_me_router
 from app.modules.auth.router import router as auth_router
+from app.modules.health.metrics import StorageMetrics
+from app.modules.health.metrics import router as metrics_router
 from app.modules.health.router import router as health_router
 from app.modules.media.public import MediaFiles, build_media_redirect_router
 from app.modules.media.router import router as media_router
@@ -82,6 +84,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            app.state.storage_metrics.close()
             await app.state.http.aclose()
             await redis.aclose()
             await engine.dispose()
@@ -103,6 +106,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.secret_box = SecretBox.from_settings(settings, app.state.token_signer.signing_key)
     app.state.oauth_verifiers = build_verifiers(settings)
     app.state.storage = build_storage(settings)
+    app.state.storage_metrics = StorageMetrics(app.state.storage)
 
     register_exception_handlers(app)
 
@@ -136,6 +140,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RequestContextMiddleware)
 
     app.include_router(health_router)
+    app.include_router(metrics_router)
     app.include_router(_build_v1_router())
 
     if isinstance(app.state.storage, LocalStorage):

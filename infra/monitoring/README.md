@@ -7,7 +7,7 @@ touches it. Why this stack and not another: [ADR-0009](../../docs/adr/0009-vps-m
 ```
 containers' stdout ──► Vector ─┬─► Loki (logs, 14 days)
                                └─► log metrics: API requests by route/status/latency, log lines by level
-node-exporter (host) · cAdvisor (containers) · postgres-exporter · blackbox (probes) · Caddy /metrics
+node-exporter (host) · cAdvisor (containers) · postgres-exporter · blackbox (probes) · Caddy /metrics · API /metrics
                                └─► Prometheus (metrics 30 days, alert rules) ◄── Grafana (dashboards, Explore)
 ```
 
@@ -72,6 +72,7 @@ visitors are affected now; *warning* means look today.
 | Performance | `ApiSlow` (p95 > 500 ms), `ContainerMemoryNearLimit` (> 90 % of `mem_limit`) |
 | Host | `HostDiskLow`, `HostDiskWillFill`, `HostMemoryLow`, `HostOOMKill`, `HostCpuHigh`, `TlsCertExpiringSoon` |
 | Postgres | `PostgresDown`, `PostgresConnectionsHigh`, `PostgresDeadlocks` |
+| Storage | `StorageCountFailing` (the API cannot list the bucket for 1 h), `R2FreeStorageNearlyUsed` (> 80 % of R2's free 10 GB) |
 
 Alerts show in Grafana under *Alerting → Alert rules* (the Prometheus data source) and in
 `check.py`. Nothing sends notifications yet; the scheduled check reads them (below). Email or a
@@ -81,6 +82,15 @@ How log lines get a level: JSON logs (API, worker, Caddy, Grafana) use their `le
 text (Next.js, Postgres) is matched for `error`, `fatal`/`panic` and `warn`. The API access log
 (`"event": "request"`) becomes `crispai_api_requests_total{route,method,status_class}` and
 `crispai_api_request_duration_seconds`, with `/healthz` and `/readyz` left out.
+
+The API serves its own metrics at `api:8000/metrics` (job `api`). Caddy does not route that path,
+so it is reachable only inside the server. `crispi_storage_info{backend,bucket}` says where photos
+are kept (`s3` for R2, `local` for this disk); `crispi_storage_objects` and `crispi_storage_bytes`
+come from a full listing of the store, at most every 15 minutes (one R2 list call per 1,000
+objects), with `crispi_storage_listing_success` and `_timestamp_seconds` for that listing; and
+`crispi_media_items{status}` counts uploads by processing status. The *Media storage* row of
+*Crispi overview* shows them. Deploy the app before reloading Prometheus with this job, or
+`TargetDown` fires until it is.
 
 ## Android dashboard
 

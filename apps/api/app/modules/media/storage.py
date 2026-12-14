@@ -30,6 +30,14 @@ class ObjectNotFoundError(Exception):
     pass
 
 
+@dataclass(frozen=True, slots=True)
+class StorageStats:
+    """What a full listing of the store found: how many objects, and their total size."""
+
+    objects: int
+    bytes: int
+
+
 class Storage(Protocol):
     def upload_target(
         self, key: str, *, content_type: str, size: int, expires_in: int
@@ -42,6 +50,9 @@ class Storage(Protocol):
     async def write(self, key: str, data: bytes, *, content_type: str) -> None: ...
     async def size(self, key: str) -> int | None: ...
     async def delete(self, key: str) -> None: ...
+    async def stats(self) -> StorageStats:
+        """Count every object and add up their sizes (for monitoring; lists the whole store)."""
+        ...
 
 
 # ── Local filesystem (development, tests) ──────────────────────────────────
@@ -124,6 +135,19 @@ class LocalStorage:
 
     async def delete(self, key: str) -> None:
         self._path(key).unlink(missing_ok=True)
+
+    async def stats(self) -> StorageStats:
+        def _walk() -> StorageStats:
+            objects = total = 0
+            if self.root.exists():
+                for path in self.root.rglob("*"):
+                    # Uploads still arriving are not objects yet.
+                    if path.is_file() and not path.name.endswith(".part"):
+                        objects += 1
+                        total += path.stat().st_size
+            return StorageStats(objects=objects, bytes=total)
+
+        return await asyncio.to_thread(_walk)
 
 
 # ── S3 / R2 ────────────────────────────────────────────────────────────────
@@ -225,6 +249,18 @@ class S3Storage:
 
     async def delete(self, key: str) -> None:
         await asyncio.to_thread(self._client.delete_object, Bucket=self.bucket, Key=key)
+
+    async def stats(self) -> StorageStats:
+        # One ListObjectsV2 call (an R2 "Class A" operation) per 1,000 objects.
+        def _list() -> StorageStats:
+            objects = total = 0
+            for page in self._client.get_paginator("list_objects_v2").paginate(Bucket=self.bucket):
+                for item in page.get("Contents", []):
+                    objects += 1
+                    total += int(item.get("Size", 0))
+            return StorageStats(objects=objects, bytes=total)
+
+        return await asyncio.to_thread(_list)
 
 
 def build_storage(settings: Settings) -> Storage:
