@@ -28,6 +28,7 @@ from app.core.clock import now
 from app.db.base import Base, SoftDeleteMixin, TimestampMixin, UUIDPrimaryKeyMixin, str_enum
 from app.modules.recipes.domain.units import MeasurementSystem
 from app.modules.recipes.models import ModerationState
+from app.modules.social.reaction_types import ReactionEmoji
 
 
 def _created_at() -> Mapped[datetime]:
@@ -72,6 +73,25 @@ class Like(Base):
 
     user_id: Mapped[uuid.UUID] = _user_fk(primary_key=True)
     recipe_id: Mapped[uuid.UUID] = _recipe_fk(primary_key=True)
+    created_at: Mapped[datetime] = _created_at()
+
+
+class ReactionTarget(StrEnum):
+    RECIPE = "recipe"
+    COMMENT = "comment"  # replies are comments too
+    COOKED_POST = "cooked_post"
+
+
+class Reaction(Base):
+    """One emoji per person per recipe, comment or cooked post. Choosing another replaces it."""
+
+    __tablename__ = "reactions"
+    __table_args__ = (Index(None, "target_type", "target_id"),)
+
+    user_id: Mapped[uuid.UUID] = _user_fk(primary_key=True)
+    target_type: Mapped[ReactionTarget] = mapped_column(str_enum(ReactionTarget), primary_key=True)
+    target_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    emoji: Mapped[ReactionEmoji] = mapped_column(str_enum(ReactionEmoji))
     created_at: Mapped[datetime] = _created_at()
 
 

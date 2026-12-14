@@ -10,6 +10,8 @@ from app.core.rate_limit import Limit, rate_limit
 from app.db.session import SessionDep
 from app.modules.recipes.schemas import RecipeSummary
 from app.modules.recipes.service import RecipeService
+from app.modules.social.models import ReactionTarget
+from app.modules.social.reaction_types import ReactionSummary
 from app.modules.social.schemas import (
     CollectionIn,
     CollectionOut,
@@ -28,6 +30,7 @@ from app.modules.social.schemas import (
     NotificationsReadIn,
     RatingIn,
     RatingState,
+    ReactionIn,
     Relationship,
     ReportIn,
     ReportOut,
@@ -64,6 +67,7 @@ collections_router = APIRouter(prefix="/collections", tags=["collections"])
 cooking_router = APIRouter(prefix="/cooking-sessions", tags=["cooking"])
 notifications_router = APIRouter(prefix="/notifications", tags=["notifications"])
 reports_router = APIRouter(prefix="/reports", tags=["reports"])
+reactions_router = APIRouter(prefix="/reactions", tags=["social"])
 
 
 # ── Follows and blocks ─────────────────────────────────────────────────────
@@ -603,6 +607,42 @@ async def mark_read(body: NotificationsReadIn, user: AuthUser, service: Service)
     return await service.mark_read(user, body.ids)
 
 
+# ── Reactions ──────────────────────────────────────────────────────────────
+
+
+@reactions_router.put(
+    "/{target_type}/{target_id}",
+    operation_id="reactions_set",
+    summary="React with an emoji",
+    description="One reaction per person per item: a new emoji replaces your old one.",
+    response_model=ReactionSummary,
+    responses=problem_responses(401, 404, 422, 429),
+    dependencies=[WriteLimit],
+)
+async def set_reaction(
+    target_type: ReactionTarget,
+    target_id: uuid.UUID,
+    body: ReactionIn,
+    user: AuthUser,
+    service: Service,
+) -> ReactionSummary:
+    return await service.react(user, target_type, target_id, body.emoji)
+
+
+@reactions_router.delete(
+    "/{target_type}/{target_id}",
+    operation_id="reactions_remove",
+    summary="Remove your reaction",
+    response_model=ReactionSummary,
+    responses=problem_responses(401, 404, 429),
+    dependencies=[WriteLimit],
+)
+async def remove_reaction(
+    target_type: ReactionTarget, target_id: uuid.UUID, user: AuthUser, service: Service
+) -> ReactionSummary:
+    return await service.react(user, target_type, target_id, None)
+
+
 # ── Reports ────────────────────────────────────────────────────────────────
 
 
@@ -629,4 +669,5 @@ routers = [
     cooking_router,
     notifications_router,
     reports_router,
+    reactions_router,
 ]

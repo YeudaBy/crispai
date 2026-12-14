@@ -7,6 +7,7 @@ from enum import StrEnum
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.modules.recipes.schemas import MediaRef
+from app.modules.social.reaction_types import ReactionSummary
 from app.modules.users.schemas import UserSummary
 
 
@@ -48,4 +49,9 @@ class ActivityItem(_Out):
     text: str | None = Field(
         description="The cooked note or the comment, cut to 280 characters. Null when empty."
     )
+    target_id: uuid.UUID = Field(
+        description="What to react to: the cooked post, the comment or the published recipe. "
+        "Its reaction target type follows `kind`: cooked_post, comment or recipe."
+    )
+    reactions: ReactionSummary = Field(default=ReactionSummary())
     created_at: datetime
