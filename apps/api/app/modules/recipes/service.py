@@ -29,6 +29,7 @@ from app.core.errors import (
 )
 from app.core.ids import new_id
 from app.core.pagination import Page, decode_cursor, encode_cursor
+from app.modules.ingredients.service import AUTO_LINK_MIN, catalog_snapshot
 from app.modules.media.models import Media, MediaKind, MediaStatus
 from app.modules.recipes import repository
 from app.modules.recipes.domain.quantities import format_number
@@ -212,6 +213,9 @@ def fork_input(doc: RecipeDocument) -> RecipeIn:
     )
 
 
+_Link = tuple[uuid.UUID | None, str | None]
+
+
 @dataclass
 class _Builder:
     """Applies a RecipeIn onto a (new or loaded) Recipe, keeping child ids stable."""
@@ -264,7 +268,8 @@ class _Builder:
 
         await self._apply_taxonomy(data)
         await self._apply_media(data)
-        items_by_key = self._apply_ingredients(data)
+        links = await self._catalog_links(data)
+        items_by_key = self._apply_ingredients(data, links)
         self._apply_steps(data, items_by_key)
         r.equipment = [
             RecipeEquipment(name=e.name, equipment_id=e.equipment_id, position=i)
@@ -381,7 +386,33 @@ class _Builder:
             gallery.append(row)
         r.gallery = gallery
 
-    def _apply_ingredients(self, data: RecipeIn) -> dict[str, RecipeIngredient]:
+    async def _catalog_links(self, data: RecipeIn) -> dict[tuple[int, int], _Link]:
+        """Each line's catalog item and how it was chosen (see `RecipeIngredient.match_source`)."""
+        catalog = await catalog_snapshot(self.session)
+        links: dict[tuple[int, int], _Link] = {}
+        for si, section_in in enumerate(data.ingredient_sections):
+            for ii, line in enumerate(section_in.items):
+                found = catalog.match(line.name)
+                auto = found[0].id if found and found[1].confidence >= AUTO_LINK_MIN else None
+                if line.unlinked:
+                    links[(si, ii)] = (None, "none")
+                elif line.ingredient_id is not None:
+                    if line.ingredient_id not in catalog.items:
+                        loc: Loc = ["ingredient_sections", si, "items", ii, "ingredient_id"]
+                        self.error(loc, "unknown_ingredient", "Unknown catalog ingredient.")
+                        links[(si, ii)] = (None, None)
+                    else:
+                        source = "auto" if line.ingredient_id == auto else "author"
+                        links[(si, ii)] = (line.ingredient_id, source)
+                elif auto is not None:
+                    links[(si, ii)] = (auto, "auto")
+                else:
+                    links[(si, ii)] = (None, None)
+        return links
+
+    def _apply_ingredients(
+        self, data: RecipeIn, links: dict[tuple[int, int], _Link]
+    ) -> dict[str, RecipeIngredient]:
         r = self.recipe
         sections = {s.id: s for s in r.ingredient_sections}
         items = {i.id: i for s in r.ingredient_sections for i in s.items}
@@ -410,7 +441,7 @@ class _Builder:
                 item.name = line.name
                 item.note = line.note or None
                 item.is_optional = line.optional
-                item.ingredient_id = line.ingredient_id
+                item.ingredient_id, item.match_source = links.get((si, ii), (None, None))
                 item.parse_confidence = line.parse_confidence
                 item.raw_text = line.raw_text or _compose_raw(line.model_dump())
                 section_items.append(item)
@@ -1106,6 +1137,7 @@ class RecipeService:
             scale_servings=servings,
             system=system,
             avatars=await avatar_urls(self.session, self.settings, [author]),
+            catalog=await catalog_snapshot(self.session),
         )
 
     async def _media(self, ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, Media]:

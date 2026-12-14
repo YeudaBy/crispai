@@ -6,6 +6,8 @@ from decimal import Decimal
 from typing import cast
 
 from app.core.config import Settings
+from app.modules.ingredients.schemas import IngredientRef
+from app.modules.ingredients.service import CatalogSnapshot, to_ref
 from app.modules.media.models import Media
 from app.modules.media.urls import media_url, media_urls, video_url
 from app.modules.recipes.domain.links import classify
@@ -53,6 +55,7 @@ class RenderContext:
     scale_servings: Decimal | None = None
     system: MeasurementSystem | None = None
     avatars: dict[uuid.UUID, str | None] = field(default_factory=dict)
+    catalog: CatalogSnapshot | None = None  # for the ingredient lines' catalog items
 
 
 def localized(names: dict[str, object], locale: str) -> str:
@@ -116,6 +119,15 @@ def _media_ref(media_id: uuid.UUID | None, ctx: RenderContext) -> MediaRef | Non
     return media_ref(ctx.settings, media)
 
 
+def _catalog_ref(ingredient_id: uuid.UUID | None, ctx: RenderContext) -> IngredientRef | None:
+    if ingredient_id is None or ctx.catalog is None:
+        return None
+    item = ctx.catalog.items.get(ingredient_id)
+    if item is None:
+        return None
+    return to_ref(ctx.settings, item, ctx.catalog, ctx.content_locale)
+
+
 def _line(item: RecipeIngredient, ctx: RenderContext) -> IngredientLine:
     quantity = (
         DomainQuantity(item.quantity_min, item.quantity_max)
@@ -140,6 +152,8 @@ def _line(item: RecipeIngredient, ctx: RenderContext) -> IngredientLine:
         optional=item.is_optional,
         raw_text=item.raw_text,
         ingredient_id=item.ingredient_id,
+        ingredient=_catalog_ref(item.ingredient_id, ctx),
+        match_source=item.match_source,  # type: ignore[arg-type]  # checked by the database
         parse_confidence=item.parse_confidence,
         display=ingredient_display(
             quantity, unit_code, item.unit_text, item.name, item.note, ctx.content_locale

@@ -44,7 +44,7 @@ def generate_vapid_key() -> None:
 
 @cli.command("sync-reference-data")
 def sync_reference_data_command() -> None:
-    """Insert/refresh units, dietary flags, categories and cuisines (idempotent)."""
+    """Insert/refresh units, dietary flags, categories, cuisines and ingredients (idempotent)."""
 
     async def run() -> None:
         engine = create_engine(get_settings())
@@ -55,7 +55,8 @@ def sync_reference_data_command() -> None:
             await engine.dispose()
         typer.echo(
             f"units={result.units} dietary_flags={result.dietary_flags} "
-            f"categories={result.categories} cuisines={result.cuisines}"
+            f"categories={result.categories} cuisines={result.cuisines} "
+            f"ingredients={result.ingredients} lines_linked={result.lines_linked}"
         )
 
     asyncio.run(run())

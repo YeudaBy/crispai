@@ -3075,6 +3075,334 @@
         }
       }
     },
+    "/v1/ingredients": {
+      "get": {
+        "tags": [
+          "ingredients"
+        ],
+        "summary": "Search the ingredient catalog",
+        "description": "With `q`: the best matches for a name or the start of one, in any language. Without `q`: the whole catalog, ordered by category, for a picker.",
+        "operationId": "ingredients_list",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "en",
+                "he"
+              ],
+              "type": "string",
+              "description": "Language for names.",
+              "default": "he",
+              "title": "Locale"
+            },
+            "description": "Language for names."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 1000,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IngredientRef"
+                  },
+                  "title": "Response Ingredients List"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ingredients/categories": {
+      "get": {
+        "tags": [
+          "ingredients"
+        ],
+        "summary": "Ingredient categories",
+        "operationId": "ingredients_categories",
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "en",
+                "he"
+              ],
+              "type": "string",
+              "description": "Language for names.",
+              "default": "he",
+              "title": "Locale"
+            },
+            "description": "Language for names."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IngredientCategoryOut"
+                  },
+                  "title": "Response Ingredients Categories"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ingredients/match": {
+      "post": {
+        "tags": [
+          "ingredients"
+        ],
+        "summary": "Find the catalog ingredient for each name",
+        "description": "For an editor that links lines as the author types. Names come back in the same order. A name that matches nothing, or nothing clearly, has `ingredient: null`.",
+        "operationId": "ingredients_match",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngredientMatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IngredientMatchOut"
+                  },
+                  "type": "array",
+                  "title": "Response Ingredients Match"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/ingredients/images/{name}.svg": {
+      "get": {
+        "tags": [
+          "ingredients"
+        ],
+        "summary": "An ingredient or category drawing",
+        "operationId": "ingredients_image",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/svg+xml": {}
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ingredients/{slug}": {
+      "get": {
+        "tags": [
+          "ingredients"
+        ],
+        "summary": "One catalog ingredient",
+        "operationId": "ingredients_get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "en",
+                "he"
+              ],
+              "type": "string",
+              "description": "Language for names.",
+              "default": "he",
+              "title": "Locale"
+            },
+            "description": "Language for names."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/media/uploads": {
       "post": {
         "tags": [
@@ -8655,6 +8983,24 @@
         ],
         "title": "AdminReportPage"
       },
+      "AllergenOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "AllergenOut"
+      },
       "AnnouncementAudience": {
         "properties": {
           "in_app": {
@@ -9913,6 +10259,150 @@
         "title": "InAppNotificationSettings",
         "description": "Which notification types appear in the in-app list. System messages always do."
       },
+      "IngredientCategoryOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "image_url"
+        ],
+        "title": "IngredientCategoryOut"
+      },
+      "IngredientDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_plural": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Plural",
+            "description": "Plural name, when the language has one."
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category",
+            "description": "Category code, e.g. `vegetables`."
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url",
+            "description": "Drawing of the ingredient, or of its family or category. Null: none yet."
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IngredientRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The family, e.g. \"flour\" for bread flour."
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/IngredientRef"
+            },
+            "type": "array",
+            "title": "Children",
+            "description": "Kinds of this ingredient."
+          },
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Aliases",
+            "description": "Other names people write, in any language."
+          },
+          "allergens": {
+            "items": {
+              "$ref": "#/components/schemas/AllergenOut"
+            },
+            "type": "array",
+            "title": "Allergens"
+          },
+          "default_unit_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Unit Code",
+            "description": "The unit recipes usually use."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "name_plural",
+          "category",
+          "image_url",
+          "parent",
+          "children",
+          "aliases",
+          "allergens",
+          "default_unit_code"
+        ],
+        "title": "IngredientDetail"
+      },
       "IngredientLine": {
         "properties": {
           "id": {
@@ -9986,6 +10476,34 @@
             ],
             "title": "Ingredient Id"
           },
+          "ingredient": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IngredientRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The catalog item, with its picture."
+          },
+          "match_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "author",
+                  "auto",
+                  "none"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Source",
+            "description": "`author`: picked by the author. `auto`: matched by name. `none`: the author removed the link. Null: no catalog item matched."
+          },
           "parse_confidence": {
             "anyOf": [
               {
@@ -10014,6 +10532,8 @@
           "optional",
           "raw_text",
           "ingredient_id",
+          "ingredient",
+          "match_source",
           "parse_confidence",
           "display"
         ],
@@ -10123,7 +10643,13 @@
               }
             ],
             "title": "Ingredient Id",
-            "description": "Catalog link (optional)."
+            "description": "Catalog link the author picked. Omit it and the server links the line by its name when it can. Clear it when the name changes."
+          },
+          "unlinked": {
+            "type": "boolean",
+            "title": "Unlinked",
+            "description": "The author removed the catalog link: leave this line without one.",
+            "default": false
           },
           "parse_confidence": {
             "anyOf": [
@@ -10178,6 +10704,128 @@
           "total_count"
         ],
         "title": "IngredientMatch"
+      },
+      "IngredientMatchIn": {
+        "properties": {
+          "names": {
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Names",
+            "description": "Ingredient names, one per line."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "names"
+        ],
+        "title": "IngredientMatchIn"
+      },
+      "IngredientMatchOut": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "ingredient": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IngredientRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence",
+            "description": "0–1. Null when nothing matched."
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "ingredient",
+          "confidence"
+        ],
+        "title": "IngredientMatchOut"
+      },
+      "IngredientRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_plural": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Plural",
+            "description": "Plural name, when the language has one."
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category",
+            "description": "Category code, e.g. `vegetables`."
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url",
+            "description": "Drawing of the ingredient, or of its family or category. Null: none yet."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "name_plural",
+          "category",
+          "image_url"
+        ],
+        "title": "IngredientRef",
+        "description": "A catalog ingredient, as shown next to a recipe line or in a picker."
       },
       "IngredientSection": {
         "properties": {
@@ -11409,6 +12057,17 @@
           "confidence": {
             "type": "number",
             "title": "Confidence"
+          },
+          "ingredient": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IngredientRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The catalog item this line names, when it is clear."
           }
         },
         "type": "object",
