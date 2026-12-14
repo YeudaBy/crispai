@@ -357,6 +357,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get cookExit => 'יציאה ממצב שף';
 
   @override
+  String get cookTextBigger => 'הגדלת הטקסט';
+
+  @override
+  String get cookTextSmaller => 'הקטנת הטקסט';
+
+  @override
   String get cookNext => 'הבא';
 
   @override
