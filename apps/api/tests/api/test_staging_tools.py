@@ -248,7 +248,10 @@ def _commons(request: httpx.Request) -> httpx.Response:
         }
         return httpx.Response(200, json={"search": hits.get(params["search"], [])})
     if action == "wbgetentities":
-        value = lambda v: {"mainsnak": {"datavalue": {"value": v}}}  # noqa: E731
+
+        def value(v: str) -> dict[str, Any]:
+            return {"mainsnak": {"datavalue": {"value": v}}}
+
         claims = {"P18": [value("Wings.jpg")], "P373": [value("Chicken wings")]}
         return httpx.Response(200, json={"entities": {params["ids"]: {"claims": claims}}})
     if params.get("list") == "categorymembers":
