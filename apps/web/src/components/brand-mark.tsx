@@ -16,7 +16,7 @@ const BEHIND = {
 } as const;
 
 /**
- * CrispAI's logo mark: a chef hat with a spoon and a green leaf. It is the same drawing as
+ * Crispi's logo mark: a chef hat with a spoon and a green leaf. It is the same drawing as
  * `app/icon.svg` (512 grid), with the view box trimmed to the drawing so it sits centred, and
  * colours from the theme so it follows light and dark mode.
  *

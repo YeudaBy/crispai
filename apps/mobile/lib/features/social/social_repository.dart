@@ -72,7 +72,7 @@ class Profile {
   /// Their own links (Instagram, a blog…), in the order they set.
   final List<ProfileLink> links;
 
-  /// When they joined CrispAI.
+  /// When they joined Crispi.
   final DateTime? joined;
 
   /// The wide photo across the top of their profile.

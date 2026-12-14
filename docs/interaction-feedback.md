@@ -1,6 +1,6 @@
 # Interaction feedback
 
-How CrispAI answers the user: touch, sound, motion and text. The goal is a calm app that always
+How Crispi answers the user: touch, sound, motion and text. The goal is a calm app that always
 confirms what happened, never startles, and works for people who cook with wet hands, glasses
 off, or a hearing or vision difficulty.
 

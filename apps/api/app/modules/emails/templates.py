@@ -25,30 +25,30 @@ class _Copy:
 _TEMPLATES: dict[str, dict[str, _Copy]] = {
     "verify_email": {
         "he": _Copy(
-            subject="אימות כתובת המייל ב-CrispAI",
+            subject="אימות כתובת המייל בקריספי",
             heading="אימות כתובת המייל",
             intro="היי {name}, לחצו על הכפתור כדי לאשר שזו הכתובת שלכם. "
             "אחרי זה תוכלו לפרסם מתכונים ולהגיב.",
             button="אישור הכתובת",
             fallback="הכפתור לא עובד? אפשר להעתיק את הקישור הזה לדפדפן:",
-            outro="הקישור תקף ל-24 שעות. אם לא נרשמתם ל-CrispAI, אפשר להתעלם מהמייל הזה.",
-            footer="המייל נשלח אוטומטית מ-CrispAI, ואין צורך להשיב עליו.",
+            outro="הקישור תקף ל-24 שעות. אם לא נרשמתם לקריספי, אפשר להתעלם מהמייל הזה.",
+            footer="המייל נשלח אוטומטית מקריספי, ואין צורך להשיב עליו.",
         ),
         "en": _Copy(
-            subject="Confirm your email for CrispAI",
+            subject="Confirm your email for Crispi",
             heading="Confirm your email",
             intro="Hi {name}, tap the button to confirm this is your address. "
             "Then you can publish recipes and comment.",
             button="Confirm my email",
             fallback="Button not working? Copy this link into your browser:",
-            outro="The link works for 24 hours. If you didn't sign up for CrispAI, "
+            outro="The link works for 24 hours. If you didn't sign up for Crispi, "
             "you can ignore this email.",
-            footer="Sent automatically by CrispAI. No need to reply.",
+            footer="Sent automatically by Crispi. No need to reply.",
         ),
     },
     "reset_password": {
         "he": _Copy(
-            subject="איפוס הסיסמה ב-CrispAI",
+            subject="איפוס הסיסמה בקריספי",
             heading="בחירת סיסמה חדשה",
             intro="היי {name}, קיבלנו בקשה לאפס את הסיסמה של החשבון שלכם. "
             "לחצו על הכפתור כדי לבחור סיסמה חדשה.",
@@ -56,10 +56,10 @@ _TEMPLATES: dict[str, dict[str, _Copy]] = {
             fallback="הכפתור לא עובד? אפשר להעתיק את הקישור הזה לדפדפן:",
             outro="הקישור תקף לשעה. אם לא ביקשתם איפוס, אפשר להתעלם מהמייל, "
             "והסיסמה תישאר כמו שהיא.",
-            footer="המייל נשלח אוטומטית מ-CrispAI, ואין צורך להשיב עליו.",
+            footer="המייל נשלח אוטומטית מקריספי, ואין צורך להשיב עליו.",
         ),
         "en": _Copy(
-            subject="Reset your CrispAI password",
+            subject="Reset your Crispi password",
             heading="Choose a new password",
             intro="Hi {name}, we got a request to reset the password on your account. "
             "Tap the button to choose a new one.",
@@ -67,29 +67,29 @@ _TEMPLATES: dict[str, dict[str, _Copy]] = {
             fallback="Button not working? Copy this link into your browser:",
             outro="The link works for 1 hour. If you didn't ask for this, ignore this email "
             "and your password stays the same.",
-            footer="Sent automatically by CrispAI. No need to reply.",
+            footer="Sent automatically by Crispi. No need to reply.",
         ),
     },
     "test": {
         "he": _Copy(
-            subject="מייל בדיקה מ-CrispAI",
+            subject="מייל בדיקה מקריספי",
             heading="המייל עובד",
             intro="היי {name}, זה מייל בדיקה. אם הוא הגיע לתיבה הראשית, "
             "גם מיילי האימות והאיפוס יגיעו לשם.",
-            button="מעבר ל-CrispAI",
+            button="מעבר לקריספי",
             fallback="הקישור לאתר:",
             outro="אין צורך לעשות דבר עם המייל הזה.",
-            footer="המייל נשלח אוטומטית מ-CrispAI, ואין צורך להשיב עליו.",
+            footer="המייל נשלח אוטומטית מקריספי, ואין צורך להשיב עליו.",
         ),
         "en": _Copy(
-            subject="CrispAI test email",
+            subject="Crispi test email",
             heading="Email works",
             intro="Hi {name}, this is a test. If it reached your inbox, "
             "verification and reset emails will land there too.",
-            button="Open CrispAI",
+            button="Open Crispi",
             fallback="The site:",
             outro="There's nothing to do with this email.",
-            footer="Sent automatically by CrispAI. No need to reply.",
+            footer="Sent automatically by Crispi. No need to reply.",
         ),
     },
 }
@@ -158,7 +158,7 @@ dir="{direction}" style="max-width:520px;background:{_SURFACE};border:1px solid 
 border-radius:16px;">
 <tr><td dir="{direction}" style="padding:32px 28px;text-align:{align};font-family:{_FONT};\
 color:{_INK};">
-<p style="margin:0 0 24px;font-size:18px;font-weight:700;color:{_ACCENT};" dir="ltr">CrispAI</p>
+<p style="margin:0 0 24px;font-size:18px;font-weight:700;color:{_ACCENT};" dir="ltr">Crispi</p>
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;font-weight:700;color:{_INK};">\
 {escape(copy.heading)}</h1>
 <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:{_INK_SOFT};">{intro}</p>

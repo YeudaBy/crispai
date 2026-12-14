@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "CrispAI API",
-    "description": "REST API for CrispAI: recipes, social features, cooking mode and administration.",
+    "title": "Crispi API",
+    "description": "REST API for Crispi: recipes, social features, cooking mode and administration.",
     "version": "0.1.0"
   },
   "paths": {
@@ -8870,7 +8870,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "AnnouncementSettings",
-        "description": "News from the CrispAI team. Push and email are opt-in."
+        "description": "News from the Crispi team. Push and email are opt-in."
       },
       "AuthProvider": {
         "type": "string",

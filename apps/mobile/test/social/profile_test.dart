@@ -38,7 +38,7 @@ void main() {
     expect(find.bySemanticsLabel('3 מתכונים'), findsOneWidget);
     expect(find.bySemanticsLabel('10 עוקבים'), findsOneWidget);
     expect(find.bySemanticsLabel('2 במעקב'), findsOneWidget);
-    expect(find.textContaining('ב-CrispAI מאז'), findsOneWidget);
+    expect(find.textContaining('בקריספי מאז'), findsOneWidget);
   });
 
   testWidgets('no "follows you" chip when they don\'t', (tester) async {

@@ -1,6 +1,6 @@
 /**
  * Android App Links (docs/deep-links.md): /.well-known/assetlinks.json tells Android that the
- * Crispai app may open this site's links. Android checks it once, when the app is installed or
+ * Crispi app may open this site's links. Android checks it once, when the app is installed or
  * updated, on every host the app's manifest claims.
  *
  * Fingerprints are the SHA-256 of the certificates that sign the installed app. They are public

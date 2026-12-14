@@ -1,4 +1,4 @@
-# CrispAI: Platform Build Plan
+# Crispi: Platform Build Plan
 
 > This is the master plan. It says **what** we build, in **what order**, and **how we know each step is done**.
 > Details live in `docs/`. This file links to them rather than copying them.
@@ -328,7 +328,7 @@ Phases 0–4 are largely done. What stands between today and a public launch, in
 
 | # | Step | Status |
 |---|---|---|
-| 2.1 | Auth flows on web (BFF cookie handling), profile pages | ✅ Sign up, sign in, sign out, forgot/reset password, email verification (link + banner), settings (display name, units), session refresh in `proxy.ts`. "Continue with Google" (Google Identity Services, ID token verified by the API; client "CrispAI web" in project crispai-517401). Apple later |
+| 2.1 | Auth flows on web (BFF cookie handling), profile pages | ✅ Sign up, sign in, sign out, forgot/reset password, email verification (link + banner), settings (display name, units), session refresh in `proxy.ts`. "Continue with Google" (Google Identity Services, ID token verified by the API; client "Crispi web" in project crispai-517401). Apple later |
 | 2.2 | **Recipe viewer:** layout, scaler, ingredient checkboxes (units from user settings), sections, JSON-LD, OG images, print stylesheet | ✅ (Open Graph uses the cover image, with a site card as fallback. Sitemap, robots.txt and profile/site schema: [docs/seo.md](docs/seo.md). Generated OG cards come later) |
 | 2.3 | **Recipe editor:** structured form, sections, drag-reorder, paste-to-parse ingredients, timer chips detected from step text, image upload, autosave drafts, conflict handling (412 → merge dialog), preview, publish | ✅ v1: `/new` → `/r/{id}/edit`. Ingredients and steps are edited as text (one per line, `Title:` starts a section) and parsed on save; unchanged lines keep their ids, timers and links. Autosave, cover upload, 412 dialog (keep mine / load theirs), publish, archive, delete. ✅ v2: ingredients and steps are edited one row at a time (default) or as free text (toggle). Rows reorder by drag (mouse and touch) or arrow keys on the handle (Alt+arrow from the field); Enter adds a row, Backspace removes an empty one, a multi-line paste becomes rows. Rows show parse warnings and detected timers from the last save |
 | 2.4 | **Cooking mode (web):** fullscreen, Wake Lock (re-acquired on `visibilitychange`), step pager, per-step ingredients, multiple timers with notifications and sound, resume via `cooking-sessions`, high-contrast theme, keyboard shortcuts | ✅ Progress resumes from the device. Cross-device sync needs a `cooking-sessions` API (not built yet) |
@@ -361,7 +361,7 @@ Also done: cross-device `cooking-sessions` API (`GET/PUT/DELETE /cooking-session
 
 | # | Step | Status |
 |---|---|---|
-| 4.1 | Auth (email, Google, Apple), secure token storage, refresh interceptor | ✅ Email + password. "Continue with Google" on Android (`google_sign_in`, Credential Manager; the ID token's audience is the web client, `GOOGLE_SERVER_CLIENT_ID`). Android client "CrispAI Android (Play signing)" matches Play-signed builds only; debug/upload-key builds need their own Android client. iOS and Apple later |
+| 4.1 | Auth (email, Google, Apple), secure token storage, refresh interceptor | ✅ Email + password. "Continue with Google" on Android (`google_sign_in`, Credential Manager; the ID token's audience is the web client, `GOOGLE_SERVER_CLIENT_ID`). Android client "Crispi Android (Play signing)" matches Play-signed builds only; debug/upload-key builds need their own Android client. iOS and Apple later |
 | 4.2 | Feed, search, recipe viewer (scaler, units, checklist) | ✅ Adaptive: phones (bottom bar) and tablets (rail, multi-column, two-pane recipe) |
 | 4.3 | **Cooking mode (mobile):** `wakelock_plus`, immersive full-screen, landscape layout, large type, swipe pager, background-safe timers with local notifications, haptics, resume | ✅ v1 without local notifications (timers alert in-app with sound and haptics, and go to the phone's Clock app on Android). Resume ✅: the current step and running timers are saved on the device and to `/v1/cooking-sessions`; reopening cooking mode continues there (the newer copy wins, offline uses the device copy), with a "start over" action. Local notifications pending (needs `flutter_local_notifications`) |
 | 4.4 | Editor (mobile-optimized) with offline drafts in Drift and a sync queue | ✅ v1: new recipe from the profile, edit from the recipe page (owner), drafts list at `/drafts`. Drafts live in Drift (`lib/core/local_db.dart`); every edit is saved on the device and queued. The queue sends a full-document `PUT` with `If-Match`, coalesces edits, retries with backoff when offline, and builds the body the same way as the web editor (text with `Title:` sections, unchanged lines keep their ids). 412 → keep mine / load from server; publish waits in the queue when offline. Ingredients and steps are edited as text (no per-row mode yet); cover upload and the tags/categories/equipment fields are not on mobile yet (kept unchanged on save) |
@@ -457,7 +457,7 @@ Decisions that belong to the owner. Record each one as an ADR once it is made.
 | D1 | Cloud and hosting | AWS (ECS Fargate + RDS + S3 + CloudFront) · GCP (Cloud Run + Cloud SQL) · Fly.io / Render + Neon + R2 | **GCP Cloud Run + Cloud SQL + R2** for low operations overhead with room to grow |
 | D2 | Web hosting | Vercel · same cloud as the API (container) | Vercel for web (best Next.js support). Admin goes on the same cloud as the API, behind IAP |
 | D3 | License | Proprietary · AGPL · MIT | Proprietary (closed) unless you plan to open-source |
-| D4 | Product name and domains | Keep "CrispAI" · rename | Keep for now |
+| D4 | Product name and domains | Keep "CrispAI" · rename | Renamed to Crispi (קריספי) on 14 Dec 2026. Package name and domains stay |
 | D5 | Email provider | Postmark · SES · Resend | ✅ Decided: Resend over SMTP from `crispai@yeudaby.com` (free plan, 100/day) for the beta. Move to a paid plan (Resend Pro or Postmark Basic) before the public launch. Switching is config only |
 | D6 | Analytics | PostHog · Plausible · none | PostHog (self-hostable, product analytics + feature flags) |
 | D8 | Require a verified email to publish | Always · only once email works · never (rely on moderation and rate limits) | ✅ Decided: always. On again on the VPS now that email works (D5) |

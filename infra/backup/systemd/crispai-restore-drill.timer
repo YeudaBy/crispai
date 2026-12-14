@@ -1,5 +1,5 @@
 [Unit]
-Description=Test-restore the newest CrispAI backup once a month
+Description=Test-restore the newest Crispi backup once a month
 
 [Timer]
 OnCalendar=*-*-01 04:30:00

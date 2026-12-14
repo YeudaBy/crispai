@@ -1,5 +1,5 @@
 /**
- * CrispAI API client. Types come from `./generated/schema.ts`, which is produced from the
+ * Crispi API client. Types come from `./generated/schema.ts`, which is produced from the
  * API's OpenAPI document by `pnpm generate` (or `make gen-clients`). Never edit it by hand.
  */
 import createClient, { type Client, type Middleware } from "openapi-fetch";

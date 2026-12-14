@@ -17,12 +17,12 @@ import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
 
 /**
- * Receives text and photos from Android's share sheet ("Share → Crispai"). Flutter takes each
+ * Receives text and photos from Android's share sheet ("Share → Crispi"). Flutter takes each
  * one over `app.crispai/share` and turns it into a new recipe in the book.
  *
  * Another app chooses what it sends, so a photo is only read from a `content://` address that
- * belongs to some other app: never a `file://` path and never one of Crispai's own providers,
- * either of which could point at Crispai's private files. Photos are decoded and saved again as
+ * belongs to some other app: never a `file://` path and never one of Crispi's own providers,
+ * either of which could point at Crispi's private files. Photos are decoded and saved again as
  * a JPEG of at most [MAX_SIDE] pixels, which drops their metadata (such as where they were
  * taken).
  */

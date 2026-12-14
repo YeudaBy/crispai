@@ -69,7 +69,7 @@ jobs:
           fi
 
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
+        with: { distribution: temurin, java-version: '21' }
 
       - uses: subosito/flutter-action@v2
         with: { flutter-version-file: apps/mobile/.fvmrc, cache: true }

@@ -1,8 +1,8 @@
-# CrispAI
+# Crispi
 
 **A social network for recipes, and a kitchen tool you actually cook from.**
 
-CrispAI lets people write, share, discover and cook recipes. It has three parts:
+Crispi lets people write, share, discover and cook recipes. It has three parts:
 
 1. **Social layer:** follow cooks, like, save, comment, rate, post "I cooked this" photos, and fork (remix) other people's recipes.
 2. **Recipe editor:** a structured editor. Ingredients, steps, timers, sections and servings are real data, not a blob of text. Every recipe can be scaled, converted between units, and checked off while you cook.

@@ -1,4 +1,4 @@
-# Contributing to CrispAI
+# Contributing to Crispi
 
 Thanks for helping! This guide covers the workflow. The detailed rules are in [docs/conventions.md](docs/conventions.md).
 

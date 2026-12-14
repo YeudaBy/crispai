@@ -1,6 +1,6 @@
 {
   "@@locale": "he",
-  "appName": "CrispAI",
+  "appName": "Crispi",
   "tabHome": "בית",
   "tabSearch": "חיפוש",
   "tabSaved": "שמורים",
@@ -180,13 +180,13 @@
   "invalidCredentials": "האימייל, שם המשתמש או הסיסמה לא נכונים.",
   "emailTaken": "כבר יש חשבון עם האימייל הזה.",
   "signInTitle": "ברוכים השבים",
-  "signUpTitle": "מצטרפים ל-CrispAI",
+  "signUpTitle": "מצטרפים לקריספי",
   "continueWithGoogle": "המשך עם Google",
   "orEmail": "או עם אימייל",
   "legalNote": "כשאתם יוצרים חשבון, אתם מסכימים לתנאי השימוש ומאשרים שקראתם את מדיניות הפרטיות.",
   "termsOfUse": "תנאי השימוש",
   "privacyPolicy": "מדיניות הפרטיות",
-  "linkOpenFailed": "לא הצלחנו לפתוח את הדף. אפשר לקרוא אותו באתר של CrispAI.",
+  "linkOpenFailed": "לא הצלחנו לפתוח את הדף. אפשר לקרוא אותו באתר של קריספי.",
   "googleSignInFailed": "ההתחברות עם Google לא הצליחה. נסו שוב.",
   "googleSignInIncomplete": "ההתחברות עם Google לא הושלמה. אפשר לנסות שוב או להיכנס עם אימייל.",
   "googleEmailRequired": "חשבון ה-Google לא שיתף כתובת מייל מאומתת, ולכן אי אפשר להתחבר איתו.",
@@ -212,6 +212,8 @@
     }
   },
   "cookExit": "יציאה ממצב שף",
+  "cookTextBigger": "הגדלת הטקסט",
+  "cookTextSmaller": "הקטנת הטקסט",
   "cookNext": "הבא",
   "cookPrevious": "הקודם",
   "cookDone": "בתיאבון!",
@@ -433,7 +435,7 @@
   "statFollowers": "עוקבים",
   "statFollowing": "נעקבים",
   "followsYou": "עוקב/ת אחריך",
-  "joinedSince": "ב-CrispAI מאז {date}",
+  "joinedSince": "בקריספי מאז {date}",
   "@joinedSince": {
     "placeholders": {
       "date": {
@@ -444,7 +446,7 @@
   "shareProfile": "שיתוף הפרופיל",
   "linkWebsite": "אתר",
   "openLinkFailed": "לא הצלחנו לפתוח את הקישור, אז העתקנו אותו.",
-  "profileShareText": "{name} ב-CrispAI: {url}",
+  "profileShareText": "{name} בקריספי: {url}",
   "@profileShareText": {
     "placeholders": {
       "name": {
@@ -461,7 +463,7 @@
   "deleteAccount": "מחיקת החשבון",
   "deleteAccountConfirm": "למחוק את החשבון? הפרופיל והמתכונים שלכם ייעלמו מיד, והפרטים האישיים יימחקו תוך 30 יום. אי אפשר לבטל את זה.",
   "accountDeleted": "החשבון נמחק.",
-  "updateReady": "גרסה חדשה של CrispAI מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.",
+  "updateReady": "גרסה חדשה של קריספי מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.",
   "updateInstall": "להתקין",
   "moreActions": "עוד פעולות",
   "report": "דיווח",
@@ -614,7 +616,7 @@
   "bookDevice": "בטלפון",
   "bookCloudSaved": "שמורים",
   "bookEmptyTitle": "עוד אין כאן מתכונים",
-  "bookEmptyBody": "כתבו מתכון משלכם, או שמרו לכאן מתכון שאהבתם ב־Crispai. הכול נשמר בטלפון ונפתח גם בלי אינטרנט.",
+  "bookEmptyBody": "כתבו מתכון משלכם, או שמרו לכאן מתכון שאהבתם בקריספי. הכול נשמר בטלפון ונפתח גם בלי אינטרנט.",
   "bookSearchHint": "חיפוש בספר",
   "bookNoMatches": "לא מצאנו בספר מתכון כזה",
   "bookOnDevice": "שמור בטלפון, נפתח גם בלי אינטרנט",
@@ -634,7 +636,7 @@
   "bookEditorSaved": "נשמר בטלפון",
   "bookDelete": "מחיקה מהספר",
   "bookDeleteConfirm": "למחוק את המתכון מהספר שבטלפון? אי אפשר לשחזר אותו אחר כך.",
-  "bookPublish": "פרסום ב־Crispai",
+  "bookPublish": "פרסום בקריספי",
   "bookPublishNote": "פתחנו טיוטה לפרסום. המתכון נשאר גם בספר שלך.",
   "bookStepsHint": "שלב בכל שורה. שורה שמסתיימת בנקודתיים פותחת חלק. זמן כמו ״20 דקות״ יהפוך לטיימר במצב שף.",
   "bookPhotoAdd": "הוספת תמונה",

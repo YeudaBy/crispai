@@ -1,4 +1,4 @@
-# CrispAI Mobile
+# Crispi Mobile
 
 Flutter app for iOS and Android, phones and tablets. Hebrew (RTL) UI. Read [AGENTS.md](AGENTS.md) first.
 

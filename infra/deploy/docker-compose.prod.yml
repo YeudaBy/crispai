@@ -39,7 +39,7 @@ x-api-env: &api-env
   SMTP_USERNAME: ${SMTP_USERNAME:-resend}
   SMTP_PASSWORD: ${SMTP_PASSWORD:?set SMTP_PASSWORD (Resend API key) in .env.prod}
   SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
-  EMAIL_FROM: ${EMAIL_FROM:-CrispAI <crispai@yeudaby.com>}
+  EMAIL_FROM: ${EMAIL_FROM:-Crispi <crispai@yeudaby.com>}
   # Google sign-in: ID tokens must be issued for one of these client IDs (comma-separated: web,
   # then Android and iOS when the apps get theirs). Client IDs are public; there is no secret.
   GOOGLE_OAUTH_CLIENT_IDS: ${GOOGLE_OAUTH_CLIENT_IDS:-525274055415-p930cp7fd3e6pu6gmjeprl0em2a02gn2.apps.googleusercontent.com}

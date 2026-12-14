@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Hands a cooking timer to the phone's own Clock app (Android), so it rings with the system
-/// alarm sound even if CrispAI is closed or the phone is locked. The in-app timer still shows
+/// alarm sound even if Crispi is closed or the phone is locked. The in-app timer still shows
 /// the countdown.
 abstract class ClockTimers {
   /// True when the system Clock app took the timer.

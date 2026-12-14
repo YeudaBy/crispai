@@ -25,7 +25,7 @@ DEMO_PASSWORD = "crispai-demo-password"  # noqa: S105 - documented demo credenti
 DEMO_USERS = (
     ("noa@demo.crispai.app", "noa_cooks", "נועה כהן", "he", Role.MEMBER, True),
     ("sam@demo.crispai.app", "sam_bakes", "Sam Taylor", "en", Role.MEMBER, False),
-    ("admin@demo.crispai.app", "crispai_admin", "CrispAI Admin", "en", Role.SUPER_ADMIN, False),
+    ("admin@demo.crispai.app", "crispai_admin", "Crispi Admin", "en", Role.SUPER_ADMIN, False),
 )
 
 

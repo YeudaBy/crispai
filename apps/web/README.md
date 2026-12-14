@@ -1,4 +1,4 @@
-# CrispAI Web
+# Crispi Web
 
 The public web app: accounts, profiles, the recipe viewer and **cooking mode**. The editor, search and the PWA come next (see [PLAN.md](../../PLAN.md), Phase 2).
 

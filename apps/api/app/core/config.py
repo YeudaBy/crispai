@@ -82,7 +82,7 @@ class Settings(BaseSettings):
     # AES-256 key (32 bytes, base64) for authenticator secrets at rest. Required in production;
     # elsewhere it falls back to a key derived from the JWT signing key.
     mfa_encryption_key: SecretStr | None = None
-    mfa_issuer: str = "CrispAI"
+    mfa_issuer: str = "Crispi"
     # Temporary switch while no email provider is configured (PLAN D8). Keep True wherever
     # verification emails can be delivered.
     publish_requires_verified_email: bool = True
@@ -96,7 +96,7 @@ class Settings(BaseSettings):
     smtp_username: str | None = None
     smtp_password: SecretStr | None = None
     smtp_starttls: bool = False
-    email_from: str = "CrispAI <no-reply@crispai.local>"
+    email_from: str = "Crispi <no-reply@crispai.local>"
 
     # ── Push notifications ──
     # Both are optional: with a value missing, that kind of push stays off and the apps hide it.

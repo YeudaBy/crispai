@@ -10,7 +10,7 @@ class AppLocalizationsHe extends AppLocalizations {
   AppLocalizationsHe([String locale = 'he']) : super(locale);
 
   @override
-  String get appName => 'CrispAI';
+  String get appName => 'Crispi';
 
   @override
   String get tabHome => 'בית';
@@ -296,7 +296,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get signInTitle => 'ברוכים השבים';
 
   @override
-  String get signUpTitle => 'מצטרפים ל-CrispAI';
+  String get signUpTitle => 'מצטרפים לקריספי';
 
   @override
   String get continueWithGoogle => 'המשך עם Google';
@@ -315,7 +315,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get privacyPolicy => 'מדיניות הפרטיות';
 
   @override
-  String get linkOpenFailed => 'לא הצלחנו לפתוח את הדף. אפשר לקרוא אותו באתר של CrispAI.';
+  String get linkOpenFailed => 'לא הצלחנו לפתוח את הדף. אפשר לקרוא אותו באתר של קריספי.';
 
   @override
   String get googleSignInFailed => 'ההתחברות עם Google לא הצליחה. נסו שוב.';
@@ -355,6 +355,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get cookExit => 'יציאה ממצב שף';
+
+  @override
+  String get cookTextBigger => 'הגדלת הטקסט';
+
+  @override
+  String get cookTextSmaller => 'הקטנת הטקסט';
 
   @override
   String get cookNext => 'הבא';
@@ -751,7 +757,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String joinedSince(String date) {
-    return 'ב-CrispAI מאז $date';
+    return 'בקריספי מאז $date';
   }
 
   @override
@@ -765,7 +771,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String profileShareText(String name, String url) {
-    return '$name ב-CrispAI: $url';
+    return '$name בקריספי: $url';
   }
 
   @override
@@ -788,7 +794,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get accountDeleted => 'החשבון נמחק.';
 
   @override
-  String get updateReady => 'גרסה חדשה של CrispAI מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.';
+  String get updateReady => 'גרסה חדשה של קריספי מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.';
 
   @override
   String get updateInstall => 'להתקין';
@@ -1168,7 +1174,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get bookEmptyBody =>
-      'כתבו מתכון משלכם, או שמרו לכאן מתכון שאהבתם ב־Crispai. הכול נשמר בטלפון ונפתח גם בלי אינטרנט.';
+      'כתבו מתכון משלכם, או שמרו לכאן מתכון שאהבתם בקריספי. הכול נשמר בטלפון ונפתח גם בלי אינטרנט.';
 
   @override
   String get bookSearchHint => 'חיפוש בספר';
@@ -1209,7 +1215,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get bookDeleteConfirm => 'למחוק את המתכון מהספר שבטלפון? אי אפשר לשחזר אותו אחר כך.';
 
   @override
-  String get bookPublish => 'פרסום ב־Crispai';
+  String get bookPublish => 'פרסום בקריספי';
 
   @override
   String get bookPublishNote => 'פתחנו טיוטה לפרסום. המתכון נשאר גם בספר שלך.';

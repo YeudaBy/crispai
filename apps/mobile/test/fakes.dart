@@ -17,6 +17,7 @@ import 'package:crispai/core/snapshot_store.dart';
 import 'package:crispai/core/timer_notifications.dart';
 import 'package:crispai/core/token_store.dart';
 import 'package:crispai/core/web_links.dart';
+import 'package:crispai/features/cooking/cook_text_size.dart';
 import 'package:crispai/features/activity/activity_repository.dart';
 import 'package:crispai/features/auth/google_auth.dart';
 import 'package:crispai/features/auth/session.dart';
@@ -197,6 +198,7 @@ List<Override> fakeOverrides(
   WebLinks? links,
   ActivityRepository? activity,
   SnapshotStore? snapshots,
+  CookTextStore? cookText,
   FakeTimerNotifications? notifications,
   ShareSource? shares,
   PushSource? push,
@@ -226,6 +228,7 @@ List<Override> fakeOverrides(
     googleAuthProvider.overrideWithValue(google ?? FakeGoogleAuth()),
     webLinksProvider.overrideWithValue(links ?? FakeWebLinks()),
     appearanceStoreProvider.overrideWithValue(MemoryAppearanceStore()),
+    cookTextStoreProvider.overrideWithValue(cookText ?? MemoryCookTextStore()),
     activityRepositoryProvider.overrideWithValue(activity ?? FakeActivityRepository()),
     shareSourceProvider.overrideWithValue(shares ?? FakeShareSource()),
     pushSourceProvider.overrideWithValue(push ?? FakePushSource(available: false)),
@@ -292,6 +295,8 @@ class MemoryPushPreferenceStore implements PushPreferenceStore {
 }
 
 /// Android's share sheet: [send] hands the app an item, as when someone shares to Crispai.
+
+/// Android's share sheet: [send] hands the app an item, as when someone shares to Crispi.
 class FakeShareSource implements ShareSource {
   FakeShareSource([Iterable<SharedItem> waiting = const []]) : _waiting = [...waiting];
 

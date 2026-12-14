@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/env";
 
 /** Site name in previews and structured data (the brand is written in Latin letters). */
-export const SITE_NAME = "CrispAI";
+export const SITE_NAME = "Crispi";
 /** Open Graph locale of the Hebrew UI. */
 export const OG_LOCALE = "he_IL";
 /** 1200x630 fallback preview image for pages without a picture of their own. */

@@ -95,7 +95,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In he, this message translates to:
-  /// **'CrispAI'**
+  /// **'Crispi'**
   String get appName;
 
   /// No description provided for @tabHome.
@@ -617,7 +617,7 @@ abstract class AppLocalizations {
   /// No description provided for @signUpTitle.
   ///
   /// In he, this message translates to:
-  /// **'מצטרפים ל-CrispAI'**
+  /// **'מצטרפים לקריספי'**
   String get signUpTitle;
 
   /// No description provided for @continueWithGoogle.
@@ -653,7 +653,7 @@ abstract class AppLocalizations {
   /// No description provided for @linkOpenFailed.
   ///
   /// In he, this message translates to:
-  /// **'לא הצלחנו לפתוח את הדף. אפשר לקרוא אותו באתר של CrispAI.'**
+  /// **'לא הצלחנו לפתוח את הדף. אפשר לקרוא אותו באתר של קריספי.'**
   String get linkOpenFailed;
 
   /// No description provided for @googleSignInFailed.
@@ -721,6 +721,18 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'יציאה ממצב שף'**
   String get cookExit;
+
+  /// No description provided for @cookTextBigger.
+  ///
+  /// In he, this message translates to:
+  /// **'הגדלת הטקסט'**
+  String get cookTextBigger;
+
+  /// No description provided for @cookTextSmaller.
+  ///
+  /// In he, this message translates to:
+  /// **'הקטנת הטקסט'**
+  String get cookTextSmaller;
 
   /// No description provided for @cookNext.
   ///
@@ -1427,7 +1439,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinedSince.
   ///
   /// In he, this message translates to:
-  /// **'ב-CrispAI מאז {date}'**
+  /// **'בקריספי מאז {date}'**
   String joinedSince(String date);
 
   /// No description provided for @shareProfile.
@@ -1451,7 +1463,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileShareText.
   ///
   /// In he, this message translates to:
-  /// **'{name} ב-CrispAI: {url}'**
+  /// **'{name} בקריספי: {url}'**
   String profileShareText(String name, String url);
 
   /// No description provided for @verifiedCreator.
@@ -1493,7 +1505,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateReady.
   ///
   /// In he, this message translates to:
-  /// **'גרסה חדשה של CrispAI מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.'**
+  /// **'גרסה חדשה של קריספי מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.'**
   String get updateReady;
 
   /// No description provided for @updateInstall.
@@ -2225,7 +2237,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookEmptyBody.
   ///
   /// In he, this message translates to:
-  /// **'כתבו מתכון משלכם, או שמרו לכאן מתכון שאהבתם ב־Crispai. הכול נשמר בטלפון ונפתח גם בלי אינטרנט.'**
+  /// **'כתבו מתכון משלכם, או שמרו לכאן מתכון שאהבתם בקריספי. הכול נשמר בטלפון ונפתח גם בלי אינטרנט.'**
   String get bookEmptyBody;
 
   /// No description provided for @bookSearchHint.
@@ -2303,7 +2315,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookPublish.
   ///
   /// In he, this message translates to:
-  /// **'פרסום ב־Crispai'**
+  /// **'פרסום בקריספי'**
   String get bookPublish;
 
   /// No description provided for @bookPublishNote.

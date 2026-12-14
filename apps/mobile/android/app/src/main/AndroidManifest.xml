@@ -3,7 +3,7 @@
     <!-- Lets cooking timers be added to the system Clock app (a normal, install-time permission). -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM"/>
     <application
-        android:label="CrispAI"
+        android:label="Crispi"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true">
@@ -28,7 +28,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- "Share → Crispai" from other apps: a recipe as text, or a photo. -->
+            <!-- "Share → Crispi" from other apps: a recipe as text, or a photo. -->
             <intent-filter android:label="@string/share_target_label">
                 <action android:name="android.intent.action.SEND"/>
                 <category android:name="android.intent.category.DEFAULT"/>

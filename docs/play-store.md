@@ -1,6 +1,6 @@
 # Google Play: account and store listing
 
-What Crispai needs from the Play Console account, how the store listing gets there, and the
+What Crispi needs from the Play Console account, how the store listing gets there, and the
 answers for the forms only the owner can submit. The release pipeline itself is in
 [release-android.md](release-android.md).
 
@@ -17,7 +17,7 @@ closure date. To keep the account, the owner must do both:
    email and the phone number with the one-time codes, then save.
 2. **Publish:** upload a new app bundle, either a new app or an update to an existing one.
    Google suggests internal or closed testing for an app that is not ready for the public. The
-   first Crispai upload to internal testing (release-android.md, step 3) is the planned way to
+   first Crispi upload to internal testing (release-android.md, step 3) is the planned way to
    meet this.
 
 Only the account owner can do these steps. The registration fee is not refunded if the account
@@ -29,7 +29,7 @@ Other account requirements seen in Google's mail, with their dates:
 |---|---|---|
 | Trader status declaration | 1 Feb 2027 | Declared as non-trader, approved 1 Dec 2026 |
 | Android developer verification: register every published package name and signing key | 30 Sep 2026 | Check in Play Console; unregistered apps are removed |
-| Memory (P90) and DEX optimization product requirements | 15 Feb 2027 | Applies once Crispai has users; R8 is on by default for Flutter release builds |
+| Memory (P90) and DEX optimization product requirements | 15 Feb 2027 | Applies once Crispi has users; R8 is on by default for Flutter release builds |
 
 ## Store listing (Hebrew `iw-IL`, English `en-US`)
 
@@ -136,7 +136,7 @@ manifest. Re-check them before submitting if either changed.
   choice, so it is not sharing either.
 - **Data safety, by type** (all collected, none shared, none processed only on the device):
 
-  | Play data type | What it is in CrispAI | Required or optional | Purposes |
+  | Play data type | What it is in Crispi | Required or optional | Purposes |
   |---|---|---|---|
   | Personal info → Email address | Account email | Required | App functionality, Account management |
   | Personal info → Name | Username and display name | Required | App functionality, Account management |
