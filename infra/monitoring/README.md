@@ -41,10 +41,10 @@ python3 infra/monitoring/check.py  # health report
 
 `install.sh` is safe to run again; it updates the stack, the Postgres role and Caddy's
 `conf.d/monitor.caddy`, restarts Vector and reloads Prometheus when their config changed, and
-puts `play-stats` on the API image the app runs now. Every automatic deploy runs it after the app
-is up (`refresh_monitoring` in `infra/deploy/remote-deploy.sh`), so a merged change to
-dashboards, Vector or Prometheus reaches the server with the next deploy; a failure there is
-logged to `~/crispai-monitoring-refresh.log` and does not undo the app deploy. Secrets live in `infra/monitoring/.env.monitoring` (git-ignored, mode 600).
+puts `play-stats` on the API image the app runs now. `infra/deploy/deploy.sh` runs it at the end of every deploy
+(by hand or automatic) once monitoring is installed, so a merged change to dashboards, Vector or
+Prometheus reaches the server with the next deploy. A failure there is logged to
+`~/crispai-monitoring-refresh.log` and does not fail the app deploy. Secrets live in `infra/monitoring/.env.monitoring` (git-ignored, mode 600).
 
 ### Opening Grafana
 
