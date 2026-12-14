@@ -63,7 +63,7 @@ async def sync_ingredient_catalog(session: AsyncSession) -> CatalogSyncResult:
         )
     )
     rows_now = await session.execute(select(IngredientCatalog.slug, IngredientCatalog.id))
-    ids = dict(rows_now.tuples().all())
+    ids = {row.slug: row.id for row in rows_now}
     for e in entries:
         await session.execute(
             update(IngredientCatalog)
@@ -92,10 +92,11 @@ async def link_unmatched_lines(session: AsyncSession) -> int:
         )
         if after is not None:
             query = query.where(RecipeIngredient.id > after)
-        batch = (await session.execute(query)).tuples().all()
+        batch = (await session.execute(query)).all()
         if not batch:
             return linked
-        for line_id, name in batch:
+        for row in batch:
+            line_id, name = row.id, row.name
             found = snapshot.match(name)
             if found is not None and found[1].confidence >= AUTO_LINK_MIN:
                 await session.execute(
@@ -104,4 +105,4 @@ async def link_unmatched_lines(session: AsyncSession) -> int:
                     .values(ingredient_id=found[0].id, match_source="auto")
                 )
                 linked += 1
-        after = batch[-1][0]
+        after = batch[-1].id
