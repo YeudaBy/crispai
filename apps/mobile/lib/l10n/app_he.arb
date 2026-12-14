@@ -726,6 +726,11 @@
   "visibilityPublicHint": "עם השם שלי, גם אצל מי שלא עוקב אחריי.",
   "visibilityAnonymous": "כולם, בלי שם",
   "visibilityAnonymousHint": "יופיע „מישהו הכין…”. אצל מי שעוקב אחריי זה לא יופיע בכלל, כדי שלא יזהו אותי.",
+  "activityToday": "היום",
+  "activityYesterday": "אתמול",
+  "activityChatStart": "זו תחילת השיחה",
+  "activityHowToPost": "בישלתם משהו? לחצו על „הכנתי!” בעמוד המתכון, וזה יופיע כאן.",
+  "activityOpenChat": "לכל השיחה",
   "activityJustNow": "עכשיו",
   "activityMinutesAgo": "{count, plural, =1{לפני דקה} other{לפני {count} דקות}}",
   "@activityMinutesAgo": {

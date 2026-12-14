@@ -92,7 +92,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      GoRoute(path: '/activity', builder: (_, _) => const ActivityScreen()),
+      GoRoute(
+        path: '/activity',
+        builder: (_, state) =>
+            ActivityScreen(everyone: state.uri.queryParameters['tab'] == 'everyone'),
+      ),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: '/shopping', builder: (_, _) => const ShoppingScreen()),
       // The launcher's "new recipe" shortcut.

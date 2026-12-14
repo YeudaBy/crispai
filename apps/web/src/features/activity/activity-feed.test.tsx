@@ -29,7 +29,12 @@ const recipe = {
   author: yeuda,
 };
 const item = (
-  over: Partial<{ id: string; kind: "cooked" | "published" | "commented"; actor: unknown }>,
+  over: Partial<{
+    id: string;
+    kind: "cooked" | "published" | "commented";
+    actor: unknown;
+    created_at: string;
+  }>,
 ) => ({
   id: "cooked:p1",
   kind: "cooked" as const,
@@ -41,35 +46,58 @@ const item = (
   ...over,
 });
 
-it("tells who cooked what, from whose recipe, and loads more", async () => {
+it("shows the feed as a chat: oldest first, earlier messages above, own posts marked", async () => {
   get.mockResolvedValue({
     data: {
-      items: [item({ id: "commented:c1", kind: "commented", actor: null })],
+      items: [
+        item({
+          id: "commented:c1",
+          kind: "commented",
+          actor: null,
+          created_at: "2026-12-09T08:00:00Z",
+        }),
+      ],
       next_cursor: null,
     },
     response: new Response(null),
   });
   renderWithProviders(
-    <ActivityFeed scope="everyone" initial={{ items: [item({}) as never], next_cursor: "next" }} />,
+    <ActivityFeed
+      scope="everyone"
+      viewerId="a1"
+      initial={{
+        items: [
+          item({ id: "published:r2", kind: "published", actor: yeuda }) as never,
+          item({}) as never,
+        ],
+        next_cursor: "next",
+      }}
+    />,
   );
-  const [first] = screen.getAllByRole("article");
-  expect(within(first!).getByRole("link", { name: "Sarah" })).toHaveAttribute("href", "/@sarah");
-  expect(within(first!).getByText("הכנתי את")).toBeVisible();
-  expect(within(first!).getByRole("link", { name: "עוגת שמרים" })).toHaveAttribute(
+  const [sarahs, mine] = screen.getAllByRole("article");
+  // The API sends newest first; the chat reads top to bottom, oldest first.
+  expect(within(sarahs!).getByRole("link", { name: "Sarah" })).toHaveAttribute("href", "/@sarah");
+  expect(within(sarahs!).getByText("הכנתי את")).toBeVisible();
+  expect(within(sarahs!).getByRole("link", { name: "עוגת שמרים" })).toHaveAttribute(
     "href",
     "/r/r1-yeast-cake",
   );
-  expect(within(first!).getAllByText("מהמתכון של Yeuda").length).toBeGreaterThan(0);
+  expect(within(sarahs!).getAllByText("מהמתכון של Yeuda").length).toBeGreaterThan(0);
+  expect(within(sarahs!).getByText("12:00")).toBeVisible();
+  // The viewer's own message carries no name: it is theirs.
+  expect(within(mine!).queryByRole("link", { name: "Yeuda" })).toBeNull();
 
-  await userEvent.click(screen.getByRole("button", { name: "טעינת עוד" }));
-  const anonymous = (await screen.findAllByRole("article"))[1]!;
-  // Anonymous activity has no name and no link to a profile.
+  await userEvent.click(screen.getByRole("button", { name: "הודעות קודמות" }));
+  const anonymous = (await screen.findAllByRole("article"))[0]!;
+  // Anonymous activity has no name link and no link to a profile, and lands above.
   expect(within(anonymous).getByText("מישהו")).toBeVisible();
   expect(within(anonymous).queryByRole("link", { name: /sarah/i })).toBeNull();
   expect(get).toHaveBeenCalledWith("/v1/feed/activity", {
     params: { query: { scope: "everyone", cursor: "next" } },
   });
-  expect(screen.queryByRole("button", { name: "טעינת עוד" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "הודעות קודמות" })).toBeNull();
+  expect(screen.getByText("זו תחילת השיחה")).toBeVisible();
+  expect(screen.getAllByRole("separator").length).toBe(2);
 });
 
 it("says what to do when the people you follow have been quiet", () => {

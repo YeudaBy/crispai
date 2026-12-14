@@ -32,10 +32,10 @@ export default async function FeedPage({
   // Signed in, the people you follow come first; signed out, there is only "everyone".
   const scope = viewer && tab !== "everyone" ? "following" : "everyone";
   const page = unwrap(
-    await api.GET("/v1/feed/activity", { params: { query: { scope, limit: 20 } } }),
+    await api.GET("/v1/feed/activity", { params: { query: { scope, limit: 30 } } }),
   );
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
       <header className="flex flex-col gap-1">
         <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
           {t("title")}
@@ -77,7 +77,7 @@ export default async function FeedPage({
         </p>
       )}
 
-      <ActivityFeed key={scope} scope={scope} initial={page} />
+      <ActivityFeed key={scope} scope={scope} initial={page} viewerId={viewer?.id ?? null} />
 
       {viewer && (
         <p className="border-t border-line pt-4 text-center text-sm text-ink-muted">

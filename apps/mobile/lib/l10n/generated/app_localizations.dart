@@ -2642,6 +2642,36 @@ abstract class AppLocalizations {
   /// **'יופיע „מישהו הכין…”. אצל מי שעוקב אחריי זה לא יופיע בכלל, כדי שלא יזהו אותי.'**
   String get visibilityAnonymousHint;
 
+  /// No description provided for @activityToday.
+  ///
+  /// In he, this message translates to:
+  /// **'היום'**
+  String get activityToday;
+
+  /// No description provided for @activityYesterday.
+  ///
+  /// In he, this message translates to:
+  /// **'אתמול'**
+  String get activityYesterday;
+
+  /// No description provided for @activityChatStart.
+  ///
+  /// In he, this message translates to:
+  /// **'זו תחילת השיחה'**
+  String get activityChatStart;
+
+  /// No description provided for @activityHowToPost.
+  ///
+  /// In he, this message translates to:
+  /// **'בישלתם משהו? לחצו על „הכנתי!” בעמוד המתכון, וזה יופיע כאן.'**
+  String get activityHowToPost;
+
+  /// No description provided for @activityOpenChat.
+  ///
+  /// In he, this message translates to:
+  /// **'לכל השיחה'**
+  String get activityOpenChat;
+
   /// No description provided for @activityJustNow.
   ///
   /// In he, this message translates to:

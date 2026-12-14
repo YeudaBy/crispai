@@ -1,0 +1,35 @@
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+
+import { ChatRows } from "./activity-message";
+import { type ActivityItem, chatRows } from "./chat";
+
+/**
+ * The last few messages of "what's cooking" on the home page, the way a chat app shows the end of
+ * a conversation. The whole chat is one tap away.
+ */
+export function ActivityPreview({
+  items,
+  viewerId = null,
+}: {
+  items: ActivityItem[];
+  viewerId?: string | null;
+}) {
+  const t = useTranslations("activity");
+  if (!items.length) return null;
+  return (
+    <div className="overflow-hidden rounded-card border border-line bg-chat-wall">
+      <ol aria-label={t("chatLabel")} className="flex flex-col px-2 pt-1 sm:px-4">
+        <ChatRows rows={chatRows(items, viewerId)} compact />
+      </ol>
+      <Link
+        href="/feed?tab=everyone"
+        className="flex min-h-11 items-center justify-center border-t border-line bg-chat-bubble px-4 text-sm font-medium text-accent transition-colors hover:text-ink"
+      >
+        {t("openChat")}
+      </Link>
+    </div>
+  );
+}
