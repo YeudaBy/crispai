@@ -116,6 +116,7 @@ Run `make help` to see all tasks.
 | [docs/api-guidelines.md](docs/api-guidelines.md) | REST conventions: URLs, errors, pagination, versioning |
 | [docs/conventions.md](docs/conventions.md) | Code style, git workflow, testing, naming per language |
 | [docs/security.md](docs/security.md) | Auth, threat model, privacy, compliance |
+| [docs/google-sign-in.md](docs/google-sign-in.md) | Google sign-in: Cloud project, consent screen branding, logo, leaving Testing |
 | [docs/operations.md](docs/operations.md) | Environments, deployment, observability, backups, incidents |
 | [docs/adr/](docs/adr) | Architecture Decision Records |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
