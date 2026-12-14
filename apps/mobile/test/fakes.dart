@@ -26,6 +26,7 @@ import 'package:crispai/features/book/book_store.dart';
 import 'package:crispai/features/book/share_inbox.dart';
 import 'package:crispai/features/cooking/cooking_progress.dart';
 import 'package:crispai/features/editor/recipe_remote.dart';
+import 'package:crispai/features/notifications/notifications_repository.dart';
 import 'package:crispai/features/notifications/push.dart';
 import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/recipes/recipe_repository.dart';
@@ -202,6 +203,7 @@ List<Override> fakeOverrides(
   FakeTimerNotifications? notifications,
   ShareSource? shares,
   PushSource? push,
+  NotificationsRepository? inbox,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -233,6 +235,7 @@ List<Override> fakeOverrides(
     shareSourceProvider.overrideWithValue(shares ?? FakeShareSource()),
     pushSourceProvider.overrideWithValue(push ?? FakePushSource(available: false)),
     pushPreferenceStoreProvider.overrideWithValue(MemoryPushPreferenceStore()),
+    notificationsRepositoryProvider.overrideWithValue(inbox ?? FakeNotificationsRepository()),
   ];
 }
 
@@ -607,4 +610,73 @@ class FakeActivityRepository implements ActivityRepository {
       activityVisibility: visibility,
     );
   }
+}
+
+/// The notifications inbox, one page, and which rows were marked read.
+class FakeNotificationsRepository implements NotificationsRepository {
+  FakeNotificationsRepository({List<InboxItem>? items, this.failMark = false})
+    : items = [...?items];
+
+  final List<InboxItem> items;
+  final bool failMark;
+  final marked = <List<String>?>[];
+
+  int get _unread => items.where((i) => !i.read).length;
+
+  @override
+  Future<Paged<InboxItem>> list({String? cursor}) async => Paged(List.of(items), null);
+
+  @override
+  Future<int> unreadCount() async => _unread;
+
+  @override
+  Future<int> markRead({List<String>? ids}) async {
+    if (failMark) throw StateError('offline');
+    marked.add(ids);
+    for (var i = 0; i < items.length; i++) {
+      if (ids == null || ids.contains(items[i].id)) items[i] = items[i].copyWith(read: true);
+    }
+    return _unread;
+  }
+}
+
+/// A few notifications of each kind, for screenshots.
+List<InboxItem> sampleInbox() {
+  final now = DateTime.now();
+  const dana = Author(id: 'u2', handle: 'dana', displayName: 'דנה לוי');
+  const omer = Author(id: 'u3', handle: 'omer', displayName: 'עומר');
+  return [
+    InboxItem(
+      id: 'n1',
+      kind: InboxKind.comment,
+      read: false,
+      createdAt: now.subtract(const Duration(minutes: 12)),
+      actor: dana,
+      recipeTitle: 'שקשוקה ירוקה',
+      excerpt: 'הוספתי קצת פטה בסוף, יצא מושלם',
+    ),
+    InboxItem(
+      id: 'n2',
+      kind: InboxKind.cooked,
+      read: false,
+      createdAt: now.subtract(const Duration(hours: 3)),
+      actor: omer,
+      recipeTitle: 'עוגת שמרים',
+    ),
+    InboxItem(
+      id: 'n3',
+      kind: InboxKind.announcement,
+      read: true,
+      createdAt: now.subtract(const Duration(days: 1)),
+      title: 'חדש בקריספי: רשימת קניות',
+      body: 'מוסיפים מצרכים ממתכון בלחיצה אחת.',
+    ),
+    InboxItem(
+      id: 'n4',
+      kind: InboxKind.follow,
+      read: true,
+      createdAt: now.subtract(const Duration(days: 2)),
+      actor: dana,
+    ),
+  ];
 }

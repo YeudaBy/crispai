@@ -15,6 +15,7 @@ import '../features/editor/drafts_screen.dart';
 import '../features/editor/editor_screen.dart';
 import '../features/home/feed_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/notifications/notifications_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/recipes/recipe_repository.dart';
 import '../features/recipes/recipe_screen.dart';
@@ -91,6 +92,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/activity', builder: (_, _) => const ActivityScreen()),
+      GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
       // The launcher's "new recipe" shortcut.
       GoRoute(path: '/new', builder: (_, _) => const NewBookRecipeLauncher()),
       GoRoute(

@@ -725,5 +725,86 @@
       }
     }
   },
-  "timerNotificationChannel": "טיימרים לבישול"
+  "timerNotificationChannel": "טיימרים לבישול",
+  "inboxTitle": "התראות",
+  "inboxOpen": "התראות",
+  "inboxOpenUnread": "{count, plural, =1{התראות, אחת חדשה} other{התראות, {count} חדשות}}",
+  "@inboxOpenUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxMarkAll": "סימון הכול כנקרא",
+  "inboxFollow": "{name} התחיל/ה לעקוב אחריך",
+  "@inboxFollow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxLike": "{name} אהב/ה את „{title}”",
+  "@inboxLike": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxComment": "{name} הגיב/ה על „{title}”",
+  "@inboxComment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxReply": "{name} ענה/תה לתגובה שלך ב„{title}”",
+  "@inboxReply": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxFork": "{name} יצר/ה גרסה של „{title}”",
+  "@inboxFork": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxCooked": "{name} בישל/ה את „{title}”",
+  "@inboxCooked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxSystem": "הודעת מערכת",
+  "inboxSomeone": "מישהו",
+  "inboxAnnouncement": "עדכון מצוות קריספי",
+  "inboxUnread": "לא נקרא",
+  "inboxEmptyTitle": "שקט במטבח",
+  "inboxEmptyBody": "כשיגיבו, ישמרו או יבשלו מתכון שלכם, תראו את זה כאן.",
+  "inboxSignedOut": "התחברו כדי לראות מי הגיב, עקב או בישל מתכון שלכם."
 }

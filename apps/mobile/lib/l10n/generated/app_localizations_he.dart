@@ -1385,4 +1385,75 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get timerNotificationChannel => 'טיימרים לבישול';
+
+  @override
+  String get inboxTitle => 'התראות';
+
+  @override
+  String get inboxOpen => 'התראות';
+
+  @override
+  String inboxOpenUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'התראות, $count חדשות',
+      one: 'התראות, אחת חדשה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inboxMarkAll => 'סימון הכול כנקרא';
+
+  @override
+  String inboxFollow(String name) {
+    return '$name התחיל/ה לעקוב אחריך';
+  }
+
+  @override
+  String inboxLike(String name, String title) {
+    return '$name אהב/ה את „$title”';
+  }
+
+  @override
+  String inboxComment(String name, String title) {
+    return '$name הגיב/ה על „$title”';
+  }
+
+  @override
+  String inboxReply(String name, String title) {
+    return '$name ענה/תה לתגובה שלך ב„$title”';
+  }
+
+  @override
+  String inboxFork(String name, String title) {
+    return '$name יצר/ה גרסה של „$title”';
+  }
+
+  @override
+  String inboxCooked(String name, String title) {
+    return '$name בישל/ה את „$title”';
+  }
+
+  @override
+  String get inboxSystem => 'הודעת מערכת';
+
+  @override
+  String get inboxSomeone => 'מישהו';
+
+  @override
+  String get inboxAnnouncement => 'עדכון מצוות קריספי';
+
+  @override
+  String get inboxUnread => 'לא נקרא';
+
+  @override
+  String get inboxEmptyTitle => 'שקט במטבח';
+
+  @override
+  String get inboxEmptyBody => 'כשיגיבו, ישמרו או יבשלו מתכון שלכם, תראו את זה כאן.';
+
+  @override
+  String get inboxSignedOut => 'התחברו כדי לראות מי הגיב, עקב או בישל מתכון שלכם.';
 }

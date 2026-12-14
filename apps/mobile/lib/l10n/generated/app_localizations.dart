@@ -2581,6 +2581,108 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'טיימרים לבישול'**
   String get timerNotificationChannel;
+
+  /// No description provided for @inboxTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'התראות'**
+  String get inboxTitle;
+
+  /// No description provided for @inboxOpen.
+  ///
+  /// In he, this message translates to:
+  /// **'התראות'**
+  String get inboxOpen;
+
+  /// No description provided for @inboxOpenUnread.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{התראות, אחת חדשה} other{התראות, {count} חדשות}}'**
+  String inboxOpenUnread(int count);
+
+  /// No description provided for @inboxMarkAll.
+  ///
+  /// In he, this message translates to:
+  /// **'סימון הכול כנקרא'**
+  String get inboxMarkAll;
+
+  /// No description provided for @inboxFollow.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} התחיל/ה לעקוב אחריך'**
+  String inboxFollow(String name);
+
+  /// No description provided for @inboxLike.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} אהב/ה את „{title}”'**
+  String inboxLike(String name, String title);
+
+  /// No description provided for @inboxComment.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} הגיב/ה על „{title}”'**
+  String inboxComment(String name, String title);
+
+  /// No description provided for @inboxReply.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} ענה/תה לתגובה שלך ב„{title}”'**
+  String inboxReply(String name, String title);
+
+  /// No description provided for @inboxFork.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} יצר/ה גרסה של „{title}”'**
+  String inboxFork(String name, String title);
+
+  /// No description provided for @inboxCooked.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} בישל/ה את „{title}”'**
+  String inboxCooked(String name, String title);
+
+  /// No description provided for @inboxSystem.
+  ///
+  /// In he, this message translates to:
+  /// **'הודעת מערכת'**
+  String get inboxSystem;
+
+  /// No description provided for @inboxSomeone.
+  ///
+  /// In he, this message translates to:
+  /// **'מישהו'**
+  String get inboxSomeone;
+
+  /// No description provided for @inboxAnnouncement.
+  ///
+  /// In he, this message translates to:
+  /// **'עדכון מצוות קריספי'**
+  String get inboxAnnouncement;
+
+  /// No description provided for @inboxUnread.
+  ///
+  /// In he, this message translates to:
+  /// **'לא נקרא'**
+  String get inboxUnread;
+
+  /// No description provided for @inboxEmptyTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'שקט במטבח'**
+  String get inboxEmptyTitle;
+
+  /// No description provided for @inboxEmptyBody.
+  ///
+  /// In he, this message translates to:
+  /// **'כשיגיבו, ישמרו או יבשלו מתכון שלכם, תראו את זה כאן.'**
+  String get inboxEmptyBody;
+
+  /// No description provided for @inboxSignedOut.
+  ///
+  /// In he, this message translates to:
+  /// **'התחברו כדי לראות מי הגיב, עקב או בישל מתכון שלכם.'**
+  String get inboxSignedOut;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

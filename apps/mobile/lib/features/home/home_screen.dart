@@ -20,6 +20,7 @@ import '../../core/snapshot_store.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../library/offline_library.dart' show isOffline;
+import '../notifications/notifications_screen.dart' show NotificationBell;
 import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
 import '../search/category_row.dart';
@@ -208,6 +209,7 @@ class _Header extends StatelessWidget {
                 onPressed: () => context.push('/activity'),
                 icon: AppIcon(TablerIcon.flame, color: p.inkSoft, semanticLabel: t.activityTitle),
               ),
+              if (viewer != null) const NotificationBell(),
               if (viewer != null)
                 Semantics(
                   button: true,
