@@ -151,6 +151,22 @@ class AppShell extends StatelessWidget {
     ];
     void go(int index) => shell.goBranch(index, initialLocation: index == shell.currentIndex);
 
+    // Home links switch tabs (search, a category, the profile), so another tab has nothing of
+    // its own to pop. Back there returns to Home, and only Home's back leaves the app.
+    return PopScope(
+      canPop: shell.currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(0);
+      },
+      child: _layout(context, destinations, go),
+    );
+  }
+
+  Widget _layout(
+    BuildContext context,
+    List<(TablerIcon, TablerIcon, String)> destinations,
+    void Function(int) go,
+  ) {
     if (context.windowSize == WindowSize.compact) {
       return Scaffold(
         extendBody: true,
