@@ -36,6 +36,9 @@ fi
 # keeps other host users out.
 chmod 700 secrets
 chmod 644 secrets/jwt_ed25519.pem
+# Android push: the Firebase service account key, put here by hand. Empty means push is off.
+[[ -f secrets/firebase-admin.json ]] || : > secrets/firebase-admin.json
+chmod 644 secrets/firebase-admin.json
 
 # shellcheck disable=SC1091
 set -a; source .env.prod; set +a

@@ -189,6 +189,23 @@ async def test_push_is_off_without_keys(tmp_path: Path) -> None:
     assert config.android is False
 
 
+def test_android_push_reads_the_key_file_and_stays_off_without_it(tmp_path: Path) -> None:
+    key_file = tmp_path / "firebase-admin.json"
+
+    def sender() -> PushSender:
+        return PushSender(
+            make_settings(storage_local_path=tmp_path, fcm_service_account_file=key_file)
+        )
+
+    assert sender().fcm is None  # no file yet
+    key_file.write_text("  \n")
+    assert sender().fcm is None  # an empty placeholder
+    key_file.write_text(SERVICE_ACCOUNT)
+    fcm = sender().fcm
+    assert fcm is not None
+    assert fcm.project_id == "crispai-test"
+
+
 async def test_settings_defaults_and_partial_updates_keep_other_groups(
     client: AsyncClient, db: AsyncSession
 ) -> None:
