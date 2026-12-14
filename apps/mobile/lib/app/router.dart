@@ -6,7 +6,9 @@ import 'app_icon.dart';
 import 'app_links.dart';
 import 'floating_nav.dart';
 
+import '../features/activity/activity_repository.dart' show ActivityScope;
 import '../features/activity/activity_screen.dart';
+import '../features/activity/chat_group.dart';
 import '../features/auth/auth_screens.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/collections/collections_screen.dart';
@@ -98,6 +100,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/activity',
         builder: (_, state) =>
             ActivityScreen(everyone: state.uri.queryParameters['tab'] == 'everyone'),
+        routes: [
+          GoRoute(
+            path: 'info',
+            builder: (_, state) => GroupInfoScreen(
+              scope: state.extra is ActivityScope
+                  ? state.extra! as ActivityScope
+                  : ActivityScope.everyone,
+            ),
+          ),
+        ],
       ),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: '/shopping', builder: (_, _) => const ShoppingScreen()),

@@ -14,6 +14,7 @@ enum SortOrder { popular, newest, trending }
 class SearchFilters {
   const SearchFilters({
     this.category,
+    this.cuisine,
     this.diets = const {},
     this.difficulty,
     this.maxMinutes,
@@ -21,6 +22,10 @@ class SearchFilters {
   });
 
   final String? category;
+
+  /// A cuisine slug. Only links set it (a recipe's cuisine, the website's cuisine pages); the
+  /// filter sheet has no cuisine control, so it shows as a removable chip.
+  final String? cuisine;
   final Set<String> diets;
   final Difficulty? difficulty;
   final int? maxMinutes;
@@ -30,6 +35,7 @@ class SearchFilters {
 
   int get activeCount =>
       (category != null ? 1 : 0) +
+      (cuisine != null ? 1 : 0) +
       diets.length +
       (difficulty != null ? 1 : 0) +
       (maxMinutes != null ? 1 : 0) +
@@ -38,6 +44,7 @@ class SearchFilters {
   Map<String, Object> toQuery(String text) => {
     if (text.trim().isNotEmpty) 'q': text.trim(),
     'category': ?category,
+    'cuisine': ?cuisine,
     if (diets.isNotEmpty) 'diet': diets.toList(),
     'difficulty': ?difficulty?.name,
     'max_minutes': ?maxMinutes,
@@ -58,6 +65,7 @@ class SearchFilters {
 
     final filters = SearchFilters(
       category: one('category'),
+      cuisine: one('cuisine'),
       diets: {...?query['diet']?.where((d) => d.isNotEmpty)},
       difficulty: Difficulty.values.where((d) => d.name == one('difficulty')).firstOrNull,
       maxMinutes: int.tryParse(one('max_minutes') ?? ''),
@@ -70,6 +78,7 @@ class SearchFilters {
     path: '/search',
     queryParameters: {
       'category': ?category,
+      'cuisine': ?cuisine,
       if (diets.isNotEmpty) 'diet': diets.toList(),
       'difficulty': ?difficulty?.name,
       if (maxMinutes != null) 'max_minutes': '$maxMinutes',
@@ -78,12 +87,14 @@ class SearchFilters {
 
   SearchFilters copyWith({
     String? Function()? category,
+    String? Function()? cuisine,
     Set<String>? diets,
     Difficulty? Function()? difficulty,
     int? Function()? maxMinutes,
     SortOrder? sort,
   }) => SearchFilters(
     category: category != null ? category() : this.category,
+    cuisine: cuisine != null ? cuisine() : this.cuisine,
     diets: diets ?? this.diets,
     difficulty: difficulty != null ? difficulty() : this.difficulty,
     maxMinutes: maxMinutes != null ? maxMinutes() : this.maxMinutes,
@@ -94,6 +105,7 @@ class SearchFilters {
   bool operator ==(Object other) =>
       other is SearchFilters &&
       other.category == category &&
+      other.cuisine == cuisine &&
       other.diets.length == diets.length &&
       other.diets.containsAll(diets) &&
       other.difficulty == difficulty &&
@@ -102,7 +114,7 @@ class SearchFilters {
 
   @override
   int get hashCode =>
-      Object.hash(category, Object.hashAllUnordered(diets), difficulty, maxMinutes, sort);
+      Object.hash(category, cuisine, Object.hashAllUnordered(diets), difficulty, maxMinutes, sort);
 }
 
 /// "עגבניות, פסטה ואורז" -> ["עגבניות", "פסטה", "אורז"] (up to 12).

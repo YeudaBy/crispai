@@ -66,6 +66,8 @@ enum TablerIcon {
   fork('git-fork'),
   folders('folders'),
   lock('lock'),
+  comment('message-circle'),
+  newRecipe('square-rounded-plus'),
   arrowNarrowLeft('arrow-narrow-left'),
   arrowNarrowRight('arrow-narrow-right'),
   // Home section titles.

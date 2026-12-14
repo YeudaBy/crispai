@@ -168,6 +168,8 @@ class _ActiveFilters extends ConsumerWidget {
     final chips = <(String, SearchFilters)>[
       if (filters.category != null)
         (labelOf(taxonomy?.categories, filters.category!), filters.copyWith(category: () => null)),
+      if (filters.cuisine != null)
+        (labelOf(taxonomy?.cuisines, filters.cuisine!), filters.copyWith(cuisine: () => null)),
       for (final d in filters.diets)
         (labelOf(taxonomy?.diets, d), filters.copyWith(diets: {...filters.diets}..remove(d))),
       if (filters.difficulty != null)

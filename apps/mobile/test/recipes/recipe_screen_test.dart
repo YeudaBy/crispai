@@ -3,6 +3,7 @@ import 'package:crispai/app/router.dart';
 import 'package:crispai/features/auth/session.dart';
 import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/recipes/step_media.dart';
+import 'package:crispai/features/search/search_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,6 +34,14 @@ Future<ProviderContainer> _pump(
   await tester.pumpAndSettle();
   return container;
 }
+
+RecipeDetail _withTaxonomy() => RecipeDetail.fromJson({
+  ...sampleRecipe.toJson(),
+  'categories': [
+    {'slug': 'soup', 'name': 'מרקים'},
+  ],
+  'cuisine': {'slug': 'italian', 'name': 'איטלקי'},
+});
 
 void main() {
   testWidgets('the numbers row shows prep, cook, total, difficulty and servings', (tester) async {
@@ -150,5 +159,26 @@ void main() {
     expect(play, findsOneWidget);
     expect(find.text('סרטון · 0:24'), findsOneWidget);
     expect(find.byType(StepMediaView), findsOneWidget);
+  });
+
+  testWidgets('category and cuisine pills open search with that filter', (tester) async {
+    final repo = FakeRecipeRepository()..detail = _withTaxonomy();
+    await _pump(tester, repo: repo);
+    expect(find.bySemanticsLabel('קטגוריות של המתכון'), findsOneWidget);
+    expect(find.text('מרקים'), findsOneWidget);
+
+    await tester.tap(find.text('איטלקי'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SearchScreen), findsOneWidget);
+    expect(find.text('איטלקי'), findsOneWidget);
+  });
+
+  test('categories and cuisine survive the offline copy', () {
+    final detail = _withTaxonomy();
+    final back = RecipeDetail.fromJson(detail.toJson());
+    expect(back.categories.single.value, 'soup');
+    expect(back.categories.single.label, 'מרקים');
+    expect(back.cuisine?.label, 'איטלקי');
+    expect(RecipeDetail.fromJson(sampleRecipe.toJson()).cuisine, isNull);
   });
 }

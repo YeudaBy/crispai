@@ -39,19 +39,21 @@ String? webLinkLocation(Uri uri) {
       return recipe;
     case ['search']:
       final kept = <String, Object>{
-        ...?_only(query, ['q', 'category', 'difficulty', 'max_minutes']),
+        ...?_only(query, ['q', 'category', 'cuisine', 'difficulty', 'max_minutes']),
         if (uri.queryParametersAll['diet']?.where((d) => d.isNotEmpty).toList() case final diets?
             when diets.isNotEmpty)
           'diet': diets,
       };
       return Uri(path: '/search', queryParameters: kept.isEmpty ? null : kept).toString();
-    // The website's browse pages: all recipes, one category, one dietary flag.
+    // The website's browse pages: all recipes, one category, one dietary flag, one cuisine.
     case ['recipes']:
       return '/search';
     case ['recipes', final slug]:
       return Uri(path: '/search', queryParameters: {'category': _code(slug)}).toString();
     case ['diets', final slug]:
       return Uri(path: '/search', queryParameters: {'diet': _code(slug)}).toString();
+    case ['cuisines', final slug]:
+      return Uri(path: '/search', queryParameters: {'cuisine': slug}).toString();
     case ['collections', final param]:
       final id = _uuid.firstMatch(param)?.group(1);
       return id == null || param.length != 36 ? null : '/collections/${id.toLowerCase()}';

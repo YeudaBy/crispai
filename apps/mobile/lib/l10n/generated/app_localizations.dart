@@ -2114,6 +2114,12 @@ abstract class AppLocalizations {
   /// **'לא הצלחנו לשמור. אפשר לנסות שוב או לדלג.'**
   String get welcomeSaveFailed;
 
+  /// No description provided for @browseSimilar.
+  ///
+  /// In he, this message translates to:
+  /// **'קטגוריות של המתכון'**
+  String get browseSimilar;
+
   /// No description provided for @themeSystemHint.
   ///
   /// In he, this message translates to:
@@ -2828,18 +2834,6 @@ abstract class AppLocalizations {
   /// **'התחברו כדי לראות גם מה מכינים האנשים שאתם עוקבים אחריהם.'**
   String get activitySignInForFollowing;
 
-  /// No description provided for @activityPrivacy.
-  ///
-  /// In he, this message translates to:
-  /// **'מי רואה את מה שאתם מכינים?'**
-  String get activityPrivacy;
-
-  /// No description provided for @activityPrivacyAction.
-  ///
-  /// In he, this message translates to:
-  /// **'בוחרים בהגדרות'**
-  String get activityPrivacyAction;
-
   /// No description provided for @activityVisibility.
   ///
   /// In he, this message translates to:
@@ -2917,6 +2911,144 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'לכל השיחה'**
   String get activityOpenChat;
+
+  /// No description provided for @activityGroupName.
+  ///
+  /// In he, this message translates to:
+  /// **'What\'s cooking?'**
+  String get activityGroupName;
+
+  /// No description provided for @activityGroupFollowing.
+  ///
+  /// In he, this message translates to:
+  /// **'מהאנשים שבמעקב · לחצו לפרטים'**
+  String get activityGroupFollowing;
+
+  /// No description provided for @activityGroupEveryone.
+  ///
+  /// In he, this message translates to:
+  /// **'מכל קריספי · לחצו לפרטים'**
+  String get activityGroupEveryone;
+
+  /// No description provided for @activityGroupInfo.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי השיחה'**
+  String get activityGroupInfo;
+
+  /// No description provided for @activityGroupKind.
+  ///
+  /// In he, this message translates to:
+  /// **'שיחה קבוצתית של כל מי שמבשל בקריספי'**
+  String get activityGroupKind;
+
+  /// No description provided for @activityActionNew.
+  ///
+  /// In he, this message translates to:
+  /// **'מתכון חדש'**
+  String get activityActionNew;
+
+  /// No description provided for @activityActionSearch.
+  ///
+  /// In he, this message translates to:
+  /// **'חיפוש'**
+  String get activityActionSearch;
+
+  /// No description provided for @activityActionVisibility.
+  ///
+  /// In he, this message translates to:
+  /// **'הנראות שלי'**
+  String get activityActionVisibility;
+
+  /// No description provided for @activityActionSignIn.
+  ///
+  /// In he, this message translates to:
+  /// **'התחברות'**
+  String get activityActionSignIn;
+
+  /// No description provided for @activityAboutTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מה רואים כאן'**
+  String get activityAboutTitle;
+
+  /// No description provided for @activityAboutBody.
+  ///
+  /// In he, this message translates to:
+  /// **'מה אנשים מכינים, מפרסמים וכותבים בקריספי, כהודעות בשיחה אחת. ההודעה החדשה ביותר למטה, ולחיצה על מתכון בהודעה פותחת אותו.'**
+  String get activityAboutBody;
+
+  /// No description provided for @activityJoinTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'איך מופיעים בשיחה'**
+  String get activityJoinTitle;
+
+  /// No description provided for @activityJoinCooked.
+  ///
+  /// In he, this message translates to:
+  /// **'פותחים „הכינו את זה” בעמוד של מתכון שהכנתם ושולחים „הכנתי!”. אפשר להוסיף תמונה ומילה.'**
+  String get activityJoinCooked;
+
+  /// No description provided for @activityJoinPublish.
+  ///
+  /// In he, this message translates to:
+  /// **'מפרסמים מתכון חדש.'**
+  String get activityJoinPublish;
+
+  /// No description provided for @activityJoinComment.
+  ///
+  /// In he, this message translates to:
+  /// **'כותבים תגובה על מתכון.'**
+  String get activityJoinComment;
+
+  /// No description provided for @activityShowTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מה להציג בשיחה'**
+  String get activityShowTitle;
+
+  /// No description provided for @activityShowFollowing.
+  ///
+  /// In he, this message translates to:
+  /// **'האנשים שבמעקב'**
+  String get activityShowFollowing;
+
+  /// No description provided for @activityShowFollowingHint.
+  ///
+  /// In he, this message translates to:
+  /// **'מה שמכינים האנשים שאתם עוקבים אחריהם.'**
+  String get activityShowFollowingHint;
+
+  /// No description provided for @activityShowEveryone.
+  ///
+  /// In he, this message translates to:
+  /// **'כל קריספי'**
+  String get activityShowEveryone;
+
+  /// No description provided for @activityShowEveryoneHint.
+  ///
+  /// In he, this message translates to:
+  /// **'כל מי שבחר להופיע לכולם.'**
+  String get activityShowEveryoneHint;
+
+  /// No description provided for @activityVisibilityTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מי רואה אותי בשיחה'**
+  String get activityVisibilityTitle;
+
+  /// No description provided for @activityVisibilityNow.
+  ///
+  /// In he, this message translates to:
+  /// **'כרגע: {value}'**
+  String activityVisibilityNow(String value);
+
+  /// No description provided for @activityVisibilityChange.
+  ///
+  /// In he, this message translates to:
+  /// **'שינוי בהגדרות'**
+  String get activityVisibilityChange;
 
   /// No description provided for @activityJustNow.
   ///

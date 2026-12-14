@@ -38,7 +38,7 @@ abstract class RecipeRepository {
     String? cursor,
   });
   Future<Paged<PantryMatch>> byIngredients(List<String> have, {String? cursor});
-  Future<({List<TaxonomyOption> categories, List<TaxonomyOption> diets})> taxonomy();
+  Future<Taxonomy> taxonomy();
   Future<Paged<RecipeCardData>> saved({String? cursor});
   Future<Paged<RecipeCardData>> byAuthor(String handle, {String? cursor});
   Future<RecipeDetail> recipe(String id, {double? servings});
@@ -106,11 +106,15 @@ class ApiRecipeRepository implements RecipeRepository {
   }
 
   @override
-  Future<({List<TaxonomyOption> categories, List<TaxonomyOption> diets})> taxonomy() async {
+  Future<Taxonomy> taxonomy() async {
     final t = _api.getTaxonomyApi();
     final categories = (await t.taxonomyCategories()).data;
     final diets = (await t.taxonomyDietaryFlags()).data;
+    // Cuisines only name a cuisine filter that came from a link; without them the chip shows
+    // the slug, so a failure here shouldn't take the other filters down.
+    final cuisines = await t.taxonomyCuisines().then((r) => r.data).catchError((_) => null);
     return (
+      cuisines: [for (final c in cuisines ?? <api.CuisineOut>[]) TaxonomyOption(c.slug, c.name)],
       categories: [
         for (final c in categories ?? <api.CategoryOut>[]) TaxonomyOption(c.slug, c.name),
       ],

@@ -43,8 +43,7 @@ class BookFirstRecipeRepository implements RecipeRepository {
       _inner.byIngredients(have, cursor: cursor);
 
   @override
-  Future<({List<TaxonomyOption> categories, List<TaxonomyOption> diets})> taxonomy() =>
-      _inner.taxonomy();
+  Future<Taxonomy> taxonomy() => _inner.taxonomy();
 
   @override
   Future<Paged<RecipeCardData>> saved({String? cursor}) => _inner.saved(cursor: cursor);

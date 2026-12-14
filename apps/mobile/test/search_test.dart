@@ -30,6 +30,20 @@ void main() {
     expect(f.copyWith(category: () => null).category, isNull);
   });
 
+  test('a cuisine filter is sent, read back and linked like the web', () {
+    const f = SearchFilters(cuisine: 'italian');
+    expect(f.toQuery(''), {'cuisine': 'italian', 'sort': 'popular'});
+    expect(f.activeCount, 1);
+    expect(
+      SearchFilters.fromQuery(const {
+        'cuisine': ['italian'],
+      }),
+      f,
+    );
+    expect(f.link, '/search?cuisine=italian');
+    expect(f.copyWith(cuisine: () => null), const SearchFilters());
+  });
+
   test('splits the ingredients you have', () {
     expect(splitIngredients('עגבניות, פסטה ואורז'), ['עגבניות', 'פסטה', 'אורז']);
     expect(splitIngredients(' , '), isEmpty);

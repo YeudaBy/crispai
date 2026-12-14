@@ -53,6 +53,7 @@ void main() {
         _open('https://app.crispai.yeudaby.com/diets/gluten-free'),
         '/search?diet=gluten_free',
       );
+      expect(_open('https://app.crispai.yeudaby.com/cuisines/italian'), '/search?cuisine=italian');
     });
 
     test('pages with the same path in both', () {
