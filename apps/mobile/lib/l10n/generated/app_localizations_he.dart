@@ -854,6 +854,59 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings => 'הגדרות חשבון';
 
   @override
+  String get notificationsTitle => 'התראות';
+
+  @override
+  String get pushThisPhone => 'התראות בטלפון הזה';
+
+  @override
+  String get pushThisPhoneHint =>
+      'נעדכן כשמישהו מגיב, עוקב או מבשל מתכון שלכם, גם כשהאפליקציה סגורה.';
+
+  @override
+  String get pushBlocked =>
+      'הטלפון חוסם התראות מהאפליקציה. אפשר לאשר אותן בהגדרות של אנדרואיד ולסמן כאן שוב.';
+
+  @override
+  String get pushTypes => 'על מה לקבל התראות';
+
+  @override
+  String get pushTypesHint => 'הבחירה חלה על כל הטלפונים והדפדפנים שבהם הפעלתם התראות.';
+
+  @override
+  String get pushTypesFailed => 'לא הצלחנו לטעון את ההגדרות. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get notifyFollow => 'מישהו התחיל לעקוב אחריי';
+
+  @override
+  String get notifyLike => 'לייק למתכון שלי';
+
+  @override
+  String get notifyComment => 'תגובה על מתכון שלי';
+
+  @override
+  String get notifyReply => 'תשובה לתגובה שלי';
+
+  @override
+  String get notifyMention => 'אזכור שלי';
+
+  @override
+  String get notifyFork => 'גרסה חדשה של מתכון שלי';
+
+  @override
+  String get notifyCooked => 'מישהו בישל מתכון שלי';
+
+  @override
+  String get pushChannelName => 'התראות';
+
+  @override
+  String get pushChannelDescription => 'תגובות, עוקבים חדשים ומי שבישל מתכון שלכם';
+
+  @override
+  String get pushOpen => 'פתיחה';
+
+  @override
   String get appearance => 'מראה';
 
   @override

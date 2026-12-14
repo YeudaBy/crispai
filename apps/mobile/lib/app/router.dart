@@ -23,6 +23,7 @@ import '../features/search/search_filters.dart';
 import '../features/search/search_screen.dart';
 import '../features/profile/edit_profile_screen.dart';
 import '../features/settings/change_password_screen.dart';
+import '../features/settings/notification_types_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/social/comments_screen.dart';
 import '../features/social/user_screen.dart';
@@ -125,6 +126,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(path: 'profile', builder: (_, _) => const EditProfileScreen()),
           GoRoute(path: 'password', builder: (_, _) => const ChangePasswordScreen()),
+          GoRoute(path: 'notifications', builder: (_, _) => const NotificationTypesScreen()),
         ],
       ),
       GoRoute(path: '/login', builder: (_, _) => const SignInScreen()),

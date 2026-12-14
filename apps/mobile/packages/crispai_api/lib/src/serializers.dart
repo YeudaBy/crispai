@@ -23,6 +23,12 @@ import 'package:crispai_api/src/model/activity_visibility.dart';
 import 'package:crispai_api/src/model/admin_report.dart';
 import 'package:crispai_api/src/model/admin_report_page.dart';
 import 'package:crispai_api/src/model/amount.dart';
+import 'package:crispai_api/src/model/announcement_audience.dart';
+import 'package:crispai_api/src/model/announcement_channels.dart';
+import 'package:crispai_api/src/model/announcement_in.dart';
+import 'package:crispai_api/src/model/announcement_list.dart';
+import 'package:crispai_api/src/model/announcement_out.dart';
+import 'package:crispai_api/src/model/announcement_settings.dart';
 import 'package:crispai_api/src/model/auth_provider.dart';
 import 'package:crispai_api/src/model/auth_result.dart';
 import 'package:crispai_api/src/model/category_out.dart';
@@ -48,6 +54,7 @@ import 'package:crispai_api/src/model/dietary_flag_out.dart';
 import 'package:crispai_api/src/model/difficulty.dart';
 import 'package:crispai_api/src/model/dimension.dart';
 import 'package:crispai_api/src/model/dismiss_report_in.dart';
+import 'package:crispai_api/src/model/email_notification_settings.dart';
 import 'package:crispai_api/src/model/equipment.dart';
 import 'package:crispai_api/src/model/equipment_in.dart';
 import 'package:crispai_api/src/model/field_error.dart';
@@ -95,8 +102,16 @@ import 'package:crispai_api/src/model/parse_timers_in.dart';
 import 'package:crispai_api/src/model/parsed_ingredient.dart';
 import 'package:crispai_api/src/model/problem.dart';
 import 'package:crispai_api/src/model/profile_link.dart';
+import 'package:crispai_api/src/model/push_config.dart';
+import 'package:crispai_api/src/model/push_device_in.dart';
+import 'package:crispai_api/src/model/push_device_list.dart';
+import 'package:crispai_api/src/model/push_device_out.dart';
+import 'package:crispai_api/src/model/push_device_remove_in.dart';
+import 'package:crispai_api/src/model/push_notification_settings.dart';
+import 'package:crispai_api/src/model/push_platform.dart';
 import 'package:crispai_api/src/model/quantity.dart';
 import 'package:crispai_api/src/model/quantity_in.dart';
+import 'package:crispai_api/src/model/quiet_hours.dart';
 import 'package:crispai_api/src/model/rating_in.dart';
 import 'package:crispai_api/src/model/rating_state.dart';
 import 'package:crispai_api/src/model/readiness.dart';
@@ -155,6 +170,8 @@ import 'package:crispai_api/src/model/unit_out.dart';
 import 'package:crispai_api/src/model/unit_ref.dart';
 import 'package:crispai_api/src/model/unit_system.dart';
 import 'package:crispai_api/src/model/unread_count.dart';
+import 'package:crispai_api/src/model/unsubscribe_in.dart';
+import 'package:crispai_api/src/model/unsubscribe_out.dart';
 import 'package:crispai_api/src/model/upload_instructions.dart';
 import 'package:crispai_api/src/model/upload_request.dart';
 import 'package:crispai_api/src/model/upload_ticket.dart';
@@ -164,6 +181,8 @@ import 'package:crispai_api/src/model/validation_error.dart';
 import 'package:crispai_api/src/model/verify_email_request.dart';
 import 'package:crispai_api/src/model/viewer_state.dart';
 import 'package:crispai_api/src/model/visibility.dart';
+import 'package:crispai_api/src/model/web_push_config.dart';
+import 'package:crispai_api/src/model/web_push_keys.dart';
 
 part 'serializers.g.dart';
 
@@ -177,6 +196,12 @@ part 'serializers.g.dart';
   AdminReport,
   AdminReportPage,
   Amount,
+  AnnouncementAudience,
+  AnnouncementChannels,
+  AnnouncementIn,
+  AnnouncementList,
+  AnnouncementOut,
+  AnnouncementSettings,
   AuthProvider,
   AuthResult,
   CategoryOut,
@@ -202,6 +227,7 @@ part 'serializers.g.dart';
   Difficulty,
   Dimension,
   DismissReportIn,
+  EmailNotificationSettings,
   Equipment,
   EquipmentIn,
   FieldError,
@@ -249,8 +275,16 @@ part 'serializers.g.dart';
   ParsedIngredient,
   Problem,
   ProfileLink,
+  PushConfig,
+  PushDeviceIn,
+  PushDeviceList,
+  PushDeviceOut,
+  PushDeviceRemoveIn,
+  PushNotificationSettings,
+  PushPlatform,
   Quantity,
   QuantityIn,
+  QuietHours,
   RatingIn,
   RatingState,
   Readiness,
@@ -309,6 +343,8 @@ part 'serializers.g.dart';
   UnitRef,
   UnitSystem,
   UnreadCount,
+  UnsubscribeIn,
+  UnsubscribeOut,
   UploadInstructions,
   UploadRequest,
   UploadTicket,
@@ -318,6 +354,8 @@ part 'serializers.g.dart';
   VerifyEmailRequest,
   ViewerState,
   Visibility,
+  WebPushConfig,
+  WebPushKeys,
 ])
 Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(

@@ -12,6 +12,7 @@ import '../../app/toasts.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../activity/activity_repository.dart';
 import '../auth/session.dart';
+import '../notifications/push.dart';
 import '../profile/account_deletion.dart';
 import 'activity_visibility_picker.dart';
 
@@ -86,6 +87,7 @@ class SettingsScreen extends ConsumerWidget {
             _ActivityVisibilitySetting(saved: viewer.activityVisibility),
             const SizedBox(height: 32),
           ],
+          if (viewer != null) const _PushSettings(),
           _SectionTitle(t.appearance),
           AppSegmented<ThemeMode>(
             value: mode,
@@ -170,6 +172,44 @@ class _SectionTitle extends StatelessWidget {
         header: true,
         child: Text(text, style: Theme.of(context).textTheme.titleMedium),
       ),
+    );
+  }
+}
+
+/// Push notifications on this phone, and which kinds arrive. Hidden where there is no push
+/// (a build without Firebase, or a server that can't send yet).
+class _PushSettings extends ConsumerWidget {
+  const _PushSettings();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final palette = AppPalette.of(Theme.of(context).brightness);
+    final status = ref.watch(pushControllerProvider);
+    final value = status.value;
+    if (value == null || value == PushStatus.unavailable) return const SizedBox.shrink();
+    final busy = status.isLoading;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SectionTitle(t.notificationsTitle),
+        AppCheckRow(
+          label: t.pushThisPhone,
+          value: value == PushStatus.on,
+          onChanged: busy ? null : (on) => ref.read(pushControllerProvider.notifier).setOn(on),
+        ),
+        Text(
+          value == PushStatus.blocked ? t.pushBlocked : t.pushThisPhoneHint,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: value == PushStatus.blocked ? palette.danger : palette.inkMuted),
+        ),
+        const SizedBox(height: 4),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AppLink(label: t.pushTypes, onTap: () => context.push('/settings/notifications')),
+        ),
+        const SizedBox(height: 32),
+      ],
     );
   }
 }

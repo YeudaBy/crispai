@@ -81,6 +81,7 @@ In the repository: **Settings → Environments → New environment** named `play
 | `ANDROID_KEY_ALIAS` | `upload` (or the alias you chose) |
 | `ANDROID_KEY_PASSWORD` | Key password (same as the keystore password unless you set another) |
 | `PLAY_SERVICE_ACCOUNT_JSON` | Full JSON key of the service account (step 4) |
+| `ANDROID_GOOGLE_SERVICES_JSON` | Optional. The whole `google-services.json` from the Firebase console (Project settings → Your apps → Android). Without it the build has no push notifications |
 
 Optional **variables** (Settings → Secrets and variables → Actions → Variables):
 

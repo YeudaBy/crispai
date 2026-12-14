@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:crispai/app/appearance.dart';
 import 'package:crispai/core/api.dart';
 
@@ -23,6 +25,7 @@ import 'package:crispai/features/book/book_store.dart';
 import 'package:crispai/features/book/share_inbox.dart';
 import 'package:crispai/features/cooking/cooking_progress.dart';
 import 'package:crispai/features/editor/recipe_remote.dart';
+import 'package:crispai/features/notifications/push.dart';
 import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/recipes/recipe_repository.dart';
 import 'package:crispai/features/search/search_filters.dart';
@@ -196,6 +199,7 @@ List<Override> fakeOverrides(
   SnapshotStore? snapshots,
   FakeTimerNotifications? notifications,
   ShareSource? shares,
+  PushSource? push,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -224,7 +228,67 @@ List<Override> fakeOverrides(
     appearanceStoreProvider.overrideWithValue(MemoryAppearanceStore()),
     activityRepositoryProvider.overrideWithValue(activity ?? FakeActivityRepository()),
     shareSourceProvider.overrideWithValue(shares ?? FakeShareSource()),
+    pushSourceProvider.overrideWithValue(push ?? FakePushSource(available: false)),
+    pushPreferenceStoreProvider.overrideWithValue(MemoryPushPreferenceStore()),
   ];
+}
+
+/// Firebase on the phone: [deliver] and [tap] act as a push arriving while the app is open or
+/// being tapped in the notification shade.
+class FakePushSource implements PushSource {
+  FakePushSource({this.available = true, this.allowed = true, this.startedBy});
+
+  final bool available;
+  bool allowed;
+  String currentToken = 'fcm-token-1';
+  PushMessage? startedBy;
+  int permissionAsks = 0;
+  final _refresh = StreamController<String>.broadcast();
+  final _foreground = StreamController<PushMessage>.broadcast();
+  final _opened = StreamController<PushMessage>.broadcast();
+
+  void refreshToken(String token) {
+    currentToken = token;
+    _refresh.add(token);
+  }
+
+  void deliver(PushMessage message) => _foreground.add(message);
+  void tap(PushMessage message) => _opened.add(message);
+
+  @override
+  Future<bool> start() async => available;
+
+  @override
+  Future<bool> requestPermission() async {
+    permissionAsks++;
+    return allowed;
+  }
+
+  @override
+  Future<String?> token() async => currentToken;
+
+  @override
+  Stream<String> get tokenRefresh => _refresh.stream;
+
+  @override
+  Stream<PushMessage> get foreground => _foreground.stream;
+
+  @override
+  Stream<PushMessage> get opened => _opened.stream;
+
+  @override
+  Future<PushMessage?> initial() async => startedBy;
+}
+
+class MemoryPushPreferenceStore implements PushPreferenceStore {
+  MemoryPushPreferenceStore([this.on = true]);
+  bool on;
+
+  @override
+  Future<bool> load() async => on;
+
+  @override
+  Future<void> save(bool on) async => this.on = on;
 }
 
 /// Android's share sheet: [send] hands the app an item, as when someone shares to Crispai.

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api.dart';
 import '../activity/activity_repository.dart'
     show ActivityVisibility, activityRepositoryProvider, activityVisibilityFrom;
+import '../notifications/push.dart' show pushRegistrationProvider;
 import '../recipes/domain.dart' show avatarKey;
 import 'google_auth.dart';
 
@@ -233,6 +234,8 @@ class SessionController extends AsyncNotifier<Viewer?> {
     final store = ref.read(tokenStoreProvider);
     final tokens = await store.read();
     if (tokens != null) {
+      // Stop pushes to this phone while the session can still say so.
+      await ref.read(pushRegistrationProvider).forget();
       try {
         await ref
             .read(apiProvider)
