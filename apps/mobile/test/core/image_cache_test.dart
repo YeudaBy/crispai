@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -60,6 +61,53 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 100));
     final left = images.listSync().map((f) => f.uri.pathSegments.last).toSet();
     // 500 bytes is over the 450 limit, so the two oldest go to get under 300; the new photo fits.
+    expect(left, containsAll(['old2', 'old3', 'old4']));
+    expect(left, isNot(anyOf(contains('old0'), contains('old1'))));
+    expect(left.length, 4);
+  });
+
+  test('a photo stored while a trim runs is neither counted nor dropped', () async {
+    final dir = await Directory.systemTemp.createTemp('images');
+    addTearDown(() => dir.delete(recursive: true));
+    final images = Directory('${dir.path}/images')..createSync();
+    final old = DateTime.now().subtract(const Duration(days: 3));
+    for (var i = 0; i < 5; i++) {
+      File('${images.path}/old$i')
+        ..writeAsBytesSync(List.filled(100, i))
+        ..setLastModifiedSync(old.add(Duration(minutes: i)));
+    }
+    // The trim that starts with the cache pauses after its first file, until the new photo is
+    // stored; then it lists the rest, the new photo included.
+    final stored = Completer<void>();
+    Stream<FileSystemEntity> slowList(Directory d) async* {
+      var first = true;
+      await for (final entity in d.list()) {
+        if (!first) yield entity;
+        if (first) {
+          first = false;
+          await stored.future;
+          yield entity;
+        }
+      }
+      // The new photo, in case the folder listing had already passed its name.
+      for (final f in d.listSync()) {
+        if (!f.uri.pathSegments.last.startsWith('old') && !f.path.endsWith('.part')) yield f;
+      }
+    }
+
+    final dio = Dio()..httpClientAdapter = _Bytes(List.filled(100, 9));
+    final cache = DiskNetworkImageCache(
+      root: () async => dir,
+      dio: dio,
+      maxBytes: 450,
+      trimTo: 300,
+      listFiles: slowList,
+    );
+    await cache.bytes('$_base/lg.webp');
+    stored.complete();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    final left = images.listSync().map((f) => f.uri.pathSegments.last).toSet();
+    // Only the 500 old bytes count: the two oldest go, and the new photo stays.
     expect(left, containsAll(['old2', 'old3', 'old4']));
     expect(left, isNot(anyOf(contains('old0'), contains('old1'))));
     expect(left.length, 4);
