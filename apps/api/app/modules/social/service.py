@@ -12,12 +12,14 @@ from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import and_, delete, exists, func, or_, select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth_deps import CurrentUser
 from app.core.clock import now
 from app.core.config import Settings
 from app.core.errors import BadRequestError, ConflictError, ForbiddenError, NotFoundError
+from app.core.ids import new_id
 from app.core.pagination import Page, decode_cursor, encode_cursor
 from app.modules.media.models import Media, MediaKind, MediaStatus
 from app.modules.notifications.dispatch import merge_settings, notify
@@ -360,20 +362,41 @@ class SocialService:
 
     # ── Collections ────────────────────────────────────────────────────────
 
-    async def _default_collection(self, owner_id: uuid.UUID) -> Collection:
-        found = await self.session.scalar(
+    async def _find_default(self, owner_id: uuid.UUID) -> Collection | None:
+        return await self.session.scalar(
             select(Collection).where(
                 Collection.owner_id == owner_id,
                 Collection.is_default.is_(True),
                 Collection.deleted_at.is_(None),
             )
         )
+
+    async def _default_collection(self, owner_id: uuid.UUID) -> Collection:
+        found = await self._find_default(owner_id)
         if found is not None:
             return found
-        collection = Collection(owner_id=owner_id, name=DEFAULT_COLLECTION_NAME, is_default=True)
-        self.session.add(collection)
-        await self.session.flush()
-        return collection
+        # Two requests can both miss it (the app loads the Saved tab and refreshes the offline
+        # copy at once). A plain insert then breaks the one-default index for the second one, so
+        # insert only if no other request has, and read back whichever row won.
+        await self.session.execute(
+            pg_insert(Collection)
+            .values(
+                id=new_id(),
+                owner_id=owner_id,
+                name=DEFAULT_COLLECTION_NAME,
+                is_default=True,
+                created_at=now(),
+                updated_at=now(),
+            )
+            .on_conflict_do_nothing(
+                index_elements=[Collection.owner_id],
+                index_where=and_(Collection.is_default, Collection.deleted_at.is_(None)),
+            )
+        )
+        found = await self._find_default(owner_id)
+        if found is None:  # pragma: no cover - inserted above, or by the request that won
+            raise ConflictError("Could not create the Saved collection.")
+        return found
 
     async def _recount_saves(self, recipe: Recipe) -> None:
         count = await self.session.scalar(
