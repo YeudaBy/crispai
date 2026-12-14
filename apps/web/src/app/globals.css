@@ -503,3 +503,78 @@
     display: none !important;
   }
 }
+
+/*
+ * Home's recipe carousel (RecipeRow): a card shrinks toward its neighbour and its words fade as
+ * it slides in or out at either edge, close to Android's multi-browse carousel. Only where
+ * scroll-driven animations exist and motion is welcome; elsewhere the cards simply scroll.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .browse-card {
+      view-timeline: --browse-card inline;
+      animation: browse-shrink linear both;
+      animation-timeline: --browse-card;
+    }
+    .browse-card:dir(rtl) {
+      animation-name: browse-shrink-rtl;
+    }
+    .browse-card-text {
+      animation: browse-text linear both;
+      animation-timeline: --browse-card;
+    }
+  }
+}
+
+@keyframes browse-shrink {
+  entry 0% {
+    scale: 0.82;
+    transform-origin: left center;
+  }
+  entry 100% {
+    scale: 1;
+    transform-origin: left center;
+  }
+  exit 0% {
+    scale: 1;
+    transform-origin: right center;
+  }
+  exit 100% {
+    scale: 0.82;
+    transform-origin: right center;
+  }
+}
+
+@keyframes browse-shrink-rtl {
+  entry 0% {
+    scale: 0.82;
+    transform-origin: right center;
+  }
+  entry 100% {
+    scale: 1;
+    transform-origin: right center;
+  }
+  exit 0% {
+    scale: 1;
+    transform-origin: left center;
+  }
+  exit 100% {
+    scale: 0.82;
+    transform-origin: left center;
+  }
+}
+
+@keyframes browse-text {
+  entry 0% {
+    opacity: 0;
+  }
+  entry 100% {
+    opacity: 1;
+  }
+  exit 0% {
+    opacity: 1;
+  }
+  exit 100% {
+    opacity: 0;
+  }
+}

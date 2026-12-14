@@ -80,6 +80,12 @@ import {
   IconLanguage,
   IconRuler2,
   IconWifiOff,
+  IconArrowNarrowRight,
+  IconClockBolt,
+  IconUsers,
+  IconTrendingUp,
+  IconSparkles,
+  IconAward,
 } from "@tabler/icons-react";
 
 function thin(Base: Icon) {
@@ -91,6 +97,14 @@ function thin(Base: Icon) {
 }
 
 export const BellIcon = thin(IconBell);
+/** "See all": points the way the page reads (flip it with `rtl:-scale-x-100`). */
+export const ArrowNarrowIcon = thin(IconArrowNarrowRight);
+// Home section titles.
+export const QuickIcon = thin(IconClockBolt);
+export const FollowingIcon = thin(IconUsers);
+export const TrendingIcon = thin(IconTrendingUp);
+export const NewestIcon = thin(IconSparkles);
+export const WeekPickIcon = thin(IconAward);
 export const ActivityIcon = thin(IconFlame);
 export const DeviceIcon = thin(IconDeviceDesktop);
 export const MoonIcon = thin(IconMoon);

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-import { ChefHatIcon, SoupIcon } from "@/components/icons";
+import { ArrowNarrowIcon, ChefHatIcon, SoupIcon } from "@/components/icons";
 import { hasTaxonomyIcon, TaxonomyIcon } from "@/components/taxonomy-icon";
 import { UserAvatar } from "@/components/user-avatar";
 import { landingPath } from "@/features/landing/landing";
@@ -25,14 +25,19 @@ function useQuickFacts() {
       .join(" · ");
 }
 
-/** Section heading with an optional "see all" link at the end of the line. */
+/**
+ * Section heading with its small icon, and an optional "see all" link at the end of the line:
+ * a thin arrow pointing the way the page reads, named for screen readers by `moreLabel`.
+ */
 export function HomeSection({
   title,
+  icon: Icon,
   more,
   moreLabel,
   children,
 }: {
   title: string;
+  icon?: React.ComponentType<{ size?: number; className?: string }>;
   more?: string;
   moreLabel?: string;
   children: React.ReactNode;
@@ -40,13 +45,18 @@ export function HomeSection({
   return (
     <section className="flex flex-col gap-3 sm:gap-5">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-xl sm:text-3xl">{title}</h2>
+        <h2 className="flex items-center gap-2 text-xl sm:gap-3 sm:text-3xl">
+          {Icon && <Icon size={24} className="shrink-0 text-accent sm:size-8" />}
+          {title}
+        </h2>
         {more && (
           <Link
             href={more}
-            className="inline-flex min-h-11 items-center font-medium text-accent hover:text-ink"
+            aria-label={moreLabel}
+            title={moreLabel}
+            className="-me-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-soft transition-colors outline-none hover:bg-surface-2 hover:text-accent focus-visible:ring-2 focus-visible:ring-focus"
           >
-            {moreLabel}
+            <ArrowNarrowIcon size={28} className="rtl:-scale-x-100" />
           </Link>
         )}
       </div>
@@ -55,7 +65,6 @@ export function HomeSection({
   );
 }
 
-/** Categories as round icons that scroll sideways on phones and wrap on wider screens. */
 export function CategoryCircles({
   label,
   allLabel,
@@ -111,29 +120,39 @@ function Cover({ recipe, sizes, size }: { recipe: RecipeSummary; sizes: string; 
   );
 }
 
-/** A row of small recipe tiles that scrolls sideways (snapping to each tile). */
+/**
+ * A carousel of tall recipe cards that scrolls sideways, snapping to each card. The photo fills
+ * the card, with the title and time · difficulty over a dark fade at the bottom; the next card
+ * peeks in cropped at the edge. Where the browser supports scroll-driven animations, a card
+ * narrows as it slides off either edge (globals.css, `.browse-card`), like Android's carousel.
+ */
 export function RecipeRow({ recipes, label }: { recipes: RecipeSummary[]; label: string }) {
   const facts = useQuickFacts();
   return (
     <ul
       aria-label={label}
-      className="-mx-3 flex snap-x scroll-px-3 gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:mx-0 sm:gap-5 sm:px-0 [&::-webkit-scrollbar]:hidden"
+      className="-mx-3 flex snap-x scroll-px-3 gap-2 overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:mx-0 sm:gap-3 sm:px-0 [&::-webkit-scrollbar]:hidden"
     >
       {recipes.map((recipe) => (
-        <li key={recipe.id} className="w-40 shrink-0 snap-start sm:w-56">
-          <article className="group relative flex flex-col gap-2 rounded-tile focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-4 focus-within:ring-offset-bg">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-tile bg-surface-2">
-              <Cover recipe={recipe} size="md" sizes="(min-width: 640px) 224px, 160px" />
+        <li key={recipe.id} className="browse-card w-44 shrink-0 snap-start sm:w-60">
+          <article className="group relative aspect-[3/4] overflow-hidden rounded-[1.25rem] bg-surface-2 focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-4 focus-within:ring-offset-bg">
+            <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.03]">
+              <Cover recipe={recipe} size="md" sizes="(min-width: 640px) 240px, 176px" />
             </div>
-            <h3
-              dir="auto"
-              className="line-clamp-2 text-sm font-medium leading-snug text-ink transition-colors group-hover:text-accent sm:text-base"
-            >
-              <Link href={recipePath(recipe)} className="outline-none after:absolute after:inset-0">
-                {recipe.title}
-              </Link>
-            </h3>
-            <p className="text-xs text-ink-muted tabular-nums sm:text-sm">{facts(recipe)}</p>
+            <div className="browse-card-text absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-gradient-to-t from-black/80 via-black/45 to-transparent p-3 pt-12">
+              <h3
+                dir="auto"
+                className="line-clamp-2 text-sm font-semibold leading-snug text-white sm:text-base"
+              >
+                <Link
+                  href={recipePath(recipe)}
+                  className="outline-none after:absolute after:inset-0"
+                >
+                  {recipe.title}
+                </Link>
+              </h3>
+              <p className="text-xs text-white/85 tabular-nums sm:text-sm">{facts(recipe)}</p>
+            </div>
           </article>
         </li>
       ))}
