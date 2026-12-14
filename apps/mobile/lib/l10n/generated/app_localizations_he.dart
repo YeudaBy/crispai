@@ -1547,4 +1547,39 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get shoppingEmptyBody => 'כתבו למעלה מה צריך לקנות, או הוסיפו מצרכים מתוך מתכון.';
+
+  @override
+  String get myRecipes => 'המתכונים שלי';
+
+  @override
+  String get myRecipesAll => 'הכול';
+
+  @override
+  String get myRecipesPublished => 'פורסמו';
+
+  @override
+  String get myRecipesArchived => 'בארכיון';
+
+  @override
+  String myRecipesUpdated(String date) {
+    return 'עודכן $date';
+  }
+
+  @override
+  String get statusDraft => 'טיוטה';
+
+  @override
+  String get statusPrivate => 'פרטי';
+
+  @override
+  String get statusUnlisted => 'לא רשום';
+
+  @override
+  String get myRecipesEmptyTitle => 'אין כאן מתכונים עדיין';
+
+  @override
+  String get myRecipesEmptyBody => 'גם מתכון פשוט לארוחת ערב הוא התחלה טובה.';
+
+  @override
+  String get myRecipesOffline => 'אין חיבור לרשת. אלה הטיוטות שבטלפון.';
 }

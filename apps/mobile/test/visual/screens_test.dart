@@ -85,6 +85,7 @@ void main() {
               viewer: signedIn ? sampleViewer : null,
               inbox: FakeNotificationsRepository(items: sampleInbox()),
               shopping: FakeShoppingRepository(items: sampleShopping()),
+              mine: FakeMyRecipesRepository(items: sampleMyRecipes()),
             ),
           );
           addTearDown(container.dispose);

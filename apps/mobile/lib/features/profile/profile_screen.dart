@@ -44,9 +44,9 @@ class ProfileScreen extends ConsumerWidget {
       appBar: AppBar(
         actions: [
           IconButton(
-            tooltip: t.drafts,
+            tooltip: t.myRecipes,
             onPressed: () => context.push('/drafts'),
-            icon: AppIcon(TablerIcon.notes, semanticLabel: t.drafts),
+            icon: AppIcon(TablerIcon.notes, semanticLabel: t.myRecipes),
           ),
           const _SettingsButton(),
         ],

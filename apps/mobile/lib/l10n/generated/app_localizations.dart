@@ -2833,6 +2833,72 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'כתבו למעלה מה צריך לקנות, או הוסיפו מצרכים מתוך מתכון.'**
   String get shoppingEmptyBody;
+
+  /// No description provided for @myRecipes.
+  ///
+  /// In he, this message translates to:
+  /// **'המתכונים שלי'**
+  String get myRecipes;
+
+  /// No description provided for @myRecipesAll.
+  ///
+  /// In he, this message translates to:
+  /// **'הכול'**
+  String get myRecipesAll;
+
+  /// No description provided for @myRecipesPublished.
+  ///
+  /// In he, this message translates to:
+  /// **'פורסמו'**
+  String get myRecipesPublished;
+
+  /// No description provided for @myRecipesArchived.
+  ///
+  /// In he, this message translates to:
+  /// **'בארכיון'**
+  String get myRecipesArchived;
+
+  /// No description provided for @myRecipesUpdated.
+  ///
+  /// In he, this message translates to:
+  /// **'עודכן {date}'**
+  String myRecipesUpdated(String date);
+
+  /// No description provided for @statusDraft.
+  ///
+  /// In he, this message translates to:
+  /// **'טיוטה'**
+  String get statusDraft;
+
+  /// No description provided for @statusPrivate.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי'**
+  String get statusPrivate;
+
+  /// No description provided for @statusUnlisted.
+  ///
+  /// In he, this message translates to:
+  /// **'לא רשום'**
+  String get statusUnlisted;
+
+  /// No description provided for @myRecipesEmptyTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'אין כאן מתכונים עדיין'**
+  String get myRecipesEmptyTitle;
+
+  /// No description provided for @myRecipesEmptyBody.
+  ///
+  /// In he, this message translates to:
+  /// **'גם מתכון פשוט לארוחת ערב הוא התחלה טובה.'**
+  String get myRecipesEmptyBody;
+
+  /// No description provided for @myRecipesOffline.
+  ///
+  /// In he, this message translates to:
+  /// **'אין חיבור לרשת. אלה הטיוטות שבטלפון.'**
+  String get myRecipesOffline;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

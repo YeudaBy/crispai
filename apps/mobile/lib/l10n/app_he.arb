@@ -866,5 +866,23 @@
   },
   "shoppingSignIn": "צריך להתחבר כדי לשמור רשימת קניות",
   "shoppingEmptyTitle": "הסל עוד ריק",
-  "shoppingEmptyBody": "כתבו למעלה מה צריך לקנות, או הוסיפו מצרכים מתוך מתכון."
+  "shoppingEmptyBody": "כתבו למעלה מה צריך לקנות, או הוסיפו מצרכים מתוך מתכון.",
+  "myRecipes": "המתכונים שלי",
+  "myRecipesAll": "הכול",
+  "myRecipesPublished": "פורסמו",
+  "myRecipesArchived": "בארכיון",
+  "myRecipesUpdated": "עודכן {date}",
+  "@myRecipesUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "statusDraft": "טיוטה",
+  "statusPrivate": "פרטי",
+  "statusUnlisted": "לא רשום",
+  "myRecipesEmptyTitle": "אין כאן מתכונים עדיין",
+  "myRecipesEmptyBody": "גם מתכון פשוט לארוחת ערב הוא התחלה טובה.",
+  "myRecipesOffline": "אין חיבור לרשת. אלה הטיוטות שבטלפון."
 }
