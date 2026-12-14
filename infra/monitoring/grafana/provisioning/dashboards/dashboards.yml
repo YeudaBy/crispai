@@ -2,7 +2,7 @@ apiVersion: 1
 
 providers:
   - name: crispai
-    folder: CrispAI
+    folder: Crispi
     type: file
     disableDeletion: true
     allowUiUpdates: false
