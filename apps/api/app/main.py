@@ -15,6 +15,7 @@ from app.core.logging import configure_logging, get_logger
 from app.core.middleware import (
     REQUEST_ID_HEADER,
     BodySizeLimitMiddleware,
+    DropEmptyQueryParamsMiddleware,
     RequestContextMiddleware,
     SecurityHeadersMiddleware,
 )
@@ -141,6 +142,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ),
     )
     app.add_middleware(SecurityHeadersMiddleware, hsts=settings.is_production)
+    app.add_middleware(DropEmptyQueryParamsMiddleware)
     app.add_middleware(RequestContextMiddleware)
 
     app.include_router(health_router)
