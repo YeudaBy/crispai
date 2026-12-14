@@ -13,6 +13,7 @@ const BEHIND = {
   bg: "fill-bg stroke-bg",
   surface: "fill-surface stroke-surface",
   "surface-2": "fill-surface-2 stroke-surface-2",
+  "accent-soft": "fill-accent-soft stroke-accent-soft",
 } as const;
 
 /**

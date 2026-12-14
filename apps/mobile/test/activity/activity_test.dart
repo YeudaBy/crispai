@@ -3,6 +3,7 @@ import 'package:crispai/app/router.dart';
 import 'package:crispai/features/activity/activity_repository.dart';
 import 'package:crispai/features/activity/activity_screen.dart';
 import 'package:crispai/features/activity/chat.dart';
+import 'package:crispai/features/activity/chat_group.dart';
 import 'package:crispai/features/auth/session.dart';
 import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/recipes/recipe_screen.dart';
@@ -65,8 +66,23 @@ void main() {
     expect(find.text('היום').evaluate().length + find.text('אתמול').evaluate().length, 1);
     expect(find.text(DateFormat.Hm('he').format(_at)), findsOneWidget);
 
-    await tester.tap(find.text('כולם'));
+    // The top bar is the group's: its name and whose messages are in view. It opens the details.
+    expect(find.text("What's cooking?"), findsOneWidget);
+    await tester.tap(find.text('מהאנשים שבמעקב · לחצו לפרטים'));
     await tester.pumpAndSettle();
+    expect(find.byType(GroupInfoScreen), findsOneWidget);
+    expect(find.text('מה רואים כאן'), findsOneWidget);
+    expect(find.text('איך מופיעים בשיחה'), findsOneWidget);
+    expect(find.text('מפרסמים מתכון חדש.'), findsOneWidget);
+    expect(find.text('כותבים תגובה על מתכון.'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('שינוי בהגדרות'), 200);
+    expect(find.text('כרגע: רק מי שעוקב אחריי'), findsOneWidget);
+
+    // Picking everyone goes back to the chat with it.
+    await tester.tap(find.text('כל קריספי'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GroupInfoScreen), findsNothing);
+    expect(find.text('מכל קריספי · לחצו לפרטים'), findsOneWidget);
     expect(activity.asked.last, ActivityScope.everyone);
     expect(find.text('מישהו'), findsOneWidget);
     expect(find.text('שרה'), findsNothing);
@@ -100,10 +116,16 @@ void main() {
     await _pump(tester, activity);
 
     expect(activity.asked.last, ActivityScope.everyone);
-    expect(find.text('במעקב'), findsNothing);
-    expect(find.textContaining('התחברו כדי לראות'), findsOneWidget);
     expect(find.text('כמה שמרים?'), findsOneWidget);
     expect(find.textContaining('הגבתי על', findRichText: true), findsNothing);
+
+    // The details offer to sign in instead of the choice of whose messages to see.
+    await tester.tap(find.text('מכל קריספי · לחצו לפרטים'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.textContaining('התחברו כדי לראות'), 200);
+    expect(find.textContaining('התחברו כדי לראות'), findsOneWidget);
+    expect(find.text('האנשים שבמעקב'), findsNothing);
+    expect(find.textContaining('כרגע:'), findsNothing);
   });
 
   testWidgets('an empty following tab says how to fill it', (tester) async {

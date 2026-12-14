@@ -3,7 +3,7 @@
 import { type Schemas, unwrap } from "@crispai/api-client";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
@@ -26,10 +26,13 @@ export function ActivityFeed({
   scope,
   initial,
   viewerId = null,
+  header = null,
 }: {
   scope: Scope;
   initial: Page;
   viewerId?: string | null;
+  /** The chat's top bar, shown above the messages (and above the empty state). */
+  header?: ReactNode;
 }) {
   const t = useTranslations("activity");
   const [items, setItems] = useState(initial.items);
@@ -81,25 +84,29 @@ export function ActivityFeed({
   if (!items.length) {
     const following = scope === "following";
     return (
-      <EmptyState
-        art="recipes"
-        title={following ? t("emptyFollowing") : t("emptyEveryone")}
-        body={following ? t("emptyFollowingBody") : t("emptyEveryoneBody")}
-        action={
-          following ? (
-            <Link href="/search?sort=trending" className="font-medium text-accent hover:text-ink">
-              {t("findPeople")}
-            </Link>
-          ) : undefined
-        }
-      />
+      <div className="flex flex-col gap-6">
+        {header && <div className="overflow-hidden rounded-card border border-line">{header}</div>}
+        <EmptyState
+          art="recipes"
+          title={following ? t("emptyFollowing") : t("emptyEveryone")}
+          body={following ? t("emptyFollowingBody") : t("emptyEveryoneBody")}
+          action={
+            following ? (
+              <Link href="/search?sort=trending" className="font-medium text-accent hover:text-ink">
+                {t("findPeople")}
+              </Link>
+            ) : undefined
+          }
+        />
+      </div>
     );
   }
   return (
     <div className="flex flex-col overflow-hidden rounded-card border border-line bg-chat-wall">
+      {header}
       <div
         ref={box}
-        className="flex h-[calc(100dvh-20rem)] min-h-[26rem] flex-col-reverse overflow-y-auto overscroll-contain lg:h-[calc(100dvh-17rem)]"
+        className="flex h-[calc(100dvh-15rem)] min-h-[26rem] flex-col-reverse overflow-y-auto overscroll-contain lg:h-[calc(100dvh-12.5rem)]"
       >
         <div className="flex flex-col ps-1 pe-6 pt-2 sm:ps-2 sm:pe-12">
           <div ref={top} className="flex min-h-11 items-center justify-center">
