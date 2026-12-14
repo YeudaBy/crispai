@@ -25,6 +25,7 @@ const screens = {
   'saved': '/saved',
   'profile': '/profile',
   'settings': '/settings',
+  'welcome': '/welcome',
   'edit-profile': '/settings/profile',
   'recipe': '/r/r1',
   'cook': '/r/r1/cook',

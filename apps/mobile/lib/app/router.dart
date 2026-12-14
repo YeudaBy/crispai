@@ -8,6 +8,7 @@ import 'floating_nav.dart';
 
 import '../features/activity/activity_screen.dart';
 import '../features/auth/auth_screens.dart';
+import '../features/auth/welcome_screen.dart';
 import '../features/collections/collections_screen.dart';
 import '../features/book/book_editor_screen.dart';
 import '../features/book/book_screen.dart' show NewBookRecipeLauncher;
@@ -145,6 +146,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/register', builder: (_, _) => const SignUpScreen()),
       GoRoute(path: '/forgot-password', builder: (_, _) => const ForgotPasswordScreen()),
+      GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
     ],
   );
 });

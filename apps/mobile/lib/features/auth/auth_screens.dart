@@ -66,7 +66,8 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
       } else {
         await session.signIn(_email.text, _password.text);
       }
-      if (mounted) context.go('/');
+      // New accounts get the welcome step first, as on the website.
+      if (mounted) context.go(widget.register ? '/welcome' : '/');
     } catch (error) {
       toaster.error(authErrorMessage(error, t));
     } finally {
@@ -85,8 +86,8 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
     final toaster = AppToaster.of(context);
     setState(() => _googleBusy = true);
     try {
-      final signedIn = await ref.read(sessionProvider.notifier).signInWithGoogle();
-      if (signedIn && mounted) context.go('/');
+      final isNew = await ref.read(sessionProvider.notifier).signInWithGoogle();
+      if (isNew != null && mounted) context.go(isNew ? '/welcome' : '/');
     } on GoogleAuthUnavailable {
       toaster.error(t.googleUnavailable);
     } on GoogleSignInIncomplete {

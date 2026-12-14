@@ -1,3 +1,4 @@
+import 'package:crispai/features/auth/welcome_screen.dart';
 import 'package:crispai/features/settings/units.dart';
 
 import 'dart:async';
@@ -235,6 +236,7 @@ List<Override> fakeOverrides(
   AuthRecovery? recovery,
   CollectionsRepository? collections,
   UnitsRepository? units,
+  WelcomeRepository? welcome,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -272,6 +274,7 @@ List<Override> fakeOverrides(
     authRecoveryProvider.overrideWithValue(recovery ?? FakeAuthRecovery()),
     collectionsRepositoryProvider.overrideWithValue(collections ?? FakeCollectionsRepository()),
     unitsRepositoryProvider.overrideWithValue(units ?? FakeUnitsRepository()),
+    welcomeRepositoryProvider.overrideWithValue(welcome ?? FakeWelcomeRepository()),
   ];
 }
 
@@ -657,6 +660,19 @@ class FakeCookingSessionRemote implements CookingSessionRemote {
 }
 
 /// The activity feed, one page per scope, and the visibility the viewer last saved.
+/// Keeps the welcome step's choices; [fail] makes saving throw.
+class FakeWelcomeRepository implements WelcomeRepository {
+  FakeWelcomeRepository({this.fail = false});
+  final bool fail;
+  final saved = <WelcomeChoices>[];
+
+  @override
+  Future<void> save(WelcomeChoices choices) async {
+    if (fail) throw StateError('offline');
+    saved.add(choices);
+  }
+}
+
 /// Saves units in memory; [fail] makes every save throw.
 class FakeUnitsRepository implements UnitsRepository {
   FakeUnitsRepository({this.fail = false});

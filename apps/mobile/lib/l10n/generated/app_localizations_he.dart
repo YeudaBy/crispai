@@ -1083,6 +1083,46 @@ class AppLocalizationsHe extends AppLocalizations {
   String get unitsImperialExamples => 'כמויות במתכונים יוצגו בכוסות, באונקיות ובמעלות פרנהייט.';
 
   @override
+  String get welcomeTitle => 'ברוכים הבאים לקריספי';
+
+  @override
+  String get welcomeIntro =>
+      'כמה החלטות קטנות, ואפשר להתחיל לבשל. הכול ניתן לשינוי אחר כך בהגדרות.';
+
+  @override
+  String get welcomePushOn => 'לקבל התראות בטלפון הזה';
+
+  @override
+  String get welcomeEmailTitle => 'מיילים';
+
+  @override
+  String get welcomeEmailReplies => 'מייל כשמגיבים על מתכון שלי או עונים לי';
+
+  @override
+  String get welcomeTeamTitle => 'עדכונים מאיתנו';
+
+  @override
+  String get welcomeTeamHint => 'מדי פעם נספר על דברים חדשים באתר ובאפליקציה.';
+
+  @override
+  String get welcomeTeamPush => 'בהתראה לטלפון';
+
+  @override
+  String get welcomeTeamEmail => 'במייל';
+
+  @override
+  String get welcomeActivityHint => 'כשאתם מבשלים, מפרסמים או מגיבים, זה יכול להופיע ב„מה מבשלים”.';
+
+  @override
+  String get welcomeSave => 'שמירה והמשך';
+
+  @override
+  String get welcomeSkip => 'דילוג, אחליט אחר כך';
+
+  @override
+  String get welcomeSaveFailed => 'לא הצלחנו לשמור. אפשר לנסות שוב או לדלג.';
+
+  @override
   String get themeSystemHint => 'במצב אוטומטי הצבעים מתחלפים לבד לפי הגדרות הטלפון.';
 
   @override

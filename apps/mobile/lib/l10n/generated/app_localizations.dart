@@ -2036,6 +2036,84 @@ abstract class AppLocalizations {
   /// **'כמויות במתכונים יוצגו בכוסות, באונקיות ובמעלות פרנהייט.'**
   String get unitsImperialExamples;
 
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'ברוכים הבאים לקריספי'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeIntro.
+  ///
+  /// In he, this message translates to:
+  /// **'כמה החלטות קטנות, ואפשר להתחיל לבשל. הכול ניתן לשינוי אחר כך בהגדרות.'**
+  String get welcomeIntro;
+
+  /// No description provided for @welcomePushOn.
+  ///
+  /// In he, this message translates to:
+  /// **'לקבל התראות בטלפון הזה'**
+  String get welcomePushOn;
+
+  /// No description provided for @welcomeEmailTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מיילים'**
+  String get welcomeEmailTitle;
+
+  /// No description provided for @welcomeEmailReplies.
+  ///
+  /// In he, this message translates to:
+  /// **'מייל כשמגיבים על מתכון שלי או עונים לי'**
+  String get welcomeEmailReplies;
+
+  /// No description provided for @welcomeTeamTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'עדכונים מאיתנו'**
+  String get welcomeTeamTitle;
+
+  /// No description provided for @welcomeTeamHint.
+  ///
+  /// In he, this message translates to:
+  /// **'מדי פעם נספר על דברים חדשים באתר ובאפליקציה.'**
+  String get welcomeTeamHint;
+
+  /// No description provided for @welcomeTeamPush.
+  ///
+  /// In he, this message translates to:
+  /// **'בהתראה לטלפון'**
+  String get welcomeTeamPush;
+
+  /// No description provided for @welcomeTeamEmail.
+  ///
+  /// In he, this message translates to:
+  /// **'במייל'**
+  String get welcomeTeamEmail;
+
+  /// No description provided for @welcomeActivityHint.
+  ///
+  /// In he, this message translates to:
+  /// **'כשאתם מבשלים, מפרסמים או מגיבים, זה יכול להופיע ב„מה מבשלים”.'**
+  String get welcomeActivityHint;
+
+  /// No description provided for @welcomeSave.
+  ///
+  /// In he, this message translates to:
+  /// **'שמירה והמשך'**
+  String get welcomeSave;
+
+  /// No description provided for @welcomeSkip.
+  ///
+  /// In he, this message translates to:
+  /// **'דילוג, אחליט אחר כך'**
+  String get welcomeSkip;
+
+  /// No description provided for @welcomeSaveFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לשמור. אפשר לנסות שוב או לדלג.'**
+  String get welcomeSaveFailed;
+
   /// No description provided for @themeSystemHint.
   ///
   /// In he, this message translates to:
