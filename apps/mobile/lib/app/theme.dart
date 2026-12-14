@@ -116,16 +116,16 @@ ShadThemeData buildShadTheme(Brightness brightness) {
       sm: ShadButtonSizeTheme(height: 36, padding: EdgeInsets.symmetric(horizontal: 12)),
       lg: ShadButtonSizeTheme(height: 52, padding: EdgeInsets.symmetric(horizontal: 16)),
     ),
-    // Chips and segmented choices: a hairline when off, filled with ink when on.
+    // Chips: a hairline when off, the website's soft brand fill when on (`ChipSelect`).
     outlineToggleTheme: ShadToggleTheme(
       backgroundColor: p.surface,
       hoverBackgroundColor: p.surface2,
-      selectedBackgroundColor: p.ink,
-      selectedHoverBackgroundColor: p.ink,
+      selectedBackgroundColor: p.accentSoft,
+      selectedHoverBackgroundColor: p.accentSoft,
       foregroundColor: p.inkSoft,
       hoverForegroundColor: p.ink,
-      selectedForegroundColor: p.bg,
-      selectedHoverForegroundColor: p.bg,
+      selectedForegroundColor: p.ink,
+      selectedHoverForegroundColor: p.ink,
       textStyle: style(14, medium, 1.2),
       decoration: ShadDecoration(
         border: ShadBorder.all(radius: radius, color: p.lineStrong, width: 1),
