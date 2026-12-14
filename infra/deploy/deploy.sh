@@ -70,3 +70,14 @@ fi
 compose ps
 echo "Health: $(curl -fsS --max-time 5 --resolve "${SITE_HOST}:${HTTPS_PORT}:127.0.0.1" \
   "${SITE_URL}/healthz" 2>/dev/null || echo 'not reachable yet (certificate may still be issuing)')"
+
+# Monitoring (infra/monitoring) is its own Compose project. Where it is installed, bring it in
+# line with this checkout: dashboards, Vector and Prometheus config, and the play-stats exporter
+# on this API image. A failure is reported but does not fail the app deploy.
+if [[ -f ../monitoring/.env.monitoring ]]; then
+  if ../monitoring/install.sh > "$HOME/crispai-monitoring-refresh.log" 2>&1; then
+    echo "Monitoring refreshed"
+  else
+    echo "Monitoring refresh failed: see ~/crispai-monitoring-refresh.log" >&2
+  fi
+fi
