@@ -1020,5 +1020,17 @@
   "ingredientAdd": "להוסיף את „{name}” כרכיב חדש",
   "@ingredientAdd": {"placeholders": {"name": {"type": "String"}}},
   "ingredientAddHint": "תראו אותו מיד. אחרים יראו אותו אחרי שנאשר.",
-  "ingredientAddFailed": "לא הצלחנו להוסיף את הרכיב. נסו שוב."
+  "ingredientAddFailed": "לא הצלחנו להוסיף את הרכיב. נסו שוב.",
+  "reactionsLabel": "תגובות באימוג׳י",
+  "reactionsAdd": "להגיב באימוג׳י",
+  "reactionChip": "{name}: {count}",
+  "@reactionChip": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "reactionHeart": "לב",
+  "reactionYum": "טעים",
+  "reactionFire": "אש",
+  "reactionClap": "מחיאות כפיים",
+  "reactionLaugh": "צחוק",
+  "reactionWow": "וואו",
+  "reportUrgent": "דחוף: מישהו עלול להיפגע",
+  "reportUrgentHint": "הצוות יקבל מייל מיד. כדאי לסמן רק כשבאמת אי אפשר לחכות."
 }

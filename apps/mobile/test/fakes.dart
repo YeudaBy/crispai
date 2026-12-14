@@ -38,6 +38,7 @@ import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/shopping/shopping_repository.dart';
 import 'package:crispai/features/recipes/recipe_repository.dart';
 import 'package:crispai/features/search/search_filters.dart';
+import 'package:crispai/features/social/reaction_model.dart';
 import 'package:crispai/features/social/social_repository.dart';
 import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -610,7 +611,23 @@ class FakeSocialRepository implements SocialRepository {
     String id,
     ReportReason reason, {
     String? details,
-  }) async => reports.add((target, id, reason, details));
+    bool urgent = false,
+  }) async {
+    reports.add((target, id, reason, details));
+    urgentReports.add(urgent);
+  }
+
+  /// Whether each report in [reports] was marked urgent.
+  final urgentReports = <bool>[];
+
+  /// Each reaction change, in order: what, which, and the emoji (null when taken back).
+  final reactions = <(ReactionTarget, String, Reaction?)>[];
+
+  @override
+  Future<Reactions> react(ReactionTarget target, String id, Reaction? emoji) async {
+    reactions.add((target, id, emoji));
+    return Reactions(counts: [if (emoji != null) (emoji: emoji, count: 1)], mine: emoji);
+  }
 
   @override
   Future<List<CollectionEntry>> collections(String recipeId) async => [

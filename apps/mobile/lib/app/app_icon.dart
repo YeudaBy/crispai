@@ -77,6 +77,7 @@ enum TablerIcon {
   difficulty('chart-bar'),
   trending('trending-up'),
   newest('sparkles'),
+  moodPlus('mood-plus'),
   // Recipe categories, matching the website's category row.
   breakfast('egg-fried'),
   meat('meat'),

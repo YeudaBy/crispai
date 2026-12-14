@@ -7,6 +7,7 @@ import '../../app/palette.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../recipes/domain.dart';
+import 'reactions.dart';
 import 'social_repository.dart';
 import '../../app/toasts.dart';
 
@@ -58,19 +59,26 @@ class RecipeSocialLinks extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            pill(
-              TablerIcon.comment,
-              t.commentsWithCount(recipe.commentCount),
-              '/r/${recipe.id}/comments',
+            Row(
+              children: [
+                pill(
+                  TablerIcon.comment,
+                  t.commentsWithCount(recipe.commentCount),
+                  '/r/${recipe.id}/comments',
+                ),
+                const SizedBox(width: 8),
+                pill(
+                  TablerIcon.chefHat,
+                  t.cookedWithCount(recipe.cookedCount),
+                  '/r/${recipe.id}/comments?tab=cooked',
+                ),
+              ],
             ),
-            const SizedBox(width: 8),
-            pill(
-              TablerIcon.chefHat,
-              t.cookedWithCount(recipe.cookedCount),
-              '/r/${recipe.id}/comments?tab=cooked',
-            ),
+            const SizedBox(height: 6),
+            ReactionsBar(target: ReactionTarget.recipe, id: recipe.id, initial: recipe.reactions),
           ],
         ),
       ),

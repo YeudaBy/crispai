@@ -12,7 +12,7 @@ OUTLINE=(home search bookmark user heart clock chef-hat soup star x plus minus p
   device-mobile chevron-down check egg-fried meat salad bowl bread cake cookie glass-full bottle
   layout-grid rosette-discount-check photo video flame bell
   shopping-cart shopping-cart-plus archive git-fork folders lock message-circle square-rounded-plus
-  arrow-narrow-left arrow-narrow-right clock-bolt users trending-up sparkles)
+  arrow-narrow-left arrow-narrow-right clock-bolt users trending-up sparkles mood-plus chart-bar)
 FILLED=(heart bookmark star home user)
 rm -rf assets/icons && mkdir -p assets/icons
 for name in "${OUTLINE[@]}"; do

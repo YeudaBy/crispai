@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
 import '../recipes/domain.dart';
+import 'reaction_api.dart';
+import 'reaction_model.dart';
 
 /// Comments, cooked posts, ratings, follows and collections. Widgets use the entities below,
 /// never the generated API models.
@@ -20,6 +22,7 @@ class Comment {
     this.canEdit = false,
     this.edited = false,
     this.replies = const [],
+    this.reactions = Reactions.none,
   });
 
   final String id;
@@ -35,6 +38,7 @@ class Comment {
   final bool canEdit;
   final bool edited;
   final List<Comment> replies;
+  final Reactions reactions;
 
   Comment copyWith({String? body, bool? pinned, bool? edited, List<Comment>? replies}) => Comment(
     id: id,
@@ -48,6 +52,7 @@ class Comment {
     canEdit: canEdit,
     edited: edited ?? this.edited,
     replies: replies ?? this.replies,
+    reactions: reactions,
   );
 }
 
@@ -58,6 +63,7 @@ class CookedPost {
     required this.createdAt,
     this.note,
     this.photoUrl,
+    this.reactions = Reactions.none,
   });
 
   final String id;
@@ -65,6 +71,7 @@ class CookedPost {
   final DateTime createdAt;
   final String? note;
   final String? photoUrl;
+  final Reactions reactions;
 }
 
 class Profile {
@@ -172,8 +179,19 @@ abstract class SocialRepository {
   Future<bool> setFollowing(String userId, bool follow);
   Future<bool> setBlocked(String userId, bool block);
 
-  /// Sends a report to the moderators. [details] is optional free text.
-  Future<void> report(ReportTarget target, String id, ReportReason reason, {String? details});
+  /// Sends a report to the moderators. [details] is optional free text. An [urgent] report
+  /// (someone may get hurt) emails the staff at once.
+  Future<void> report(
+    ReportTarget target,
+    String id,
+    ReportReason reason, {
+    String? details,
+    bool urgent = false,
+  });
+
+  /// Sets the viewer's emoji on [id], or takes it back when [emoji] is null. Returns the new
+  /// summary.
+  Future<Reactions> react(ReactionTarget target, String id, Reaction? emoji);
 
   /// The viewer's collections, each marked with whether it holds [recipeId].
   Future<List<CollectionEntry>> collections(String recipeId);
@@ -305,7 +323,13 @@ class ApiSocialRepository implements SocialRepository {
   }
 
   @override
-  Future<void> report(ReportTarget target, String id, ReportReason reason, {String? details}) {
+  Future<void> report(
+    ReportTarget target,
+    String id,
+    ReportReason reason, {
+    String? details,
+    bool urgent = false,
+  }) {
     final note = details?.trim();
     return _api.getReportsApi().reportsCreate(
       reportIn: api.ReportIn(
@@ -325,9 +349,27 @@ class ApiSocialRepository implements SocialRepository {
             ReportReason.nsfw => api.ReportReason.nsfw,
             ReportReason.other => api.ReportReason.other,
           }
-          ..details = note == null || note.isEmpty ? null : note,
+          ..details = note == null || note.isEmpty ? null : note
+          ..urgent = urgent,
       ),
     );
+  }
+
+  @override
+  Future<Reactions> react(ReactionTarget target, String id, Reaction? emoji) async {
+    final type = switch (target) {
+      ReactionTarget.recipe => api.ReactionTarget.recipe,
+      ReactionTarget.comment => api.ReactionTarget.comment,
+      ReactionTarget.cookedPost => api.ReactionTarget.cookedPost,
+    };
+    final response = emoji == null
+        ? await _social.reactionsRemove(targetType: type, targetId: id)
+        : await _social.reactionsSet(
+            targetType: type,
+            targetId: id,
+            reactionIn: api.ReactionIn((b) => b.emoji = reactionToApi(emoji)),
+          );
+    return reactionsFrom(response.data!);
   }
 
   @override
@@ -366,6 +408,7 @@ class ApiSocialRepository implements SocialRepository {
     canEdit: c.canEdit,
     edited: c.editedAt != null,
     replies: [for (final r in c.replies ?? <api.CommentOut>[]) _comment(r)],
+    reactions: reactionsFrom(c.reactions),
   );
 
   CookedPost _cooked(api.CookedOut c) => CookedPost(
@@ -374,6 +417,7 @@ class ApiSocialRepository implements SocialRepository {
     createdAt: c.createdAt,
     note: c.note,
     photoUrl: c.photo?.url,
+    reactions: reactionsFrom(c.reactions),
   );
 
   CollectionEntry _collection(api.CollectionOut c) => CollectionEntry(
