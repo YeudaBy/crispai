@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import copy
 import getpass
 import json
 import mimetypes
@@ -25,7 +26,7 @@ from typing import Any
 
 import httpx
 
-USER_AGENT = "crispai-post-content/1.0"
+USER_AGENT = "crispai-post-content/1.1 (https://github.com/YeudaBy/crispai)"
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 ACTIONS = {"recipe", "fork", "follow", "like", "save", "rate", "comment", "cooked", "report"}
 REPORT_TARGETS = {"recipe", "comment", "user", "cooked_post"}
@@ -250,7 +251,7 @@ class Poster:
         if action == "cooked":
             cooked: dict[str, Any] = {"note": step.get("note")}
             if step.get("photo"):
-                cooked["media_id"] = await self._upload(account, step["photo"], step.get("alt"))
+                cooked["media_id"] = await self.upload(account, step["photo"], step.get("alt"))
             response = await self.call(
                 "POST", f"/v1/recipes/{recipe_id}/cooked", account, json=cooked
             )
@@ -258,15 +259,27 @@ class Poster:
         raise PlanError(f"unknown action {action!r}")
 
     async def _recipe(self, account: Account, step: dict[str, Any]) -> str:
-        body = {"visibility": "public", **step["recipe"]}
+        body = {"visibility": "public", **copy.deepcopy(step["recipe"])}
         if step.get("cover"):
-            body["cover_media_id"] = await self._upload(
+            body["cover_media_id"] = await self.upload(
                 account, step["cover"], step.get("alt") or body.get("title")
             )
+        await self.add_step_photos(account, body, step.get("step_photos", []))
         created = (await self.call("POST", "/v1/recipes", account, json=body)).json()
         if step.get("publish", True):
             await self._publish(account, created["id"], created["version"])
         return self._remember(step, created["id"])
+
+    async def add_step_photos(
+        self, account: Account, body: dict[str, Any], photos: list[dict[str, Any]]
+    ) -> None:
+        """Upload each {"section", "step", "url", "alt"} and put it on that step of the body."""
+        for photo in photos:
+            try:
+                target = body["step_sections"][photo["section"]]["steps"][photo["step"]]
+            except (KeyError, IndexError, TypeError) as exc:
+                raise PlanError(f"no step {photo.get('section')}.{photo.get('step')}") from exc
+            target["media_id"] = await self.upload(account, photo["url"], photo.get("alt"))
 
     async def _fork(self, account: Account, step: dict[str, Any]) -> str:
         source = self._id(step["recipe"])
@@ -343,7 +356,7 @@ class Poster:
             raise PlanError(f"can't read photo {source}: {exc}") from exc
         return data, mimetypes.guess_type(path.name)[0] or ""
 
-    async def _upload(self, account: Account, source: str, alt: str | None) -> str:
+    async def upload(self, account: Account, source: str, alt: str | None) -> str:
         data, kind = await self._read_photo(source)
         if kind not in IMAGE_TYPES:
             raise PlanError(f"{source} is not a JPEG, PNG or WebP image ({kind or 'unknown'})")

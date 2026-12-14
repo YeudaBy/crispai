@@ -31,6 +31,8 @@ const screens = {
   'comments': '/r/r1/comments',
   'user': '/u/dana',
   'drafts': '/drafts',
+  'notifications': '/notifications',
+  'shopping': '/shopping',
   'login': '/login',
   'register': '/register',
 };
@@ -207,6 +209,9 @@ void main() {
             overrides: fakeOverrides(
               FakeRecipeRepository(),
               viewer: signedIn ? sampleViewer : null,
+              inbox: FakeNotificationsRepository(items: sampleInbox()),
+              shopping: FakeShoppingRepository(items: sampleShopping()),
+              mine: FakeMyRecipesRepository(items: sampleMyRecipes()),
             ),
           );
           addTearDown(container.dispose);

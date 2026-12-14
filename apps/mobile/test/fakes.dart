@@ -25,9 +25,12 @@ import 'package:crispai/features/book/book_repository.dart';
 import 'package:crispai/features/book/book_store.dart';
 import 'package:crispai/features/book/share_inbox.dart';
 import 'package:crispai/features/cooking/cooking_progress.dart';
+import 'package:crispai/features/editor/my_recipes.dart';
 import 'package:crispai/features/editor/recipe_remote.dart';
+import 'package:crispai/features/notifications/notifications_repository.dart';
 import 'package:crispai/features/notifications/push.dart';
 import 'package:crispai/features/recipes/domain.dart';
+import 'package:crispai/features/shopping/shopping_repository.dart';
 import 'package:crispai/features/recipes/recipe_repository.dart';
 import 'package:crispai/features/search/search_filters.dart';
 import 'package:crispai/features/social/social_repository.dart';
@@ -202,6 +205,9 @@ List<Override> fakeOverrides(
   FakeTimerNotifications? notifications,
   ShareSource? shares,
   PushSource? push,
+  NotificationsRepository? inbox,
+  ShoppingRepository? shopping,
+  MyRecipesRepository? mine,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -233,6 +239,9 @@ List<Override> fakeOverrides(
     shareSourceProvider.overrideWithValue(shares ?? FakeShareSource()),
     pushSourceProvider.overrideWithValue(push ?? FakePushSource(available: false)),
     pushPreferenceStoreProvider.overrideWithValue(MemoryPushPreferenceStore()),
+    notificationsRepositoryProvider.overrideWithValue(inbox ?? FakeNotificationsRepository()),
+    shoppingRepositoryProvider.overrideWithValue(shopping ?? FakeShoppingRepository()),
+    myRecipesRepositoryProvider.overrideWithValue(mine ?? FakeMyRecipesRepository()),
   ];
 }
 
@@ -609,3 +618,182 @@ class FakeActivityRepository implements ActivityRepository {
     );
   }
 }
+
+/// The notifications inbox, one page, and which rows were marked read.
+class FakeNotificationsRepository implements NotificationsRepository {
+  FakeNotificationsRepository({List<InboxItem>? items, this.failMark = false})
+    : items = [...?items];
+
+  final List<InboxItem> items;
+  final bool failMark;
+  final marked = <List<String>?>[];
+
+  int get _unread => items.where((i) => !i.read).length;
+
+  @override
+  Future<Paged<InboxItem>> list({String? cursor}) async => Paged(List.of(items), null);
+
+  @override
+  Future<int> unreadCount() async => _unread;
+
+  @override
+  Future<int> markRead({List<String>? ids}) async {
+    if (failMark) throw StateError('offline');
+    marked.add(ids);
+    for (var i = 0; i < items.length; i++) {
+      if (ids == null || ids.contains(items[i].id)) items[i] = items[i].copyWith(read: true);
+    }
+    return _unread;
+  }
+}
+
+/// A few notifications of each kind, for screenshots.
+List<InboxItem> sampleInbox() {
+  final now = DateTime.now();
+  const dana = Author(id: 'u2', handle: 'dana', displayName: 'דנה לוי');
+  const omer = Author(id: 'u3', handle: 'omer', displayName: 'עומר');
+  return [
+    InboxItem(
+      id: 'n1',
+      kind: InboxKind.comment,
+      read: false,
+      createdAt: now.subtract(const Duration(minutes: 12)),
+      actor: dana,
+      recipeTitle: 'שקשוקה ירוקה',
+      excerpt: 'הוספתי קצת פטה בסוף, יצא מושלם',
+    ),
+    InboxItem(
+      id: 'n2',
+      kind: InboxKind.cooked,
+      read: false,
+      createdAt: now.subtract(const Duration(hours: 3)),
+      actor: omer,
+      recipeTitle: 'עוגת שמרים',
+    ),
+    InboxItem(
+      id: 'n3',
+      kind: InboxKind.announcement,
+      read: true,
+      createdAt: now.subtract(const Duration(days: 1)),
+      title: 'חדש בקריספי: רשימת קניות',
+      body: 'מוסיפים מצרכים ממתכון בלחיצה אחת.',
+    ),
+    InboxItem(
+      id: 'n4',
+      kind: InboxKind.follow,
+      read: true,
+      createdAt: now.subtract(const Duration(days: 2)),
+      actor: dana,
+    ),
+  ];
+}
+
+/// The shopping list in memory. Like the server, adding a line that is already there (same text,
+/// not yet bought) adds nothing.
+class FakeShoppingRepository implements ShoppingRepository {
+  FakeShoppingRepository({List<ShoppingItem>? items, this.failAdd = false}) : items = [...?items];
+
+  final List<ShoppingItem> items;
+  final bool failAdd;
+  final added = <(List<String>, String?)>[];
+  final cleared = <bool>[];
+  var _next = 0;
+
+  @override
+  Future<List<ShoppingItem>> list() async => List.of(items);
+
+  @override
+  Future<List<ShoppingItem>> add(List<String> texts, {String? recipeId}) async {
+    if (failAdd) throw StateError('offline');
+    added.add((texts, recipeId));
+    final rows = [
+      for (final text in texts)
+        if (!items.any((i) => i.text == text && !i.checked))
+          ShoppingItem(
+            id: 'new${_next++}',
+            text: text,
+            checked: false,
+            createdAt: DateTime.now(),
+            recipeId: recipeId,
+          ),
+    ];
+    items.addAll(rows);
+    return rows;
+  }
+
+  @override
+  Future<void> setChecked(String id, bool checked) async {
+    final i = items.indexWhere((i) => i.id == id);
+    items[i] = items[i].copyWith(checked: checked);
+  }
+
+  @override
+  Future<void> remove(String id) async => items.removeWhere((i) => i.id == id);
+
+  @override
+  Future<void> clear({required bool checkedOnly}) async {
+    cleared.add(checkedOnly);
+    items.removeWhere((i) => !checkedOnly || i.checked);
+  }
+}
+
+/// A short shopping list, one line from a recipe and one already bought, for screenshots.
+List<ShoppingItem> sampleShopping() => [
+  ShoppingItem(id: 'g1', text: 'עגבניות שרי', checked: false, createdAt: DateTime(2026, 12, 3)),
+  ShoppingItem(
+    id: 'g2',
+    text: '6 ביצים',
+    checked: false,
+    createdAt: DateTime(2026, 12, 3),
+    recipeId: 'r1',
+    recipeTitle: 'שקשוקה',
+  ),
+  ShoppingItem(id: 'g3', text: 'חלב', checked: true, createdAt: DateTime(2026, 12, 2)),
+];
+
+/// The person's own recipes on the server; [offline] makes every load fail.
+class FakeMyRecipesRepository implements MyRecipesRepository {
+  FakeMyRecipesRepository({List<MyRecipe>? items, this.offline = false}) : items = [...?items];
+
+  final List<MyRecipe> items;
+  bool offline;
+  final asked = <MyRecipeStatus?>[];
+
+  @override
+  Future<Paged<MyRecipe>> list({MyRecipeStatus? status, String? cursor}) async {
+    asked.add(status);
+    if (offline) throw StateError('offline');
+    return Paged([
+      for (final r in items)
+        if (status == null || r.status == status) r,
+    ], null);
+  }
+}
+
+List<MyRecipe> sampleMyRecipes() => [
+  MyRecipe(
+    id: 'w1',
+    title: 'עוגת גזר של סבתא',
+    status: MyRecipeStatus.draft,
+    updatedAt: DateTime(2026, 12, 12),
+  ),
+  MyRecipe(
+    id: 'p1',
+    title: 'שקשוקה ירוקה',
+    status: MyRecipeStatus.published,
+    updatedAt: DateTime(2026, 12, 9),
+  ),
+  MyRecipe(
+    id: 'p2',
+    title: 'מרק עדשים כתומות',
+    status: MyRecipeStatus.published,
+    updatedAt: DateTime(2026, 12, 2),
+    visibility: 'private',
+  ),
+  MyRecipe(
+    id: 'a1',
+    title: 'פסטה ברוטב עגבניות',
+    status: MyRecipeStatus.archived,
+    updatedAt: DateTime(2026, 11, 20),
+  ),
+];

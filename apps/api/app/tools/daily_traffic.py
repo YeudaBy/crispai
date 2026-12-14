@@ -73,6 +73,31 @@ TWEAKS = {
 }
 
 
+# How often a member adds a photo: a cover, a few step photos, a photo on "I cooked this".
+COVER_CHANCE = 0.85
+STEP_PHOTO_CHANCE = 0.6
+COOKED_PHOTO_CHANCE = 0.7
+BACKFILL_PER_RUN = 10
+
+
+def entry_photos(entry: dict[str, Any]) -> list[dict[str, Any]]:
+    """A pool recipe's photos, best (the cover) first: its "photos", or an older "cover"."""
+    photos = [p for p in entry.get("photos") or [] if isinstance(p, dict) and p.get("url")]
+    if not photos and entry.get("cover"):
+        photos = [{"url": entry["cover"], "alt": entry.get("alt"), "credit": entry.get("credit")}]
+    return photos
+
+
+def _describe(body: dict[str, Any], description: str, credit_lines: list[str]) -> None:
+    text = (
+        "\n\n".join([description, *credit_lines]).strip() if credit_lines else description.strip()
+    )
+    if text:
+        body["description"] = text[:2000]
+    else:
+        body.pop("description", None)
+
+
 def parse_range(text: str) -> tuple[int, int]:
     """ "6-7" -> (6, 7); "5" -> (5, 5)."""
     low, _, high = text.partition("-")
@@ -110,6 +135,9 @@ def validate_pool(pool: dict[str, Any]) -> None:
             raise PlanError(f"{where}: 'kind' must be one of {', '.join(KINDS)}.")
         if entry.get("cover") and not entry.get("credit"):
             raise PlanError(f"{where}: a cover photo needs a 'credit' line.")
+        for photo in entry.get("photos") or []:
+            if not isinstance(photo, dict) or not photo.get("url") or not photo.get("credit"):
+                raise PlanError(f"{where}: each photo needs a 'url' and a 'credit' line.")
     comments = pool.get("comments", {})
     if not isinstance(comments, dict):
         raise PlanError("'comments' must be an object of languages.")
@@ -177,6 +205,7 @@ class Traffic:
     async def run(self) -> Report:
         feed = await self.browse()
         await self.prune()
+        await self.dress_old()
         for _ in range(self.rng.randint(*self.recipes)):
             posted = await self.post_recipe()
             if posted:
@@ -282,20 +311,105 @@ class Traffic:
         description = body.get("description") or ""
         if note:
             description = f"{note}\n\n{description}".strip()
-        if entry.get("credit"):
-            description = f"{description}\n\n{entry['credit']}".strip()
-        if description:
-            body["description"] = description[:2000]
-        step = {"as": account.name, "do": "recipe", "recipe": body, "ref": ref}
-        if entry.get("cover"):
-            step["cover"] = entry["cover"]
-            step["alt"] = entry.get("alt") or body.get("title")
-        rid = await self._run(step, f"{account.handle} posted {body.get('title')}")
+        cover, step_photos, credit_lines = self._dress(entry, body, first=title is None)
+        label = f"{account.handle} posted {body.get('title')}"
+        step: dict[str, Any] = {"as": account.name, "do": "recipe", "ref": ref}
+        dressed = copy.deepcopy(body)
+        _describe(dressed, description, credit_lines)
+        step["recipe"] = dressed
+        if cover:
+            step["cover"], step["alt"] = cover["url"], cover.get("alt") or body.get("title")
+        if step_photos:
+            step["step_photos"] = step_photos
+        rid = await self._run(step, label, record=not (cover or step_photos))
+        if not rid and (cover or step_photos):
+            # A photo that won't download shouldn't stop the post: post it without photos.
+            _describe(body, description, [])
+            plain = {"as": account.name, "do": "recipe", "ref": ref, "recipe": body}
+            rid = await self._run(plain, f"{label} (without photos)")
         if not rid:
             return None
         lang = body.get("language", "he")
         self._remember(rid, ref, entry, account, lang, mark)
         return {"id": rid, "title": body.get("title", ""), "author": {"id": account.user_id}}
+
+    def _dress(
+        self, entry: dict[str, Any], body: dict[str, Any], *, first: bool
+    ) -> tuple[dict[str, Any] | None, list[dict[str, Any]], list[str]]:
+        """Pick photos the way members add them: most get a cover, many a few step photos."""
+        photos = entry_photos(entry)
+        if not photos:
+            return None, [], []
+        used: list[dict[str, Any]] = []
+        cover = None
+        if self.rng.random() < COVER_CHANCE:
+            cover = photos[0] if first else self.rng.choice(photos)
+            used.append(cover)
+        rest = [p for p in photos if p is not cover]
+        slots = [
+            (i, j)
+            for i, section in enumerate(body.get("step_sections") or [])
+            for j, _ in enumerate(section.get("steps") or [])
+        ]
+        step_photos: list[dict[str, Any]] = []
+        if rest and slots and self.rng.random() < STEP_PHOTO_CHANCE:
+            count = self.rng.randint(1, min(3, len(rest), len(slots)))
+            for (i, j), photo in zip(
+                sorted(self.rng.sample(slots, count)), self.rng.sample(rest, count), strict=True
+            ):
+                alt = photo.get("alt") or body.get("title")
+                step_photos.append({"section": i, "step": j, "url": photo["url"], "alt": alt})
+                used.append(photo)
+        credit_lines = list(dict.fromkeys(p["credit"] for p in used if p.get("credit")))
+        return cover, step_photos, credit_lines
+
+    async def dress_old(self) -> None:
+        """Add photos to recipes the helper posted before it had any, as their authors would."""
+        by_key = {e["key"]: e for e in self.pool["recipes"]}
+        todo = [(rid, k) for rid, k in self.state["recipes"].items() if not k.get("dressed")]
+        for rid, known in todo[:BACKFILL_PER_RUN]:
+            entry = by_key.get(known.get("key", ""))
+            account = self.poster.accounts.get(known.get("author", ""))
+            known["dressed"] = True
+            if entry is None or account is None:
+                continue
+            try:
+                doc = (await self.poster.call("GET", f"/v1/recipes/{rid}", account)).json()
+                if doc.get("cover") or doc.get("status") != "published":
+                    continue
+                body = copy.deepcopy(entry["recipe"])
+                body.update(await self._taxonomy(entry))
+                body["title"] = doc["title"]
+                body["visibility"] = doc.get("visibility") or "public"
+                cover, step_photos, credit_lines = self._dress(
+                    entry, body, first=not known.get("copy")
+                )
+                if not (cover or step_photos):
+                    continue
+                old = doc.get("description") or ""
+                _describe(body, old, [c for c in credit_lines if c not in old])
+                if cover:
+                    alt = cover.get("alt") or doc["title"]
+                    body["cover_media_id"] = await self.poster.upload(account, cover["url"], alt)
+                await self.poster.add_step_photos(account, body, step_photos)
+                saved = await self.poster.call(
+                    "PUT",
+                    f"/v1/recipes/{rid}",
+                    account,
+                    json=body,
+                    headers={"If-Match": f'"{doc["version"]}"'},
+                )
+                await self.poster.call(
+                    "POST",
+                    f"/v1/recipes/{rid}/publish",
+                    account,
+                    headers={"If-Match": f'"{saved.json()["version"]}"'},
+                )
+            except PlanError as exc:
+                if "(404)" not in str(exc):
+                    self.report.failed.append(f"adding photos to {rid}: {exc}")
+                continue
+            self.report.done.append(f"{account.handle} added photos to {doc['title']}")
 
     def _remember(
         self,
@@ -312,6 +426,8 @@ class Traffic:
             "lang": lang,
             "author": account.name,
             "key": entry["key"],
+            # A fork starts without photos; the next run adds them like any other edit.
+            "dressed": not (mark or "").endswith(":fork"),
         }
         if mark:
             known["copy"] = mark
@@ -439,11 +555,12 @@ class Traffic:
 
     # ── Helpers ─────────────────────────────────────────────────────────────
 
-    async def _run(self, step: dict[str, Any], label: str) -> str | None:
+    async def _run(self, step: dict[str, Any], label: str, *, record: bool = True) -> str | None:
         try:
             await self.poster.run_steps([step])
         except PlanError as exc:
-            self.report.failed.append(f"{label}: {exc}")
+            if record:
+                self.report.failed.append(f"{label}: {exc}")
             return None
         self.report.done.append(label)
         if step.get("ref"):
@@ -493,9 +610,15 @@ class Traffic:
         return str(self.rng.choice(generic))
 
     def _cooked_photo(self, rid: str) -> dict[str, Any] | None:
-        key = self.state["recipes"].get(rid, {}).get("key")
-        photos = self.pool.get("cooked_photos", {}).get(key or "", [])
-        return self.rng.choice(photos) if photos else None
+        key = self.state["recipes"].get(rid, {}).get("key") or ""
+        photos = list(self.pool.get("cooked_photos", {}).get(key, []))
+        entry = next((e for e in self.pool["recipes"] if e["key"] == key), None)
+        if entry:
+            photos += [{"url": p["url"], "alt": p.get("alt")} for p in entry_photos(entry)[1:]]
+        if not photos or self.rng.random() >= COOKED_PHOTO_CHANCE:
+            return None
+        photo: dict[str, Any] = self.rng.choice(photos)
+        return photo
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -1,0 +1,50 @@
+name: Staging traffic
+
+# Members of the test server use it through the public API, like people using the app:
+# they read feeds, post recipes that Claude writes for them with freely licensed photos,
+# like, rate, comment, answer comments and post "I cooked this".
+# Nothing is kept here or on the server; the tool reads everything back from the API.
+# It never runs on Shabbat (the tool checks; the schedule also skips Saturday).
+# Setup and the secrets it needs: apps/api/README.md, "Staging traffic".
+on:
+  schedule:
+    # Every two hours, about 09:00–21:00 in Israel, Sunday to Friday.
+    - cron: "17 7-19/2 * * 0-5"
+  workflow_dispatch:
+
+concurrency:
+  group: staging-traffic
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  traffic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging-traffic
+    defaults: { run: { working-directory: apps/api } }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Act as the members
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MICHAL_PASSWORD: ${{ secrets.MICHAL_PASSWORD }}
+          AVI_PASSWORD: ${{ secrets.AVI_PASSWORD }}
+          SHIRA_PASSWORD: ${{ secrets.SHIRA_PASSWORD }}
+          YOSSI_PASSWORD: ${{ secrets.YOSSI_PASSWORD }}
+          DANA_PASSWORD: ${{ secrets.DANA_PASSWORD }}
+          OMER_PASSWORD: ${{ secrets.OMER_PASSWORD }}
+          HANNAH_PASSWORD: ${{ secrets.HANNAH_PASSWORD }}
+          TRAFFIC_ACCOUNTS: >-
+            michal_bakes=MICHAL_PASSWORD,avi_on_fire=AVI_PASSWORD,shira_greens=SHIRA_PASSWORD,
+            yossi_mizrahi=YOSSI_PASSWORD,dana_quick=DANA_PASSWORD,omer_sourdough=OMER_PASSWORD,
+            hannah_in_tlv=HANNAH_PASSWORD
+        run: >-
+          uv run --no-dev python -m app.tools.traffic_bot
+          --base-url "${{ vars.STAGING_URL || 'https://app.crispai.yeudaby.com' }}"
+          --recipes 6-7 --actions 25-40

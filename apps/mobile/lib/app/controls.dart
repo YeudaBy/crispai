@@ -176,24 +176,7 @@ class AppCheckRow extends StatelessWidget {
             child: Row(
               children: [
                 ExcludeFocus(
-                  // Like the website's boxes: a hairline square on the page colour that fills with
-                  // the accent and a white tick once checked.
-                  child: ShadCheckbox(
-                    value: value,
-                    onChanged: onChanged,
-                    size: 20,
-                    padding: EdgeInsets.zero,
-                    color: p.accent,
-                    uncheckedColor: p.surface,
-                    decoration: ShadDecoration(
-                      border: ShadBorder.all(
-                        width: 1.5,
-                        color: value ? p.accent : p.lineStrong,
-                        radius: const BorderRadius.all(Radius.circular(5)),
-                      ),
-                    ),
-                    icon: AppIcon(TablerIcon.tick, size: 14, color: p.accentInk),
-                  ),
+                  child: AppCheckBox(value: value, onChanged: onChanged),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -221,6 +204,35 @@ class AppCheckRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The app's tick box, like the website's: a hairline square on the page colour that fills with
+/// the accent and a white tick once checked.
+class AppCheckBox extends StatelessWidget {
+  const AppCheckBox({super.key, required this.value, required this.onChanged});
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return ShadCheckbox(
+      value: value,
+      onChanged: onChanged,
+      size: 20,
+      padding: EdgeInsets.zero,
+      color: p.accent,
+      uncheckedColor: p.surface,
+      decoration: ShadDecoration(
+        border: ShadBorder.all(
+          width: 1.5,
+          color: value ? p.accent : p.lineStrong,
+          radius: const BorderRadius.all(Radius.circular(5)),
+        ),
+      ),
+      icon: AppIcon(TablerIcon.tick, size: 14, color: p.accentInk),
     );
   }
 }

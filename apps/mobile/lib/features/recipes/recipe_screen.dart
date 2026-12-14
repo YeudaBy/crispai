@@ -27,6 +27,7 @@ import '../book/book_screen.dart';
 import '../editor/draft_actions.dart';
 import '../editor/recipe_remote.dart';
 import '../search/search_filters.dart';
+import '../shopping/shopping_screen.dart' show addToShoppingList;
 import '../social/collections_sheet.dart';
 import '../social/report_sheet.dart';
 import '../social/social_bar.dart';
@@ -57,6 +58,11 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
   double? _servings;
   final _checked = <String>{};
   RecipeDetail? _overlay; // optimistic like/save state
+
+  /// The shopping button that was just pressed ('missing' or an ingredient id), shown as a tick
+  /// for a moment, and whether an add is under way.
+  String? _addedKey;
+  bool _adding = false;
 
   /// The last recipe shown, kept on screen while new servings load.
   RecipeDetail? _shown;
@@ -98,6 +104,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
       onToggle: (id) =>
           setState(() => _checked.contains(id) ? _checked.remove(id) : _checked.add(id)),
       onClear: () => setState(_checked.clear),
+      addedKey: _addedKey,
+      adding: _adding,
+      onAddOne: (item) => _addToShopping(recipe, [item.display], item.id),
+      onAddMissing: () => _addMissing(recipe),
       onServings: (value) => setState(() {
         _overlay = null;
         _servings = value;
@@ -124,6 +134,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
       bottomNavigationBar: recipe.steps.isEmpty
           ? null
           : _StartBar(
+              added: _addedKey == 'missing',
+              onAddMissing: recipe.ingredients.any((g) => g.items.isNotEmpty) && !_adding
+                  ? () => _addMissing(recipe)
+                  : null,
               onStart: () => context.push(
                 '/r/${recipe.id}/cook${_servings == null ? '' : '?servings=${formatServings(_servings!)}'}',
               ),
@@ -212,6 +226,33 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
         ),
       ),
     );
+  }
+
+  void _addMissing(RecipeDetail recipe) => _addToShopping(recipe, [
+    for (final group in recipe.ingredients)
+      for (final item in group.items)
+        if (!_checked.contains(item.id) && !item.optional) item.display,
+  ], 'missing');
+
+  /// Puts ingredient lines on the shopping list, like the website's cart buttons; the button
+  /// that was pressed shows a tick for a moment.
+  Future<void> _addToShopping(RecipeDetail recipe, List<String> texts, String key) async {
+    setState(() => _adding = true);
+    final ok = await addToShoppingList(
+      context,
+      ref,
+      texts,
+      recipeId: isBookRecipeId(recipe.id) ? null : recipe.id,
+    );
+    if (!mounted) return;
+    setState(() {
+      _adding = false;
+      if (ok) _addedKey = key;
+    });
+    if (ok) {
+      await Future<void>.delayed(const Duration(milliseconds: 1600));
+      if (mounted && _addedKey == key) setState(() => _addedKey = null);
+    }
   }
 
   bool _requireSignIn() {
@@ -816,6 +857,10 @@ class _IngredientList extends StatelessWidget {
     required this.loading,
     required this.onToggle,
     required this.onClear,
+    required this.addedKey,
+    required this.adding,
+    required this.onAddOne,
+    required this.onAddMissing,
     required this.onServings,
   });
 
@@ -824,6 +869,10 @@ class _IngredientList extends StatelessWidget {
   final bool loading;
   final ValueChanged<String> onToggle;
   final VoidCallback onClear;
+  final String? addedKey;
+  final bool adding;
+  final ValueChanged<Ingredient> onAddOne;
+  final VoidCallback onAddMissing;
   final ValueChanged<double> onServings;
 
   @override
@@ -883,13 +932,32 @@ class _IngredientList extends StatelessWidget {
                 child: Text(group.title!, style: theme.textTheme.titleMedium),
               ),
             for (final item in group.items)
-              AppCheckRow(
-                value: checked.contains(item.id),
-                onChanged: (_) => onToggle(item.id),
-                strikeWhenChecked: true,
-                label: item.optional ? '${item.display} (${t.optional})' : item.display,
+              Row(
+                children: [
+                  Expanded(
+                    child: AppCheckRow(
+                      value: checked.contains(item.id),
+                      onChanged: (_) => onToggle(item.id),
+                      strikeWhenChecked: true,
+                      label: item.optional ? '${item.display} (${t.optional})' : item.display,
+                    ),
+                  ),
+                  _CartButton(
+                    label: t.shoppingAddOne(item.display),
+                    added: addedKey == item.id,
+                    onPressed: adding ? null : () => onAddOne(item),
+                  ),
+                ],
               ),
           ],
+          if (items.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: _AddMissingButton(
+                added: addedKey == 'missing',
+                onPressed: adding ? null : onAddMissing,
+              ),
+            ),
           if (items.isNotEmpty)
             Directionality(
               textDirection: TextDirection.rtl,
@@ -1068,9 +1136,72 @@ class _ChefTip extends StatelessWidget {
 }
 
 /// "מתחילים להכין", fixed at the bottom in place of the main navigation.
+/// The small cart beside an ingredient. Pressed, it turns into an accent tick for a moment.
+class _CartButton extends StatelessWidget {
+  const _CartButton({required this.label, required this.added, required this.onPressed});
+  final String label;
+  final bool added;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return IconButton(
+      tooltip: label,
+      onPressed: onPressed,
+      style: IconButton.styleFrom(
+        backgroundColor: added ? p.accent : null,
+        disabledForegroundColor: added ? p.accentInk : null,
+      ),
+      icon: AnimatedSwitcher(
+        duration: Motion.of(context, Motion.fast),
+        child: added
+            ? AppIcon(TablerIcon.tick, key: const ValueKey(true), size: 20, color: p.accentInk)
+            : AppIcon(TablerIcon.cartPlus, key: const ValueKey(false), size: 20, color: p.inkMuted),
+      ),
+    );
+  }
+}
+
+/// "Add what's missing": every unticked, non-optional ingredient, as on the website.
+class _AddMissingButton extends StatelessWidget {
+  const _AddMissingButton({required this.added, required this.onPressed});
+  final bool added;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: added
+            ? ShadButton(
+                height: kControlHeight,
+                leading: AppIcon(TablerIcon.tick, size: 18, color: p.accentInk),
+                child: Text(t.shoppingAddedState),
+              )
+            : ShadButton.outline(
+                height: kControlHeight,
+                enabled: onPressed != null,
+                onPressed: onPressed,
+                leading: const AppIcon(TablerIcon.cartPlus, size: 18),
+                child: Flexible(
+                  child: Text(t.shoppingAddMissing, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
 class _StartBar extends StatelessWidget {
-  const _StartBar({required this.onStart});
+  const _StartBar({required this.onStart, required this.added, required this.onAddMissing});
   final VoidCallback onStart;
+  final bool added;
+  final VoidCallback? onAddMissing;
 
   @override
   Widget build(BuildContext context) {
@@ -1087,28 +1218,62 @@ class _StartBar extends StatelessWidget {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-            child: SizedBox(
-              height: 52,
-              child: ShadButton(
-                onPressed: () {
-                  AppFeedback.confirm();
-                  onStart();
-                },
-                width: double.infinity,
-                height: 52,
-                decoration: const ShadDecoration(
-                  border: ShadBorder(radius: BorderRadius.all(Radius.circular(999))),
-                ),
-                leading: const AppIcon(TablerIcon.chefHat, size: 22),
-                child: Flexible(
-                  child: Text(
-                    t.startCooking,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 52,
+                    child: ShadButton(
+                      onPressed: () {
+                        AppFeedback.confirm();
+                        onStart();
+                      },
+                      width: double.infinity,
+                      height: 52,
+                      decoration: const ShadDecoration(
+                        border: ShadBorder(radius: BorderRadius.all(Radius.circular(999))),
+                      ),
+                      leading: const AppIcon(TablerIcon.chefHat, size: 22),
+                      child: Flexible(
+                        child: Text(
+                          t.startCooking,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 16),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                if (onAddMissing != null || added) ...[
+                  const SizedBox(width: 8),
+                  Semantics(
+                    button: true,
+                    label: t.shoppingAddMissing,
+                    excludeSemantics: true,
+                    child: InkResponse(
+                      onTap: onAddMissing,
+                      radius: 28,
+                      child: AnimatedContainer(
+                        duration: Motion.of(context, Motion.fast),
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: added ? p.accent : null,
+                          border: Border.all(color: added ? p.accent : p.line),
+                        ),
+                        alignment: Alignment.center,
+                        child: AppIcon(
+                          added ? TablerIcon.tick : TablerIcon.cartPlus,
+                          size: 22,
+                          color: added ? p.accentInk : p.ink,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),

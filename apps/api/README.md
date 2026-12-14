@@ -68,9 +68,11 @@ Two more tools work the same way, through the public API as existing accounts:
   likes and ratings on them), their own collections, and their comments, cooked posts, likes,
   saves and ratings on other people's recipes. Accounts and follows stay. The accounts file is a
   plan's `accounts` object.
-- `app/tools/daily_traffic.py DATA_DIR` uses the site as those accounts: it browses, sometimes
-  posts a new recipe from a pool, and leaves a few likes, saves, ratings, comments, replies,
-  cooked posts and follows. `DATA_DIR` holds `accounts.json`, `pool.json` and the
+- `app/tools/daily_traffic.py DATA_DIR` uses the site as those accounts: it browses, posts
+  recipes from a pool (then members' own versions and forks of them), and leaves likes, saves,
+  ratings, comments, replies, cooked posts and follows. Most recipes get a cover, many get a few
+  step photos, most cooked posts get a photo, and recipes it posted earlier without photos are
+  edited by their authors to add them. `DATA_DIR` holds `accounts.json`, `pool.json` and the
   `state.json` it writes, so nothing is posted twice. It does nothing on Shabbat. On staging a
   timer runs it; see [infra/traffic](../../infra/traffic/README.md).
 
@@ -79,8 +81,8 @@ Two more tools work the same way, through the public API as existing accounts:
   "recipes": [
     {"key": "shakshuka", "author": "dana", "kind": "cooked",
      "categories": ["breakfast"], "cuisine": "israeli",
-     "cover": "https://upload.wikimedia.org/...", "alt": "שקשוקה במחבת",
-     "credit": "צילום: Joe Mahoney, CC BY 2.0, https://commons.wikimedia.org/wiki/File:...",
+     "photos": [{"url": "https://upload.wikimedia.org/...", "alt": "שקשוקה במחבת",
+                 "credit": "צילום: Joe Mahoney, CC BY 2.0, https://commons.wikimedia.org/wiki/File:..."}],
      "recipe": {"title": "שקשוקה", "language": "he", "step_sections": [...]}}
   ],
   "comments": {"he": {"baked": [["כמה זמן זה נשמר?", "יומיים בקופסה סגורה"]],
@@ -92,10 +94,43 @@ Two more tools work the same way, through the public API as existing accounts:
 }
 ```
 
-- `categories` and `cuisine` are slugs; the tool looks up their ids. A `cover` needs a
-  `credit`, which is added to the end of the recipe's description.
+- `categories` and `cuisine` are slugs; the tool looks up their ids. The first of `photos` is
+  the usual cover; the others go on steps and cooked posts. Every photo needs a `credit`, and
+  the credits of the photos a recipe uses are added to the end of its description. An older
+  pool's single `cover`, `alt` and `credit` still work.
+- `app/tools/traffic_pool.py CONTENT.py OUT.json` builds such a pool with freely licensed
+  photos from Wikidata and Wikimedia Commons; `infra/traffic/build-pool.sh` runs it on staging.
 - A comment is `[comment, the author's answer or null]`. When the author answers a comment
   from the pool, the answer comes from the same pair; otherwise from `replies`.
+
+### Staging traffic
+
+`app/tools/traffic_bot.py` keeps the test server lively with no data of its own. It signs in
+as the test accounts and does what members do, through the public API only: reads feeds and
+searches, posts new recipes, likes, saves, rates, comments, answers comments on its own
+recipes, posts "I cooked this", follows, and adds photos to its recipes that have none. It
+reads back from the API everything it needs (who posted what, what's already liked), so it
+keeps no state, and it deletes the members' oldest recipes past `--keep` (600).
+
+- Each recipe is written fresh by Claude Haiku 5.5 in the member's voice (their profile's name
+  and bio), from a random category, cuisine and occasion, avoiding titles already on the site.
+  Comments, replies and cooked notes are written in one request per run. A run costs about
+  one cent; a day about $0.07.
+- Photos are searched at run time on Wikimedia Commons (Openverse when Commons has none), free
+  licences only (CC0, CC BY, CC BY-SA, public domain), and their credits end the description.
+- It does nothing on Shabbat (Friday 15:00 to the end of Saturday, Israel time).
+
+The `Staging traffic` workflow (`.github/workflows/staging-traffic.yml`) runs it every two
+hours in the daytime. It uses the GitHub environment `staging-traffic`, whose secrets are
+`ANTHROPIC_API_KEY` and each account's password (`MICHAL_PASSWORD`, `AVI_PASSWORD`,
+`SHIRA_PASSWORD`, `YOSSI_PASSWORD`, `DANA_PASSWORD`, `OMER_PASSWORD`, `HANNAH_PASSWORD`). Set
+one with `gh secret set NAME --env staging-traffic --repo YeudaBy/crispai`, which asks for the
+value. To run it by hand:
+
+```bash
+ANTHROPIC_API_KEY=... MICHAL_PASSWORD=... uv run python -m app.tools.traffic_bot \
+  --base-url https://staging.example --accounts michal_bakes=MICHAL_PASSWORD,...
+```
 
 ## Layout
 ```
@@ -118,7 +153,7 @@ app/
 │   ├── jobs/          # transactional outbox + worker loop
 │   └── health/        # /healthz, /readyz
 ├── seed/              # demo data (local/test)
-└── tools/             # post_content, clear_recipes, daily_traffic: test content via the API
+└── tools/             # post_content, clear_recipes, traffic_bot, daily_traffic, traffic_pool: test content via the API
 migrations/            # Alembic (async); file names YYYYMMDD_HHMM_<slug>.py
 tests/                 # unit/ (pure) · db/ (models, worker, seed) · api/ (HTTP + real Postgres)
 openapi.json           # committed contract, regenerated by `make gen-clients`

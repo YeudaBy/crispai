@@ -2611,6 +2611,324 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'טיימרים לבישול'**
   String get timerNotificationChannel;
+
+  /// No description provided for @inboxTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'התראות'**
+  String get inboxTitle;
+
+  /// No description provided for @inboxOpen.
+  ///
+  /// In he, this message translates to:
+  /// **'התראות'**
+  String get inboxOpen;
+
+  /// No description provided for @inboxOpenUnread.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{התראות, אחת חדשה} other{התראות, {count} חדשות}}'**
+  String inboxOpenUnread(int count);
+
+  /// No description provided for @inboxMarkAll.
+  ///
+  /// In he, this message translates to:
+  /// **'סימון הכול כנקרא'**
+  String get inboxMarkAll;
+
+  /// No description provided for @inboxFollow.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} התחיל/ה לעקוב אחריך'**
+  String inboxFollow(String name);
+
+  /// No description provided for @inboxLike.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} אהב/ה את „{title}”'**
+  String inboxLike(String name, String title);
+
+  /// No description provided for @inboxComment.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} הגיב/ה על „{title}”'**
+  String inboxComment(String name, String title);
+
+  /// No description provided for @inboxReply.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} ענה/תה לתגובה שלך ב„{title}”'**
+  String inboxReply(String name, String title);
+
+  /// No description provided for @inboxFork.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} יצר/ה גרסה של „{title}”'**
+  String inboxFork(String name, String title);
+
+  /// No description provided for @inboxCooked.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} בישל/ה את „{title}”'**
+  String inboxCooked(String name, String title);
+
+  /// No description provided for @inboxSystem.
+  ///
+  /// In he, this message translates to:
+  /// **'הודעת מערכת'**
+  String get inboxSystem;
+
+  /// No description provided for @inboxSomeone.
+  ///
+  /// In he, this message translates to:
+  /// **'מישהו'**
+  String get inboxSomeone;
+
+  /// No description provided for @inboxAnnouncement.
+  ///
+  /// In he, this message translates to:
+  /// **'עדכון מצוות קריספי'**
+  String get inboxAnnouncement;
+
+  /// No description provided for @inboxUnread.
+  ///
+  /// In he, this message translates to:
+  /// **'לא נקרא'**
+  String get inboxUnread;
+
+  /// No description provided for @inboxEmptyTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'שקט במטבח'**
+  String get inboxEmptyTitle;
+
+  /// No description provided for @inboxEmptyBody.
+  ///
+  /// In he, this message translates to:
+  /// **'כשיגיבו, ישמרו או יבשלו מתכון שלכם, תראו את זה כאן.'**
+  String get inboxEmptyBody;
+
+  /// No description provided for @inboxSignedOut.
+  ///
+  /// In he, this message translates to:
+  /// **'התחברו כדי לראות מי הגיב, עקב או בישל מתכון שלכם.'**
+  String get inboxSignedOut;
+
+  /// No description provided for @shoppingTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'רשימת קניות'**
+  String get shoppingTitle;
+
+  /// No description provided for @shoppingOpen.
+  ///
+  /// In he, this message translates to:
+  /// **'רשימת קניות'**
+  String get shoppingOpen;
+
+  /// No description provided for @shoppingAdd.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספה לרשימת הקניות'**
+  String get shoppingAdd;
+
+  /// No description provided for @shoppingAddOne.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת {item} לרשימת הקניות'**
+  String shoppingAddOne(String item);
+
+  /// No description provided for @shoppingAddMissing.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת מה שחסר לרשימה'**
+  String get shoppingAddMissing;
+
+  /// No description provided for @shoppingAdded.
+  ///
+  /// In he, this message translates to:
+  /// **'נוסף לרשימת הקניות'**
+  String get shoppingAdded;
+
+  /// No description provided for @shoppingAddedMany.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{פריט אחד נוסף לרשימת הקניות} other{{count} פריטים נוספו לרשימת הקניות}}'**
+  String shoppingAddedMany(int count);
+
+  /// No description provided for @shoppingAlreadyThere.
+  ///
+  /// In he, this message translates to:
+  /// **'כבר ברשימה'**
+  String get shoppingAlreadyThere;
+
+  /// No description provided for @shoppingNewItem.
+  ///
+  /// In he, this message translates to:
+  /// **'מה עוד צריך לקנות?'**
+  String get shoppingNewItem;
+
+  /// No description provided for @shoppingAddItem.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספה'**
+  String get shoppingAddItem;
+
+  /// No description provided for @shoppingClearChecked.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת מה שנקנה'**
+  String get shoppingClearChecked;
+
+  /// No description provided for @shoppingClearAll.
+  ///
+  /// In he, this message translates to:
+  /// **'ניקוי הרשימה'**
+  String get shoppingClearAll;
+
+  /// No description provided for @shoppingClearAllConfirm.
+  ///
+  /// In he, this message translates to:
+  /// **'לנקות את כל רשימת הקניות?'**
+  String get shoppingClearAllConfirm;
+
+  /// No description provided for @shoppingRemoveItem.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרה: {item}'**
+  String shoppingRemoveItem(String item);
+
+  /// No description provided for @shoppingView.
+  ///
+  /// In he, this message translates to:
+  /// **'לרשימת הקניות'**
+  String get shoppingView;
+
+  /// No description provided for @shoppingAddFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו להוסיף לרשימה. נסו שוב.'**
+  String get shoppingAddFailed;
+
+  /// No description provided for @shoppingNothingMissing.
+  ///
+  /// In he, this message translates to:
+  /// **'כל המצרכים כבר מסומנים אצלכם, אין מה להוסיף.'**
+  String get shoppingNothingMissing;
+
+  /// No description provided for @shoppingAddedState.
+  ///
+  /// In he, this message translates to:
+  /// **'נוסף'**
+  String get shoppingAddedState;
+
+  /// No description provided for @shoppingFromRecipe.
+  ///
+  /// In he, this message translates to:
+  /// **'מהמתכון'**
+  String get shoppingFromRecipe;
+
+  /// No description provided for @shoppingAddedOn.
+  ///
+  /// In he, this message translates to:
+  /// **'נוסף לרשימה {date}'**
+  String shoppingAddedOn(String date);
+
+  /// No description provided for @shoppingOpenRecipe.
+  ///
+  /// In he, this message translates to:
+  /// **'למתכון'**
+  String get shoppingOpenRecipe;
+
+  /// No description provided for @shoppingAboutItem.
+  ///
+  /// In he, this message translates to:
+  /// **'מאיזה מתכון הגיע {item}'**
+  String shoppingAboutItem(String item);
+
+  /// No description provided for @shoppingSignIn.
+  ///
+  /// In he, this message translates to:
+  /// **'צריך להתחבר כדי לשמור רשימת קניות'**
+  String get shoppingSignIn;
+
+  /// No description provided for @shoppingEmptyTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'הסל עוד ריק'**
+  String get shoppingEmptyTitle;
+
+  /// No description provided for @shoppingEmptyBody.
+  ///
+  /// In he, this message translates to:
+  /// **'כתבו למעלה מה צריך לקנות, או הוסיפו מצרכים מתוך מתכון.'**
+  String get shoppingEmptyBody;
+
+  /// No description provided for @myRecipes.
+  ///
+  /// In he, this message translates to:
+  /// **'המתכונים שלי'**
+  String get myRecipes;
+
+  /// No description provided for @myRecipesAll.
+  ///
+  /// In he, this message translates to:
+  /// **'הכול'**
+  String get myRecipesAll;
+
+  /// No description provided for @myRecipesPublished.
+  ///
+  /// In he, this message translates to:
+  /// **'פורסמו'**
+  String get myRecipesPublished;
+
+  /// No description provided for @myRecipesArchived.
+  ///
+  /// In he, this message translates to:
+  /// **'בארכיון'**
+  String get myRecipesArchived;
+
+  /// No description provided for @myRecipesUpdated.
+  ///
+  /// In he, this message translates to:
+  /// **'עודכן {date}'**
+  String myRecipesUpdated(String date);
+
+  /// No description provided for @statusDraft.
+  ///
+  /// In he, this message translates to:
+  /// **'טיוטה'**
+  String get statusDraft;
+
+  /// No description provided for @statusPrivate.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי'**
+  String get statusPrivate;
+
+  /// No description provided for @statusUnlisted.
+  ///
+  /// In he, this message translates to:
+  /// **'לא רשום'**
+  String get statusUnlisted;
+
+  /// No description provided for @myRecipesEmptyTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'אין כאן מתכונים עדיין'**
+  String get myRecipesEmptyTitle;
+
+  /// No description provided for @myRecipesEmptyBody.
+  ///
+  /// In he, this message translates to:
+  /// **'גם מתכון פשוט לארוחת ערב הוא התחלה טובה.'**
+  String get myRecipesEmptyBody;
+
+  /// No description provided for @myRecipesOffline.
+  ///
+  /// In he, this message translates to:
+  /// **'אין חיבור לרשת. אלה הטיוטות שבטלפון.'**
+  String get myRecipesOffline;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

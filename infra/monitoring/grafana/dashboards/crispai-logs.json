@@ -275,10 +275,16 @@
   },
   "links": [
     {
-      "title": "Overview",
-      "type": "link",
-      "url": "/d/crispai-overview",
-      "icon": "dashboard"
+      "title": "Crispi",
+      "type": "dashboards",
+      "tags": [
+        "crispai"
+      ],
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "icon": "external link"
     }
   ]
 }
