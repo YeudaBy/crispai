@@ -1,4 +1,4 @@
-# Alert rules for the CrispAI VPS. severity: critical = users are affected now,
+# Alert rules for the Crispi VPS. severity: critical = users are affected now,
 # warning = something to look at today. Unit tests: ../tests/crispai_test.yml.
 #
 # "Any error in 15 minutes" rules use  X - (X offset 15m or X * 0)  instead of increase(X[15m]):

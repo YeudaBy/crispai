@@ -1,5 +1,5 @@
 [Unit]
-Description=CrispAI database backup
+Description=Crispi database backup
 Wants=network-online.target docker.service
 After=network-online.target docker.service
 

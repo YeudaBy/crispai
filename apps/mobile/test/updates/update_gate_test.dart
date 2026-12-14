@@ -31,7 +31,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('גרסה חדשה של CrispAI מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.'),
+      find.text('גרסה חדשה של קריספי מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.'),
       findsOneWidget,
     );
     await tester.tap(find.text('להתקין'));
@@ -44,7 +44,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(updates.checks, 2);
     expect(
-      find.text('גרסה חדשה של CrispAI מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.'),
+      find.text('גרסה חדשה של קריספי מחכה להתקנה. האפליקציה תיסגר ותיפתח מחדש.'),
       findsOneWidget,
     );
   });

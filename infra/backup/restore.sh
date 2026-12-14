@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck source-path=SCRIPTDIR
-# Restore CrispAI's database from a backup.
+# Restore Crispi's database from a backup.
 #
 #   infra/backup/restore.sh list                  backups here and in the bucket
 #   infra/backup/restore.sh drill [backup]        restore into a scratch database, check it, drop it.

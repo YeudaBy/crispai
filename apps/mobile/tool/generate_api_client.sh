@@ -17,7 +17,7 @@ docker run --rm -u "$(id -u):$(id -g)" \
   -i /spec/openapi.json \
   -g dart-dio \
   -o /out/crispai_api \
-  --additional-properties=pubName=crispai_api,pubAuthor=CrispAI \
+  --additional-properties=pubName=crispai_api,pubAuthor=Crispi \
   --global-property=apiTests=false,modelTests=false,apiDocs=false,modelDocs=false \
   > /dev/null 2>&1
 

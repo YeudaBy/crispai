@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install or update monitoring on the CrispAI server. Run after infra/deploy/deploy.sh.
+# Install or update monitoring on the Crispi server. Run after infra/deploy/deploy.sh.
 #   infra/monitoring/install.sh           start or update the stack
 #   infra/monitoring/install.sh token     create a read-only Grafana token for remote checks
 #                                         (written to secrets/grafana-viewer.token, never printed)

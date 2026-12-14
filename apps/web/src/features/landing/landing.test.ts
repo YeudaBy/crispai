@@ -26,7 +26,7 @@ describe("browse page JSON-LD", () => {
       description: "d",
       path: "/recipes/baking",
       recipes: [{ id: "a", slug: "bread" }] as never,
-      homeName: "CrispAI",
+      homeName: "Crispi",
       hubName: "מתכונים",
     });
     expect(page).toMatchObject({
@@ -39,7 +39,7 @@ describe("browse page JSON-LD", () => {
       },
     });
     expect((crumbs?.itemListElement as { name: string }[]).map((c) => c.name)).toEqual([
-      "CrispAI",
+      "Crispi",
       "מתכונים",
       "מאפים",
     ]);
@@ -51,7 +51,7 @@ describe("browse page JSON-LD", () => {
       description: "d",
       path: "/recipes",
       recipes: [],
-      homeName: "CrispAI",
+      homeName: "Crispi",
       hubName: "מתכונים",
     });
     expect(page).not.toHaveProperty("mainEntity");

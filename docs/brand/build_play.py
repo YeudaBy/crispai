@@ -55,7 +55,7 @@ def feature_graphic(icon: Image.Image, tagline: str, direction: str, language: s
     lines = wrap(draw, tagline, tag, room, direction, language)
     anchor = "rs" if rtl else "ls"
     top = (H - (120 + 20 + 52 * len(lines))) // 2 + 100
-    draw.text((edge, top), "CrispAI", font=word, fill=T, anchor=anchor)
+    draw.text((edge, top), "Crispi", font=word, fill=T, anchor=anchor)
     for i, line in enumerate(lines):
         draw.text(
             (edge, top + 70 + 52 * i),

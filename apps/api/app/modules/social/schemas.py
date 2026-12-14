@@ -241,7 +241,7 @@ class EmailNotificationSettings(BaseModel):
 
 
 class AnnouncementSettings(BaseModel):
-    """News from the CrispAI team. Push and email are opt-in."""
+    """News from the Crispi team. Push and email are opt-in."""
 
     model_config = ConfigDict(extra="forbid")
 

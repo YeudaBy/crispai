@@ -10,7 +10,7 @@ import '../recipes/domain.dart';
 
 enum ActivityKind { cooked, published, commented }
 
-/// People you follow, or everyone on CrispAI.
+/// People you follow, or everyone on Crispi.
 enum ActivityScope { following, everyone }
 
 /// Who sees a member's activity in the feed. The order is the order the settings list them.

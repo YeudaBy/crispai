@@ -13,7 +13,7 @@ import android.net.Uri
  * (`flutter_deeplinking_enabled` in the manifest).
  *
  * Website links open here too (Android App Links, docs/deep-links.md): the manifest claims
- * some paths on the Crispai hosts, Android checks /.well-known/assetlinks.json on each host, and
+ * some paths on the Crispi hosts, Android checks /.well-known/assetlinks.json on each host, and
  * Flutter translates the website path into the app's (lib/app/app_links.dart).
  *
  * MainActivity is exported (it is the launcher activity), so any app could start it with a

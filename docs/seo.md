@@ -1,6 +1,6 @@
 # Search and AI discoverability
 
-How CrispAI pages are found in Google and cited by AI answer engines (ChatGPT search,
+How Crispi pages are found in Google and cited by AI answer engines (ChatGPT search,
 Perplexity, Claude, Gemini, Google AI Overviews), and what the code does about it.
 Sources were read in December 2026; re-check them when something here looks off.
 
@@ -55,7 +55,7 @@ Sources were read in December 2026; re-check them when something here looks off.
 | Signed-in screens, search, editor, cooking mode | `noindex`; most are also listed under `Disallow` in robots.txt |
 | `/robots.txt` (`app/robots.ts`) | allows everything public, blocks `/api/`, `/v1/` and signed-in screens, lists the sitemap |
 | `/sitemap.xml` (`app/sitemap.ts`) | static pages, browse pages with at least 3 recipes, every public recipe from the discover feed (with `lastmod` and cover image), and their authors' profiles. Up to 10,000 recipes; split with `generateSitemaps` before that |
-| `/llms.txt` (`app/llms.txt/route.ts`, `lib/llms.ts`) | Markdown map of the site for AI assistants (llmstxt.org): what CrispAI is, the URL patterns, how to search, the browse pages with at least 3 recipes, the 50 newest public recipes, and a request to credit and link the author. Links only, no recipe text, so it is no bulk copy of the recipes; we don't ship `llms-full.txt` for the same reason. 404 when `SEARCH_INDEXING=off`. Shares its API reads with the sitemap (`lib/catalog.ts`) |
+| `/llms.txt` (`app/llms.txt/route.ts`, `lib/llms.ts`) | Markdown map of the site for AI assistants (llmstxt.org): what Crispi is, the URL patterns, how to search, the browse pages with at least 3 recipes, the 50 newest public recipes, and a request to credit and link the author. Links only, no recipe text, so it is no bulk copy of the recipes; we don't ship `llms-full.txt` for the same reason. 404 when `SEARCH_INDEXING=off`. Shares its API reads with the sitemap (`lib/catalog.ts`) |
 
 Recipe images (`features/recipe/share-image.ts`): the API draws them once per title and cover
 (`GET /v1/recipes/{id}/share-image/{card|16x9|4x3|1x1}`, Pillow, Heebo, cached in media storage

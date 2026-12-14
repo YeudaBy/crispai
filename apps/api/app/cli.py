@@ -17,7 +17,7 @@ cli = typer.Typer(no_args_is_help=True, add_completion=False)
 
 @cli.callback()
 def main() -> None:
-    """CrispAI API management commands."""
+    """Crispi API management commands."""
 
 
 @cli.command("export-openapi")

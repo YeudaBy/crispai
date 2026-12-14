@@ -35,10 +35,10 @@ def test_matching_step_accepts_one_step_of_drift_and_spaces() -> None:
 
 
 def test_provisioning_uri() -> None:
-    uri = totp.provisioning_uri(RFC_SECRET, account="dana@example.com", issuer="CrispAI")
-    assert uri.startswith("otpauth://totp/CrispAI:dana@example.com?")
+    uri = totp.provisioning_uri(RFC_SECRET, account="dana@example.com", issuer="Crispi")
+    assert uri.startswith("otpauth://totp/Crispi:dana@example.com?")
     assert f"secret={totp.to_base32(RFC_SECRET)}" in uri
-    assert "issuer=CrispAI" in uri
+    assert "issuer=Crispi" in uri
 
 
 def test_secretbox_round_trip_and_context_binding() -> None:

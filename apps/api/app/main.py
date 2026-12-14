@@ -88,10 +88,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             log.info("shutdown")
 
     app = FastAPI(
-        title="CrispAI API",
+        title="Crispi API",
         version="0.1.0",
         description=(
-            "REST API for CrispAI: recipes, social features, cooking mode and administration."
+            "REST API for Crispi: recipes, social features, cooking mode and administration."
         ),
         lifespan=lifespan,
         docs_url="/docs" if settings.docs_enabled else None,

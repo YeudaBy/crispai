@@ -1,4 +1,4 @@
-# Scrape targets and alert rules for the CrispAI VPS. Rules live in rules/*.yml and have unit
+# Scrape targets and alert rules for the Crispi VPS. Rules live in rules/*.yml and have unit
 # tests in tests/ (see README: "Test the rules").
 global:
   scrape_interval: 30s

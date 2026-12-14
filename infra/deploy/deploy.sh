@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start or update CrispAI on this host. Run from anywhere: infra/deploy/deploy.sh [--seed]
+# Start or update Crispi on this host. Run from anywhere: infra/deploy/deploy.sh [--seed]
 #   --seed   load demo data (runs the seed once with APP_ENV=test; it is idempotent)
 # Images crispai-api:$IMAGE_TAG and crispai-web:$IMAGE_TAG must already be loaded
 # (see build-and-ship.sh). Secrets are generated here on first run and never leave the host.

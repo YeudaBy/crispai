@@ -28,7 +28,7 @@ describe("llms.txt", () => {
   it("follows the llmstxt.org layout: title, summary, then link sections", () => {
     const text = llmsText([], []);
     const lines = text.split("\n");
-    expect(lines[0]).toBe("# CrispAI");
+    expect(lines[0]).toBe("# Crispi");
     expect(lines[2]?.startsWith("> ")).toBe(true);
     expect(text).toContain("## Browse");
     expect(text).toContain("- [All recipes](http://localhost:3000/recipes)");

@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 /** Installable web app (PLAN 2.6). Offline reading: `public/sw.js`. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "CrispAI",
-    short_name: "CrispAI",
+    name: "Crispi",
+    short_name: "Crispi",
     description: "מתכונים לבישול ולאפייה",
     lang: "he",
     dir: "rtl",

@@ -1,6 +1,6 @@
 # Motion
 
-How things move in CrispAI, on the web and in the Android app. It sits next to
+How things move in Crispi, on the web and in the Android app. It sits next to
 [interaction-feedback.md](interaction-feedback.md), which says _which_ feedback each action gets;
 this file says _how it moves_. The aim is an app that feels alive and pleasant to use without
 being busy: movement confirms what you did, it never decorates.

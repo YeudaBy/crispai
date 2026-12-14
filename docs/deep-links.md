@@ -1,6 +1,6 @@
 # Deep links (Android App Links)
 
-A link to a Crispai page opens the Android app when it is installed and the page has a screen in
+A link to a Crispi page opens the Android app when it is installed and the page has a screen in
 the app. Everywhere else it opens the website, which is the fallback for every link.
 
 ## How it fits together
@@ -49,7 +49,7 @@ domain (production) needs the manifest, `DeepLinks.kt` and a new app release; th
   installed from Google Play, internal testing included.
 
 A copy signed with another key (a test APK, a local build) installs fine but its links don't
-verify, so they open the website. To test one anyway: Android Settings → Apps → Crispai → Open by
+verify, so they open the website. To test one anyway: Android Settings → Apps → Crispi → Open by
 default → Add link. Or add that certificate's SHA-256 to `ANDROID_CERT_FINGERPRINTS`
 (`keytool -printcert -jarfile app.apk` prints it).
 

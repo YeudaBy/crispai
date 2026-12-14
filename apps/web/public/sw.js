@@ -1,5 +1,5 @@
 /*
- * CrispAI service worker (PLAN 2.6): offline reading and cooking of saved recipes.
+ * Crispi service worker (PLAN 2.6): offline reading and cooking of saved recipes.
  *
  * - Static build assets (/_next/static, icons): cache first. They are content-hashed.
  * - Page loads: network first. Offline, a kept recipe page is served from the cache; anything
@@ -185,7 +185,7 @@ self.addEventListener("push", (event) => {
     data = { body: event.data ? event.data.text() : "" };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "CrispAI", {
+    self.registration.showNotification(data.title || "Crispi", {
       body: data.body || "",
       tag: data.tag || undefined,
       data: { path: safePath(data.path) },

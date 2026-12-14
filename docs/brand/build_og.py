@@ -35,7 +35,7 @@ def main() -> None:
     word = ImageFont.truetype(f"{FONTS}/Heebo-600.ttf", 132)
     tag = ImageFont.truetype(f"{FONTS}/Heebo-400.ttf", 46)
     right = W - 420 - 110
-    draw.text((right, 300), "CrispAI", font=word, fill=T, anchor="rs")
+    draw.text((right, 300), "Crispi", font=word, fill=T, anchor="rs")
     # Hebrew, laid out right to left by libraqm.
     draw.text((right, 380), "לכתוב, לשתף, לבשל ולאפות.", font=tag, fill=INK, anchor="rs",
               direction="rtl", language="he")

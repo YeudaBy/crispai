@@ -111,7 +111,7 @@ class _CookingScreenState extends ConsumerState<CookingScreen> {
     });
     _changed();
     unawaited(_notifyRunning(_timers.last));
-    // Also set the timer in the phone's Clock app: it rings even if CrispAI is closed.
+    // Also set the timer in the phone's Clock app: it rings even if Crispi is closed.
     final inClock = await ref.read(clockTimersProvider).start(duration, '${t.appName}: $label');
     if (inClock && mounted) {
       // The Clock app rings, so the in-app alert stays quiet for this timer.

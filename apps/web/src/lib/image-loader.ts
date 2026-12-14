@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * next/image loader for CrispAI photos. The API already stores every photo in three WebP sizes
+ * next/image loader for Crispi photos. The API already stores every photo in three WebP sizes
  * (thumb 320px, md 800px, lg 1600px, by their long side), so instead of resizing on the web
  * server we point each srcset entry at the smallest stored size that is at least that wide.
  * Anything that isn't one of those files (static assets, other hosts) is returned as is.

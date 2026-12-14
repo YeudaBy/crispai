@@ -7,7 +7,7 @@ Each app has its own `AGENTS.md` with stack-specific rules. Read this file first
 
 ## 1. Orientation
 
-- **What this is:** CrispAI, a recipe social network with a structured recipe editor and a cooking mode. Read [README.md](README.md) and [PLAN.md](PLAN.md) before doing non-trivial work.
+- **What this is:** Crispi, a recipe social network with a structured recipe editor and a cooking mode. Read [README.md](README.md) and [PLAN.md](PLAN.md) before doing non-trivial work.
 - **Monorepo layout:**
   - `apps/api`: FastAPI + Pydantic v2 (Python 3.13, uv). → [apps/api/AGENTS.md](apps/api/AGENTS.md)
   - `apps/web`: Next.js public web app. → [apps/web/AGENTS.md](apps/web/AGENTS.md)
