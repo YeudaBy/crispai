@@ -72,3 +72,40 @@ async def test_local_storage_streams_uploads_and_downloads_to_a_file(tmp_path: P
     assert not list((tmp_path / "media" / "u" / "a" / "c").iterdir())
     with pytest.raises(ObjectNotFoundError):
         await storage.download("u/a/c/original", dest)
+
+
+async def test_s3_stats_count_every_page_of_the_bucket() -> None:
+    from botocore.stub import Stubber
+
+    client = boto3.client(
+        "s3",
+        region_name="auto",
+        endpoint_url="https://account.r2.cloudflarestorage.com",
+        aws_access_key_id="key-id",
+        aws_secret_access_key="key-secret",
+    )
+    storage = S3Storage(make_settings(s3_bucket="crispi-media"), client=client)
+    with Stubber(client) as stub:
+        stub.add_response(
+            "list_objects_v2",
+            {
+                "IsTruncated": True,
+                "NextContinuationToken": "next",
+                "Contents": [{"Key": "u/1/a/md.webp", "Size": 10_000_000_000}],
+            },
+            {"Bucket": "crispi-media"},
+        )
+        stub.add_response(
+            "list_objects_v2",
+            {"IsTruncated": False, "Contents": [{"Key": "u/1/a/sm.webp", "Size": 7}]},
+            {"Bucket": "crispi-media", "ContinuationToken": "next"},
+        )
+        stats = await storage.stats()
+        stub.assert_no_pending_responses()
+    assert (stats.objects, stats.bytes) == (2, 10_000_000_007)
+
+
+async def test_local_stats_of_an_empty_store(tmp_path: Path) -> None:
+    storage = LocalStorage(make_settings(storage_local_path=tmp_path / "missing"))
+    stats = await storage.stats()
+    assert (stats.objects, stats.bytes) == (0, 0)
