@@ -474,7 +474,20 @@
     "commentsCount": "תגובות ({count})",
     "cookedCount": "הכינו את זה ({count})",
     "community": "תגובות ומי שהכין",
-    "ratingChip": "{avg} מתוך 5, {count, plural, one {דירוג אחד} other {# דירוגים}}. לדירוג המתכון"
+    "ratingChip": "{avg} מתוך 5, {count, plural, one {דירוג אחד} other {# דירוגים}}. לדירוג המתכון",
+    "reactions": {
+      "label": "תגובות באימוג׳י",
+      "add": "להגיב באימוג׳י",
+      "chip": "{name}: {count}",
+      "names": {
+        "heart": "לב",
+        "yum": "טעים",
+        "fire": "אש",
+        "clap": "מחיאות כפיים",
+        "laugh": "צחוק",
+        "wow": "וואו"
+      }
+    }
   },
   "report": {
     "title": "דיווח על תוכן",

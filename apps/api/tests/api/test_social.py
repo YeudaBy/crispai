@@ -125,7 +125,13 @@ async def test_like_save_and_rate(client: AsyncClient, db: AsyncSession) -> None
     assert r.json() == {"rating": 4, "rating_avg": "4.00", "rating_count": 1}
 
     doc = (await client.get(f"/v1/recipes/{rid}", headers=bearer(token))).json()
-    assert doc["viewer"] == {"can_edit": False, "liked": True, "saved": True, "rating": 4}
+    assert doc["viewer"] == {
+        "can_edit": False,
+        "liked": True,
+        "saved": True,
+        "rating": 4,
+        "reactions": {"counts": [], "mine": None},
+    }
     assert doc["stats"]["likes"] == 1
     assert doc["stats"]["saves"] == 1
 
@@ -144,7 +150,13 @@ async def test_like_save_and_rate(client: AsyncClient, db: AsyncSession) -> None
     await client.delete(f"/v1/recipes/{rid}/save", headers=bearer(token))
     await client.delete(f"/v1/recipes/{rid}/rating", headers=bearer(token))
     doc = (await client.get(f"/v1/recipes/{rid}", headers=bearer(token))).json()
-    assert doc["viewer"] == {"can_edit": False, "liked": False, "saved": False, "rating": None}
+    assert doc["viewer"] == {
+        "can_edit": False,
+        "liked": False,
+        "saved": False,
+        "rating": None,
+        "reactions": {"counts": [], "mine": None},
+    }
     assert doc["stats"]["rating_count"] == 0
 
 

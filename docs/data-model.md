@@ -228,6 +228,7 @@ Join tables `(recipe_id, tag_id)` and `(recipe_id, category_id)`. Limits: at mos
 | `comment_likes` | user_id, comment_id | PK |
 | `ratings` | user_id, recipe_id, stars smallint CHECK 1–5, created_at, updated_at | PK(user_id, recipe_id). Updates `recipes.rating_*` |
 | `cooked_posts` | id, recipe_id, user_id, media_id NULL, note ≤ 1,000, created_at, deleted_at, moderation_state | "I cooked this" |
+| `reactions` | user_id, target_type ('recipe','comment','cooked_post'), target_id, emoji ('heart','yum','fire','clap','laugh','wow'), created_at | PK(user_id, target_type, target_id): one emoji per person per item, and choosing another replaces it. Index (target_type, target_id). Counts are computed on read |
 | `cooking_sessions` | user_id, recipe_id, servings numeric, measurement_system, current_step_id, checked_ingredient_ids uuid[], completed_step_ids uuid[], timers jsonb (`[{timer_id, started_at, paused_remaining}]`), updated_at | PK(user_id, recipe_id). One active session per recipe |
 | `notifications` | id, user_id, type ('follow','like','comment','reply','fork','cooked','mention','system'), actor_id NULL, entity_type, entity_id, data jsonb, read_at, created_at | Index (user_id, created_at DESC). Grouped in the UI |
 
@@ -237,7 +238,7 @@ Join tables `(recipe_id, tag_id)` and `(recipe_id, category_id)`. Limits: at mos
 
 | Table | Columns | Notes |
 |---|---|---|
-| `reports` | id, reporter_id, target_type ('recipe','comment','user','cooked_post'), target_id, reason ('spam','abuse','copyright','dangerous','nsfw','other'), details, status ('open','in_review','actioned','dismissed'), assignee_id, resolution_note, resolved_at, created_at | Moderation queue |
+| `reports` | id, reporter_id, target_type ('recipe','comment','user','cooked_post'), target_id, reason ('spam','abuse','copyright','dangerous','nsfw','other'), details, urgent (staff get an email; listed first), status ('open','in_review','actioned','dismissed'), assignee_id, resolution_note, resolved_at, created_at | Moderation queue |
 | `moderation_actions` | id, actor_id, target_type, target_id, action ('hide','restore','warn','suspend','ban','delete','feature','unfeature'), reason, report_id NULL, created_at | History shown on targets |
 | `audit_logs` | id, actor_id, actor_role, action (e.g. `user.role.update`), target_type, target_id, before jsonb, after jsonb, ip inet, user_agent, request_id, created_at | **Append-only**: the app role has no UPDATE or DELETE permission on it. Every admin endpoint writes a row |
 | `feature_flags` | key PK, description, enabled bool, rollout_percent int, rules jsonb, updated_by, updated_at | Read through a cache |

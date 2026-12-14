@@ -33,13 +33,22 @@ from app.modules.media.models import Media
 from app.modules.recipes.models import ModerationState, Recipe, RecipeStatus, Visibility
 from app.modules.recipes.schemas import MediaRef
 from app.modules.recipes.serializers import media_ref
-from app.modules.social.models import Comment, CookedPost, Follow
+from app.modules.social import reactions
+from app.modules.social.models import Comment, CookedPost, Follow, ReactionTarget
+from app.modules.social.reaction_types import ReactionSummary
 from app.modules.social.service import blocked_ids
 from app.modules.users.models import ActivityVisibility, User, UserStatus
 from app.modules.users.schemas import UserSummary
 from app.modules.users.service import avatar_urls, to_summary
 
 TEXT_LIMIT = 280
+
+# What a reaction on a feed item is about.
+_REACTION_TARGET = {
+    ActivityKind.COOKED: ReactionTarget.COOKED_POST,
+    ActivityKind.COMMENTED: ReactionTarget.COMMENT,
+    ActivityKind.PUBLISHED: ReactionTarget.RECIPE,
+}
 
 
 def _events() -> Any:
@@ -218,8 +227,20 @@ class ActivityService:
             [r.cover_media_id for r in recipes.values()] + [p.media_id for p in cooked.values()]
         )
 
+        viewer_id = viewer.id if viewer else None
+        reacted = {
+            target: await reactions.summaries(
+                self.session,
+                viewer_id,
+                target,
+                [row.id for row in rows if _REACTION_TARGET[ActivityKind(row.kind)] is target],
+            )
+            for target in set(_REACTION_TARGET.values())
+        }
+
         items: list[ActivityItem] = []
         for row in rows:
+            kind = ActivityKind(row.kind)
             recipe = recipes[row.recipe_id]
             photo: MediaRef | None = None
             text: str | None = None
@@ -232,7 +253,7 @@ class ActivityService:
             items.append(
                 ActivityItem(
                     id=f"{row.kind}:{row.id}",
-                    kind=ActivityKind(row.kind),
+                    kind=kind,
                     actor=users.get(row.actor_id) if named(row) else None,
                     recipe=ActivityRecipe(
                         id=recipe.id,
@@ -244,6 +265,8 @@ class ActivityService:
                     ),
                     photo=photo,
                     text=text,
+                    target_id=row.id,
+                    reactions=reacted[_REACTION_TARGET[kind]].get(row.id, ReactionSummary()),
                     created_at=row.at,
                 )
             )

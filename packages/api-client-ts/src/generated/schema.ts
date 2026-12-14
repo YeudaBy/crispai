@@ -1418,6 +1418,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/reactions/{target_type}/{target_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * React with an emoji
+     * @description One reaction per person per item: a new emoji replaces your old one.
+     */
+    put: operations["reactions_set"];
+    post?: never;
+    /** Remove your reaction */
+    delete: operations["reactions_remove"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/admin/reports": {
     parameters: {
       query?: never;
@@ -1764,6 +1785,18 @@ export interface components {
        * @description The cooked note or the comment, cut to 280 characters. Null when empty.
        */
       text: string | null;
+      /**
+       * Target Id
+       * Format: uuid
+       * @description What to react to: the cooked post, the comment or the published recipe. Its reaction target type follows `kind`: cooked_post, comment or recipe.
+       */
+      target_id: string;
+      /**
+       * @default {
+       *       "counts": []
+       *     }
+       */
+      reactions: components["schemas"]["ReactionSummary"];
       /**
        * Created At
        * Format: date-time
@@ -2214,6 +2247,12 @@ export interface components {
        */
       created_at: string;
       /**
+       * @default {
+       *       "counts": []
+       *     }
+       */
+      reactions: components["schemas"]["ReactionSummary"];
+      /**
        * Replies
        * @default []
        */
@@ -2260,6 +2299,12 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
+      /**
+       * @default {
+       *       "counts": []
+       *     }
+       */
+      reactions: components["schemas"]["ReactionSummary"];
     };
     /** CookingSessionIn */
     CookingSessionIn: {
@@ -3380,6 +3425,41 @@ export interface components {
       /** Rating Count */
       rating_count: number;
     };
+    /** ReactionCount */
+    ReactionCount: {
+      emoji: components["schemas"]["ReactionEmoji"];
+      /** Count */
+      count: number;
+    };
+    /**
+     * ReactionEmoji
+     * @description A fixed set, stored by name; clients draw the emoji.
+     * @enum {string}
+     */
+    ReactionEmoji: "heart" | "yum" | "fire" | "clap" | "laugh" | "wow";
+    /** ReactionIn */
+    ReactionIn: {
+      emoji: components["schemas"]["ReactionEmoji"];
+    };
+    /**
+     * ReactionSummary
+     * @description Who reacted how. `heart` ❤️, `yum` 😋, `fire` 🔥, `clap` 👏, `laugh` 😂, `wow` 😮.
+     */
+    ReactionSummary: {
+      /**
+       * Counts
+       * @description Only emoji someone chose, the most chosen first.
+       * @default []
+       */
+      counts: components["schemas"]["ReactionCount"][];
+      /** @description Your reaction, if any. */
+      mine?: components["schemas"]["ReactionEmoji"] | null;
+    };
+    /**
+     * ReactionTarget
+     * @enum {string}
+     */
+    ReactionTarget: "recipe" | "comment" | "cooked_post";
     /** Readiness */
     Readiness: {
       /** @description `ok` only if every dependency check passed. */
@@ -4384,6 +4464,13 @@ export interface components {
       saved: boolean;
       /** Rating */
       rating?: number | null;
+      /**
+       * @description Emoji reactions on the recipe, and yours.
+       * @default {
+       *       "counts": []
+       *     }
+       */
+      reactions: components["schemas"]["ReactionSummary"];
     };
     /**
      * Visibility
@@ -9749,6 +9836,135 @@ export interface operations {
         content: {
           "application/problem+json": unknown;
           "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  reactions_set: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        target_type: components["schemas"]["ReactionTarget"];
+        target_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReactionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReactionSummary"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  reactions_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        target_type: components["schemas"]["ReactionTarget"];
+        target_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReactionSummary"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
       /** @description Too Many Requests */

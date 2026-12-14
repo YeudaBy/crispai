@@ -23,6 +23,8 @@ const post = (id: string, actor: string | null, at: string) => ({
   recipe,
   photo: null,
   text: null,
+  target_id: id,
+  reactions: { counts: [] },
   created_at: at,
 });
 

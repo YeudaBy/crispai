@@ -32,6 +32,8 @@ it("shows the end of the chat and a way into the rest", () => {
           recipe,
           photo: null,
           text: "יצא מעולה",
+          target_id: "c1",
+          reactions: { counts: [] },
           created_at: "2026-12-10T10:00:00Z",
         },
       ]}
@@ -61,6 +63,8 @@ it("says they made it when a cooked post has no words", () => {
           recipe,
           photo: null,
           text: null,
+          target_id: "c1",
+          reactions: { counts: [] },
           created_at: "2026-12-10T10:00:00Z",
         },
       ]}

@@ -29,6 +29,7 @@ from app.modules.recipes.models import ModerationState, Recipe
 from app.modules.recipes.schemas import MediaRef, ViewerState
 from app.modules.recipes.serializers import media_ref
 from app.modules.recipes.service import can_view
+from app.modules.social import reactions
 from app.modules.social.models import (
     Block,
     Collection,
@@ -42,10 +43,13 @@ from app.modules.social.models import (
     Notification,
     NotificationType,
     Rating,
+    Reaction,
+    ReactionTarget,
     Report,
     ReportTarget,
     UserPreferences,
 )
+from app.modules.social.reaction_types import ReactionEmoji, ReactionSummary
 from app.modules.social.schemas import (
     CollectionIn,
     CollectionOut,
@@ -104,8 +108,11 @@ async def is_blocked_between(session: AsyncSession, a: uuid.UUID, b: uuid.UUID) 
 async def viewer_state(
     session: AsyncSession, viewer: CurrentUser | None, recipe: Recipe, can_edit: bool
 ) -> ViewerState:
+    reacted = await reactions.summary(
+        session, viewer.id if viewer else None, ReactionTarget.RECIPE, recipe.id
+    )
     if viewer is None:
-        return ViewerState(can_edit=can_edit)
+        return ViewerState(can_edit=can_edit, reactions=reacted)
     liked = await session.scalar(
         select(exists().where(Like.user_id == viewer.id, Like.recipe_id == recipe.id))
     )
@@ -122,7 +129,9 @@ async def viewer_state(
     stars = await session.scalar(
         select(Rating.stars).where(Rating.user_id == viewer.id, Rating.recipe_id == recipe.id)
     )
-    return ViewerState(can_edit=can_edit, liked=bool(liked), saved=bool(saved), rating=stars)
+    return ViewerState(
+        can_edit=can_edit, liked=bool(liked), saved=bool(saved), rating=stars, reactions=reacted
+    )
 
 
 def _cursor_filter(column_at: Any, column_id: Any, cursor: str | None) -> Any:
@@ -361,6 +370,68 @@ class SocialService:
                 recipe.like_count = max(recipe.like_count - 1, 0)
             await self.session.flush()
             return LikeState(liked=liked, like_count=recipe.like_count)
+
+    # ── Reactions ──────────────────────────────────────────────────────────
+
+    async def react(
+        self,
+        viewer: CurrentUser,
+        target_type: ReactionTarget,
+        target_id: uuid.UUID,
+        emoji: ReactionEmoji | None,
+    ) -> ReactionSummary:
+        """Set your reaction (replacing any other), or remove it with `emoji=None`."""
+        async with self.session.begin():
+            await self._check_reaction_target(viewer, target_type, target_id)
+            key = (viewer.id, target_type, target_id)
+            if emoji is None:
+                await self.session.execute(
+                    delete(Reaction).where(
+                        Reaction.user_id == viewer.id,
+                        Reaction.target_type == target_type,
+                        Reaction.target_id == target_id,
+                    )
+                )
+            else:
+                await self.session.execute(
+                    pg_insert(Reaction)
+                    .values(
+                        user_id=key[0],
+                        target_type=target_type,
+                        target_id=target_id,
+                        emoji=emoji,
+                        created_at=now(),
+                    )
+                    .on_conflict_do_update(
+                        index_elements=[Reaction.user_id, Reaction.target_type, Reaction.target_id],
+                        set_={"emoji": emoji, "created_at": now()},
+                    )
+                )
+            return await reactions.summary(self.session, viewer.id, target_type, target_id)
+
+    async def _check_reaction_target(
+        self, viewer: CurrentUser, target_type: ReactionTarget, target_id: uuid.UUID
+    ) -> None:
+        """The thing must exist, be visible to you, and not be hidden by moderation."""
+        match target_type:
+            case ReactionTarget.RECIPE:
+                await self._visible_recipe(viewer, target_id)
+            case ReactionTarget.COMMENT:
+                comment, recipe = await self._comment(target_id)
+                if comment.moderation_state != ModerationState.OK:
+                    raise NotFoundError("Comment not found.")
+                await self._visible_recipe(viewer, recipe.id)
+            case ReactionTarget.COOKED_POST:
+                post = await self.session.scalar(
+                    select(CookedPost).where(
+                        CookedPost.id == target_id,
+                        CookedPost.deleted_at.is_(None),
+                        CookedPost.moderation_state == ModerationState.OK,
+                    )
+                )
+                if post is None:
+                    raise NotFoundError("Post not found.")
+                await self._visible_recipe(viewer, post.recipe_id)
 
     # ── Collections ────────────────────────────────────────────────────────
 
@@ -668,6 +739,7 @@ class SocialService:
         recipe: Recipe,
         viewer: CurrentUser | None,
         replies: list[CommentOut] | None = None,
+        reactions: dict[uuid.UUID, ReactionSummary] | None = None,
     ) -> CommentOut:
         is_mine = viewer is not None and viewer.id == c.author_id
         return CommentOut(
@@ -685,6 +757,7 @@ class SocialService:
             ),
             edited_at=c.edited_at,
             created_at=c.created_at,
+            reactions=(reactions or {}).get(c.id, ReactionSummary()),
             replies=replies or [],
         )
 
@@ -727,12 +800,21 @@ class SocialService:
                 ).scalars()
             )
             users = await self._users([c.author_id for c in [*top, *replies]])
+            reacted = await reactions.summaries(
+                self.session,
+                viewer.id if viewer else None,
+                ReactionTarget.COMMENT,
+                [c.id for c in [*top, *replies]],
+            )
             by_parent: dict[uuid.UUID, list[CommentOut]] = {}
             for r in replies:
                 by_parent.setdefault(r.parent_id, []).append(  # type: ignore[arg-type]
-                    self._comment_out(r, users, recipe, viewer)
+                    self._comment_out(r, users, recipe, viewer, reactions=reacted)
                 )
-            items = [self._comment_out(c, users, recipe, viewer, by_parent.get(c.id)) for c in top]
+            items = [
+                self._comment_out(c, users, recipe, viewer, by_parent.get(c.id), reacted)
+                for c in top
+            ]
             return Page[CommentOut](
                 items=items,
                 next_cursor=encode_cursor({"offset": offset + limit}) if more else None,
@@ -836,7 +918,12 @@ class SocialService:
             comment.body = body
             comment.edited_at = now()
             await self.session.flush()
-            return self._comment_out(comment, await self._users([viewer.id]), recipe, viewer)
+            reacted = await reactions.summaries(
+                self.session, viewer.id, ReactionTarget.COMMENT, [comment.id]
+            )
+            return self._comment_out(
+                comment, await self._users([viewer.id]), recipe, viewer, reactions=reacted
+            )
 
     async def delete_comment(self, viewer: CurrentUser, comment_id: uuid.UUID) -> None:
         async with self.session.begin():
@@ -883,7 +970,10 @@ class SocialService:
             comment.is_pinned = pinned
             await self.session.flush()
             users = await self._users([comment.author_id])
-            return self._comment_out(comment, users, recipe, viewer)
+            reacted = await reactions.summaries(
+                self.session, viewer.id, ReactionTarget.COMMENT, [comment.id]
+            )
+            return self._comment_out(comment, users, recipe, viewer, reactions=reacted)
 
     # ── Ratings ────────────────────────────────────────────────────────────
 
@@ -945,15 +1035,23 @@ class SocialService:
             more = len(rows) > limit
             rows = rows[:limit]
             return Page[CookedOut](
-                items=await self._cooked_out(rows),
+                items=await self._cooked_out(rows, viewer),
                 next_cursor=encode_cursor({"at": rows[-1].created_at, "id": rows[-1].id})
                 if more and rows
                 else None,
             )
 
-    async def _cooked_out(self, rows: list[CookedPost]) -> list[CookedOut]:
+    async def _cooked_out(
+        self, rows: list[CookedPost], viewer: CurrentUser | None
+    ) -> list[CookedOut]:
         users = await self._users(p.user_id for p in rows)
         media = await self._media_refs(p.media_id for p in rows)
+        reacted = await reactions.summaries(
+            self.session,
+            viewer.id if viewer else None,
+            ReactionTarget.COOKED_POST,
+            [p.id for p in rows],
+        )
         return [
             CookedOut(
                 id=p.id,
@@ -962,6 +1060,7 @@ class SocialService:
                 note=p.note,
                 photo=media.get(p.media_id) if p.media_id else None,
                 created_at=p.created_at,
+                reactions=reacted.get(p.id, ReactionSummary()),
             )
             for p in rows
         ]
@@ -990,7 +1089,7 @@ class SocialService:
             )
             await self.session.flush()
             await self.session.refresh(post, ["created_at"])
-            return (await self._cooked_out([post]))[0]
+            return (await self._cooked_out([post], viewer))[0]
 
     async def delete_cooked(self, viewer: CurrentUser, post_id: uuid.UUID) -> None:
         async with self.session.begin():

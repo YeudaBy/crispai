@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/empty-state";
 import { browserApi } from "@/lib/api/browser";
 
 import { ReportButton } from "./report-dialog";
+import { Reactions } from "./reactions";
 import { useSignIn } from "./use-sign-in";
 import { PinIcon } from "@/components/icons";
 import { UserAvatar } from "@/components/user-avatar";
@@ -319,6 +320,13 @@ function CommentItem({
           {comment.body}
         </p>
       )}
+      <Reactions
+        targetType="comment"
+        targetId={comment.id}
+        initial={comment.reactions}
+        signedIn={signedIn}
+        className="-mx-1"
+      />
       <div className="flex flex-wrap gap-1">
         {signedIn && !comment.parent_id && (
           <Button type="button" onClick={() => setReplying((v) => !v)} variant="ghost" size="sm">

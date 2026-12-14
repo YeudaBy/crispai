@@ -10,6 +10,7 @@ import {
   type IconProps,
   IconArrowRight,
   IconBell,
+  IconMoodPlus,
   IconFlame,
   IconLayoutGrid,
   IconBook,
@@ -100,6 +101,7 @@ function thin(Base: Icon) {
 }
 
 export const BellIcon = thin(IconBell);
+export const ReactionAddIcon = thin(IconMoodPlus);
 /** "See all": points the way the page reads (flip it with `rtl:-scale-x-100`). */
 export const ArrowNarrowIcon = thin(IconArrowNarrowRight);
 // Home section titles.

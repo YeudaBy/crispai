@@ -10,6 +10,7 @@ import { browserApi } from "@/lib/api/browser";
 import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 
 import { ReportButton } from "./report-dialog";
+import { Reactions } from "./reactions";
 import { useSignIn } from "./use-sign-in";
 import { ChefHatIcon } from "@/components/icons";
 import { UserAvatar } from "@/components/user-avatar";
@@ -167,6 +168,13 @@ export function Cooked({
                     {p.note}
                   </p>
                 )}
+                <Reactions
+                  targetType="cooked_post"
+                  targetId={p.id}
+                  initial={p.reactions}
+                  signedIn={signedIn}
+                  className="-mx-1"
+                />
                 {viewerId === p.user.id ? (
                   <Button
                     type="button"

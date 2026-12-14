@@ -43,7 +43,13 @@ it("gives readers like, save and a menu as a row of tiles", async () => {
 
 it("gives the author an edit tile and no report", async () => {
   const recipe = recipeFixture({
-    viewer: { can_edit: true, liked: false, saved: false, rating: null },
+    viewer: {
+      can_edit: true,
+      liked: false,
+      saved: false,
+      rating: null,
+      reactions: { counts: [] },
+    },
   });
   renderWithProviders(<RecipeActions recipe={recipe} signedIn />);
 

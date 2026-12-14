@@ -23,6 +23,7 @@ from app.modules.ingredients.schemas import IngredientRef
 from app.modules.media.models import MediaKind
 from app.modules.recipes.domain.units import MeasurementSystem
 from app.modules.recipes.models import Difficulty, RecipeStatus, SourceType, Visibility
+from app.modules.social.reaction_types import ReactionSummary
 from app.modules.users.schemas import UserSummary
 
 TEMP_ID_PATTERN = r"^tmp_[A-Za-z0-9_-]{1,40}$"
@@ -323,6 +324,9 @@ class ViewerState(_Out):
     liked: bool = False
     saved: bool = False
     rating: int | None = None
+    reactions: ReactionSummary = Field(
+        default=ReactionSummary(), description="Emoji reactions on the recipe, and yours."
+    )
 
 
 class Scaling(_Out):

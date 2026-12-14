@@ -14,6 +14,7 @@ from app.modules.social.models import (
     ReportReason,
     ReportTarget,
 )
+from app.modules.social.reaction_types import ReactionEmoji, ReactionSummary
 from app.modules.users.schemas import UserSummary
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True)]
@@ -34,6 +35,13 @@ class Relationship(_Out):
     following: bool = Field(description="You follow this user.")
     followed_by: bool = Field(description="This user follows you.")
     blocked: bool = Field(description="You blocked this user.")
+
+
+# ── Reactions ──────────────────────────────────────────────────────────────
+
+
+class ReactionIn(_In):
+    emoji: ReactionEmoji
 
 
 # ── Collections ────────────────────────────────────────────────────────────
@@ -107,6 +115,7 @@ class CommentOut(_Out):
     can_delete: bool
     edited_at: datetime | None
     created_at: datetime
+    reactions: ReactionSummary = ReactionSummary()
     replies: list["CommentOut"] = []
 
 
@@ -135,6 +144,7 @@ class CookedOut(_Out):
     note: str | None
     photo: MediaRef | None
     created_at: datetime
+    reactions: ReactionSummary = ReactionSummary()
 
 
 # ── Cooking sessions ───────────────────────────────────────────────────────

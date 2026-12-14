@@ -9,6 +9,11 @@ const get = vi.fn();
 vi.mock("@/lib/api/browser", () => ({
   browserApi: { GET: (...a: unknown[]) => get(...a) },
 }));
+// Each message carries emoji reactions, whose sign-in prompt needs the router.
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => "/feed",
+}));
 
 const person = (id: string, name: string) => ({
   id,
@@ -92,6 +97,9 @@ it("shows the feed as a chat: oldest first, earlier messages above, own posts ma
   expect(within(sarahs!).getByText("12:00")).toBeVisible();
   // The viewer's own message carries no name: it is theirs.
   expect(within(mine!).queryByRole("link", { name: "Yeuda" })).toBeNull();
+  // Every message can take an emoji reaction.
+  expect(within(sarahs!).getByRole("button", { name: "להגיב באימוג׳י" })).toBeVisible();
+  expect(within(mine!).getByRole("button", { name: "להגיב באימוג׳י" })).toBeVisible();
 
   await userEvent.click(screen.getByRole("button", { name: "הודעות קודמות" }));
   const anonymous = (await screen.findAllByRole("article"))[0]!;
