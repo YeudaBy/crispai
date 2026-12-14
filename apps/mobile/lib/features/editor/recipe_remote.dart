@@ -160,7 +160,14 @@ ServerRecipe serverRecipeFrom(api.RecipeDocument d, Serializers serializers) {
           title: s.title,
           items: [
             for (final i in s.items)
-              BaseIngredient(i.id, i.rawText.isEmpty ? i.display : i.rawText),
+              BaseIngredient(
+                i.id,
+                i.rawText.isEmpty ? i.display : i.rawText,
+                authorIngredientId: i.matchSource == api.IngredientLineMatchSourceEnum.author
+                    ? i.ingredient?.id
+                    : null,
+                unlinked: i.matchSource == api.IngredientLineMatchSourceEnum.none,
+              ),
           ],
         ),
     ],

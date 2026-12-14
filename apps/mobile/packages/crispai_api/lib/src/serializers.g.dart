@@ -16,6 +16,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ActivityVisibility.serializer)
       ..add(AdminReport.serializer)
       ..add(AdminReportPage.serializer)
+      ..add(AllergenOut.serializer)
       ..add(Amount.serializer)
       ..add(AnnouncementAudience.serializer)
       ..add(AnnouncementChannels.serializer)
@@ -57,10 +58,16 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ForgotPasswordRequest.serializer)
       ..add(HTTPValidationError.serializer)
       ..add(InAppNotificationSettings.serializer)
+      ..add(IngredientCategoryOut.serializer)
+      ..add(IngredientDetail.serializer)
       ..add(IngredientLine.serializer)
       ..add(IngredientLineIn.serializer)
       ..add(IngredientLineInId.serializer)
+      ..add(IngredientLineMatchSourceEnum.serializer)
       ..add(IngredientMatch.serializer)
+      ..add(IngredientMatchIn.serializer)
+      ..add(IngredientMatchOut.serializer)
+      ..add(IngredientRef.serializer)
       ..add(IngredientSection.serializer)
       ..add(IngredientSectionIn.serializer)
       ..add(LikeState.serializer)
@@ -225,6 +232,15 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(IngredientMatch)]),
           () => ListBuilder<IngredientMatch>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(IngredientRef)]),
+          () => ListBuilder<IngredientRef>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(AllergenOut)]),
+          () => ListBuilder<AllergenOut>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(MediaRef)]),
           () => ListBuilder<MediaRef>())
       ..addBuilderFactory(
@@ -307,6 +323,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(StepIn)]),
           () => ListBuilder<StepIn>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())

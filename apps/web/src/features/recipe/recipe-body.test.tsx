@@ -76,4 +76,22 @@ describe("RecipeBody", () => {
     expect(photo).toHaveAttribute("src", "/media/u/a/c/md.webp");
     expect(document.querySelector("video")).toBeNull();
   });
+  it("shows the catalog drawing next to a linked ingredient", () => {
+    const recipe = recipeFixture();
+    Object.assign(recipe.ingredient_sections[0]!.items[1]!, {
+      ingredient: {
+        id: "c1",
+        slug: "tomato",
+        name: "tomato",
+        name_plural: null,
+        category: "vegetables",
+        image_url: "https://api.example/v1/ingredients/images/tomato.svg?v=1",
+      },
+      match_source: "auto",
+    });
+    renderWithProviders(<RecipeBody initial={recipe} />);
+    const drawings = document.querySelectorAll('#ingredients-panel img[src*="tomato.svg"]');
+    expect(drawings).toHaveLength(1);
+    expect(drawings[0]).toHaveAttribute("alt", "");
+  });
 });

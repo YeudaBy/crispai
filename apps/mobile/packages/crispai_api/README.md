@@ -102,6 +102,11 @@ Class | Method | HTTP request | Description
 [*FeedApi*](doc/FeedApi.md) | [**feedDiscover**](doc/FeedApi.md#feeddiscover) | **GET** /v1/feed/discover | Newest public recipes
 [*FeedApi*](doc/FeedApi.md) | [**feedFollowing**](doc/FeedApi.md#feedfollowing) | **GET** /v1/feed/following | New recipes from people you follow
 [*FeedApi*](doc/FeedApi.md) | [**feedTrending**](doc/FeedApi.md#feedtrending) | **GET** /v1/feed/trending | Recipes people are cooking, saving and liking right now
+[*IngredientsApi*](doc/IngredientsApi.md) | [**ingredientsCategories**](doc/IngredientsApi.md#ingredientscategories) | **GET** /v1/ingredients/categories | Ingredient categories
+[*IngredientsApi*](doc/IngredientsApi.md) | [**ingredientsGet**](doc/IngredientsApi.md#ingredientsget) | **GET** /v1/ingredients/{slug} | One catalog ingredient
+[*IngredientsApi*](doc/IngredientsApi.md) | [**ingredientsImage**](doc/IngredientsApi.md#ingredientsimage) | **GET** /v1/ingredients/images/{name}.svg | An ingredient or category drawing
+[*IngredientsApi*](doc/IngredientsApi.md) | [**ingredientsList**](doc/IngredientsApi.md#ingredientslist) | **GET** /v1/ingredients | Search the ingredient catalog
+[*IngredientsApi*](doc/IngredientsApi.md) | [**ingredientsMatch**](doc/IngredientsApi.md#ingredientsmatch) | **POST** /v1/ingredients/match | Find the catalog ingredient for each name
 [*MeApi*](doc/MeApi.md) | [**meChangePassword**](doc/MeApi.md#mechangepassword) | **POST** /v1/me/password | Change my password
 [*MeApi*](doc/MeApi.md) | [**meDelete**](doc/MeApi.md#medelete) | **DELETE** /v1/me | Delete my account
 [*MeApi*](doc/MeApi.md) | [**meGet**](doc/MeApi.md#meget) | **GET** /v1/me | Get my account
@@ -185,6 +190,7 @@ Class | Method | HTTP request | Description
  - [ActivityVisibility](doc/ActivityVisibility.md)
  - [AdminReport](doc/AdminReport.md)
  - [AdminReportPage](doc/AdminReportPage.md)
+ - [AllergenOut](doc/AllergenOut.md)
  - [Amount](doc/Amount.md)
  - [AnnouncementAudience](doc/AnnouncementAudience.md)
  - [AnnouncementChannels](doc/AnnouncementChannels.md)
@@ -225,10 +231,15 @@ Class | Method | HTTP request | Description
  - [ForgotPasswordRequest](doc/ForgotPasswordRequest.md)
  - [HTTPValidationError](doc/HTTPValidationError.md)
  - [InAppNotificationSettings](doc/InAppNotificationSettings.md)
+ - [IngredientCategoryOut](doc/IngredientCategoryOut.md)
+ - [IngredientDetail](doc/IngredientDetail.md)
  - [IngredientLine](doc/IngredientLine.md)
  - [IngredientLineIn](doc/IngredientLineIn.md)
  - [IngredientLineInId](doc/IngredientLineInId.md)
  - [IngredientMatch](doc/IngredientMatch.md)
+ - [IngredientMatchIn](doc/IngredientMatchIn.md)
+ - [IngredientMatchOut](doc/IngredientMatchOut.md)
+ - [IngredientRef](doc/IngredientRef.md)
  - [IngredientSection](doc/IngredientSection.md)
  - [IngredientSectionIn](doc/IngredientSectionIn.md)
  - [LikeState](doc/LikeState.md)

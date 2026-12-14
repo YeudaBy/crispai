@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:crispai_api/src/model/quantity.dart';
+import 'package:crispai_api/src/model/ingredient_ref.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -20,6 +21,7 @@ part 'parsed_ingredient.g.dart';
 /// * [note] 
 /// * [optional] 
 /// * [confidence] 
+/// * [ingredient] 
 @BuiltValue()
 abstract class ParsedIngredient implements Built<ParsedIngredient, ParsedIngredientBuilder> {
   @BuiltValueField(wireName: r'section')
@@ -45,6 +47,9 @@ abstract class ParsedIngredient implements Built<ParsedIngredient, ParsedIngredi
 
   @BuiltValueField(wireName: r'confidence')
   num get confidence;
+
+  @BuiltValueField(wireName: r'ingredient')
+  IngredientRef? get ingredient;
 
   ParsedIngredient._();
 
@@ -111,6 +116,13 @@ class _$ParsedIngredientSerializer implements PrimitiveSerializer<ParsedIngredie
       object.confidence,
       specifiedType: const FullType(num),
     );
+    if (object.ingredient != null) {
+      yield r'ingredient';
+      yield serializers.serialize(
+        object.ingredient,
+        specifiedType: const FullType.nullable(IngredientRef),
+      );
+    }
   }
 
   @override
@@ -193,6 +205,14 @@ class _$ParsedIngredientSerializer implements PrimitiveSerializer<ParsedIngredie
             specifiedType: const FullType(num),
           ) as num;
           result.confidence = valueDes;
+          break;
+        case r'ingredient':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(IngredientRef),
+          ) as IngredientRef?;
+          if (valueDes == null) continue;
+          result.ingredient.replace(valueDes);
           break;
         default:
           unhandled.add(key);

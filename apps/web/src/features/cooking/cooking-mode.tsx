@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useConfirm } from "@/components/confirm";
+import { IngredientPicture } from "@/components/ingredient-picture";
 import { checksKey, timersKey } from "@/features/recipe/recipe-body";
 import { cleanNumber } from "@/features/recipe/format";
 import { StepMedia } from "@/features/recipe/step-media";
@@ -212,6 +213,9 @@ export function CookingMode({ recipe, backHref }: { recipe: RecipeDocument; back
               checked={checks.values.has(item.id)}
               onChange={() => checks.toggle(item.id)}
             />
+            {item.ingredient && (
+              <IngredientPicture src={item.ingredient.image_url} className="size-11" />
+            )}
             <span
               className={checks.values.has(item.id) ? "text-ink-muted line-through" : ""}
               style={{ fontSize: Math.round(fontSize * 0.8) }}

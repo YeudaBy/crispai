@@ -22,6 +22,7 @@ import 'package:crispai_api/src/model/activity_scope.dart';
 import 'package:crispai_api/src/model/activity_visibility.dart';
 import 'package:crispai_api/src/model/admin_report.dart';
 import 'package:crispai_api/src/model/admin_report_page.dart';
+import 'package:crispai_api/src/model/allergen_out.dart';
 import 'package:crispai_api/src/model/amount.dart';
 import 'package:crispai_api/src/model/announcement_audience.dart';
 import 'package:crispai_api/src/model/announcement_channels.dart';
@@ -62,10 +63,15 @@ import 'package:crispai_api/src/model/field_error_loc_inner.dart';
 import 'package:crispai_api/src/model/forgot_password_request.dart';
 import 'package:crispai_api/src/model/http_validation_error.dart';
 import 'package:crispai_api/src/model/in_app_notification_settings.dart';
+import 'package:crispai_api/src/model/ingredient_category_out.dart';
+import 'package:crispai_api/src/model/ingredient_detail.dart';
 import 'package:crispai_api/src/model/ingredient_line.dart';
 import 'package:crispai_api/src/model/ingredient_line_in.dart';
 import 'package:crispai_api/src/model/ingredient_line_in_id.dart';
 import 'package:crispai_api/src/model/ingredient_match.dart';
+import 'package:crispai_api/src/model/ingredient_match_in.dart';
+import 'package:crispai_api/src/model/ingredient_match_out.dart';
+import 'package:crispai_api/src/model/ingredient_ref.dart';
 import 'package:crispai_api/src/model/ingredient_section.dart';
 import 'package:crispai_api/src/model/ingredient_section_in.dart';
 import 'package:crispai_api/src/model/like_state.dart';
@@ -195,6 +201,7 @@ part 'serializers.g.dart';
   ActivityVisibility,
   AdminReport,
   AdminReportPage,
+  AllergenOut,
   Amount,
   AnnouncementAudience,
   AnnouncementChannels,
@@ -235,10 +242,15 @@ part 'serializers.g.dart';
   ForgotPasswordRequest,
   HTTPValidationError,
   InAppNotificationSettings,
+  IngredientCategoryOut,
+  IngredientDetail,
   IngredientLine,
   IngredientLineIn,
   IngredientLineInId,
   IngredientMatch,
+  IngredientMatchIn,
+  IngredientMatchOut,
+  IngredientRef,
   IngredientSection,
   IngredientSectionIn,
   LikeState,
@@ -379,6 +391,18 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<CategoryOut>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(CuisineOut)]),
+        () => ListBuilder<CuisineOut>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(IngredientMatchOut)]),
+        () => ListBuilder<IngredientMatchOut>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(IngredientRef)]),
+        () => ListBuilder<IngredientRef>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(TagOut)]),
         () => ListBuilder<TagOut>(),
       )
@@ -395,8 +419,8 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<DietaryFlagOut>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(CuisineOut)]),
-        () => ListBuilder<CuisineOut>(),
+        const FullType(BuiltList, [FullType(IngredientCategoryOut)]),
+        () => ListBuilder<IngredientCategoryOut>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ParsedIngredient)]),

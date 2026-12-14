@@ -23,6 +23,8 @@ class _$ParsedIngredient extends ParsedIngredient {
   final bool optional;
   @override
   final num confidence;
+  @override
+  final IngredientRef? ingredient;
 
   factory _$ParsedIngredient(
           [void Function(ParsedIngredientBuilder)? updates]) =>
@@ -36,7 +38,8 @@ class _$ParsedIngredient extends ParsedIngredient {
       required this.name,
       this.note,
       required this.optional,
-      required this.confidence})
+      required this.confidence,
+      this.ingredient})
       : super._();
   @override
   ParsedIngredient rebuild(void Function(ParsedIngredientBuilder) updates) =>
@@ -57,7 +60,8 @@ class _$ParsedIngredient extends ParsedIngredient {
         name == other.name &&
         note == other.note &&
         optional == other.optional &&
-        confidence == other.confidence;
+        confidence == other.confidence &&
+        ingredient == other.ingredient;
   }
 
   @override
@@ -71,6 +75,7 @@ class _$ParsedIngredient extends ParsedIngredient {
     _$hash = $jc(_$hash, note.hashCode);
     _$hash = $jc(_$hash, optional.hashCode);
     _$hash = $jc(_$hash, confidence.hashCode);
+    _$hash = $jc(_$hash, ingredient.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -85,7 +90,8 @@ class _$ParsedIngredient extends ParsedIngredient {
           ..add('name', name)
           ..add('note', note)
           ..add('optional', optional)
-          ..add('confidence', confidence))
+          ..add('confidence', confidence)
+          ..add('ingredient', ingredient))
         .toString();
   }
 }
@@ -126,6 +132,12 @@ class ParsedIngredientBuilder
   num? get confidence => _$this._confidence;
   set confidence(num? confidence) => _$this._confidence = confidence;
 
+  IngredientRefBuilder? _ingredient;
+  IngredientRefBuilder get ingredient =>
+      _$this._ingredient ??= IngredientRefBuilder();
+  set ingredient(IngredientRefBuilder? ingredient) =>
+      _$this._ingredient = ingredient;
+
   ParsedIngredientBuilder() {
     ParsedIngredient._defaults(this);
   }
@@ -141,6 +153,7 @@ class ParsedIngredientBuilder
       _note = $v.note;
       _optional = $v.optional;
       _confidence = $v.confidence;
+      _ingredient = $v.ingredient?.toBuilder();
       _$v = null;
     }
     return this;
@@ -176,12 +189,16 @@ class ParsedIngredientBuilder
                 optional, r'ParsedIngredient', 'optional'),
             confidence: BuiltValueNullFieldError.checkNotNull(
                 confidence, r'ParsedIngredient', 'confidence'),
+            ingredient: _ingredient?.build(),
           );
     } catch (_) {
       late String _$failedField;
       try {
         _$failedField = 'quantity';
         _quantity?.build();
+
+        _$failedField = 'ingredient';
+        _ingredient?.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
             r'ParsedIngredient', _$failedField, e.toString());

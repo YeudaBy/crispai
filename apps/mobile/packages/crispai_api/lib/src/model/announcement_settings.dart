@@ -8,7 +8,7 @@ import 'package:built_value/serializer.dart';
 
 part 'announcement_settings.g.dart';
 
-/// News from the CrispAI team. Push and email are opt-in.
+/// News from the Crispi team. Push and email are opt-in.
 ///
 /// Properties:
 /// * [inApp] - Show announcements in the notification list.

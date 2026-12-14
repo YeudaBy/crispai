@@ -251,6 +251,37 @@ void main() {
     });
   });
 
+  test('the author\'s catalog choice stays with an unchanged line and goes when it changes', () {
+    var n = 0;
+    const picked = DraftBase(
+      version: 1,
+      ingredientSections: [
+        BaseSection(
+          id: 'is1',
+          items: [
+            BaseIngredient('i1', '2 כוסות קמח', authorIngredientId: 'cat-flour'),
+            BaseIngredient('i2', 'מלח', unlinked: true),
+            BaseIngredient('i3', '3 ביצים', authorIngredientId: 'cat-egg'),
+          ],
+        ),
+      ],
+      stepSections: [],
+    );
+    expect(DraftBase.fromJson(picked.toJson()).toJson(), picked.toJson());
+    final body = buildRecipeIn(
+      form: const DraftForm(ingredients: '2 כוסות קמח\nמלח\n4 ביצים'),
+      base: picked,
+      parsed: parsedFrom(['2 כוסות קמח', 'מלח', '4 ביצים']),
+      detected: const {},
+      tmpId: () => 'tmp_${n++}',
+    );
+    final items = ((body['ingredient_sections']! as List).single as Map)['items']! as List;
+    expect(
+      [for (final i in items) ((i as Map)['ingredient_id'], i['unlinked'])],
+      [('cat-flour', false), (null, true), (null, false)],
+    );
+  });
+
   test('draft JSON round-trips', () {
     final again = DraftBase.fromJson(base.toJson());
     expect(again.toJson(), base.toJson());

@@ -6,6 +6,71 @@ part of 'ingredient_line.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
+const IngredientLineMatchSourceEnum _$ingredientLineMatchSourceEnum_author =
+    const IngredientLineMatchSourceEnum._('author');
+const IngredientLineMatchSourceEnum _$ingredientLineMatchSourceEnum_auto =
+    const IngredientLineMatchSourceEnum._('auto');
+const IngredientLineMatchSourceEnum _$ingredientLineMatchSourceEnum_none =
+    const IngredientLineMatchSourceEnum._('none');
+
+IngredientLineMatchSourceEnum _$ingredientLineMatchSourceEnumValueOf(
+    String name) {
+  switch (name) {
+    case 'author':
+      return _$ingredientLineMatchSourceEnum_author;
+    case 'auto':
+      return _$ingredientLineMatchSourceEnum_auto;
+    case 'none':
+      return _$ingredientLineMatchSourceEnum_none;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<IngredientLineMatchSourceEnum>
+    _$ingredientLineMatchSourceEnumValues = BuiltSet<
+        IngredientLineMatchSourceEnum>(const <IngredientLineMatchSourceEnum>[
+  _$ingredientLineMatchSourceEnum_author,
+  _$ingredientLineMatchSourceEnum_auto,
+  _$ingredientLineMatchSourceEnum_none,
+]);
+
+Serializer<IngredientLineMatchSourceEnum>
+    _$ingredientLineMatchSourceEnumSerializer =
+    _$IngredientLineMatchSourceEnumSerializer();
+
+class _$IngredientLineMatchSourceEnumSerializer
+    implements PrimitiveSerializer<IngredientLineMatchSourceEnum> {
+  static const Map<String, Object> _toWire = const <String, Object>{
+    'author': 'author',
+    'auto': 'auto',
+    'none': 'none',
+  };
+  static const Map<Object, String> _fromWire = const <Object, String>{
+    'author': 'author',
+    'auto': 'auto',
+    'none': 'none',
+  };
+
+  @override
+  final Iterable<Type> types = const <Type>[IngredientLineMatchSourceEnum];
+  @override
+  final String wireName = 'IngredientLineMatchSourceEnum';
+
+  @override
+  Object serialize(
+          Serializers serializers, IngredientLineMatchSourceEnum object,
+          {FullType specifiedType = FullType.unspecified}) =>
+      _toWire[object.name] ?? object.name;
+
+  @override
+  IngredientLineMatchSourceEnum deserialize(
+          Serializers serializers, Object serialized,
+          {FullType specifiedType = FullType.unspecified}) =>
+      IngredientLineMatchSourceEnum.valueOf(
+          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
+}
+
 class _$IngredientLine extends IngredientLine {
   @override
   final String id;
@@ -26,6 +91,10 @@ class _$IngredientLine extends IngredientLine {
   @override
   final String? ingredientId;
   @override
+  final IngredientRef? ingredient;
+  @override
+  final IngredientLineMatchSourceEnum? matchSource;
+  @override
   final num? parseConfidence;
   @override
   final String display;
@@ -43,6 +112,8 @@ class _$IngredientLine extends IngredientLine {
       required this.optional,
       required this.rawText,
       this.ingredientId,
+      this.ingredient,
+      this.matchSource,
       this.parseConfidence,
       required this.display})
       : super._();
@@ -66,6 +137,8 @@ class _$IngredientLine extends IngredientLine {
         optional == other.optional &&
         rawText == other.rawText &&
         ingredientId == other.ingredientId &&
+        ingredient == other.ingredient &&
+        matchSource == other.matchSource &&
         parseConfidence == other.parseConfidence &&
         display == other.display;
   }
@@ -82,6 +155,8 @@ class _$IngredientLine extends IngredientLine {
     _$hash = $jc(_$hash, optional.hashCode);
     _$hash = $jc(_$hash, rawText.hashCode);
     _$hash = $jc(_$hash, ingredientId.hashCode);
+    _$hash = $jc(_$hash, ingredient.hashCode);
+    _$hash = $jc(_$hash, matchSource.hashCode);
     _$hash = $jc(_$hash, parseConfidence.hashCode);
     _$hash = $jc(_$hash, display.hashCode);
     _$hash = $jf(_$hash);
@@ -100,6 +175,8 @@ class _$IngredientLine extends IngredientLine {
           ..add('optional', optional)
           ..add('rawText', rawText)
           ..add('ingredientId', ingredientId)
+          ..add('ingredient', ingredient)
+          ..add('matchSource', matchSource)
           ..add('parseConfidence', parseConfidence)
           ..add('display', display))
         .toString();
@@ -146,6 +223,17 @@ class IngredientLineBuilder
   String? get ingredientId => _$this._ingredientId;
   set ingredientId(String? ingredientId) => _$this._ingredientId = ingredientId;
 
+  IngredientRefBuilder? _ingredient;
+  IngredientRefBuilder get ingredient =>
+      _$this._ingredient ??= IngredientRefBuilder();
+  set ingredient(IngredientRefBuilder? ingredient) =>
+      _$this._ingredient = ingredient;
+
+  IngredientLineMatchSourceEnum? _matchSource;
+  IngredientLineMatchSourceEnum? get matchSource => _$this._matchSource;
+  set matchSource(IngredientLineMatchSourceEnum? matchSource) =>
+      _$this._matchSource = matchSource;
+
   num? _parseConfidence;
   num? get parseConfidence => _$this._parseConfidence;
   set parseConfidence(num? parseConfidence) =>
@@ -171,6 +259,8 @@ class IngredientLineBuilder
       _optional = $v.optional;
       _rawText = $v.rawText;
       _ingredientId = $v.ingredientId;
+      _ingredient = $v.ingredient?.toBuilder();
+      _matchSource = $v.matchSource;
       _parseConfidence = $v.parseConfidence;
       _display = $v.display;
       _$v = null;
@@ -209,6 +299,8 @@ class IngredientLineBuilder
             rawText: BuiltValueNullFieldError.checkNotNull(
                 rawText, r'IngredientLine', 'rawText'),
             ingredientId: ingredientId,
+            ingredient: _ingredient?.build(),
+            matchSource: matchSource,
             parseConfidence: parseConfidence,
             display: BuiltValueNullFieldError.checkNotNull(
                 display, r'IngredientLine', 'display'),
@@ -220,6 +312,9 @@ class IngredientLineBuilder
         _quantity?.build();
         _$failedField = 'unit';
         _unit?.build();
+
+        _$failedField = 'ingredient';
+        _ingredient?.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
             r'IngredientLine', _$failedField, e.toString());

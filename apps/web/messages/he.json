@@ -689,7 +689,15 @@
     "stepMediaProcessing": "מכינים את הסרטון, זה לוקח עד דקה…",
     "stepMediaFailed": "ההעלאה לא הצליחה. אפשר תמונה (JPG, PNG, WebP עד 15MB) או סרטון (MP4, MOV, WebM עד 100MB).",
     "stepVideoTooLong": "הסרטון ארוך מדקה. אפשר לקצר אותו בטלפון ולנסות שוב.",
-    "stepVideoTooBig": "הסרטון גדול מ-100MB. אפשר לקצר אותו או לצלם באיכות נמוכה יותר."
+    "stepVideoTooBig": "הסרטון גדול מ-100MB. אפשר לקצר אותו או לצלם באיכות נמוכה יותר.",
+    "ingredientLinkAddShort": "לבחור רכיב",
+    "ingredientLinkAdd": "לבחור רכיב מהרשימה לשורה „{line}”",
+    "ingredientLinkChange": "„{line}” מקושרת ל{name}. לבחור רכיב אחר",
+    "ingredientLinkRemove": "להסיר את הרכיב מהשורה „{line}”",
+    "ingredientLinkRemoveShort": "להסיר את הרכיב",
+    "ingredientNotLinked": "בלי רכיב מהרשימה",
+    "ingredientSearch": "חיפוש רכיב",
+    "ingredientNoResults": "לא מצאנו רכיב כזה ברשימה"
   },
   "profile": {
     "recipes": "מתכונים",

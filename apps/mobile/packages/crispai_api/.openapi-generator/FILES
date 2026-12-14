@@ -9,6 +9,7 @@ lib/src/api/auth_api.dart
 lib/src/api/collections_api.dart
 lib/src/api/cooking_api.dart
 lib/src/api/feed_api.dart
+lib/src/api/ingredients_api.dart
 lib/src/api/me_api.dart
 lib/src/api/media_api.dart
 lib/src/api/notifications_api.dart
@@ -35,6 +36,7 @@ lib/src/model/activity_scope.dart
 lib/src/model/activity_visibility.dart
 lib/src/model/admin_report.dart
 lib/src/model/admin_report_page.dart
+lib/src/model/allergen_out.dart
 lib/src/model/amount.dart
 lib/src/model/announcement_audience.dart
 lib/src/model/announcement_channels.dart
@@ -76,10 +78,15 @@ lib/src/model/field_error_loc_inner.dart
 lib/src/model/forgot_password_request.dart
 lib/src/model/http_validation_error.dart
 lib/src/model/in_app_notification_settings.dart
+lib/src/model/ingredient_category_out.dart
+lib/src/model/ingredient_detail.dart
 lib/src/model/ingredient_line.dart
 lib/src/model/ingredient_line_in.dart
 lib/src/model/ingredient_line_in_id.dart
 lib/src/model/ingredient_match.dart
+lib/src/model/ingredient_match_in.dart
+lib/src/model/ingredient_match_out.dart
+lib/src/model/ingredient_ref.dart
 lib/src/model/ingredient_section.dart
 lib/src/model/ingredient_section_in.dart
 lib/src/model/like_state.dart

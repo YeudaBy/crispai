@@ -14,6 +14,7 @@ import 'package:crispai_api/src/api/auth_api.dart';
 import 'package:crispai_api/src/api/collections_api.dart';
 import 'package:crispai_api/src/api/cooking_api.dart';
 import 'package:crispai_api/src/api/feed_api.dart';
+import 'package:crispai_api/src/api/ingredients_api.dart';
 import 'package:crispai_api/src/api/me_api.dart';
 import 'package:crispai_api/src/api/media_api.dart';
 import 'package:crispai_api/src/api/notifications_api.dart';
@@ -108,6 +109,12 @@ class CrispaiApi {
   /// by doing that all interceptors will not be executed
   FeedApi getFeedApi() {
     return FeedApi(dio, serializers);
+  }
+
+  /// Get IngredientsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  IngredientsApi getIngredientsApi() {
+    return IngredientsApi(dio, serializers);
   }
 
   /// Get MeApi instance, base route and serializer can be overridden by a given but be careful,

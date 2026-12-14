@@ -13,6 +13,7 @@ type DetectedTimer = Schemas["DetectedTimer"];
 type IngredientSectionIn = Schemas["IngredientSectionIn"];
 type StepSectionIn = Schemas["StepSectionIn"];
 type StepIn = Schemas["StepIn"];
+export type IngredientRef = Schemas["IngredientRef"];
 
 /** What a step's own time counts towards: hands-on work, cooking or baking, or waiting. */
 export type StepTimeKind = "prep" | "cook" | "rest";
@@ -48,6 +49,12 @@ export interface EditorForm {
   tags: string;
   diets: string[];
   ingredients: string;
+  /**
+   * The author's own catalog choice per ingredient line, keyed by the line's text (trimmed): a
+   * catalog item, or `null` for "link this line to nothing". Lines not listed here are linked
+   * by the server's automatic match. Editing a line's text drops its choice.
+   */
+  ingredientLinks: Record<string, IngredientRef | null>;
   steps: string;
   /** The author's time per step, keyed by the step's text (see `stepKey`). */
   stepTimes: Record<string, StepTime>;
@@ -121,6 +128,16 @@ export function toForm(doc: RecipeDocument): EditorForm {
     tags: doc.tags.join(", "),
     diets: doc.dietary_flags,
     ingredients: ingredientsText(doc),
+    ingredientLinks: Object.fromEntries(
+      doc.ingredient_sections.flatMap((section) =>
+        section.items.flatMap((item): [string, IngredientRef | null][] => {
+          const key = (item.raw_text || item.display).trim();
+          if (item.match_source === "author" && item.ingredient) return [[key, item.ingredient]];
+          if (item.match_source === "none") return [[key, null]];
+          return [];
+        }),
+      ),
+    ),
     steps: stepsText(doc),
     stepTimes: Object.fromEntries(
       doc.step_sections.flatMap((section) =>
@@ -320,6 +337,7 @@ export function buildRecipeIn({ form, previous, parsed, detected }: BuildInput):
     }
     const reuse = pool.get(line.raw_text.trim())?.shift();
     if (reuse) keptIngredientIds.add(reuse);
+    const link = form.ingredientLinks[line.raw_text.trim()];
     section.items?.push({
       id: reuse ?? tmpId(),
       quantity: line.quantity ? { min: line.quantity.min, max: line.quantity.max ?? null } : null,
@@ -328,7 +346,8 @@ export function buildRecipeIn({ form, previous, parsed, detected }: BuildInput):
       note: line.note ? line.note.slice(0, 200) : null,
       optional: line.optional,
       raw_text: line.raw_text.slice(0, 300),
-      unlinked: false,
+      ...(link ? { ingredient_id: link.id } : {}),
+      unlinked: link === null,
       parse_confidence: line.confidence,
     });
   }

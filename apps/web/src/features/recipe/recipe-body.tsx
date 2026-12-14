@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
+import { IngredientPicture } from "@/components/ingredient-picture";
 import { TimerTray } from "@/features/timers/timer-tray";
 import { useTimers } from "@/features/timers/use-timers";
 import { useDuration } from "@/lib/use-duration";
@@ -139,6 +140,12 @@ export function RecipeBody({
                       onChange={() => checks.toggle(item.id)}
                       className="mt-0.5 size-5 shrink-0 print:hidden"
                     />
+                    {item.ingredient && (
+                      <IngredientPicture
+                        src={item.ingredient.image_url}
+                        className="-my-1.5 print:hidden"
+                      />
+                    )}
                     <span
                       className={checks.values.has(item.id) ? "text-ink-muted line-through" : ""}
                     >

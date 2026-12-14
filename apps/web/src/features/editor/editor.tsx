@@ -19,6 +19,7 @@ import { browserApi } from "@/lib/api/browser";
 import { useDuration } from "@/lib/use-duration";
 import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 
+import { IngredientLink } from "./ingredient-link";
 import { LineList } from "./line-list";
 import type { Line } from "./lines";
 import {
@@ -390,7 +391,25 @@ export function RecipeEditor({
         value={form.ingredients}
         language={form.language}
         onChange={(v) => update("ingredients", v)}
-        annotate={(line) => <IngredientNote doc={doc} text={line.text} />}
+        annotate={(line) => (
+          <>
+            <IngredientNote doc={doc} text={line.text} />
+            <IngredientLink
+              line={line.text}
+              search={savedLine(doc, line.text)?.name}
+              current={savedLine(doc, line.text)?.ingredient}
+              chosen={form.ingredientLinks[line.text.trim()]}
+              onChoose={(value) =>
+                change((f) => {
+                  const links = { ...f.ingredientLinks };
+                  if (value === undefined) delete links[line.text.trim()];
+                  else links[line.text.trim()] = value;
+                  return { ...f, ingredientLinks: links };
+                })
+              }
+            />
+          </>
+        )}
       >
         <ParsedPreview doc={doc} />
       </LinesSection>
@@ -807,6 +826,13 @@ function LinesSection({
       {children}
     </Section>
   );
+}
+
+/** An ingredient line as the server saved it last, found by its text. */
+function savedLine(doc: RecipeDocument, text: string) {
+  return doc.ingredient_sections
+    .flatMap((s) => s.items)
+    .find((i) => (i.raw_text || i.display).trim() === text.trim());
 }
 
 /** A warning under an ingredient row the server could not parse well at the last save. */

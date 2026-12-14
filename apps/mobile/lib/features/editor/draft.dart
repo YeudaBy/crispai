@@ -169,9 +169,16 @@ class DraftForm {
 }
 
 class BaseIngredient {
-  const BaseIngredient(this.id, this.rawText);
+  const BaseIngredient(this.id, this.rawText, {this.authorIngredientId, this.unlinked = false});
   final String id;
   final String rawText;
+
+  /// The catalog ingredient the author chose for this line (on the web), kept while the line's
+  /// text stays the same. Lines the server linked on its own are matched again on save.
+  final String? authorIngredientId;
+
+  /// The author said this line is not a catalog ingredient.
+  final bool unlinked;
 }
 
 class BaseTimer {
@@ -254,7 +261,13 @@ class DraftBase {
           'id': s.id,
           'title': s.title,
           'items': [
-            for (final i in s.items) {'id': i.id, 'raw_text': i.rawText},
+            for (final i in s.items)
+              {
+                'id': i.id,
+                'raw_text': i.rawText,
+                'author_ingredient_id': ?i.authorIngredientId,
+                if (i.unlinked) 'unlinked': true,
+              },
           ],
         },
     ],
@@ -298,7 +311,12 @@ class DraftBase {
             title: s['title'] as String?,
             items: [
               for (final i in list(s['items']))
-                BaseIngredient(i['id'] as String, i['raw_text'] as String),
+                BaseIngredient(
+                  i['id'] as String,
+                  i['raw_text'] as String,
+                  authorIngredientId: i['author_ingredient_id'] as String?,
+                  unlinked: i['unlinked'] as bool? ?? false,
+                ),
             ],
           ),
       ],
