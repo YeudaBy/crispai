@@ -20,6 +20,8 @@ class _$IngredientDetail extends IngredientDetail {
   @override
   final String? imageUrl;
   @override
+  final bool? pending;
+  @override
   final IngredientRef? parent;
   @override
   final BuiltList<IngredientRef> children;
@@ -41,6 +43,7 @@ class _$IngredientDetail extends IngredientDetail {
       this.namePlural,
       this.category,
       this.imageUrl,
+      this.pending,
       this.parent,
       required this.children,
       required this.aliases,
@@ -65,6 +68,7 @@ class _$IngredientDetail extends IngredientDetail {
         namePlural == other.namePlural &&
         category == other.category &&
         imageUrl == other.imageUrl &&
+        pending == other.pending &&
         parent == other.parent &&
         children == other.children &&
         aliases == other.aliases &&
@@ -81,6 +85,7 @@ class _$IngredientDetail extends IngredientDetail {
     _$hash = $jc(_$hash, namePlural.hashCode);
     _$hash = $jc(_$hash, category.hashCode);
     _$hash = $jc(_$hash, imageUrl.hashCode);
+    _$hash = $jc(_$hash, pending.hashCode);
     _$hash = $jc(_$hash, parent.hashCode);
     _$hash = $jc(_$hash, children.hashCode);
     _$hash = $jc(_$hash, aliases.hashCode);
@@ -99,6 +104,7 @@ class _$IngredientDetail extends IngredientDetail {
           ..add('namePlural', namePlural)
           ..add('category', category)
           ..add('imageUrl', imageUrl)
+          ..add('pending', pending)
           ..add('parent', parent)
           ..add('children', children)
           ..add('aliases', aliases)
@@ -135,6 +141,10 @@ class IngredientDetailBuilder
   String? _imageUrl;
   String? get imageUrl => _$this._imageUrl;
   set imageUrl(String? imageUrl) => _$this._imageUrl = imageUrl;
+
+  bool? _pending;
+  bool? get pending => _$this._pending;
+  set pending(bool? pending) => _$this._pending = pending;
 
   IngredientRefBuilder? _parent;
   IngredientRefBuilder get parent => _$this._parent ??= IngredientRefBuilder();
@@ -174,6 +184,7 @@ class IngredientDetailBuilder
       _namePlural = $v.namePlural;
       _category = $v.category;
       _imageUrl = $v.imageUrl;
+      _pending = $v.pending;
       _parent = $v.parent?.toBuilder();
       _children = $v.children.toBuilder();
       _aliases = $v.aliases.toBuilder();
@@ -211,6 +222,7 @@ class IngredientDetailBuilder
             namePlural: namePlural,
             category: category,
             imageUrl: imageUrl,
+            pending: pending,
             parent: _parent?.build(),
             children: children.build(),
             aliases: aliases.build(),

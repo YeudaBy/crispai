@@ -710,11 +710,15 @@ export interface paths {
     };
     /**
      * Search the ingredient catalog
-     * @description With `q`: the best matches for a name or the start of one, in any language. Without `q`: the whole catalog, ordered by category, for a picker.
+     * @description With `q`: the best matches for a name or the start of one, in any language. Signed in, the ingredients you added that wait for approval come first (`pending`). Without `q`: the whole catalog, ordered by category, for a picker.
      */
     get: operations["ingredients_list"];
     put?: never;
-    post?: never;
+    /**
+     * Add an ingredient the catalog doesn't have
+     * @description For a recipe line the catalog has no match for. The new ingredient waits for staff approval (`pending`): you can link your lines to it and see it at once, everyone else sees it once approved. If the catalog, or your own waiting list, already has this name, that ingredient comes back with 200 instead.
+     */
+    post: operations["ingredients_suggest"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1522,6 +1526,66 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/admin/ingredients": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Ingredients authors added
+     * @description `pending` (the default) is the review queue, oldest first.
+     */
+    get: operations["admin_ingredients_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/ingredients/{suggestion_id}/approve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add an author's ingredient to the catalog for everyone
+     * @description Names and category can be fixed on the way. Audited.
+     */
+    post: operations["admin_ingredients_approve"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/ingredients/{suggestion_id}/reject": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Turn down an author's ingredient
+     * @description With `merge_into_id` its recipe lines move to that catalog ingredient. Audited.
+     */
+    post: operations["admin_ingredients_reject"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/push/config": {
     parameters: {
       query?: never;
@@ -1741,6 +1805,42 @@ export interface components {
      * @enum {string}
      */
     ActivityVisibility: "public" | "followers" | "anonymous";
+    /**
+     * AdminIngredientSuggestion
+     * @description An ingredient an author added, for the staff review queue.
+     */
+    AdminIngredientSuggestion: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Slug */
+      slug: string;
+      /** Names */
+      names: {
+        [key: string]: string;
+      };
+      /** Category */
+      category: string | null;
+      status: components["schemas"]["SuggestionStatus"];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      created_by: components["schemas"]["UserSummary"] | null;
+      /**
+       * Lines
+       * @description Recipe lines linked to it.
+       */
+      lines: number;
+      /**
+       * Similar
+       * @description Catalog ingredients with a close name.
+       */
+      similar: components["schemas"]["IngredientRef"][];
+    };
     /** AdminReport */
     AdminReport: {
       /**
@@ -1917,6 +2017,23 @@ export interface components {
        * @default false
        */
       email: boolean;
+    };
+    /**
+     * ApproveSuggestionIn
+     * @description Staff may fix the names and category while approving.
+     */
+    ApproveSuggestionIn: {
+      /** Name He */
+      name_he?: string | null;
+      /** Name En */
+      name_en?: string | null;
+      /** Category */
+      category?: string | null;
+      /**
+       * Parent Id
+       * @description The family, e.g. "flour" for a new kind of flour.
+       */
+      parent_id?: string | null;
     };
     /**
      * AuthProvider
@@ -2423,6 +2540,12 @@ export interface components {
        * @description Drawing of the ingredient, or of its family or category. Null: none yet.
        */
       image_url: string | null;
+      /**
+       * Pending
+       * @description Added by you and waiting for staff approval. Only you see it until then.
+       * @default false
+       */
+      pending: boolean;
       /** @description The family, e.g. "flour" for bread flour. */
       parent: components["schemas"]["IngredientRef"] | null;
       /**
@@ -2583,6 +2706,12 @@ export interface components {
        * @description Drawing of the ingredient, or of its family or category. Null: none yet.
        */
       image_url: string | null;
+      /**
+       * Pending
+       * @description Added by you and waiting for staff approval. Only you see it until then.
+       * @default false
+       */
+      pending: boolean;
     };
     /** IngredientSection */
     IngredientSection: {
@@ -2607,6 +2736,19 @@ export interface components {
        * @default []
        */
       items: components["schemas"]["IngredientLineIn"][];
+    };
+    /**
+     * IngredientSuggestIn
+     * @description A new ingredient an author wants to link a line to.
+     */
+    IngredientSuggestIn: {
+      /** Name */
+      name: string;
+      /**
+       * Category
+       * @description Category code, if the author knows.
+       */
+      category?: string | null;
     };
     /** LikeState */
     LikeState: {
@@ -3566,6 +3708,14 @@ export interface components {
       /** @default web */
       client: components["schemas"]["ClientKind"];
     };
+    /** RejectSuggestionIn */
+    RejectSuggestionIn: {
+      /**
+       * Merge Into Id
+       * @description An existing catalog ingredient that means the same. Lines that used the suggestion are linked to it. Without it they lose their link.
+       */
+      merge_into_id?: string | null;
+    };
     /** Relationship */
     Relationship: {
       /**
@@ -3928,6 +4078,11 @@ export interface components {
        */
       steps: components["schemas"]["StepIn"][];
     };
+    /**
+     * SuggestionStatus
+     * @enum {string}
+     */
+    SuggestionStatus: "pending" | "active" | "rejected";
     /** TagOut */
     TagOut: {
       /** Slug */
@@ -6411,6 +6566,79 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  ingredients_suggest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IngredientSuggestIn"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientRef"];
+        };
+      };
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientRef"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
         };
       };
     };
@@ -9904,6 +10132,211 @@ export interface operations {
       };
       /** @description Not Found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  admin_ingredients_list: {
+    parameters: {
+      query?: {
+        status?: components["schemas"]["SuggestionStatus"];
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminIngredientSuggestion"][];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  admin_ingredients_approve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        suggestion_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ApproveSuggestionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminIngredientSuggestion"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  admin_ingredients_reject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        suggestion_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RejectSuggestionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminIngredientSuggestion"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Conflict */
+      409: {
         headers: {
           [name: string]: unknown;
         };

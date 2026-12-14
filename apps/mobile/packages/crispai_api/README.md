@@ -68,6 +68,9 @@ Class | Method | HTTP request | Description
 [*AdminApi*](doc/AdminApi.md) | [**adminAnnouncementsCreate**](doc/AdminApi.md#adminannouncementscreate) | **POST** /v1/admin/announcements | Send an announcement to users who opted in
 [*AdminApi*](doc/AdminApi.md) | [**adminAnnouncementsGet**](doc/AdminApi.md#adminannouncementsget) | **GET** /v1/admin/announcements/{announcement_id} | One announcement and how far its delivery got
 [*AdminApi*](doc/AdminApi.md) | [**adminAnnouncementsList**](doc/AdminApi.md#adminannouncementslist) | **GET** /v1/admin/announcements | Recent announcements, newest first
+[*AdminApi*](doc/AdminApi.md) | [**adminIngredientsApprove**](doc/AdminApi.md#adminingredientsapprove) | **POST** /v1/admin/ingredients/{suggestion_id}/approve | Add an author&#39;s ingredient to the catalog for everyone
+[*AdminApi*](doc/AdminApi.md) | [**adminIngredientsList**](doc/AdminApi.md#adminingredientslist) | **GET** /v1/admin/ingredients | Ingredients authors added
+[*AdminApi*](doc/AdminApi.md) | [**adminIngredientsReject**](doc/AdminApi.md#adminingredientsreject) | **POST** /v1/admin/ingredients/{suggestion_id}/reject | Turn down an author&#39;s ingredient
 [*AdminApi*](doc/AdminApi.md) | [**adminModerationRestore**](doc/AdminApi.md#adminmoderationrestore) | **POST** /v1/admin/moderation/restore | Show hidden content again
 [*AdminApi*](doc/AdminApi.md) | [**adminReportsClaim**](doc/AdminApi.md#adminreportsclaim) | **POST** /v1/admin/reports/{report_id}/claim | Take a report: marks it in review and assigns it to you
 [*AdminApi*](doc/AdminApi.md) | [**adminReportsDismiss**](doc/AdminApi.md#adminreportsdismiss) | **POST** /v1/admin/reports/{report_id}/dismiss | Close a report without acting on it
@@ -107,6 +110,7 @@ Class | Method | HTTP request | Description
 [*IngredientsApi*](doc/IngredientsApi.md) | [**ingredientsImage**](doc/IngredientsApi.md#ingredientsimage) | **GET** /v1/ingredients/images/{name}.svg | An ingredient or category drawing
 [*IngredientsApi*](doc/IngredientsApi.md) | [**ingredientsList**](doc/IngredientsApi.md#ingredientslist) | **GET** /v1/ingredients | Search the ingredient catalog
 [*IngredientsApi*](doc/IngredientsApi.md) | [**ingredientsMatch**](doc/IngredientsApi.md#ingredientsmatch) | **POST** /v1/ingredients/match | Find the catalog ingredient for each name
+[*IngredientsApi*](doc/IngredientsApi.md) | [**ingredientsSuggest**](doc/IngredientsApi.md#ingredientssuggest) | **POST** /v1/ingredients | Add an ingredient the catalog doesn&#39;t have
 [*MeApi*](doc/MeApi.md) | [**meChangePassword**](doc/MeApi.md#mechangepassword) | **POST** /v1/me/password | Change my password
 [*MeApi*](doc/MeApi.md) | [**meDelete**](doc/MeApi.md#medelete) | **DELETE** /v1/me | Delete my account
 [*MeApi*](doc/MeApi.md) | [**meGet**](doc/MeApi.md#meget) | **GET** /v1/me | Get my account
@@ -188,6 +192,7 @@ Class | Method | HTTP request | Description
  - [ActivityRecipe](doc/ActivityRecipe.md)
  - [ActivityScope](doc/ActivityScope.md)
  - [ActivityVisibility](doc/ActivityVisibility.md)
+ - [AdminIngredientSuggestion](doc/AdminIngredientSuggestion.md)
  - [AdminReport](doc/AdminReport.md)
  - [AdminReportPage](doc/AdminReportPage.md)
  - [AllergenOut](doc/AllergenOut.md)
@@ -198,6 +203,7 @@ Class | Method | HTTP request | Description
  - [AnnouncementList](doc/AnnouncementList.md)
  - [AnnouncementOut](doc/AnnouncementOut.md)
  - [AnnouncementSettings](doc/AnnouncementSettings.md)
+ - [ApproveSuggestionIn](doc/ApproveSuggestionIn.md)
  - [AuthProvider](doc/AuthProvider.md)
  - [AuthResult](doc/AuthResult.md)
  - [CategoryOut](doc/CategoryOut.md)
@@ -242,6 +248,7 @@ Class | Method | HTTP request | Description
  - [IngredientRef](doc/IngredientRef.md)
  - [IngredientSection](doc/IngredientSection.md)
  - [IngredientSectionIn](doc/IngredientSectionIn.md)
+ - [IngredientSuggestIn](doc/IngredientSuggestIn.md)
  - [LikeState](doc/LikeState.md)
  - [Liveness](doc/Liveness.md)
  - [LoginRequest](doc/LoginRequest.md)
@@ -298,6 +305,7 @@ Class | Method | HTTP request | Description
  - [RecipeVisibilityIn](doc/RecipeVisibilityIn.md)
  - [RefreshRequest](doc/RefreshRequest.md)
  - [RegisterRequest](doc/RegisterRequest.md)
+ - [RejectSuggestionIn](doc/RejectSuggestionIn.md)
  - [Relationship](doc/Relationship.md)
  - [ReportIn](doc/ReportIn.md)
  - [ReportOut](doc/ReportOut.md)
@@ -331,6 +339,7 @@ Class | Method | HTTP request | Description
  - [StepInIngredientIdsInner](doc/StepInIngredientIdsInner.md)
  - [StepSection](doc/StepSection.md)
  - [StepSectionIn](doc/StepSectionIn.md)
+ - [SuggestionStatus](doc/SuggestionStatus.md)
  - [TagOut](doc/TagOut.md)
  - [TaxonomyRef](doc/TaxonomyRef.md)
  - [TemperatureC](doc/TemperatureC.md)

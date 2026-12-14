@@ -34,6 +34,7 @@ lib/src/model/activity_kind.dart
 lib/src/model/activity_recipe.dart
 lib/src/model/activity_scope.dart
 lib/src/model/activity_visibility.dart
+lib/src/model/admin_ingredient_suggestion.dart
 lib/src/model/admin_report.dart
 lib/src/model/admin_report_page.dart
 lib/src/model/allergen_out.dart
@@ -44,6 +45,7 @@ lib/src/model/announcement_in.dart
 lib/src/model/announcement_list.dart
 lib/src/model/announcement_out.dart
 lib/src/model/announcement_settings.dart
+lib/src/model/approve_suggestion_in.dart
 lib/src/model/auth_provider.dart
 lib/src/model/auth_result.dart
 lib/src/model/category_out.dart
@@ -89,6 +91,7 @@ lib/src/model/ingredient_match_out.dart
 lib/src/model/ingredient_ref.dart
 lib/src/model/ingredient_section.dart
 lib/src/model/ingredient_section_in.dart
+lib/src/model/ingredient_suggest_in.dart
 lib/src/model/like_state.dart
 lib/src/model/liveness.dart
 lib/src/model/login_request.dart
@@ -145,6 +148,7 @@ lib/src/model/recipe_summary.dart
 lib/src/model/recipe_visibility_in.dart
 lib/src/model/refresh_request.dart
 lib/src/model/register_request.dart
+lib/src/model/reject_suggestion_in.dart
 lib/src/model/relationship.dart
 lib/src/model/report_in.dart
 lib/src/model/report_out.dart
@@ -178,6 +182,7 @@ lib/src/model/step_in.dart
 lib/src/model/step_in_ingredient_ids_inner.dart
 lib/src/model/step_section.dart
 lib/src/model/step_section_in.dart
+lib/src/model/suggestion_status.dart
 lib/src/model/tag_out.dart
 lib/src/model/taxonomy_ref.dart
 lib/src/model/temperature_c.dart

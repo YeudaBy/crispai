@@ -20,6 +20,7 @@ part 'ingredient_detail.g.dart';
 /// * [namePlural] 
 /// * [category] 
 /// * [imageUrl] 
+/// * [pending] - Added by you and waiting for staff approval. Only you see it until then.
 /// * [parent] 
 /// * [children] - Kinds of this ingredient.
 /// * [aliases] - Other names people write, in any language.
@@ -45,6 +46,10 @@ abstract class IngredientDetail implements Built<IngredientDetail, IngredientDet
   @BuiltValueField(wireName: r'image_url')
   String? get imageUrl;
 
+  /// Added by you and waiting for staff approval. Only you see it until then.
+  @BuiltValueField(wireName: r'pending')
+  bool? get pending;
+
   @BuiltValueField(wireName: r'parent')
   IngredientRef? get parent;
 
@@ -67,7 +72,8 @@ abstract class IngredientDetail implements Built<IngredientDetail, IngredientDet
   factory IngredientDetail([void updates(IngredientDetailBuilder b)]) = _$IngredientDetail;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(IngredientDetailBuilder b) => b;
+  static void _defaults(IngredientDetailBuilder b) => b
+      ..pending = false;
 
   @BuiltValueSerializer(custom: true)
   static Serializer<IngredientDetail> get serializer => _$IngredientDetailSerializer();
@@ -115,6 +121,13 @@ class _$IngredientDetailSerializer implements PrimitiveSerializer<IngredientDeta
       object.imageUrl,
       specifiedType: const FullType.nullable(String),
     );
+    if (object.pending != null) {
+      yield r'pending';
+      yield serializers.serialize(
+        object.pending,
+        specifiedType: const FullType(bool),
+      );
+    }
     yield r'parent';
     yield object.parent == null ? null : serializers.serialize(
       object.parent,
@@ -207,6 +220,13 @@ class _$IngredientDetailSerializer implements PrimitiveSerializer<IngredientDeta
           ) as String?;
           if (valueDes == null) continue;
           result.imageUrl = valueDes;
+          break;
+        case r'pending':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.pending = valueDes;
           break;
         case r'parent':
           final valueDes = serializers.deserialize(

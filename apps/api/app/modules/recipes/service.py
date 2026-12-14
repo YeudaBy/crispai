@@ -29,7 +29,7 @@ from app.core.errors import (
 )
 from app.core.ids import new_id
 from app.core.pagination import Page, decode_cursor, encode_cursor
-from app.modules.ingredients.service import AUTO_LINK_MIN, catalog_snapshot
+from app.modules.ingredients.service import AUTO_LINK_MIN, catalog_snapshot, own_suggestions
 from app.modules.media.models import Media, MediaKind, MediaStatus
 from app.modules.recipes import repository
 from app.modules.recipes.domain.quantities import format_number
@@ -389,6 +389,18 @@ class _Builder:
     async def _catalog_links(self, data: RecipeIn) -> dict[tuple[int, int], _Link]:
         """Each line's catalog item and how it was chosen (see `RecipeIngredient.match_source`)."""
         catalog = await catalog_snapshot(self.session)
+        # The author may link lines to ingredients they added that still wait for approval.
+        picked = {
+            line.ingredient_id
+            for section_in in data.ingredient_sections
+            for line in section_in.items
+            if line.ingredient_id is not None and not line.unlinked
+        }
+        own = (
+            await own_suggestions(self.session, self.author_id)
+            if picked - catalog.items.keys()
+            else {}
+        )
         links: dict[tuple[int, int], _Link] = {}
         for si, section_in in enumerate(data.ingredient_sections):
             for ii, line in enumerate(section_in.items):
@@ -397,7 +409,7 @@ class _Builder:
                 if line.unlinked:
                     links[(si, ii)] = (None, "none")
                 elif line.ingredient_id is not None:
-                    if line.ingredient_id not in catalog.items:
+                    if line.ingredient_id not in catalog.items and line.ingredient_id not in own:
                         loc: Loc = ["ingredient_sections", si, "items", ii, "ingredient_id"]
                         self.error(loc, "unknown_ingredient", "Unknown catalog ingredient.")
                         links[(si, ii)] = (None, None)
@@ -1124,6 +1136,14 @@ class RecipeService:
         factor = None
         if servings is not None:
             factor = scale_factor(recipe.servings_amount, min(servings, MAX_SCALE_SERVINGS))
+        catalog = await catalog_snapshot(self.session)
+        # Lines linked to an ingredient outside the catalog: one the author added that waits
+        # for approval (shown to them only) or one that was turned down.
+        unknown = any(
+            i.ingredient_id is not None and i.ingredient_id not in catalog.items
+            for s in recipe.ingredient_sections
+            for i in s.items
+        )
         return RenderContext(
             settings=self.settings,
             locale=viewer.locale if viewer else recipe.language,
@@ -1137,7 +1157,10 @@ class RecipeService:
             scale_servings=servings,
             system=system,
             avatars=await avatar_urls(self.session, self.settings, [author]),
-            catalog=await catalog_snapshot(self.session),
+            catalog=catalog,
+            own_ingredients=await own_suggestions(self.session, viewer.id)
+            if viewer is not None and viewer.id == recipe.author_id and unknown
+            else {},
         )
 
     async def _media(self, ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, Media]:

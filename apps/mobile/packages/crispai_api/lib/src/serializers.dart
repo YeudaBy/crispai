@@ -20,6 +20,7 @@ import 'package:crispai_api/src/model/activity_kind.dart';
 import 'package:crispai_api/src/model/activity_recipe.dart';
 import 'package:crispai_api/src/model/activity_scope.dart';
 import 'package:crispai_api/src/model/activity_visibility.dart';
+import 'package:crispai_api/src/model/admin_ingredient_suggestion.dart';
 import 'package:crispai_api/src/model/admin_report.dart';
 import 'package:crispai_api/src/model/admin_report_page.dart';
 import 'package:crispai_api/src/model/allergen_out.dart';
@@ -30,6 +31,7 @@ import 'package:crispai_api/src/model/announcement_in.dart';
 import 'package:crispai_api/src/model/announcement_list.dart';
 import 'package:crispai_api/src/model/announcement_out.dart';
 import 'package:crispai_api/src/model/announcement_settings.dart';
+import 'package:crispai_api/src/model/approve_suggestion_in.dart';
 import 'package:crispai_api/src/model/auth_provider.dart';
 import 'package:crispai_api/src/model/auth_result.dart';
 import 'package:crispai_api/src/model/category_out.dart';
@@ -74,6 +76,7 @@ import 'package:crispai_api/src/model/ingredient_match_out.dart';
 import 'package:crispai_api/src/model/ingredient_ref.dart';
 import 'package:crispai_api/src/model/ingredient_section.dart';
 import 'package:crispai_api/src/model/ingredient_section_in.dart';
+import 'package:crispai_api/src/model/ingredient_suggest_in.dart';
 import 'package:crispai_api/src/model/like_state.dart';
 import 'package:crispai_api/src/model/liveness.dart';
 import 'package:crispai_api/src/model/login_request.dart';
@@ -130,6 +133,7 @@ import 'package:crispai_api/src/model/recipe_summary.dart';
 import 'package:crispai_api/src/model/recipe_visibility_in.dart';
 import 'package:crispai_api/src/model/refresh_request.dart';
 import 'package:crispai_api/src/model/register_request.dart';
+import 'package:crispai_api/src/model/reject_suggestion_in.dart';
 import 'package:crispai_api/src/model/relationship.dart';
 import 'package:crispai_api/src/model/report_in.dart';
 import 'package:crispai_api/src/model/report_out.dart';
@@ -163,6 +167,7 @@ import 'package:crispai_api/src/model/step_in.dart';
 import 'package:crispai_api/src/model/step_in_ingredient_ids_inner.dart';
 import 'package:crispai_api/src/model/step_section.dart';
 import 'package:crispai_api/src/model/step_section_in.dart';
+import 'package:crispai_api/src/model/suggestion_status.dart';
 import 'package:crispai_api/src/model/tag_out.dart';
 import 'package:crispai_api/src/model/taxonomy_ref.dart';
 import 'package:crispai_api/src/model/temperature_c.dart';
@@ -199,6 +204,7 @@ part 'serializers.g.dart';
   ActivityRecipe,
   ActivityScope,
   ActivityVisibility,
+  AdminIngredientSuggestion,
   AdminReport,
   AdminReportPage,
   AllergenOut,
@@ -209,6 +215,7 @@ part 'serializers.g.dart';
   AnnouncementList,
   AnnouncementOut,
   AnnouncementSettings,
+  ApproveSuggestionIn,
   AuthProvider,
   AuthResult,
   CategoryOut,
@@ -253,6 +260,7 @@ part 'serializers.g.dart';
   IngredientRef,
   IngredientSection,
   IngredientSectionIn,
+  IngredientSuggestIn,
   LikeState,
   Liveness,
   LoginRequest,
@@ -309,6 +317,7 @@ part 'serializers.g.dart';
   RecipeVisibilityIn,
   RefreshRequest,
   RegisterRequest,
+  RejectSuggestionIn,
   Relationship,
   ReportIn,
   ReportOut,
@@ -342,6 +351,7 @@ part 'serializers.g.dart';
   StepInIngredientIdsInner,
   StepSection,
   StepSectionIn,
+  SuggestionStatus,
   TagOut,
   TaxonomyRef,
   TemperatureC,
@@ -389,6 +399,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CategoryOut)]),
         () => ListBuilder<CategoryOut>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(AdminIngredientSuggestion)]),
+        () => ListBuilder<AdminIngredientSuggestion>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CuisineOut)]),

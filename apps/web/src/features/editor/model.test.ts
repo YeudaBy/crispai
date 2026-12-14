@@ -261,6 +261,7 @@ Serve.`,
       name_plural: "tomatoes",
       category: "vegetables",
       image_url: "/v1/ingredients/images/tomato.svg",
+      pending: false,
     };
     const previous = recipeFixture();
     const items = previous.ingredient_sections[0]!.items;

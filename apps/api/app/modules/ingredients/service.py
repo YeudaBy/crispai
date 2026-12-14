@@ -73,22 +73,37 @@ async def catalog_snapshot(session: AsyncSession) -> CatalogSnapshot:
     rows = (
         await session.execute(select(IngredientCatalog).where(IngredientCatalog.status == "active"))
     ).scalars()
-    snapshot = build_snapshot(
-        CatalogItem(
-            id=r.id,
-            slug=r.slug,
-            names=dict(r.names),
-            plural_names=dict(r.plural_names or {}),
-            aliases=tuple(r.aliases or ()),
-            parent_id=r.parent_id,
-            category=r.category,
-            allergens=tuple(r.allergens or ()),
-            default_unit_code=r.default_unit_code,
-        )
-        for r in rows
-    )
+    snapshot = build_snapshot(to_item(r) for r in rows)
     _cached = (now, snapshot)
     return snapshot
+
+
+def to_item(row: IngredientCatalog) -> CatalogItem:
+    return CatalogItem(
+        id=row.id,
+        slug=row.slug,
+        names=dict(row.names),
+        plural_names=dict(row.plural_names or {}),
+        aliases=tuple(row.aliases or ()),
+        parent_id=row.parent_id,
+        category=row.category,
+        allergens=tuple(row.allergens or ()),
+        default_unit_code=row.default_unit_code,
+    )
+
+
+async def own_suggestions(
+    session: AsyncSession, user_id: uuid.UUID
+) -> dict[uuid.UUID, CatalogItem]:
+    """Ingredients this person added that staff haven't approved yet. Only they see them."""
+    rows = (
+        await session.execute(
+            select(IngredientCatalog).where(
+                IngredientCatalog.status == "pending", IngredientCatalog.created_by_id == user_id
+            )
+        )
+    ).scalars()
+    return {row.id: to_item(row) for row in rows}
 
 
 def build_snapshot(rows: Iterable[CatalogItem]) -> CatalogSnapshot:
@@ -163,7 +178,12 @@ def text_locale(text: str) -> str:
 
 
 def to_ref(
-    settings: Settings, item: CatalogItem, snapshot: CatalogSnapshot, locale: str
+    settings: Settings,
+    item: CatalogItem,
+    snapshot: CatalogSnapshot,
+    locale: str,
+    *,
+    pending: bool = False,
 ) -> IngredientRef:
     return IngredientRef(
         id=item.id,
@@ -172,6 +192,7 @@ def to_ref(
         name_plural=item.plural_names.get(locale),
         category=item.category,
         image_url=image_url(settings, item, snapshot),
+        pending=pending,
     )
 
 
