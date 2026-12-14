@@ -277,25 +277,37 @@ class _SearchPill extends StatelessWidget {
             AppFeedback.tick();
             context.go('/search');
           },
-          child: Ink(
-            height: 52,
-            decoration: BoxDecoration(color: p.surface2, borderRadius: BorderRadius.circular(999)),
-            child: Row(
-              children: [
-                const SizedBox(width: 16),
-                AppIcon(TablerIcon.search, size: 20, color: p.inkMuted),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    t.homeSearch,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: p.inkMuted, fontSize: 15),
+          // The website's search box: a field with a round brand button beside it.
+          child: Row(
+            children: [
+              Expanded(
+                child: Ink(
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: p.surface,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: p.lineStrong),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      t.homeSearch,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: p.inkMuted, fontSize: 16),
+                    ),
                   ),
                 ),
-                const SizedBox(width: 16),
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              Ink(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(color: p.accent, shape: BoxShape.circle),
+                child: Center(child: AppIcon(TablerIcon.search, size: 22, color: p.accentInk)),
+              ),
+            ],
           ),
         ),
       ),

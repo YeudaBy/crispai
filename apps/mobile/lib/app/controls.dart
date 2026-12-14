@@ -31,7 +31,9 @@ class TapTarget extends StatelessWidget {
   );
 }
 
-/// A pill that can be on or off: filter choices, tags. Filled with ink when on.
+/// A pill that can be on or off: filter choices, tags. When on it takes the website's soft
+/// brand fill and border (`ChipSelect`), and a tick when several can be on, so the state never
+/// rests on colour alone.
 class AppChip extends StatelessWidget {
   const AppChip({
     super.key,
@@ -52,6 +54,7 @@ class AppChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
     void toggle(bool on) {
       AppFeedback.tick();
       onSelected?.call(on);
@@ -66,17 +69,11 @@ class AppChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14),
         leading:
             leading ??
-            (multiple && selected
-                ? AppIcon(
-                    TablerIcon.tick,
-                    size: 16,
-                    color: AppPalette.of(Theme.of(context).brightness).bg,
-                  )
-                : null),
+            (multiple && selected ? AppIcon(TablerIcon.tick, size: 16, color: p.accent) : null),
         decoration: ShadDecoration(
           border: ShadBorder.all(
             radius: const BorderRadius.all(Radius.circular(999)),
-            color: AppPalette.of(Theme.of(context).brightness).lineStrong,
+            color: selected ? p.accent : p.lineStrong,
             width: 1,
           ),
         ),
@@ -86,8 +83,8 @@ class AppChip extends StatelessWidget {
   }
 }
 
-/// A row of two or three exclusive choices drawn as one control (shadcn's toggle group),
-/// stretched to the width it is given.
+/// A row of two or three exclusive choices drawn as one control, stretched to the width it
+/// is given. Like the website's tabs: a sunken track, with the chosen item raised on it.
 class AppSegmented<T> extends StatelessWidget {
   const AppSegmented({
     super.key,
@@ -102,35 +99,107 @@ class AppSegmented<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // The outer edges of the first and last item each keep 2 px for the focus ring, on
-        // top of the width given here, so leave those 4 px out to fill the row exactly.
-        final width = constraints.hasBoundedWidth
-            ? (constraints.maxWidth - 4) / options.length
-            : null;
-        return ShadToggleGroup<T>(
-          // Rebuilt when the value changes from outside (a reset).
-          key: ValueKey(value),
-          initialValue: value,
-          allowDeselection: false,
-          variant: ShadToggleVariant.outline,
-          onChanged: (selected) {
-            if (selected == null || selected == value) return;
-            AppFeedback.tick();
-            onChanged(selected);
-          },
-          items: [
-            for (final (option, label, icon) in options)
-              ShadToggleGroupItem<T>(
-                value: option,
-                width: width,
-                leading: icon,
-                child: Flexible(child: Text(label, overflow: TextOverflow.ellipsis, maxLines: 1)),
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: p.surface2, borderRadius: BorderRadius.circular(kRadius)),
+      child: Row(
+        children: [
+          for (final (option, label, icon) in options)
+            Expanded(
+              child: _Segment(
+                label: label,
+                icon: icon,
+                selected: option == value,
+                palette: p,
+                dark: dark,
+                onTap: () {
+                  if (option == value) return;
+                  AppFeedback.tick();
+                  onChanged(option);
+                },
               ),
-          ],
-        );
-      },
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Segment extends StatelessWidget {
+  const _Segment({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.palette,
+    required this.dark,
+    required this.onTap,
+  });
+
+  final String label;
+  final Widget? icon;
+  final bool selected;
+  final AppPalette palette;
+  final bool dark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    final color = selected ? p.ink : p.inkMuted;
+    const radius = BorderRadius.all(Radius.circular(6));
+    // The whole slot, margin included, takes the tap: 48 dp tall around a 44 dp pill.
+    return Semantics(
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(2),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            curve: Curves.easeOut,
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              color: selected ? p.surface : p.surface.withValues(alpha: 0),
+              borderRadius: radius,
+              boxShadow: selected && !dark
+                  ? const [BoxShadow(color: Color(0x14000000), blurRadius: 2, offset: Offset(0, 1))]
+                  : null,
+              border: Border.all(color: selected && dark ? p.line : p.line.withValues(alpha: 0)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[
+                  IconTheme.merge(
+                    data: IconThemeData(color: color, size: 18),
+                    child: icon!,
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
