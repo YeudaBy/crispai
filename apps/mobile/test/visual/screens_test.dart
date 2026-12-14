@@ -32,6 +32,7 @@ const screens = {
   'shopping': '/shopping',
   'login': '/login',
   'register': '/register',
+  'forgot': '/forgot-password',
 };
 
 Future<void> _loadFonts() async {
@@ -70,8 +71,8 @@ void main() {
   for (final brightness in Brightness.values) {
     for (final signedIn in [true, false]) {
       for (final MapEntry(key: name, value: location) in screens.entries) {
-        if (!signedIn && !{'profile', 'login', 'register', 'settings'}.contains(name)) continue;
-        if (signedIn && {'login', 'register'}.contains(name)) continue;
+        if (!signedIn && !{'profile', 'login', 'register', 'forgot', 'settings'}.contains(name)) continue;
+        if (signedIn && {'login', 'register', 'forgot'}.contains(name)) continue;
         final label = '${brightness.name}-${signedIn ? '' : 'out-'}$name';
         testWidgets(label, skip: !enabled, (tester) async {
           tester.view.physicalSize = const Size(390, 844);

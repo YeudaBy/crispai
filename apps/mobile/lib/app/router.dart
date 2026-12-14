@@ -135,6 +135,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/login', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/register', builder: (_, _) => const SignUpScreen()),
+      GoRoute(path: '/forgot-password', builder: (_, _) => const ForgotPasswordScreen()),
     ],
   );
 });

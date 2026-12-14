@@ -7,9 +7,12 @@ import '../../core/api.dart';
 import '../../core/web_links.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'google_auth.dart';
+import 'recovery.dart';
 import 'session.dart';
 import '../../app/app_icon.dart';
 import '../../app/controls.dart';
+import '../../app/palette.dart';
+import '../../app/theme.dart';
 import '../../app/toasts.dart';
 
 class SignInScreen extends StatelessWidget {
@@ -179,7 +182,20 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
                       validator: (v) => _checkPassword(v, t),
                       onFieldSubmitted: (_) => _submit(),
                     ),
-                    const SizedBox(height: 24),
+                    if (widget.register)
+                      const SizedBox(height: 24)
+                    else ...[
+                      const SizedBox(height: 4),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: AppLink(
+                          onTap: () => context.push('/forgot-password'),
+                          label: t.forgotLink,
+                          textAlign: TextAlign.start,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     ShadButton(
                       width: double.infinity,
                       enabled: !busy,
@@ -198,6 +214,117 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
                     const _LegalNote(),
                   ],
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The website's /forgot-password: asks for a reset link by email. The link opens the website,
+/// where the new password is chosen.
+class ForgotPasswordScreen extends ConsumerStatefulWidget {
+  const ForgotPasswordScreen({super.key});
+
+  @override
+  ConsumerState<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+}
+
+class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
+  final _form = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  bool _busy = false;
+  bool _sent = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_form.currentState!.validate()) return;
+    final t = AppLocalizations.of(context);
+    final toaster = AppToaster.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref.read(authRecoveryProvider).forgotPassword(_email.text);
+      if (mounted) setState(() => _sent = true);
+    } catch (error) {
+      toaster.error(authErrorMessage(error, t));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _backToSignIn() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/login');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final text = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(title: Text(t.forgotTitle)),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Form(
+              key: _form,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(t.forgotTitle, style: text.headlineMedium),
+                  const SizedBox(height: 8),
+                  Text(t.forgotSubtitle, style: text.bodyLarge?.copyWith(color: p.inkMuted)),
+                  const SizedBox(height: 24),
+                  if (_sent)
+                    Semantics(
+                      liveRegion: true,
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: p.accentSoft,
+                          borderRadius: BorderRadius.circular(kRadius),
+                        ),
+                        child: Text(t.forgotSent, style: text.bodyMedium),
+                      ),
+                    )
+                  else ...[
+                    TextFormField(
+                      controller: _email,
+                      decoration: InputDecoration(labelText: t.email),
+                      keyboardType: TextInputType.emailAddress,
+                      textDirection: TextDirection.ltr,
+                      autocorrect: false,
+                      autofillHints: const [AutofillHints.email],
+                      validator: (v) => (v == null || !v.contains('@') || v.trim().length < 3)
+                          ? t.invalidEmail
+                          : null,
+                      onFieldSubmitted: (_) => _submit(),
+                    ),
+                    const SizedBox(height: 24),
+                    ShadButton(
+                      width: double.infinity,
+                      enabled: !_busy,
+                      onPressed: _busy ? null : _submit,
+                      leading: _busy ? const ButtonSpinner() : null,
+                      child: Text(t.forgotSubmit),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  AppLink(onTap: _backToSignIn, label: t.backToSignIn),
+                ],
               ),
             ),
           ),

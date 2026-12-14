@@ -19,6 +19,7 @@ import '../../core/image_files.dart';
 import '../../core/snapshot_store.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
+import '../auth/verify_banner.dart';
 import '../library/offline_library.dart' show isOffline;
 import '../notifications/notifications_screen.dart' show NotificationBell;
 import '../recipes/domain.dart';
@@ -123,6 +124,8 @@ class HomeScreen extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(child: _Header(viewer: viewer)),
+              if (viewer != null && !viewer.emailVerified)
+                const SliverToBoxAdapter(child: VerifyBanner()),
               const SliverToBoxAdapter(child: _SearchPill()),
               const SliverToBoxAdapter(child: _Categories()),
               const SliverToBoxAdapter(child: _Moods()),
