@@ -253,4 +253,44 @@ Serve.`,
       expect(moved.stepMedia).toEqual({ "Heat the oil.": clip });
     });
   });
+  it("keeps the author's ingredient choices and drops them when a line changes", () => {
+    const tomato = {
+      id: "cat-tomato",
+      slug: "tomato",
+      name: "tomato",
+      name_plural: "tomatoes",
+      category: "vegetables",
+      image_url: "/v1/ingredients/images/tomato.svg",
+    };
+    const previous = recipeFixture();
+    const items = previous.ingredient_sections[0]!.items;
+    items[1] = { ...items[1]!, ingredient: tomato, match_source: "author" };
+    items[2] = { ...items[2]!, ingredient: { ...tomato, id: "cat-egg" }, match_source: "auto" };
+    items[3] = { ...items[3]!, match_source: "none" };
+    const form = toForm(previous);
+    expect(form.ingredientLinks).toEqual({ "800 g tomatoes": tomato, parsley: null });
+
+    const body = buildRecipeIn({
+      form,
+      previous,
+      parsed: parsedFrom(["2 tbsp olive oil", "800 g tomatoes", "6 eggs", "fresh parsley"]),
+      detected: new Map(),
+    });
+    const lines = body.ingredient_sections?.[0]?.items ?? [];
+    expect(lines.map((l) => [l.ingredient_id ?? null, l.unlinked])).toEqual([
+      [null, false],
+      ["cat-tomato", false],
+      [null, false],
+      [null, false],
+    ]);
+
+    form.ingredientLinks = { ...form.ingredientLinks, "6 eggs": null };
+    const again = buildRecipeIn({
+      form,
+      previous,
+      parsed: parsedFrom(["6 eggs", "parsley"]),
+      detected: new Map(),
+    });
+    expect(again.ingredient_sections?.[0]?.items?.map((l) => l.unlinked)).toEqual([true, true]);
+  });
 });

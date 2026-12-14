@@ -55,7 +55,9 @@ async def test_search_finds_by_start_of_name_in_any_language(client: AsyncClient
 
 async def test_categories_and_detail(client: AsyncClient) -> None:
     categories = (await client.get("/v1/ingredients/categories", params={"locale": "en"})).json()
-    assert categories[0] == {"code": "vegetables", "name": "Vegetables", "image_url": None}
+    assert categories[0]["code"] == "vegetables"
+    assert categories[0]["name"] == "Vegetables"
+    assert "/v1/ingredients/images/category-vegetables.svg?v=" in categories[0]["image_url"]
 
     detail = (await client.get("/v1/ingredients/bread_flour")).json()
     assert detail["parent"]["slug"] == "flour"
@@ -171,3 +173,14 @@ async def test_backfill_links_old_lines_once(client: AsyncClient, db: AsyncSessi
         )
     ).all()
     assert [tuple(r) for r in rows] == [("auto", "flour"), ("auto", "sugar")]
+
+
+async def test_images_serve_a_drawing_with_a_long_cache(client: AsyncClient) -> None:
+    listed = (await client.get("/v1/ingredients", params={"q": "עגבנייה"})).json()
+    url = listed[0]["image_url"]
+    assert "/v1/ingredients/images/tomato.svg?v=" in url
+    res = await client.get(url[url.index("/v1/") :])
+    assert res.status_code == 200
+    assert res.headers["content-type"].startswith("image/svg+xml")
+    assert "immutable" in res.headers["cache-control"]
+    assert res.text.startswith("<svg")

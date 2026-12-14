@@ -2,6 +2,7 @@ import pytest
 
 from app.modules.ingredients.catalog import ALLERGENS, CATEGORIES, load_catalog
 from app.modules.ingredients.domain.matcher import IndexItem, IngredientIndex, normalize
+from app.modules.ingredients.service import IMAGE_NAME, available_images
 from app.modules.recipes.domain.units import UNITS_BY_CODE
 
 
@@ -128,3 +129,11 @@ def test_shipped_catalog_is_consistent() -> None:
             owners.setdefault(normalize(text), set()).add(e.slug)
     clashes = {text: s for text, s in owners.items() if len(s) > 1}
     assert clashes == {}
+
+
+def test_every_drawing_belongs_to_the_catalog() -> None:
+    slugs = {entry.slug for entry in load_catalog()}
+    drawings = set(available_images())
+    assert all(IMAGE_NAME.match(name) for name in drawings)
+    assert {f"category-{code}" for code in CATEGORIES} <= drawings
+    assert {name for name in drawings if not name.startswith("category-")} <= slugs
