@@ -328,6 +328,7 @@ export function buildRecipeIn({ form, previous, parsed, detected }: BuildInput):
       note: line.note ? line.note.slice(0, 200) : null,
       optional: line.optional,
       raw_text: line.raw_text.slice(0, 300),
+      unlinked: false,
       parse_confidence: line.confidence,
     });
   }
