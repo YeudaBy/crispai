@@ -26,6 +26,7 @@ import '../book/book_recipe.dart';
 import '../book/book_screen.dart';
 import '../editor/draft_actions.dart';
 import '../editor/recipe_remote.dart';
+import '../search/category_row.dart' show categoryIcons;
 import '../search/search_filters.dart';
 import '../shopping/shopping_screen.dart' show addToShoppingList;
 import '../social/collections_sheet.dart';
@@ -422,6 +423,7 @@ class _Header extends ConsumerWidget {
                 ),
               ),
             ),
+          if (recipe.categories.isNotEmpty || recipe.cuisine != null) _BrowseLinks(recipe: recipe),
           Text(
             recipe.title,
             style: theme.textTheme.headlineMedium?.copyWith(
@@ -1367,6 +1369,87 @@ class _StartBar extends StatelessWidget {
                   ),
                 ],
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The recipe's categories and cuisine as small pills above the title, like the website's
+/// "browse similar" row. Each opens search with that category or cuisine.
+class _BrowseLinks extends StatelessWidget {
+  const _BrowseLinks({required this.recipe});
+  final RecipeDetail recipe;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final links = [
+      for (final c in recipe.categories)
+        (c.label, categoryIcons[c.value], SearchFilters(category: c.value)),
+      if (recipe.cuisine case final c?) (c.label, null, SearchFilters(cuisine: c.value)),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Semantics(
+        label: t.browseSimilar,
+        container: true,
+        // Taxonomy names are Hebrew, whatever language the recipe is in.
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Wrap(
+            spacing: 4,
+            children: [
+              for (final (label, icon, filters) in links)
+                _BrowsePill(label: label, icon: icon, onTap: () => context.go(filters.link)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BrowsePill extends StatelessWidget {
+  const _BrowsePill({required this.label, required this.icon, required this.onTap});
+  final String label;
+  final TablerIcon? icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return Semantics(
+      link: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        // The pill is small; the row around it keeps the 48 dp target.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Center(
+            widthFactor: 1,
+            child: Container(
+              padding: EdgeInsetsDirectional.fromSTEB(icon == null ? 12 : 8, 4, 12, 4),
+              decoration: BoxDecoration(
+                color: p.surface2,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    AppIcon(icon!, size: 20, color: p.inkSoft),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(
+                    label,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: p.inkSoft),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

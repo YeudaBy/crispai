@@ -212,6 +212,8 @@ class RecipeDetail {
     this.myRating,
     this.forkedFromId,
     this.forks = 0,
+    this.categories = const [],
+    this.cuisine,
   });
 
   final String id;
@@ -251,6 +253,10 @@ class RecipeDetail {
 
   /// How many versions others made of this recipe.
   final int forks;
+
+  /// Its categories and cuisine (value is the slug), shown as links to browse similar recipes.
+  final List<TaxonomyOption> categories;
+  final TaxonomyOption? cuisine;
 
   bool get isRtl => language == 'he' || language == 'ar';
 
@@ -298,6 +304,8 @@ class RecipeDetail {
     myRating: rating == null ? myRating : rating.mine,
     forkedFromId: forkedFromId,
     forks: forks,
+    categories: categories,
+    cuisine: cuisine,
   );
 
   /// The on-device storage format of the offline library (not an API shape).
@@ -334,6 +342,10 @@ class RecipeDetail {
     'my_rating': myRating,
     'forked_from_id': forkedFromId,
     'forks': forks,
+    'categories': [
+      for (final c in categories) {'slug': c.value, 'name': c.label},
+    ],
+    'cuisine': cuisine == null ? null : {'slug': cuisine!.value, 'name': cuisine!.label},
     'ingredients': [
       for (final g in ingredients)
         {
@@ -399,6 +411,14 @@ class RecipeDetail {
       myRating: json['my_rating'] as int?,
       forkedFromId: json['forked_from_id'] as String?,
       forks: json['forks'] as int? ?? 0,
+      categories: [
+        for (final c in list(json['categories']))
+          TaxonomyOption(c['slug']! as String, c['name']! as String),
+      ],
+      cuisine: switch (json['cuisine']) {
+        final Map<Object?, Object?> c => TaxonomyOption(c['slug']! as String, c['name']! as String),
+        _ => null,
+      },
       ingredients: [
         for (final g in list(json['ingredients']))
           IngredientGroup(
@@ -575,8 +595,17 @@ RecipeDetail detailFrom(api.RecipeDocument d) {
     myRating: d.viewer.rating,
     forkedFromId: d.forkedFromId,
     forks: d.stats.forks,
+    categories: [for (final c in d.categories) TaxonomyOption(c.slug, c.name)],
+    cuisine: d.cuisine == null ? null : TaxonomyOption(d.cuisine!.slug, d.cuisine!.name),
   );
 }
+
+/// The browse taxonomy: categories and cuisines by slug, dietary flags by code.
+typedef Taxonomy = ({
+  List<TaxonomyOption> categories,
+  List<TaxonomyOption> diets,
+  List<TaxonomyOption> cuisines,
+});
 
 /// "4" for 4.0, "1.5" for 1.5.
 String formatServings(double value) =>

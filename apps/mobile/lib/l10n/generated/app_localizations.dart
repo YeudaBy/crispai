@@ -2114,6 +2114,12 @@ abstract class AppLocalizations {
   /// **'לא הצלחנו לשמור. אפשר לנסות שוב או לדלג.'**
   String get welcomeSaveFailed;
 
+  /// No description provided for @browseSimilar.
+  ///
+  /// In he, this message translates to:
+  /// **'קטגוריות של המתכון'**
+  String get browseSimilar;
+
   /// No description provided for @themeSystemHint.
   ///
   /// In he, this message translates to:

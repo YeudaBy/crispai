@@ -185,8 +185,7 @@ class OfflineFirstRecipeRepository implements RecipeRepository {
       _remote.byIngredients(have, cursor: cursor);
 
   @override
-  Future<({List<TaxonomyOption> categories, List<TaxonomyOption> diets})> taxonomy() =>
-      _remote.taxonomy();
+  Future<Taxonomy> taxonomy() => _remote.taxonomy();
 
   @override
   Future<Paged<RecipeCardData>> byAuthor(String handle, {String? cursor}) =>

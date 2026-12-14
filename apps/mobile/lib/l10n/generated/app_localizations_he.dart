@@ -1123,6 +1123,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get welcomeSaveFailed => 'לא הצלחנו לשמור. אפשר לנסות שוב או לדלג.';
 
   @override
+  String get browseSimilar => 'קטגוריות של המתכון';
+
+  @override
   String get themeSystemHint => 'במצב אוטומטי הצבעים מתחלפים לבד לפי הגדרות הטלפון.';
 
   @override
