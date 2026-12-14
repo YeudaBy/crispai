@@ -1068,6 +1068,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get themeSystem => 'אוטומטי';
 
   @override
+  String get units => 'יחידות מידה';
+
+  @override
+  String get unitsMetric => 'מטרי';
+
+  @override
+  String get unitsImperial => 'אמריקאי';
+
+  @override
+  String get unitsMetricExamples => 'כמויות במתכונים יוצגו בגרמים, במיליליטרים ובמעלות צלזיוס.';
+
+  @override
+  String get unitsImperialExamples => 'כמויות במתכונים יוצגו בכוסות, באונקיות ובמעלות פרנהייט.';
+
+  @override
   String get themeSystemHint => 'במצב אוטומטי הצבעים מתחלפים לבד לפי הגדרות הטלפון.';
 
   @override

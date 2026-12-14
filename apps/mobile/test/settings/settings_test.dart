@@ -4,17 +4,22 @@ import 'package:crispai/app/palette.dart';
 import 'package:crispai/app/router.dart';
 import 'package:crispai/app/toasts.dart';
 import 'package:crispai/features/auth/session.dart';
+import 'package:crispai/features/settings/units.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fakes.dart';
 
-Future<ProviderContainer> _pump(WidgetTester tester, {Brightness device = Brightness.light}) async {
+Future<ProviderContainer> _pump(
+  WidgetTester tester, {
+  Brightness device = Brightness.light,
+  FakeUnitsRepository? units,
+}) async {
   tester.platformDispatcher.platformBrightnessTestValue = device;
   addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
   final container = ProviderContainer(
-    overrides: fakeOverrides(FakeRecipeRepository(), viewer: sampleViewer),
+    overrides: fakeOverrides(FakeRecipeRepository(), viewer: sampleViewer, units: units),
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const CrispApp()));
@@ -37,6 +42,12 @@ void main() {
     expect(find.text('מראה'), findsOneWidget);
     expect(_pageColor(tester), AppPalette.light.bg);
 
+    await tester.scrollUntilVisible(
+      find.text('כהה'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('כהה'));
     await tester.pumpAndSettle();
     expect(container.read(themeModeProvider), ThemeMode.dark);
@@ -119,5 +130,30 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
     expect(find.text('נשמר'), findsNothing);
+  });
+
+  testWidgets('units are saved on the account at once', (tester) async {
+    final units = FakeUnitsRepository();
+    final container = await _pump(tester, units: units);
+    container.read(routerProvider).go('/settings');
+    await tester.pumpAndSettle();
+    expect(find.text('יחידות מידה'), findsOneWidget);
+    expect(find.textContaining('בגרמים'), findsOneWidget);
+
+    await tester.tap(find.text('אמריקאי'));
+    await tester.pumpAndSettle();
+    expect(units.saved, [Units.imperial]);
+    expect(container.read(sessionProvider).value?.units, Units.imperial);
+    expect(find.textContaining('באונקיות'), findsOneWidget);
+  });
+
+  testWidgets('a failed units save goes back and says so', (tester) async {
+    final container = await _pump(tester, units: FakeUnitsRepository(fail: true));
+    container.read(routerProvider).go('/settings');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('אמריקאי'));
+    await tester.pumpAndSettle();
+    expect(container.read(sessionProvider).value?.units, Units.metric);
+    expect(find.textContaining('בגרמים'), findsOneWidget);
   });
 }

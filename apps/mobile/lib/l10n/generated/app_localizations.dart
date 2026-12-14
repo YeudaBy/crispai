@@ -2006,6 +2006,36 @@ abstract class AppLocalizations {
   /// **'אוטומטי'**
   String get themeSystem;
 
+  /// No description provided for @units.
+  ///
+  /// In he, this message translates to:
+  /// **'יחידות מידה'**
+  String get units;
+
+  /// No description provided for @unitsMetric.
+  ///
+  /// In he, this message translates to:
+  /// **'מטרי'**
+  String get unitsMetric;
+
+  /// No description provided for @unitsImperial.
+  ///
+  /// In he, this message translates to:
+  /// **'אמריקאי'**
+  String get unitsImperial;
+
+  /// No description provided for @unitsMetricExamples.
+  ///
+  /// In he, this message translates to:
+  /// **'כמויות במתכונים יוצגו בגרמים, במיליליטרים ובמעלות צלזיוס.'**
+  String get unitsMetricExamples;
+
+  /// No description provided for @unitsImperialExamples.
+  ///
+  /// In he, this message translates to:
+  /// **'כמויות במתכונים יוצגו בכוסות, באונקיות ובמעלות פרנהייט.'**
+  String get unitsImperialExamples;
+
   /// No description provided for @themeSystemHint.
   ///
   /// In he, this message translates to:

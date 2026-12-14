@@ -15,6 +15,7 @@ import '../auth/session.dart';
 import '../notifications/push.dart';
 import '../profile/account_deletion.dart';
 import 'activity_visibility_picker.dart';
+import 'units.dart';
 
 /// Account settings, for everyone: the email the account signs in with, how it signs in and its
 /// password, who sees their activity in the feed, appearance, signing out and deleting the account. The public profile is edited on its own screen.
@@ -75,6 +76,11 @@ class SettingsScreen extends ConsumerWidget {
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.inkMuted),
                 ),
             ],
+            const SizedBox(height: 32),
+          ],
+          if (viewer != null) ...[
+            _SectionTitle(t.units),
+            _UnitsSetting(saved: viewer.units),
             const SizedBox(height: 32),
           ],
           if (viewer != null) ...[
@@ -246,6 +252,59 @@ class _ActivityVisibilitySettingState extends ConsumerState<_ActivityVisibilityS
       value: _saving ?? widget.saved,
       enabled: _saving == null,
       onChanged: _save,
+    );
+  }
+}
+
+/// Metric or imperial, saved on the account at once, like the website's settings. The hint
+/// under the choice names the units the current pick shows.
+class _UnitsSetting extends ConsumerStatefulWidget {
+  const _UnitsSetting({required this.saved});
+  final Units saved;
+
+  @override
+  ConsumerState<_UnitsSetting> createState() => _UnitsSettingState();
+}
+
+class _UnitsSettingState extends ConsumerState<_UnitsSetting> {
+  Units? _saving;
+
+  Future<void> _save(Units value) async {
+    final t = AppLocalizations.of(context);
+    final toaster = AppToaster.of(context);
+    setState(() => _saving = value);
+    try {
+      await ref.read(sessionProvider.notifier).setUnits(value);
+      toaster.message(t.saved);
+    } catch (_) {
+      toaster.error(t.errorGeneric);
+    } finally {
+      if (mounted) setState(() => _saving = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final palette = AppPalette.of(Theme.of(context).brightness);
+    final value = _saving ?? widget.saved;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        IgnorePointer(
+          ignoring: _saving != null,
+          child: AppSegmented<Units>(
+            value: value,
+            onChanged: _save,
+            options: [(Units.metric, t.unitsMetric, null), (Units.imperial, t.unitsImperial, null)],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          value == Units.metric ? t.unitsMetricExamples : t.unitsImperialExamples,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.inkMuted),
+        ),
+      ],
     );
   }
 }
