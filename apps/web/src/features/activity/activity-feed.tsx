@@ -101,7 +101,7 @@ export function ActivityFeed({
         ref={box}
         className="flex h-[calc(100dvh-20rem)] min-h-[26rem] flex-col-reverse overflow-y-auto overscroll-contain lg:h-[calc(100dvh-17rem)]"
       >
-        <div className="flex flex-col px-2 pt-2 sm:px-4">
+        <div className="flex flex-col ps-1 pe-6 pt-2 sm:ps-2 sm:pe-12">
           <div ref={top} className="flex min-h-11 items-center justify-center">
             {cursor ? (
               <Button

@@ -446,7 +446,7 @@ class _ChatPreview extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 4, 12, 0),
+                  padding: const EdgeInsetsDirectional.fromSTEB(0, 4, 12, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
