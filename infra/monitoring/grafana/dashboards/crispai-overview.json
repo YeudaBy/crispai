@@ -32,7 +32,7 @@
       "id": 2,
       "type": "stat",
       "title": "Site (public)",
-      "description": "https://crispai.yeudaby.com/healthz and the home page, probed from the server through its public address.",
+      "description": "https://app.crispai.yeudaby.com/healthz and the app's home page, probed from the server through its public address.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

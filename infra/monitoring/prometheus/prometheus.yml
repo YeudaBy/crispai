@@ -76,12 +76,14 @@ scrape_configs:
         replacement: blackbox:9115
 
   # From the public address, through Caddy and TLS: what a visitor sees (and when the
-  # certificate expires).
+  # certificate expires). The app host is DNS-only, so this reaches our own Caddy and its
+  # certificate. The landing host (crispai.yeudaby.com) sits behind Cloudflare's proxy, which
+  # can challenge a probe from a datacenter address and report the site down while it is up.
   - job_name: probe-public
     scrape_interval: 60s
     metrics_path: /probe
     params: { module: [https_2xx] }
     static_configs:
-      - targets: ["https://crispai.yeudaby.com/healthz", "https://crispai.yeudaby.com/"]
+      - targets: ["https://app.crispai.yeudaby.com/healthz", "https://app.crispai.yeudaby.com/"]
         labels: { service: site }
     relabel_configs: *probe_relabel

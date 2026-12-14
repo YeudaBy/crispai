@@ -20,7 +20,7 @@ node-exporter (host) · cAdvisor (containers) · postgres-exporter · blackbox (
 | cAdvisor | CPU, memory, restarts and OOM kills per container | 160 MB |
 | node-exporter | Host CPU, memory, disk | 64 MB |
 | postgres-exporter | Connections, transactions, size, deadlocks (read-only role `crispai_monitor`) | 64 MB |
-| blackbox | Probes `api:8000/readyz` and `web:3000` inside, and `https://crispai.yeudaby.com` from outside (TLS expiry too) | 48 MB |
+| blackbox | Probes `api:8000/readyz` and `web:3000` inside, and `https://app.crispai.yeudaby.com` from outside (TLS expiry too) | 48 MB |
 | play-stats | Google Play numbers (Android vitals, installs, ratings) from `play_stats.py`, on the API image | 96 MB |
 
 Measured with a stand-in app it uses about 650 MB of RAM, Grafana 400 MB of it (the limits add up to 1.7 GB),

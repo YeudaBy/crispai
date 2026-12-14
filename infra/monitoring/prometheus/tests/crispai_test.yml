@@ -8,7 +8,7 @@ tests:
   - name: a failing public probe pages after 3 minutes, not before
     interval: 30s
     input_series:
-      - series: 'probe_success{job="probe-public", instance="https://crispai.yeudaby.com/healthz", service="site"}'
+      - series: 'probe_success{job="probe-public", instance="https://app.crispai.yeudaby.com/healthz", service="site"}'
         values: "1 1 0 0 0 0 0 0 0 0"
     alert_rule_test:
       - eval_time: 2m
@@ -21,9 +21,9 @@ tests:
               severity: critical
               job: probe-public
               service: site
-              instance: https://crispai.yeudaby.com/healthz
+              instance: https://app.crispai.yeudaby.com/healthz
             exp_annotations:
-              summary: "https://crispai.yeudaby.com/healthz does not answer from the internet"
+              summary: "https://app.crispai.yeudaby.com/healthz does not answer from the internet"
               description: "The public probe has failed for 3 minutes (TLS, Caddy, or the app behind it)."
 
   - name: a container that disappears is reported by name

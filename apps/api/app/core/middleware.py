@@ -39,7 +39,9 @@ class RequestContextMiddleware:
             await self.app(scope, receive, send)
             return
 
-        client, app_version = parse_client(_header(scope, CLIENT_HEADER))
+        client, app_version = parse_client(
+            _header(scope, CLIENT_HEADER), _header(scope, "user-agent")
+        )
         incoming = _header(scope, REQUEST_ID_HEADER)
         request_id = incoming if incoming and _VALID_REQUEST_ID.match(incoming) else new_id().hex
         token = set_request_id(request_id)
@@ -82,15 +84,19 @@ class RequestContextMiddleware:
             reset_request_id(token)
 
 
-def parse_client(value: str | None) -> tuple[str, str]:
+def parse_client(value: str | None, user_agent: str | None = None) -> tuple[str, str]:
     """`("android", "0.1.14")` from `"android/0.1.14+14"`; `("other", "")` for anything else.
 
     The build number after "+" is dropped: the version name already identifies a release.
+    Android builds from before the header say only `Dart/<sdk> (dart:io)` in their User-Agent;
+    they count as Android with no version, since the app is the only Dart client.
     """
     match = _VALID_CLIENT.fullmatch(value or "")
-    if not match:
-        return "other", ""
-    return match.group(1), match.group(2).split("+", 1)[0]
+    if match:
+        return match.group(1), match.group(2).split("+", 1)[0]
+    if (user_agent or "").startswith("Dart/"):
+        return "android", ""
+    return "other", ""
 
 
 _SECURITY_HEADERS: Final = {
