@@ -162,11 +162,17 @@ class _PressScaleState extends State<PressScale> {
       scale: _down && !Motion.reduced(context) ? 0.97 : 1,
       duration: Motion.fast,
       curve: Motion.curve,
-      child: InkWell(
-        onTap: widget.onTap,
-        onHighlightChanged: _set,
-        borderRadius: widget.borderRadius,
-        child: widget.child,
+      // A Material of its own, so an Ink background in [child] is painted here and moves with
+      // the tile. Without it the ink lands on the page's Material and stays put when the content
+      // above it grows (the home rows load one by one), so backgrounds drift off their tiles.
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: widget.onTap,
+          onHighlightChanged: _set,
+          borderRadius: widget.borderRadius,
+          child: widget.child,
+        ),
       ),
     );
   }
