@@ -35,9 +35,53 @@
                 <data android:mimeType="text/plain"/>
                 <data android:mimeType="image/*"/>
             </intent-filter>
+            <!-- Shortcuts and widgets open screens with crispai://open/ links. Flutter routes a link
+                 from another app (the launcher) only when a filter declares it; DeepLinks.kt
+                 checks the path. Not BROWSABLE: web pages can't start it. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="crispai" android:host="open"/>
+            </intent-filter>
+            <!-- Android App Links (docs/deep-links.md): links to these website pages open in the
+                 app once Android has checked /.well-known/assetlinks.json on each host. Keep the
+                 hosts and paths in step with DeepLinks.kt and lib/app/app_links.dart. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="app.crispai.yeudaby.com"/>
+                <data android:host="staging.crispai.yeudaby.com"/>
+                <data android:host="crispai.yeudaby.com"/>
+                <!-- Recipes and cooking mode: /r/{id}-{slug}, /r/{id}/cook. -->
+                <data android:pathPrefix="/r/"/>
+                <!-- Profiles: /@handle. -->
+                <data android:pathPattern="/@.*"/>
+                <data android:path="/search"/>
+                <data android:path="/saved"/>
+                <data android:path="/new"/>
+                <data android:path="/feed"/>
+                <data android:path="/settings"/>
+                <data android:path="/settings/profile"/>
+                <!-- Browse pages: all recipes, a category, a dietary flag. -->
+                <data android:path="/recipes"/>
+                <data android:pathPrefix="/recipes/"/>
+                <data android:pathPrefix="/diets/"/>
+            </intent-filter>
+            <!-- The app's home page opens the app; the landing page on crispai.yeudaby.com does not. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="app.crispai.yeudaby.com"/>
+                <data android:host="staging.crispai.yeudaby.com"/>
+                <data android:path="/"/>
+            </intent-filter>
             <!-- Long-press shortcuts on the app icon. -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
-            <!-- Hand crispai://open/ links from shortcuts and widgets to go_router. -->
+            <!-- Hand crispai://open/ links and website links to go_router. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="true"/>
         </activity>
         <!-- Home-screen widgets. -->
@@ -75,6 +119,12 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Finds the default browser for a website page the app has no screen for (DeepLinks.kt). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <category android:name="android.intent.category.BROWSABLE"/>
+            <data android:scheme="https"/>
+        </intent>
         <intent>
             <action android:name="android.intent.action.SET_TIMER"/>
         </intent>

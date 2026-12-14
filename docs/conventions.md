@@ -64,7 +64,7 @@
 - **Architecture:** feature-first (`lib/features/<f>/{data,domain,presentation}`), plus `lib/core/` (theme, router, network, storage, l10n).
 - **State:** Riverpod with code generation (`@riverpod`). No business logic in widgets.
 - **Models:** `freezed` + `json_serializable`. Generated files (`*.g.dart`, `*.freezed.dart`) are committed and never edited by hand.
-- **Navigation:** go_router with typed routes. Deep links follow the web URLs (`/r/:id`, `/@:handle`).
+- **Navigation:** go_router with typed routes. Deep links follow the web URLs (`/r/:id`, `/@:handle`); see [deep-links.md](deep-links.md).
 - **UI text:** `flutter gen-l10n` with `app_he.arb` (Hebrew-only UI).
 - **Tests:** unit tests for domain and repositories, widget tests for screens, golden tests for cooking-mode layouts (LTR and RTL, light and dark), and `integration_test` for critical flows.
 

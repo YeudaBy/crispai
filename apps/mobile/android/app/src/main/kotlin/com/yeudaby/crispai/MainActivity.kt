@@ -17,7 +17,8 @@ import io.flutter.plugin.common.MethodChannel
  *
  * Google Play in-app updates live in [InAppUpdates]; home-screen widgets and the launcher's
  * "continue cooking" shortcut in [HomeSurfaces]. Shortcuts and widgets open screens through
- * `crispai://open/` links, which [DeepLinks] checks before Flutter routes them. Text and photos
+ * `crispai://open/` links, and links to the website open here as App Links; [DeepLinks] checks
+ * both before Flutter routes them. Text and photos
  * shared into the app from other apps arrive through [ShareInbox].
  */
 class MainActivity : FlutterActivity() {
@@ -26,13 +27,13 @@ class MainActivity : FlutterActivity() {
     private var shares: ShareInbox? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        DeepLinks.clean(intent)
+        DeepLinks.clean(this, intent)
         super.onCreate(savedInstanceState)
         shares?.accept(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
-        DeepLinks.clean(intent)
+        DeepLinks.clean(this, intent)
         super.onNewIntent(intent)
         shares?.accept(intent)
     }

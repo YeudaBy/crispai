@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_icon.dart';
+import 'app_links.dart';
 import 'floating_nav.dart';
 
 import '../features/activity/activity_screen.dart';
@@ -32,7 +33,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/',
     // Launcher shortcuts and home-screen widgets open the app with a whole link
-    // (crispai://open/search); route by its path and query alone.
+    // (crispai://open/search), and website links (App Links) arrive as https addresses; route by
+    // the path and query alone, translating website paths (app_links.dart).
     redirect: (_, state) => inAppLocation(state.uri),
     routes: [
       StatefulShellRoute.indexedStack(
@@ -45,8 +47,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/search',
-                builder: (_, state) =>
-                    SearchScreen(initial: SearchFilters.fromQuery(state.uri.queryParametersAll)),
+                builder: (_, state) => SearchScreen(
+                  initial: SearchFilters.fromQuery(state.uri.queryParametersAll),
+                  query: state.uri.queryParameters['q'],
+                ),
               ),
             ],
           ),
@@ -200,10 +204,14 @@ class AppShell extends StatelessWidget {
   }
 }
 
-/// The in-app location of a link that carries a scheme (from a shortcut or a widget), such as
-/// `crispai://open/saved?view=book` → `/saved?view=book`. Null for a plain location.
+/// The in-app location of a link that carries a scheme, such as
+/// `crispai://open/saved?view=book` → `/saved?view=book` (a shortcut or a widget) or
+/// `https://app.crispai.yeudaby.com/@dana` → `/u/dana` (a website link). Null for a plain
+/// location.
 String? inAppLocation(Uri uri) {
   if (!uri.hasScheme) return null;
+  // Android checked the host (DeepLinks.kt); a path the app can't show opens home.
+  if (uri.isScheme('https')) return webLinkLocation(uri) ?? '/';
   final path = uri.path.isEmpty ? '/' : uri.path;
   return uri.hasQuery ? '$path?${uri.query}' : path;
 }

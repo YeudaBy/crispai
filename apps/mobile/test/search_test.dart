@@ -76,6 +76,27 @@ void main() {
     expect(repo.lastFilters?.category, isNull);
   });
 
+  testWidgets('a website search link opens with its words and filters', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeRecipeRepository();
+    final container = ProviderContainer(overrides: fakeOverrides(repo));
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const CrispApp()),
+    );
+    await tester.pumpAndSettle();
+    container
+        .read(routerProvider)
+        .go('https://app.crispai.yeudaby.com/search?q=%D7%A2%D7%93%D7%A9%D7%99%D7%9D&diet=vegan');
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(TextField, 'עדשים'), findsOneWidget);
+    expect(repo.lastQuery, 'עדשים');
+    expect(repo.lastFilters?.diets, {'vegan'});
+  });
+
   testWidgets('"what I have" mode lists matching recipes', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
