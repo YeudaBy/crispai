@@ -19,7 +19,8 @@ import '../../core/image_files.dart';
 import '../../core/snapshot_store.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../activity/activity_repository.dart';
-import '../activity/activity_screen.dart' show ChatBubble, ChatDayDivider, chatBubble, chatWall;
+import '../activity/activity_screen.dart'
+    show ChatBubble, ChatDayDivider, ChatWallpaper, chatBubble, chatWall;
 import '../activity/chat.dart';
 import '../auth/session.dart';
 import '../auth/verify_banner.dart';
@@ -405,17 +406,19 @@ class _ChatPreview extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(0, 4, 12, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final row in rows)
-                        switch (row) {
-                          ChatDay(:final day) => ChatDayDivider(day: day),
-                          ChatMessage() => ChatBubble(message: row, compact: true),
-                        },
-                    ],
+                ChatWallpaper(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(0, 4, 12, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final row in rows)
+                          switch (row) {
+                            ChatDay(:final day) => ChatDayDivider(day: day),
+                            ChatMessage() => ChatBubble(message: row, compact: true),
+                          },
+                      ],
+                    ),
                   ),
                 ),
                 Material(

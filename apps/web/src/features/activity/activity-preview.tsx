@@ -20,7 +20,8 @@ export function ActivityPreview({
   const t = useTranslations("activity");
   if (!items.length) return null;
   return (
-    <div className="overflow-hidden rounded-card border border-line bg-chat-wall">
+    <div className="relative isolate overflow-hidden rounded-card border border-line bg-chat-wall">
+      <div aria-hidden="true" className="chat-wallpaper" />
       <ol aria-label={t("chatLabel")} className="flex flex-col ps-1 pe-6 pt-1 sm:ps-2 sm:pe-12">
         <ChatRows rows={chatRows(items, viewerId)} compact />
       </ol>

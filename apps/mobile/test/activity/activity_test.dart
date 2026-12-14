@@ -57,6 +57,8 @@ void main() {
     // The home page's preview reads everyone; the chat opens on the people you follow.
     expect(activity.asked.last, ActivityScope.following);
     expect(find.text('שרה'), findsOneWidget);
+    // A quiet doodle wallpaper sits behind the messages.
+    expect(find.byType(ChatWallpaper), findsOneWidget);
     // The recipe leads as a quote, so the message is just their words.
     expect(find.text('עוגת שמרים'), findsOneWidget);
     expect(find.text('יצא אוורירי'), findsOneWidget);
