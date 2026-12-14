@@ -30,11 +30,12 @@ describe("SetupForm", () => {
       "href",
       URI,
     );
+    // The sixth digit sends the code without a press of the button.
     await userEvent.type(screen.getByLabelText("קוד מהאפליקציה"), "123 456");
-    await userEvent.click(screen.getByRole("button", { name: "סיום החיבור" }));
     expect(
       await screen.findByText("הקוד לא נכון או שכבר פג. נסו את הקוד הבא שמופיע באפליקציה."),
     ).toBeInTheDocument();
+    expect(confirm).toHaveBeenCalledTimes(1);
     expect((confirm.mock.calls[0]?.[1] as FormData).get("code")).toBe("123 456");
   });
 
