@@ -117,9 +117,10 @@ class FakeRecipeRepository implements RecipeRepository {
   ], null);
 
   @override
-  Future<({List<TaxonomyOption> categories, List<TaxonomyOption> diets})> taxonomy() async => (
+  Future<Taxonomy> taxonomy() async => (
     categories: const [TaxonomyOption('soup', 'מרקים'), TaxonomyOption('breakfast', 'ארוחת בוקר')],
     diets: const [TaxonomyOption('vegan', 'טבעוני')],
+    cuisines: const [TaxonomyOption('italian', 'איטלקי')],
   );
   @override
   Future<Paged<RecipeCardData>> saved({String? cursor}) async => _page;
