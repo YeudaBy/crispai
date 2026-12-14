@@ -1,6 +1,6 @@
 {
   "uid": "crispai-android",
-  "title": "Crispi Android",
+  "title": "Crispi Android and Play",
   "tags": [
     "crispai",
     "android"
@@ -20,16 +20,16 @@
   },
   "links": [
     {
-      "title": "Overview",
-      "type": "link",
-      "url": "/d/crispai-overview",
-      "icon": "dashboard"
-    },
-    {
-      "title": "Logs",
-      "type": "link",
-      "url": "/d/crispai-logs",
-      "icon": "doc"
+      "title": "Crispi",
+      "type": "dashboards",
+      "tags": [
+        "crispai"
+      ],
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "icon": "external link"
     }
   ],
   "annotations": {

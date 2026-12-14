@@ -16,11 +16,11 @@ node-exporter (host) · cAdvisor (containers) · postgres-exporter · blackbox (
 | Prometheus | Scrapes every 30 s, keeps 30 days (capped at 4 GB), evaluates `prometheus/rules/` | 320 MB |
 | Loki | Stores log lines, 14 days | 256 MB |
 | Vector | Reads container logs from the Docker socket, ships them to Loki, counts them for Prometheus | 128 MB |
-| Grafana | Dashboards *Crispi overview* (home), *Crispi Android* and *Crispi logs*, Explore, the alert list | 640 MB |
+| Grafana | Dashboards in the *CrispAI* folder (see below), Explore, the alert list | 640 MB |
 | cAdvisor | CPU, memory, restarts and OOM kills per container | 160 MB |
 | node-exporter | Host CPU, memory, disk | 64 MB |
 | postgres-exporter | Connections, transactions, size, deadlocks (read-only role `crispai_monitor`) | 64 MB |
-| blackbox | Probes `api:8000/readyz` and `web:3000` inside, and `https://crispai.yeudaby.com` from outside (TLS expiry too) | 48 MB |
+| blackbox | Probes `api:8000/readyz` and `web:3000` inside, and `https://app.crispai.yeudaby.com` from outside (TLS expiry too) | 48 MB |
 | play-stats | Google Play numbers (Android vitals, installs, ratings) from `play_stats.py`, on the API image | 96 MB |
 
 Measured with a stand-in app it uses about 650 MB of RAM, Grafana 400 MB of it (the limits add up to 1.7 GB),
@@ -88,18 +88,37 @@ so it is reachable only inside the server. `crispi_storage_info{backend,bucket}`
 are kept (`s3` for R2, `local` for this disk); `crispi_storage_objects` and `crispi_storage_bytes`
 come from a full listing of the store, at most every 15 minutes (one R2 list call per 1,000
 objects), with `crispi_storage_listing_success` and `_timestamp_seconds` for that listing; and
-`crispi_media_items{status}` counts uploads by processing status. The *Media storage* row of
-*Crispi overview* shows them. Deploy the app before reloading Prometheus with this job, or
-`TargetDown` fires until it is.
+`crispi_media_items{status}` counts uploads by processing status. *Crispi storage and media*
+shows them. Deploy the app before reloading Prometheus with this job, or `TargetDown` fires until
+it is. The same endpoint counts people and recipes from the database: `crispi_users{status}`,
+`crispi_users_joined{window}` and `crispi_users_seen{window}` (signed in or refreshed a session,
+for `1d`, `7d` and `30d`), and `crispi_recipes{status}`; deleted ones are left out.
+
+## Dashboards
+
+All are provisioned from `grafana/dashboards/` into the *CrispAI* folder and tagged `crispai`, and
+each has a *Crispi* bar at the top that links to the others. Edit the JSON in the repo; changes
+made in Grafana's editor are not saved.
+
+| Dashboard | Path | What it answers |
+|---|---|---|
+| *Crispi overview* (home) | `/d/crispai-overview` | Is everything up, and the few numbers worth a daily look |
+| *Crispi API and errors* | `/d/crispai-api` | Requests, latency, busiest routes, error and warning logs |
+| *Crispi traffic and users* | `/d/crispai-traffic` | People seen and joined, recipes, traffic by platform, the public probe |
+| *Crispi infrastructure* | `/d/crispai-infra` | Containers, host CPU, memory and disk, Postgres |
+| *Crispi storage and media* | `/d/crispai-storage` | Photo storage, uploads by status, database size |
+| *Crispi Android and Play* | `/d/crispai-android` | The Android app in use and Google Play numbers |
+| *Crispi logs* | `/d/crispai-logs` | Searching the logs |
 
 ## Android dashboard
 
-*Crispi Android* (`/d/crispai-android`, linked from the overview) has two parts.
+*Crispi Android and Play* (`/d/crispai-android`) has two parts.
 
 **The app in use**, from the API's access log, with no new access needed. The Android app sends
 `X-Crispi-Client: android/<version>` on every API call (the release build sets the version with
 `--dart-define=APP_VERSION`). The API validates it and logs `client` and `app_version`; anything
-else is logged as `other`. It names no user or device. Vector turns it into
+else is logged as `other`, except builds from before the header, which send only Dart's default
+User-Agent and show as `android` with version `none`. It names no user or device. Vector turns it into
 `crispai_app_requests_total{client,app_version,status_class}`: requests by version, version mix,
 errors the app gets. The worker's `push_sent` log lines become `crispai_push_devices_total` and
 `crispai_push_tokens_removed_total`.
