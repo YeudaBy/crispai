@@ -1,0 +1,49 @@
+from pathlib import Path
+
+from fastapi import FastAPI
+from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.config import Settings
+from app.modules.media.models import Media, MediaStatus
+from tests.factories import make_user
+
+
+def _samples(body: str) -> dict[str, str]:
+    return {
+        line.rsplit(" ", 1)[0]: line.rsplit(" ", 1)[1]
+        for line in body.splitlines()
+        if line and not line.startswith("#")
+    }
+
+
+async def test_metrics_report_storage_and_media_by_status(
+    client: AsyncClient, settings: Settings, db: AsyncSession
+) -> None:
+    root = Path(settings.storage_local_path)
+    (root / "u" / "a").mkdir(parents=True)
+    (root / "u" / "a" / "md.webp").write_bytes(b"x" * 1000)
+    (root / "u" / "a" / "sm.webp").write_bytes(b"x" * 234)
+    (root / "u" / "a" / "upload.part").write_bytes(b"x" * 50)
+    owner = await make_user(db)
+    for n, status in enumerate((MediaStatus.READY, MediaStatus.READY, MediaStatus.FAILED)):
+        db.add(Media(owner_id=owner.id, storage_key=f"u/{owner.id}/{n}/original", status=status))
+    await db.commit()
+
+    response = await client.get("/metrics")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/plain; version=0.0.4")
+    samples = _samples(response.text)
+    assert samples['crispi_storage_info{backend="local",bucket=""}'] == "1"
+    assert samples["crispi_storage_objects"] == "2"
+    assert samples["crispi_storage_bytes"] == "1234"
+    assert samples["crispi_storage_listing_success"] == "1"
+    assert samples['crispi_media_items{status="ready"}'] == "2"
+    assert samples['crispi_media_items{status="failed"}'] == "1"
+    assert samples['crispi_media_items{status="pending"}'] == "0"
+    assert "# TYPE crispi_storage_bytes gauge" in response.text
+
+
+async def test_metrics_are_not_part_of_the_public_api(app: FastAPI) -> None:
+    assert "/metrics" not in app.openapi()["paths"]

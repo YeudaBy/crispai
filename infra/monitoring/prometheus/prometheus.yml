@@ -39,6 +39,11 @@ scrape_configs:
   - job_name: vector
     static_configs: [{ targets: ["vector:9598"] }]
 
+  # The API's own metrics: media storage (backend, objects, bytes) and media by status.
+  # Internal only: Caddy does not route /metrics (apps/api/app/modules/health/metrics.py).
+  - job_name: api
+    static_configs: [{ targets: ["api:8000"] }]
+
   - job_name: loki
     static_configs: [{ targets: ["loki:3100"] }]
 

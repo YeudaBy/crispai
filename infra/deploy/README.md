@@ -215,6 +215,8 @@ finished image sizes are served this way; original uploads stay private.
 5. Run `deploy.sh`. New uploads go straight to R2. Run the copy once more to pick up anything
    uploaded in between (files already there are skipped). Keep the `media` volume until the
    site has run on R2 for a while.
+6. In Grafana, the *Media storage* row of *Crispi overview* should show `s3 crispi-media`, the
+   number of objects and their size within 15 minutes.
 
 If the domain's DNS later moves to Cloudflare, a custom domain on the bucket (for example
 `media.yeudaby.com`) adds Cloudflare's cache: connect it, set `MEDIA_PUBLIC_BASE_URL` to it and
