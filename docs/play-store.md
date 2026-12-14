@@ -48,18 +48,28 @@ Graphics go in each language's `images/` folder and are uploaded when present:
 |---|---|---|
 | `icon.png` | 512×512 | Done. A copy of [`docs/brand/play-icon-512.png`](brand/play-icon-512.png) |
 | `featureGraphic.png` | 1024×500 | Done. Logo, name and one line, in each language |
-| `phoneScreenshots/*.png` | 9:16, 1080×1920 | Missing. 2 to 8 per language, from the current app |
+| `phoneScreenshots/*.png` | 9:16, 1080×1920 | Done. Six real app screens with a line above each |
 
 [`docs/brand/build_play.py`](brand/build_play.py) makes the icon and feature graphic from the
 logo: `uv run --with pillow python docs/brand/build_play.py`. Rerun it after the logo changes.
 
-Play Console still shows the four screenshots added by hand on 11 Dec 2026. They were rendered
-before the home screen was redesigned and show grey boxes where photos go, so replace them
-before sending the listing for review. Take them on a phone running a current build, signed
-in to an account whose feed has recipes with photos: home, a recipe, cooking mode with a
-timer, the editor, and the book or a widget. Save them as `phoneScreenshots/1-home.png` and so
-on; the workflow uploads them in name order and replaces what Play has. The same set can go in
-both languages, since the app's screens are Hebrew either way.
+The screenshots are the app's real screens, rendered by a Flutter test with sample recipes
+and food photos, then framed with one line in each language:
+
+```bash
+cd apps/mobile
+STORE_PHOTOS=/path/to/photos flutter test test/visual/store_screenshots_test.dart
+cd ../..
+uv run --with pillow python docs/brand/build_screenshots.py
+```
+
+The photos are not in the repo. The test expects `shakshuka.jpg`, `challah.jpg`,
+`challah2.jpg`, `hummus.jpg`, `tomato-sauce.jpg` and `berry-toast.jpg`; the current set is CC0
+photos from Wikimedia Commons ("Shakshuka (Unsplash)", "Challah bread on a pan", "Challah -
+November 2024 - Sarah Stierch 02", "Hummus dish on a plate", "Fresh Tomato Sauce (Unsplash)",
+"Aldyth Moyla 2016 (Unsplash)"). The home greeting follows the clock, so run the test with a
+`TZ` that makes it evening or day. Rerun both steps after a screen changes; the workflow
+uploads the files in name order and replaces what Play has.
 
 ### Pushing it to Play Console
 

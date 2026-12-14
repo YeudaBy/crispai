@@ -1,8 +1,10 @@
-Crispi is a place to write recipes, find other people's recipes and cook from them.
+With Crispi you can write your own recipes, find other people's and cook from them.
 
 Cooking mode keeps the screen on and shows one step at a time in large type, with the ingredients that step needs. A time written in a step becomes a timer with one tap. The timer is also added to your phone's Clock app, so it rings even when the app is closed. If you leave halfway, you come back to the same step.
 
 Changing the number of servings updates every quantity in the recipe.
+
+You can also search by what you have at home and see which recipes need the fewest extra ingredients.
 
 You can write a recipe without a connection. The draft stays on your phone and uploads when you're back online.
 
