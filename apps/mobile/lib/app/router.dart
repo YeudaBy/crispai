@@ -8,6 +8,7 @@ import 'floating_nav.dart';
 
 import '../features/activity/activity_screen.dart';
 import '../features/auth/auth_screens.dart';
+import '../features/collections/collections_screen.dart';
 import '../features/book/book_editor_screen.dart';
 import '../features/book/book_screen.dart' show NewBookRecipeLauncher;
 import '../features/cooking/cooking_screen.dart';
@@ -99,6 +100,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: '/shopping', builder: (_, _) => const ShoppingScreen()),
+      GoRoute(
+        path: '/collections/:id',
+        builder: (_, state) => CollectionScreen(id: state.pathParameters['id']!),
+      ),
       // The launcher's "new recipe" shortcut.
       GoRoute(path: '/new', builder: (_, _) => const NewBookRecipeLauncher()),
       GoRoute(

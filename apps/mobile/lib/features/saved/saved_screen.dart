@@ -9,12 +9,13 @@ import '../../app/drawing.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../book/book_screen.dart';
+import '../collections/collections_screen.dart';
 import '../recipes/recipe_grid.dart';
 import '../library/offline_library.dart';
 import '../recipes/recipe_repository.dart';
 
 /// Which half of the "my book" tab is showing.
-enum SavedView { book, saved }
+enum SavedView { book, saved, collections }
 
 /// The "my book" tab: the recipes kept on this phone (written here or copied from the cloud),
 /// and the cloud "Saved" collection, which is also kept on the phone for reading offline.
@@ -72,6 +73,11 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
               options: [
                 (SavedView.book, t.bookDevice, const AppIcon(TablerIcon.device, size: 18)),
                 (SavedView.saved, t.bookCloudSaved, const AppIcon(TablerIcon.bookmark, size: 18)),
+                (
+                  SavedView.collections,
+                  t.collectionsTab,
+                  const AppIcon(TablerIcon.folders, size: 18),
+                ),
               ],
               onChanged: (view) => setState(() => _view = view),
             ),
@@ -89,6 +95,10 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                         emptyBody: t.savedEmptyBody,
                         emptyArt: EmptyArt.saved,
                       ),
+              SavedView.collections =>
+                viewer == null
+                    ? SignedOutPrompt(message: t.savedSignedOut)
+                    : CollectionsView(key: ValueKey(viewer.id)),
             },
           ),
         ],

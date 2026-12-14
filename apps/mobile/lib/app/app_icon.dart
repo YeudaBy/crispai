@@ -64,6 +64,8 @@ enum TablerIcon {
   cartPlus('shopping-cart-plus'),
   archive('archive'),
   fork('git-fork'),
+  folders('folders'),
+  lock('lock'),
   // Recipe categories, matching the website's category row.
   breakfast('egg-fried'),
   meat('meat'),

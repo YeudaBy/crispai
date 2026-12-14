@@ -731,6 +731,67 @@ class AppLocalizationsHe extends AppLocalizations {
   String get newCollectionHint => 'שם האוסף';
 
   @override
+  String get collectionsTab => 'אוספים';
+
+  @override
+  String get collectionsEmpty => 'אין לך אוספים עדיין';
+
+  @override
+  String get collectionsEmptyBody =>
+      'אוסף שומר מתכונים לפי נושא, כמו ארוחות שישי או אפייה. אפשר לפתוח אחד כאן או מכל מתכון.';
+
+  @override
+  String collectionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מתכונים',
+      one: 'מתכון אחד',
+      zero: 'ריק',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get collectionPublic => 'ציבורי';
+
+  @override
+  String get collectionPrivate => 'פרטי';
+
+  @override
+  String get collectionMakePublic => 'הפיכה לציבורי';
+
+  @override
+  String get collectionMakePrivate => 'הפיכה לפרטי';
+
+  @override
+  String get collectionRename => 'שינוי שם';
+
+  @override
+  String get collectionSave => 'שמירה';
+
+  @override
+  String get collectionDelete => 'מחיקת האוסף';
+
+  @override
+  String get collectionDeleteConfirm => 'למחוק את האוסף? המתכונים עצמם לא יימחקו.';
+
+  @override
+  String get collectionDeleted => 'האוסף נמחק.';
+
+  @override
+  String get collectionEmpty => 'האוסף ריק';
+
+  @override
+  String get collectionEmptyBody => 'אפשר להוסיף מתכונים לאוסף מהכפתור \"הוספה לאוסף\" בכל מתכון.';
+
+  @override
+  String get collectionMenu => 'פעולות על האוסף';
+
+  @override
+  String get collectionMissing => 'האוסף הזה לא קיים או שהוא פרטי.';
+
+  @override
   String get create => 'יצירה';
 
   @override

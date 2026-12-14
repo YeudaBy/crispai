@@ -19,6 +19,7 @@ import 'package:crispai/core/token_store.dart';
 import 'package:crispai/core/web_links.dart';
 import 'package:crispai/features/cooking/cook_text_size.dart';
 import 'package:crispai/features/activity/activity_repository.dart';
+import 'package:crispai/features/collections/collections_repository.dart';
 import 'package:crispai/features/auth/recovery.dart';
 import 'package:crispai/features/auth/google_auth.dart';
 import 'package:crispai/features/auth/session.dart';
@@ -75,6 +76,8 @@ final sampleRecipe = RecipeDetail(
 class FakeRecipeRepository implements RecipeRepository {
   int likeCalls = 0;
   final savedCalls = <(String, bool)>[];
+
+  List<RecipeCardData> get sampleCards => _page.items;
 
   Paged<RecipeCardData> get _page => Paged([
     for (var i = 0; i < 3; i++)
@@ -228,6 +231,7 @@ List<Override> fakeOverrides(
   ShoppingRepository? shopping,
   MyRecipesRepository? mine,
   AuthRecovery? recovery,
+  CollectionsRepository? collections,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -263,6 +267,7 @@ List<Override> fakeOverrides(
     shoppingRepositoryProvider.overrideWithValue(shopping ?? FakeShoppingRepository()),
     myRecipesRepositoryProvider.overrideWithValue(mine ?? FakeMyRecipesRepository()),
     authRecoveryProvider.overrideWithValue(recovery ?? FakeAuthRecovery()),
+    collectionsRepositoryProvider.overrideWithValue(collections ?? FakeCollectionsRepository()),
   ];
 }
 
@@ -838,3 +843,73 @@ class FakeAuthRecovery implements AuthRecovery {
     resends++;
   }
 }
+
+/// The viewer's collections in memory. Each change is recorded so tests can check it reached
+/// the server.
+class FakeCollectionsRepository implements CollectionsRepository {
+  FakeCollectionsRepository({
+    List<CollectionInfo>? collections,
+    Map<String, List<RecipeCardData>>? recipes,
+  }) : collections = [...?collections],
+       recipesIn = {...?recipes};
+
+  final List<CollectionInfo> collections;
+  final Map<String, List<RecipeCardData>> recipesIn;
+  final deleted = <String>[];
+  var _next = 0;
+
+  @override
+  Future<List<CollectionInfo>> mine() async => List.of(collections);
+
+  @override
+  Future<CollectionInfo> get(String id) async =>
+      collections.firstWhere((c) => c.id == id, orElse: () => throw StateError('missing $id'));
+
+  @override
+  Future<Paged<RecipeCardData>> recipes(String id, {String? cursor}) async =>
+      Paged(List.of(recipesIn[id] ?? const <RecipeCardData>[]), null);
+
+  @override
+  Future<CollectionInfo> create(String name) async {
+    final c = sampleCollection(id: 'new-${_next++}', name: name);
+    collections.add(c);
+    return c;
+  }
+
+  @override
+  Future<CollectionInfo> rename(String id, String name) async =>
+      _change(id, (c) => c.copyWith(name: name));
+
+  @override
+  Future<CollectionInfo> setPublic(String id, bool isPublic) async =>
+      _change(id, (c) => c.copyWith(isPublic: isPublic));
+
+  @override
+  Future<void> delete(String id) async {
+    deleted.add(id);
+    collections.removeWhere((c) => c.id == id);
+  }
+
+  CollectionInfo _change(String id, CollectionInfo Function(CollectionInfo) change) {
+    final i = collections.indexWhere((c) => c.id == id);
+    return collections[i] = change(collections[i]);
+  }
+}
+
+CollectionInfo sampleCollection({
+  String id = 'c1',
+  String name = 'ארוחות שישי',
+  int itemCount = 0,
+  bool isPublic = false,
+  bool isDefault = false,
+  String ownerId = 'u1',
+}) => CollectionInfo(
+  id: id,
+  name: name,
+  itemCount: itemCount,
+  isPublic: isPublic,
+  isDefault: isDefault,
+  ownerId: ownerId,
+  ownerHandle: ownerId == 'u1' ? 'noa_cooks' : 'other',
+  ownerName: ownerId == 'u1' ? 'נועה כהן' : 'מישהו אחר',
+);
