@@ -25,6 +25,7 @@ import 'package:crispai/features/book/book_repository.dart';
 import 'package:crispai/features/book/book_store.dart';
 import 'package:crispai/features/book/share_inbox.dart';
 import 'package:crispai/features/cooking/cooking_progress.dart';
+import 'package:crispai/features/editor/my_recipes.dart';
 import 'package:crispai/features/editor/recipe_remote.dart';
 import 'package:crispai/features/notifications/notifications_repository.dart';
 import 'package:crispai/features/notifications/push.dart';
@@ -206,6 +207,7 @@ List<Override> fakeOverrides(
   PushSource? push,
   NotificationsRepository? inbox,
   ShoppingRepository? shopping,
+  MyRecipesRepository? mine,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -239,6 +241,7 @@ List<Override> fakeOverrides(
     pushPreferenceStoreProvider.overrideWithValue(MemoryPushPreferenceStore()),
     notificationsRepositoryProvider.overrideWithValue(inbox ?? FakeNotificationsRepository()),
     shoppingRepositoryProvider.overrideWithValue(shopping ?? FakeShoppingRepository()),
+    myRecipesRepositoryProvider.overrideWithValue(mine ?? FakeMyRecipesRepository()),
   ];
 }
 
@@ -745,4 +748,51 @@ List<ShoppingItem> sampleShopping() => [
     recipeTitle: 'שקשוקה',
   ),
   ShoppingItem(id: 'g3', text: 'חלב', checked: true, createdAt: DateTime(2026, 12, 2)),
+];
+
+/// The person's own recipes on the server; [offline] makes every load fail.
+class FakeMyRecipesRepository implements MyRecipesRepository {
+  FakeMyRecipesRepository({List<MyRecipe>? items, this.offline = false}) : items = [...?items];
+
+  final List<MyRecipe> items;
+  bool offline;
+  final asked = <MyRecipeStatus?>[];
+
+  @override
+  Future<Paged<MyRecipe>> list({MyRecipeStatus? status, String? cursor}) async {
+    asked.add(status);
+    if (offline) throw StateError('offline');
+    return Paged([
+      for (final r in items)
+        if (status == null || r.status == status) r,
+    ], null);
+  }
+}
+
+List<MyRecipe> sampleMyRecipes() => [
+  MyRecipe(
+    id: 'w1',
+    title: 'עוגת גזר של סבתא',
+    status: MyRecipeStatus.draft,
+    updatedAt: DateTime(2026, 12, 12),
+  ),
+  MyRecipe(
+    id: 'p1',
+    title: 'שקשוקה ירוקה',
+    status: MyRecipeStatus.published,
+    updatedAt: DateTime(2026, 12, 9),
+  ),
+  MyRecipe(
+    id: 'p2',
+    title: 'מרק עדשים כתומות',
+    status: MyRecipeStatus.published,
+    updatedAt: DateTime(2026, 12, 2),
+    visibility: 'private',
+  ),
+  MyRecipe(
+    id: 'a1',
+    title: 'פסטה ברוטב עגבניות',
+    status: MyRecipeStatus.archived,
+    updatedAt: DateTime(2026, 11, 20),
+  ),
 ];

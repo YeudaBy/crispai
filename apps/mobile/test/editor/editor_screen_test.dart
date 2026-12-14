@@ -62,7 +62,7 @@ void main() {
 
   testWidgets('a new recipe is saved on the device, synced and published', (tester) async {
     await pumpDrafts(tester);
-    expect(find.textContaining('אין טיוטות'), findsOneWidget);
+    expect(find.text('אין כאן מתכונים עדיין'), findsOneWidget);
 
     await tester.tap(find.text('מתכון חדש'));
     await tester.pumpAndSettle();
@@ -110,7 +110,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('מחיקה'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('אין טיוטות'), findsOneWidget);
+    expect(find.text('אין כאן מתכונים עדיין'), findsOneWidget);
     await finish(tester);
   });
 
