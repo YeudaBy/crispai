@@ -499,6 +499,7 @@ class FakeSocialRepository implements SocialRepository {
       body: body,
       createdAt: DateTime(2026, 12, 1),
       canDelete: true,
+      canEdit: true,
     );
     if (parentId == null) comments_.add(c);
     return c;
@@ -509,8 +510,46 @@ class FakeSocialRepository implements SocialRepository {
       comments_.removeWhere((c) => c.id == commentId);
 
   @override
+  Future<Comment> editComment(String commentId, String body) async =>
+      _changeComment(commentId, (c) => c.copyWith(body: body.trim(), edited: true));
+
+  @override
+  Future<Comment> setPinned(String commentId, bool pinned) async {
+    // One pinned comment per recipe, as on the server.
+    for (var i = 0; i < comments_.length; i++) {
+      if (comments_[i].pinned) comments_[i] = comments_[i].copyWith(pinned: false);
+    }
+    final changed = _changeComment(commentId, (c) => c.copyWith(pinned: pinned));
+    comments_.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    return changed;
+  }
+
+  Comment _changeComment(String id, Comment Function(Comment) change) {
+    for (var i = 0; i < comments_.length; i++) {
+      final c = comments_[i];
+      if (c.id == id) return comments_[i] = change(c);
+      final r = c.replies.indexWhere((r) => r.id == id);
+      if (r >= 0) {
+        final replies = [...c.replies];
+        replies[r] = change(replies[r]);
+        comments_[i] = c.copyWith(replies: replies);
+        return replies[r];
+      }
+    }
+    throw StateError('no comment $id');
+  }
+
+  @override
   Future<Paged<CookedPost>> cooked(String recipeId, {String? cursor}) async =>
       Paged(List.of(cooked_), null);
+
+  final deletedCooked = <String>[];
+
+  @override
+  Future<void> deleteCooked(String postId) async {
+    deletedCooked.add(postId);
+    cooked_.removeWhere((p) => p.id == postId);
+  }
 
   @override
   Future<CookedPost> addCooked(String recipeId, String note) async {
@@ -885,6 +924,12 @@ class FakeCollectionsRepository implements CollectionsRepository {
 
   @override
   Future<List<CollectionInfo>> mine() async => List.of(collections);
+
+  @override
+  Future<List<CollectionInfo>> publicOf(String userId) async => [
+    for (final c in collections)
+      if (c.ownerId == userId && c.isPublic) c,
+  ];
 
   @override
   Future<CollectionInfo> get(String id) async =>

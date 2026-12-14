@@ -54,6 +54,9 @@ final collectionsRepositoryProvider = Provider<CollectionsRepository>(
 
 abstract class CollectionsRepository {
   Future<List<CollectionInfo>> mine();
+
+  /// Someone's public collections, as their profile shows them.
+  Future<List<CollectionInfo>> publicOf(String userId);
   Future<CollectionInfo> get(String id);
   Future<Paged<RecipeCardData>> recipes(String id, {String? cursor});
   Future<CollectionInfo> create(String name);
@@ -72,6 +75,15 @@ class ApiCollectionsRepository implements CollectionsRepository {
   Future<List<CollectionInfo>> mine() async {
     final list = (await _c.collectionsListMine()).data;
     return [for (final c in list ?? <api.CollectionOut>[]) _info(c)];
+  }
+
+  @override
+  Future<List<CollectionInfo>> publicOf(String userId) async {
+    final list = (await _api.getSocialApi().usersCollections(userId: userId)).data;
+    return [
+      for (final c in list ?? <api.CollectionOut>[])
+        if (c.visibility == api.CollectionVisibility.public) _info(c),
+    ];
   }
 
   @override

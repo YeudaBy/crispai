@@ -15,6 +15,7 @@ import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../recipes/domain.dart';
+import '../recipes/recipe_repository.dart';
 import 'report_sheet.dart';
 import 'social_repository.dart';
 
@@ -51,6 +52,15 @@ class CommentsScreen extends ConsumerWidget {
     );
   }
 }
+
+/// Who wrote the recipe, so its author can pin a comment. Null when it can't be read.
+final _recipeAuthorProvider = FutureProvider.autoDispose.family<String?, String>((ref, id) async {
+  try {
+    return (await ref.watch(recipeRepositoryProvider).recipe(id)).author.id;
+  } catch (_) {
+    return null;
+  }
+});
 
 /// The direction of user-written text, guessed from its first strong character.
 TextDirection textDirectionOf(String text) =>
@@ -136,6 +146,11 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
   final _text = TextEditingController();
   final _focus = FocusNode();
 
+  /// The comment being edited in place, and its text.
+  String? _editing;
+  final _edit = TextEditingController();
+  bool _saving = false;
+
   @override
   void initState() {
     super.initState();
@@ -146,6 +161,7 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
   void dispose() {
     _text.dispose();
     _focus.dispose();
+    _edit.dispose();
     super.dispose();
   }
 
@@ -212,10 +228,63 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
     }
   }
 
+  void _startEdit(Comment c) => setState(() {
+    _editing = c.id;
+    _edit.text = c.body;
+  });
+
+  Future<void> _saveEdit(Comment c) async {
+    final body = _edit.text.trim();
+    if (body.isEmpty || _saving) return;
+    if (body == c.body) return setState(() => _editing = null);
+    setState(() => _saving = true);
+    try {
+      final saved = await ref.read(socialRepositoryProvider).editComment(c.id, body);
+      if (mounted) {
+        setState(() {
+          _replace(saved);
+          _editing = null;
+        });
+      }
+    } catch (_) {
+      if (mounted) AppToaster.of(context).error(AppLocalizations.of(context).errorGeneric);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _togglePin(Comment c) async {
+    try {
+      await ref.read(socialRepositoryProvider).setPinned(c.id, !c.pinned);
+      // Pinning moves the comment to the top and unpins any other, so read the list again.
+      await _more(reset: true);
+    } catch (_) {
+      if (mounted) AppToaster.of(context).error(AppLocalizations.of(context).errorGeneric);
+    }
+  }
+
+  /// Puts [changed] in place of the comment with its id, at the top level or as a reply.
+  void _replace(Comment changed) {
+    for (var i = 0; i < _items.length; i++) {
+      final c = _items[i];
+      if (c.id == changed.id) {
+        _items[i] = changed.copyWith(replies: c.replies);
+        return;
+      }
+      final r = c.replies.indexWhere((r) => r.id == changed.id);
+      if (r >= 0) {
+        _items[i] = c.copyWith(replies: [...c.replies]..[r] = changed);
+        return;
+      }
+    }
+  }
+
   Widget _comment(Comment c, {bool reply = false}) {
     final t = AppLocalizations.of(context);
     final viewer = ref.read(sessionProvider).value;
     final signedIn = viewer != null;
+    final isRecipeAuthor =
+        signedIn && ref.read(_recipeAuthorProvider(widget.recipeId)).value == viewer.id;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(reply ? 40 : 16, 4, 16, 4),
       child: Column(
@@ -230,8 +299,17 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
               if (c.edited) t.edited,
             ],
           ),
-          Text(c.body, textDirection: textDirectionOf(c.body)),
-          Row(
+          if (_editing == c.id)
+            _EditBox(
+              controller: _edit,
+              busy: _saving,
+              onSave: () => _saveEdit(c),
+              onCancel: () => setState(() => _editing = null),
+            )
+          else
+            Text(c.body, textDirection: textDirectionOf(c.body)),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (!reply && signedIn)
                 ShadButton.ghost(
@@ -241,6 +319,18 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
                     _focus.requestFocus();
                   },
                   child: Text(t.reply),
+                ),
+              if (c.canEdit && _editing != c.id)
+                ShadButton.ghost(
+                  size: ShadButtonSize.sm,
+                  onPressed: () => _startEdit(c),
+                  child: Text(t.editComment),
+                ),
+              if (!reply && isRecipeAuthor)
+                ShadButton.ghost(
+                  size: ShadButtonSize.sm,
+                  onPressed: () => _togglePin(c),
+                  child: Text(c.pinned ? t.unpinComment : t.pinComment),
                 ),
               if (c.canDelete)
                 IconButton(
@@ -262,6 +352,7 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final signedIn = ref.watch(sessionProvider).value != null;
+    if (signedIn) ref.watch(_recipeAuthorProvider(widget.recipeId));
     return Column(
       children: [
         Expanded(
@@ -362,6 +453,24 @@ class _CookedTabState extends ConsumerState<_CookedTab> {
     }
   }
 
+  Future<void> _delete(CookedPost post) async {
+    final t = AppLocalizations.of(context);
+    final toaster = AppToaster.of(context);
+    final sure = await confirmAction(
+      context,
+      message: t.deleteCookedConfirm,
+      confirm: t.delete,
+      destructive: true,
+    );
+    if (!sure) return;
+    try {
+      await ref.read(socialRepositoryProvider).deleteCooked(post.id);
+      if (mounted) setState(() => _posts = [...?_posts]..removeWhere((p) => p.id == post.id));
+    } catch (_) {
+      toaster.error(t.errorGeneric);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -398,7 +507,17 @@ class _CookedTabState extends ConsumerState<_CookedTab> {
                             Expanded(
                               child: _Byline(author: p.user, time: p.createdAt),
                             ),
-                            if (signedIn && viewer.id != p.user.id)
+                            if (signedIn && viewer.id == p.user.id)
+                              IconButton(
+                                tooltip: t.deleteCooked,
+                                onPressed: () => _delete(p),
+                                icon: AppIcon(
+                                  TablerIcon.trash,
+                                  size: 20,
+                                  semanticLabel: t.deleteCooked,
+                                ),
+                              )
+                            else if (signedIn)
                               ReportIconButton(target: ReportTarget.cookedPost, id: p.id),
                           ],
                         ),
@@ -432,6 +551,56 @@ class _CookedTabState extends ConsumerState<_CookedTab> {
           )
         else
           _SignInRow(),
+      ],
+    );
+  }
+}
+
+/// A comment's text, open for editing where it stands, with save and cancel.
+class _EditBox extends StatelessWidget {
+  const _EditBox({
+    required this.controller,
+    required this.busy,
+    required this.onSave,
+    required this.onCancel,
+  });
+
+  final TextEditingController controller;
+  final bool busy;
+  final VoidCallback onSave;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 4),
+        TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 1,
+          maxLines: 6,
+          maxLength: 2000,
+          decoration: InputDecoration(labelText: t.editCommentLabel),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            ShadButton.ghost(size: ShadButtonSize.sm, onPressed: onCancel, child: Text(t.cancel)),
+            ListenableBuilder(
+              listenable: controller,
+              builder: (_, _) => ShadButton(
+                size: ShadButtonSize.sm,
+                enabled: !busy && controller.text.trim().isNotEmpty,
+                onPressed: onSave,
+                leading: busy ? const ButtonSpinner() : null,
+                child: Text(t.save),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }

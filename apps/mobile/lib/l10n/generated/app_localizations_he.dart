@@ -824,6 +824,24 @@ class AppLocalizationsHe extends AppLocalizations {
   String get edited => 'נערך';
 
   @override
+  String get editComment => 'עריכה';
+
+  @override
+  String get editCommentLabel => 'עריכת התגובה';
+
+  @override
+  String get pinComment => 'הצמדה';
+
+  @override
+  String get unpinComment => 'ביטול הצמדה';
+
+  @override
+  String get deleteCooked => 'מחיקת הפוסט';
+
+  @override
+  String get deleteCookedConfirm => 'למחוק את הפוסט \"בישלתי\"?';
+
+  @override
   String get noComments => 'עוד אין תגובות';
 
   @override

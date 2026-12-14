@@ -1544,6 +1544,42 @@ abstract class AppLocalizations {
   /// **'נערך'**
   String get edited;
 
+  /// No description provided for @editComment.
+  ///
+  /// In he, this message translates to:
+  /// **'עריכה'**
+  String get editComment;
+
+  /// No description provided for @editCommentLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'עריכת התגובה'**
+  String get editCommentLabel;
+
+  /// No description provided for @pinComment.
+  ///
+  /// In he, this message translates to:
+  /// **'הצמדה'**
+  String get pinComment;
+
+  /// No description provided for @unpinComment.
+  ///
+  /// In he, this message translates to:
+  /// **'ביטול הצמדה'**
+  String get unpinComment;
+
+  /// No description provided for @deleteCooked.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקת הפוסט'**
+  String get deleteCooked;
+
+  /// No description provided for @deleteCookedConfirm.
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את הפוסט \"בישלתי\"?'**
+  String get deleteCookedConfirm;
+
   /// No description provided for @noComments.
   ///
   /// In he, this message translates to:

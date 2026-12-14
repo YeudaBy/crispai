@@ -119,8 +119,11 @@ class CollectionsView extends ConsumerWidget {
 /// One collection as the website's /saved shows it: its cover, its name, and how many recipes
 /// it holds and who can see it.
 class CollectionCard extends StatelessWidget {
-  const CollectionCard({super.key, required this.collection});
+  const CollectionCard({super.key, required this.collection, this.showVisibility = true});
   final CollectionInfo collection;
+
+  /// Whether the meta line says who can see it. Off on someone's profile, where all are public.
+  final bool showVisibility;
 
   @override
   Widget build(BuildContext context) {
@@ -128,12 +131,14 @@ class CollectionCard extends StatelessWidget {
     final p = AppPalette.of(Theme.of(context).brightness);
     final text = Theme.of(context).textTheme;
     final c = collection;
-    final meta =
-        '${t.collectionCount(c.itemCount)} · '
-        '${c.isPublic ? t.collectionPublic : t.collectionPrivate}';
+    final name = c.isDefault ? t.bookCloudSaved : c.name;
+    final meta = showVisibility
+        ? '${t.collectionCount(c.itemCount)} · '
+              '${c.isPublic ? t.collectionPublic : t.collectionPrivate}'
+        : t.collectionCount(c.itemCount);
     return Semantics(
       button: true,
-      label: '${c.name}, $meta',
+      label: '$name, $meta',
       excludeSemantics: true,
       child: Material(
         color: p.surface,
@@ -162,7 +167,7 @@ class CollectionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      c.name,
+                      name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),

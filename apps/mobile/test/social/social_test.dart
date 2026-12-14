@@ -98,6 +98,69 @@ void main() {
     expect(find.text('למחוק'), findsNothing);
   });
 
+  testWidgets('editing your own comment saves it in place and marks it edited', (tester) async {
+    final social = FakeSocialRepository();
+    await pumpAt(tester, '/r/r1/comments', social: social);
+    await tester.enterText(find.byType(TextField), 'יצא טעים');
+    await tester.pump();
+    await tester.tap(find.text('שליחה'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('עריכה'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'עריכת התגובה'), 'יצא טעים מאוד');
+    await tester.pump();
+    await tester.tap(find.text('שמירה'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('יצא טעים מאוד'), findsOneWidget);
+    expect(find.text('נערך'), findsOneWidget);
+    expect(social.comments_.last.body, 'יצא טעים מאוד');
+  });
+
+  testWidgets("the recipe's author pins a comment to the top", (tester) async {
+    final social = FakeSocialRepository();
+    await pumpAt(tester, '/r/r1/comments', social: social);
+    // Only top-level comments can be pinned; the reply has no pin button.
+    expect(find.text('הצמדה'), findsOneWidget);
+
+    await tester.tap(find.text('הצמדה'));
+    await tester.pumpAndSettle();
+    expect(social.comments_.first.pinned, isTrue);
+    expect(find.text('נעוץ'), findsOneWidget);
+    expect(find.text('ביטול הצמדה'), findsOneWidget);
+  });
+
+  testWidgets("someone else's recipe has no pin buttons", (tester) async {
+    const someoneElse = Viewer(
+      id: 'u9',
+      handle: 'chef',
+      displayName: 'שף',
+      emailVerified: true,
+      defaultAvatar: 'whisk',
+    );
+    await pumpAt(tester, '/r/r1/comments', viewer: someoneElse);
+    expect(find.text('הצמדה'), findsNothing);
+  });
+
+  testWidgets('your own "I cooked this" post can be deleted, after asking', (tester) async {
+    final social = FakeSocialRepository();
+    await pumpAt(tester, '/r/r1/comments?tab=cooked', social: social);
+    await tester.enterText(find.byType(TextField), 'יצא שרוף');
+    await tester.pump();
+    await tester.tap(find.text('הכנתי!'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('מחיקת הפוסט'));
+    await tester.pumpAndSettle();
+    expect(find.text('למחוק את הפוסט "בישלתי"?'), findsOneWidget);
+    await tester.tap(find.text('מחיקה'));
+    await tester.pumpAndSettle();
+
+    expect(social.deletedCooked, hasLength(1));
+    expect(find.text('יצא שרוף'), findsNothing);
+  });
+
   testWidgets('"I cooked this" posts a note', (tester) async {
     await pumpAt(tester, '/r/r1/comments?tab=cooked');
     expect(find.textContaining('עוד אף אחד'), findsOneWidget);
