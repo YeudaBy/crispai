@@ -59,6 +59,9 @@ describe("ProfilePhotos", () => {
     } as never);
     renderWithProviders(<ProfilePhotos me={me} />);
     expect(screen.getByText("כאן תופיע תמונה רחבה בראש העמוד שלכם")).toBeInTheDocument();
+    // An empty banner has only the round edit button on it, no delete.
+    expect(screen.getByRole("button", { name: "הוספת באנר" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "הסרת הבאנר" })).not.toBeInTheDocument();
 
     const photo = new File(["x"], "cake.jpg", { type: "image/jpeg" });
     await userEvent.upload(screen.getByTestId("banner-file"), photo);

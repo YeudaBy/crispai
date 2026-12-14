@@ -184,6 +184,15 @@ floats level with it at the end.
   on a recipe, the recipe menu (see motion.md, "Recipe actions").
 - Screens with a real title (settings, search, the cooking chat) keep their top bar.
 
+## Edit profile photos
+
+On the edit profile screen (web and Android) the banner and the round photo carry their own
+controls: a small round edit button (pencil) and, only when a photo is set, a round delete button
+(trash, in the danger colour). On the banner they sit together at the bottom end corner; on the
+round photo, edit at the bottom end and delete at the top end. 44 px on the web, 40 dp on Android,
+on a see-through surface with a hairline and soft shadow. Each has a tooltip and a spoken label
+("החלפת הבאנר", "הסרת התמונה"), and edit shows a spinner while the photo saves.
+
 ## Navigation
 
 - The phone menu pins the person's avatar, name and @handle to its bottom edge, opening their
