@@ -186,7 +186,12 @@ The home page is sectioned, the same order on the web and on Android:
   היום?" and friends). It types itself in letter by letter, about 45 ms a letter; screen readers
   get the whole question at once, and with reduced motion it simply appears. Signed-out visitors
   also get one line on what Crispi does.
-- Search (placeholder "מתכון, מצרך או שף") with a round icon button, no "חיפוש" word, then the categories as round icons with the name under
+- On Android, home has no top row with the app name or the profile picture: the greeting comes
+  first. The profile is in the bottom bar, and settings and "מה מבשלים" (the flame) are buttons
+  at the top of the profile tab.
+- Search (placeholder "מתכון, מצרך או שף") with a small search icon inside the field at its
+  start, no "חיפוש" word and no separate button. On Android the notifications bell, with its
+  unread count, sits beside the field (a sign-in button when signed out). Then the categories as round icons with the name under
   each: "הכל" first, scrolling sideways on a phone and wrapping on wider screens.
 - "מהיר לאמצע השבוע": a sideways row of small tiles (photo, title, time · difficulty), popular
   recipes of 30 minutes or less hands-on, with "הכל" opening that search.

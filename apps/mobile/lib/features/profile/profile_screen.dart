@@ -23,7 +23,10 @@ class ProfileScreen extends ConsumerWidget {
     final viewer = ref.watch(sessionProvider).value;
     if (viewer == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(t.tabProfile), actions: const [_SettingsButton()]),
+        appBar: AppBar(
+          title: Text(t.tabProfile),
+          actions: const [_CookingChatButton(), _SettingsButton()],
+        ),
         body: SignedOutPrompt(message: t.profileSignedOut),
       );
     }
@@ -43,6 +46,7 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          const _CookingChatButton(),
           IconButton(
             tooltip: t.myRecipes,
             onPressed: () => context.push('/drafts'),
@@ -87,6 +91,22 @@ class ProfileScreen extends ConsumerWidget {
         empty: t.emptyRecipes,
         emptyBody: t.emptyRecipesOwnBody,
       ),
+    );
+  }
+}
+
+/// "What's cooking", the chat of what people cook now. It sat in home's top row until that row
+/// went; home also shows a preview of it.
+class _CookingChatButton extends StatelessWidget {
+  const _CookingChatButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return IconButton(
+      tooltip: t.activityTitle,
+      onPressed: () => context.push('/activity'),
+      icon: AppIcon(TablerIcon.flame, semanticLabel: t.activityTitle),
     );
   }
 }
