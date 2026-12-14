@@ -133,9 +133,10 @@ void main() {
       );
     });
 
-    test('opens a profile, and home for pages the app does not have', () {
+    test('opens a profile or the inbox, and home for pages the app does not have', () {
       expect(pushLocation(message('/@dana', 'follow:dana')), '/u/dana');
-      expect(pushLocation(message('/notifications', 'announcement:1')), '/');
+      expect(pushLocation(message('/kitchen', 'announcement:1')), '/');
+      expect(pushLocation(message('/notifications', 'announcement:2')), '/notifications');
       expect(pushLocation(message('/search?q=soup')), '/search?q=soup');
     });
   });
