@@ -208,6 +208,71 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets('an ingredient missing from the catalog can be added, and waits for approval', (
+    tester,
+  ) async {
+    final added = <String>[];
+    await pumpDrafts(
+      tester,
+      extra: [
+        ingredientSearchProvider.overrideWithValue(
+          (query) async => const [DraftIngredientLink(id: 'cat-thyme', name: 'זעתר')],
+        ),
+        ingredientAddProvider.overrideWithValue((name) async {
+          added.add(name);
+          return DraftIngredientLink(id: 'mine-1', name: name, pending: true);
+        }),
+      ],
+    );
+    await tester.tap(find.text('מתכון חדש'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('מצרכים'), 'זעתר טרי');
+    await tester.pump();
+    await tester.ensureVisible(find.text('זעתר טרי').last);
+    await tester.tap(find.text('זעתר טרי').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('להוסיף את „זעתר טרי” כרכיב חדש'), findsOneWidget);
+    await tester.tap(find.text('להוסיף את „זעתר טרי” כרכיב חדש'));
+    await tester.pumpAndSettle();
+    expect(added, ['זעתר טרי']);
+    expect(find.text('זעתר טרי · ממתין לאישור'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 500)); // editor pause → device
+    final draft = (await container.read(draftStoreProvider).list(sampleViewer.id)).single;
+    final link = draft.form.ingredientLinks['זעתר טרי'];
+    expect(link?.id, 'mine-1');
+    expect(link?.pending, isTrue);
+    await tester.pump(const Duration(seconds: 2)); // sync debounce → server
+    await tester.pump();
+    await finish(tester);
+  });
+
+  testWidgets('the add tile is not offered when a catalog item has this exact name', (
+    tester,
+  ) async {
+    await pumpDrafts(
+      tester,
+      extra: [
+        ingredientSearchProvider.overrideWithValue(
+          (query) async => const [DraftIngredientLink(id: 'cat-water', name: 'מים')],
+        ),
+      ],
+    );
+    await tester.tap(find.text('מתכון חדש'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('מצרכים'), 'מים');
+    await tester.pump();
+    await tester.ensureVisible(find.text('מים').last);
+    await tester.tap(find.text('מים').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('כרכיב חדש'), findsNothing);
+    await tester.tap(find.text('מים').last);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
+    await finish(tester);
+  });
+
   testWidgets('each step can get a photo or a short video, which follows the step', (tester) async {
     final uploader = _Uploader();
     final types = <String>[];

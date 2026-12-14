@@ -1915,4 +1915,23 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get ingredientPickNoneHint => 'למשל „ירקות שנשארו במקרר”';
+
+  @override
+  String get ingredientPending => 'ממתין לאישור';
+
+  @override
+  String ingredientPendingName(String name) {
+    return '$name · ממתין לאישור';
+  }
+
+  @override
+  String ingredientAdd(String name) {
+    return 'להוסיף את „$name” כרכיב חדש';
+  }
+
+  @override
+  String get ingredientAddHint => 'תראו אותו מיד. אחרים יראו אותו אחרי שנאשר.';
+
+  @override
+  String get ingredientAddFailed => 'לא הצלחנו להוסיף את הרכיב. נסו שוב.';
 }
