@@ -6,6 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_icon.dart';
 import '../../app/ingredient_picture.dart';
 import '../../app/palette.dart';
+
+import 'package:crispai_api/crispai_api.dart' as api;
+
 import '../../core/api.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'draft.dart';
@@ -13,17 +16,39 @@ import 'draft.dart';
 /// Searches the ingredient catalog for the picker.
 typedef IngredientSearch = Future<List<DraftIngredientLink>> Function(String query);
 
+/// Adds an ingredient the catalog lacks. The author sees it at once, others after approval.
+typedef IngredientAdd = Future<DraftIngredientLink> Function(String name);
+
+DraftIngredientLink _link(api.IngredientRef i) =>
+    DraftIngredientLink(id: i.id, name: i.name, imageUrl: i.imageUrl, pending: i.pending ?? false);
+
 final ingredientSearchProvider = Provider<IngredientSearch>((ref) {
-  final api = ref.watch(apiProvider);
+  final client = ref.watch(apiProvider);
   return (query) async {
-    final response = await api.getIngredientsApi().ingredientsList(q: query, limit: 8);
+    final response = await client.getIngredientsApi().ingredientsList(q: query, limit: 8);
     final items = response.data;
     if (items == null) return const [];
-    return [
-      for (final i in items) DraftIngredientLink(id: i.id, name: i.name, imageUrl: i.imageUrl),
-    ];
+    return [for (final i in items) _link(i)];
   };
 });
+
+final ingredientAddProvider = Provider<IngredientAdd>((ref) {
+  final client = ref.watch(apiProvider);
+  return (name) async {
+    final response = await client.getIngredientsApi().ingredientsSuggest(
+      ingredientSuggestIn: api.IngredientSuggestIn((b) => b..name = name),
+    );
+    final item = response.data;
+    if (item == null) throw StateError('empty response');
+    return _link(item);
+  };
+});
+
+/// Same name, ignoring case and extra spaces.
+bool sameIngredientName(String a, String b) {
+  String clean(String value) => value.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+  return clean(a) == clean(b);
+}
 
 /// What one ingredient line is linked to, as the editor shows it.
 sealed class LineLink {
@@ -139,6 +164,7 @@ class _LineRow extends StatelessWidget {
     final theme = Theme.of(context);
     final p = AppPalette.of(theme.brightness);
     final status = switch (link) {
+      Linked(:final ingredient) when ingredient.pending => t.ingredientPendingName(ingredient.name),
       Linked(:final ingredient) => ingredient.name,
       NotLinked() => t.ingredientNotLinked,
       PendingLink() => t.ingredientLinkPending,
@@ -281,6 +307,26 @@ class _IngredientPickerState extends ConsumerState<IngredientPicker> {
   List<DraftIngredientLink>? _found;
   bool _failed = false;
   int _asked = 0;
+  bool _adding = false;
+  bool _addFailed = false;
+
+  Future<void> _add(String name) async {
+    setState(() {
+      _adding = true;
+      _addFailed = false;
+    });
+    try {
+      final item = await ref.read(ingredientAddProvider)(name);
+      if (!mounted) return;
+      Navigator.of(context).pop(PickedIngredient(item));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _adding = false;
+        _addFailed = true;
+      });
+    }
+  }
 
   @override
   void initState() {
@@ -329,6 +375,12 @@ class _IngredientPickerState extends ConsumerState<IngredientPicker> {
     final theme = Theme.of(context);
     final p = AppPalette.of(theme.brightness);
     final found = _found;
+    final query = _query.text.trim();
+    final canAdd =
+        found != null &&
+        !_failed &&
+        query.isNotEmpty &&
+        !found.any((item) => sameIngredientName(item.name, query));
     final muted = theme.textTheme.bodyMedium?.copyWith(color: p.inkMuted);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -391,8 +443,29 @@ class _IngredientPickerState extends ConsumerState<IngredientPicker> {
                             ? const SizedBox.square(dimension: 36)
                             : IngredientPicture(url: item.imageUrl!),
                         title: Text(item.name),
+                        subtitle: item.pending ? Text(t.ingredientPending) : null,
                         onTap: () => Navigator.of(context).pop(PickedIngredient(item)),
                       ),
+                    if (canAdd)
+                      ListTile(
+                        minTileHeight: 56,
+                        enabled: !_adding,
+                        leading: SizedBox.square(
+                          dimension: 36,
+                          child: Center(
+                            child: _adding
+                                ? const SizedBox.square(
+                                    dimension: 18,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  )
+                                : const AppIcon(TablerIcon.plus, size: 18),
+                          ),
+                        ),
+                        title: Text(t.ingredientAdd(query)),
+                        subtitle: Text(t.ingredientAddHint),
+                        onTap: () => unawaited(_add(query)),
+                      ),
+                    if (_addFailed) _Note(text: t.ingredientAddFailed),
                     const Divider(),
                     ListTile(
                       minTileHeight: 56,

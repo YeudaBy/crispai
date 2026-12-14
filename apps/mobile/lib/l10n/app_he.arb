@@ -1013,5 +1013,12 @@
   "ingredientNoResults": "לא מצאנו רכיב כזה ברשימה",
   "ingredientSearchFailed": "החיפוש לא הצליח. כדאי לבדוק את החיבור לרשת ולנסות שוב.",
   "ingredientPickNone": "בלי רכיב מהרשימה",
-  "ingredientPickNoneHint": "למשל „ירקות שנשארו במקרר”"
+  "ingredientPickNoneHint": "למשל „ירקות שנשארו במקרר”",
+  "ingredientPending": "ממתין לאישור",
+  "ingredientPendingName": "{name} · ממתין לאישור",
+  "@ingredientPendingName": {"placeholders": {"name": {"type": "String"}}},
+  "ingredientAdd": "להוסיף את „{name}” כרכיב חדש",
+  "@ingredientAdd": {"placeholders": {"name": {"type": "String"}}},
+  "ingredientAddHint": "תראו אותו מיד. אחרים יראו אותו אחרי שנאשר.",
+  "ingredientAddFailed": "לא הצלחנו להוסיף את הרכיב. נסו שוב."
 }

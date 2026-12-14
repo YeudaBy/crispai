@@ -40,13 +40,26 @@ class DraftStepMedia {
 
 /// A catalog ingredient chosen for an ingredient line: what the editor shows next to the line.
 class DraftIngredientLink {
-  const DraftIngredientLink({required this.id, required this.name, this.imageUrl});
+  const DraftIngredientLink({
+    required this.id,
+    required this.name,
+    this.imageUrl,
+    this.pending = false,
+  });
 
   final String id;
   final String name;
   final String? imageUrl;
 
-  Map<String, Object?> toJson() => {'id': id, 'name': name, 'image_url': imageUrl};
+  /// An ingredient this author added that the team hasn't approved yet. Only they see it.
+  final bool pending;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'image_url': imageUrl,
+    if (pending) 'pending': true,
+  };
 
   static DraftIngredientLink? fromJson(Object? value) {
     if (value is! Map || value['id'] is! String) return null;
@@ -54,6 +67,7 @@ class DraftIngredientLink {
       id: value['id'] as String,
       name: value['name'] as String? ?? '',
       imageUrl: value['image_url'] as String?,
+      pending: value['pending'] == true,
     );
   }
 }

@@ -169,6 +169,7 @@ ServerRecipe serverRecipeFrom(api.RecipeDocument d, Serializers serializers) {
                     id: ref.id,
                     name: ref.name,
                     imageUrl: ref.imageUrl,
+                    pending: ref.pending ?? false,
                   ),
                   null => null,
                 },
