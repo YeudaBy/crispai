@@ -990,5 +990,28 @@
   "statusUnlisted": "לא רשום",
   "myRecipesEmptyTitle": "אין כאן מתכונים עדיין",
   "myRecipesEmptyBody": "גם מתכון פשוט לארוחת ערב הוא התחלה טובה.",
-  "myRecipesOffline": "אין חיבור לרשת. אלה הטיוטות שבטלפון."
+  "myRecipesOffline": "אין חיבור לרשת. אלה הטיוטות שבטלפון.",
+  "ingredientLinksTitle": "רכיבים מהרשימה",
+  "ingredientLinksHint": "לכל מצרך מוצג הרכיב שלו מהרשימה, עם ציור. אם הרכיב לא נכון, אפשר לבחור אחר.",
+  "ingredientLinksEmpty": "כשהמצרכים כתובים, יופיע כאן הרכיב של כל אחד מהם.",
+  "ingredientLinkPending": "הרכיב ייבחר בשמירה",
+  "ingredientNotLinked": "בלי רכיב מהרשימה",
+  "ingredientLinkChange": "שינוי",
+  "ingredientLinkLabel": "{line}: {status}. לבחור רכיב אחר",
+  "@ingredientLinkLabel": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredientPickerTitle": "איזה רכיב זה?",
+  "ingredientSearch": "חיפוש רכיב",
+  "ingredientNoResults": "לא מצאנו רכיב כזה ברשימה",
+  "ingredientSearchFailed": "החיפוש לא הצליח. כדאי לבדוק את החיבור לרשת ולנסות שוב.",
+  "ingredientPickNone": "בלי רכיב מהרשימה",
+  "ingredientPickNoneHint": "למשל „ירקות שנשארו במקרר”"
 }

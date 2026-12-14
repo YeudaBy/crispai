@@ -19,6 +19,7 @@ import '../profile/profile_photos.dart';
 import 'draft.dart';
 import 'draft_actions.dart';
 import 'draft_store.dart';
+import 'ingredient_links_editor.dart';
 import 'recipe_in.dart';
 import 'recipe_remote.dart';
 import 'step_media_editor.dart';
@@ -71,6 +72,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   /// Each step's photo or video, by step text; see [DraftForm.stepMedia].
   Map<String, DraftStepMedia?> _stepMedia = const {};
 
+  /// The author's ingredient picks, by line; see [DraftForm.ingredientLinks].
+  Map<String, DraftIngredientLink?> _ingredientLinks = const {};
+
   /// The steps text the media map was last matched to, to follow a step when it is edited.
   String _stepsText = '';
   String? _stepBusy;
@@ -109,6 +113,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     _coverId = form.coverMediaId;
     _coverUrl = form.coverUrl;
     _stepMedia = form.stepMedia;
+    _ingredientLinks = form.ingredientLinks;
     _stepsText = form.steps;
   }
 
@@ -127,7 +132,50 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     coverMediaId: _coverId,
     coverUrl: _coverUrl,
     stepMedia: _stepMedia,
+    ingredientLinks: _currentLinks,
   );
+
+  /// The picks for lines that are still in the ingredients text.
+  Map<String, DraftIngredientLink?> get _currentLinks {
+    if (_ingredientLinks.isEmpty) return _ingredientLinks;
+    final lines = ingredientLineKeys(_ingredients.text).toSet();
+    return {
+      for (final e in _ingredientLinks.entries)
+        if (lines.contains(e.key)) e.key: e.value,
+    };
+  }
+
+  /// Lets the author pick the catalog ingredient for one line, or say it has none.
+  Future<void> _pickIngredient(String line, DraftBase? base, TextDirection direction) async {
+    final saved = savedIngredient(line, base);
+    var query = saved?.name ?? '';
+    if (query.isEmpty) {
+      try {
+        final parsed = await ref.read(recipeRemoteProvider).parseIngredients(line);
+        query = parsed.isEmpty ? line : parsed.first.name;
+      } catch (_) {
+        query = line;
+      }
+      if (!mounted) return;
+    }
+    final pick = await showIngredientPicker(
+      context,
+      line: line,
+      query: query,
+      direction: direction,
+    );
+    if (pick == null || !mounted) return;
+    setState(() {
+      _ingredientLinks = {
+        ..._ingredientLinks,
+        line: switch (pick) {
+          PickedIngredient(:final ingredient) => ingredient,
+          PickedNone() => null,
+        },
+      };
+    });
+    _changed();
+  }
 
   /// Picks a photo, lets the cook frame it at 4:3, and uploads it. The draft keeps only its id.
   Future<void> _chooseCover() async {
@@ -435,7 +483,25 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                       ],
                     ),
                     const SizedBox(height: 24),
-                    field(_ingredients, t.ingredients, minLines: 6, hint: t.editorIngredientsHint),
+                    field(
+                      _ingredients,
+                      t.ingredients,
+                      minLines: 6,
+                      hint: t.editorIngredientsHint,
+                      onChanged: (_) {
+                        setState(() {});
+                        _changed();
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    IngredientLinksEditor(
+                      lines: ingredientLineKeys(_ingredients.text),
+                      picks: _ingredientLinks,
+                      base: draft?.base,
+                      direction: contentDirection,
+                      onPick: (line) =>
+                          unawaited(_pickIngredient(line, draft?.base, contentDirection)),
+                    ),
                     const SizedBox(height: 24),
                     field(
                       _steps,

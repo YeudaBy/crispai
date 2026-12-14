@@ -282,6 +282,59 @@ void main() {
     );
   });
 
+  test('a pick made in the editor wins over the earlier one, and null means none', () {
+    var n = 0;
+    const picked = DraftBase(
+      version: 1,
+      ingredientSections: [
+        BaseSection(
+          id: 'is1',
+          items: [
+            BaseIngredient('i1', '2 כוסות קמח', authorIngredientId: 'cat-flour'),
+            BaseIngredient(
+              'i2',
+              'מלח',
+              name: 'מלח',
+              ingredient: DraftIngredientLink(id: 'cat-salt', name: 'מלח', imageUrl: 'u'),
+            ),
+            BaseIngredient('i3', 'סוכר', unlinked: true),
+          ],
+        ),
+      ],
+      stepSections: [],
+    );
+    expect(DraftBase.fromJson(picked.toJson()).toJson(), picked.toJson());
+    const form = DraftForm(
+      ingredients: '2 כוסות קמח\nמלח\nסוכר',
+      ingredientLinks: {
+        '2 כוסות קמח': DraftIngredientLink(id: 'cat-bread-flour', name: 'קמח לחם'),
+        'מלח': null,
+        'סוכר': DraftIngredientLink(id: 'cat-sugar', name: 'סוכר'),
+      },
+    );
+    expect(DraftForm.fromJson(form.toJson()), form);
+    final body = buildRecipeIn(
+      form: form,
+      base: picked,
+      parsed: parsedFrom(['2 כוסות קמח', 'מלח', 'סוכר']),
+      detected: const {},
+      tmpId: () => 'tmp_${n++}',
+    );
+    final items = ((body['ingredient_sections']! as List).single as Map)['items']! as List;
+    expect(
+      [for (final i in items) ((i as Map)['ingredient_id'], i['unlinked'])],
+      [('cat-bread-flour', false), (null, true), ('cat-sugar', false)],
+    );
+  });
+
+  test('ingredient line keys skip blank lines and section titles', () {
+    expect(ingredientLineKeys('לבצק:\n  2 כוסות קמח \n\n# לרוטב\n3 ביצים:\nמלח'), [
+      '2 כוסות קמח',
+      '3 ביצים:',
+      'מלח',
+    ]);
+  });
+
   test('draft JSON round-trips', () {
     final again = DraftBase.fromJson(base.toJson());
     expect(again.toJson(), base.toJson());

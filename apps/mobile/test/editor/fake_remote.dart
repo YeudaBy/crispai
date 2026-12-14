@@ -36,7 +36,17 @@ class FakeRecipeRemote implements RecipeRemote {
           title: s['title'] as String?,
           items: [
             for (final i in s['items'] as List)
-              BaseIngredient(sid((i as Map)['id']), i['raw_text'] as String),
+              BaseIngredient(
+                sid((i as Map)['id']),
+                i['raw_text'] as String,
+                name: i['name'] as String?,
+                ingredient: switch (i['ingredient_id']) {
+                  final String id => DraftIngredientLink(id: id, name: 'catalog $id'),
+                  _ => null,
+                },
+                authorIngredientId: i['ingredient_id'] as String?,
+                unlinked: i['unlinked'] == true,
+              ),
           ],
         ),
     ];

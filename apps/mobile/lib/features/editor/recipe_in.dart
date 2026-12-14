@@ -106,6 +106,33 @@ class ParsedLine {
   final double confidence;
 }
 
+/// The `ingredient_id` and `unlinked` fields of one line: the pick made in this editor first,
+/// then the author's earlier pick for the same line. With neither, the server matches the line.
+Map<String, Object?> ingredientChoice(DraftForm form, String rawText, BaseIngredient? previous) {
+  final key = rawText.trim();
+  if (form.ingredientLinks.containsKey(key)) {
+    final link = form.ingredientLinks[key];
+    return {'ingredient_id': ?link?.id, 'unlinked': link == null};
+  }
+  return {'ingredient_id': ?previous?.authorIngredientId, 'unlinked': previous?.unlinked ?? false};
+}
+
+/// The ingredient lines of the ingredients text, trimmed, without section titles. Each line's
+/// text is its key in [DraftForm.ingredientLinks].
+List<String> ingredientLineKeys(String text) => [
+  for (final raw in text.split('\n'))
+    if (raw.trim() case final line when line.isNotEmpty && !_isIngredientHeader(line)) line,
+];
+
+/// A section title line as the API reads ingredients: `# Title`, or a short line that ends in a
+/// colon and has no digits.
+bool _isIngredientHeader(String line) {
+  if (line.startsWith('#')) return line.replaceAll(RegExp(r'[#:׃\s]'), '').isNotEmpty;
+  if (!(line.endsWith(':') || line.endsWith('׃')) || line.length > 60) return false;
+  final title = line.replaceFirst(RegExp(r'[:׃]+$'), '').trim();
+  return title.isNotEmpty && !RegExp(r'\d').hasMatch(title);
+}
+
 /// Step texts that are new or changed since [base], and so need timer detection.
 List<String> stepsNeedingTimers(DraftForm form, DraftBase? base) {
   final known = {
@@ -186,8 +213,7 @@ Map<String, Object?> buildRecipeIn({
       'note': line.note == null ? null : _clip(line.note!, 200),
       'optional': line.optional,
       'raw_text': _clip(line.rawText, 300),
-      'ingredient_id': ?reused?.authorIngredientId,
-      'unlinked': reused?.unlinked ?? false,
+      ...ingredientChoice(form, line.rawText, reused),
       'parse_confidence': line.confidence.clamp(0, 1),
     });
   }

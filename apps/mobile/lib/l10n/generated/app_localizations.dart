@@ -3427,6 +3427,84 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'אין חיבור לרשת. אלה הטיוטות שבטלפון.'**
   String get myRecipesOffline;
+
+  /// No description provided for @ingredientLinksTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'רכיבים מהרשימה'**
+  String get ingredientLinksTitle;
+
+  /// No description provided for @ingredientLinksHint.
+  ///
+  /// In he, this message translates to:
+  /// **'לכל מצרך מוצג הרכיב שלו מהרשימה, עם ציור. אם הרכיב לא נכון, אפשר לבחור אחר.'**
+  String get ingredientLinksHint;
+
+  /// No description provided for @ingredientLinksEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'כשהמצרכים כתובים, יופיע כאן הרכיב של כל אחד מהם.'**
+  String get ingredientLinksEmpty;
+
+  /// No description provided for @ingredientLinkPending.
+  ///
+  /// In he, this message translates to:
+  /// **'הרכיב ייבחר בשמירה'**
+  String get ingredientLinkPending;
+
+  /// No description provided for @ingredientNotLinked.
+  ///
+  /// In he, this message translates to:
+  /// **'בלי רכיב מהרשימה'**
+  String get ingredientNotLinked;
+
+  /// No description provided for @ingredientLinkChange.
+  ///
+  /// In he, this message translates to:
+  /// **'שינוי'**
+  String get ingredientLinkChange;
+
+  /// No description provided for @ingredientLinkLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'{line}: {status}. לבחור רכיב אחר'**
+  String ingredientLinkLabel(String line, String status);
+
+  /// No description provided for @ingredientPickerTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'איזה רכיב זה?'**
+  String get ingredientPickerTitle;
+
+  /// No description provided for @ingredientSearch.
+  ///
+  /// In he, this message translates to:
+  /// **'חיפוש רכיב'**
+  String get ingredientSearch;
+
+  /// No description provided for @ingredientNoResults.
+  ///
+  /// In he, this message translates to:
+  /// **'לא מצאנו רכיב כזה ברשימה'**
+  String get ingredientNoResults;
+
+  /// No description provided for @ingredientSearchFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'החיפוש לא הצליח. כדאי לבדוק את החיבור לרשת ולנסות שוב.'**
+  String get ingredientSearchFailed;
+
+  /// No description provided for @ingredientPickNone.
+  ///
+  /// In he, this message translates to:
+  /// **'בלי רכיב מהרשימה'**
+  String get ingredientPickNone;
+
+  /// No description provided for @ingredientPickNoneHint.
+  ///
+  /// In he, this message translates to:
+  /// **'למשל „ירקות שנשארו במקרר”'**
+  String get ingredientPickNoneHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
