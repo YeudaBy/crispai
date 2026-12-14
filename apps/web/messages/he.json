@@ -91,6 +91,9 @@
     "prep": "הכנה",
     "cook": "בישול/אפייה",
     "total": "סה״כ",
+    "totalTime": "זמן כולל",
+    "wait": "המתנה",
+    "timeSplit": "חלוקת הזמן",
     "minutes": "{count, plural, one {דקה} other {# דק׳}}",
     "hoursMinutes": "{h} ש׳ {m} דק׳",
     "difficultyLabel": "קושי",
@@ -120,7 +123,8 @@
     "printCredit": "מתוך קריספי:",
     "stepPhoto": "תמונה ל{name}",
     "stepVideo": "סרטון ל{name}",
-    "videoLength": "סרטון · {time}"
+    "videoLength": "סרטון · {time}",
+    "original": "מתכון מקורי"
   },
   "diet": {
     "vegetarian": "צמחוני",
@@ -465,7 +469,12 @@
     "blockTitle": "לחסום את {name}?",
     "forkOf": "גרסה של {title} מאת {name}",
     "forkOfGone": "גרסה של מתכון שכבר לא זמין",
-    "forksCount": "{count, plural, one {גרסה אחת} other {# גרסאות}}"
+    "forksCount": "{count, plural, one {גרסה אחת} other {# גרסאות}}",
+    "rateTitle": "הכנתם? איך יצא?",
+    "commentsCount": "תגובות ({count})",
+    "cookedCount": "הכינו את זה ({count})",
+    "community": "תגובות ומי שהכין",
+    "ratingChip": "{avg} מתוך 5, {count, plural, one {דירוג אחד} other {# דירוגים}}. לדירוג המתכון"
   },
   "report": {
     "title": "דיווח על תוכן",

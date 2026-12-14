@@ -207,6 +207,23 @@ class AppLocalizationsHe extends AppLocalizations {
   String get recipeServings => 'מנות';
 
   @override
+  String get recipeTotalTime => 'זמן כולל';
+
+  @override
+  String get recipeWait => 'המתנה';
+
+  @override
+  String recipeTimeSplit(String parts) {
+    return 'חלוקת הזמן: $parts';
+  }
+
+  @override
+  String get recipeOriginal => 'מתכון מקורי';
+
+  @override
+  String get rateTitle => 'הכנתם? איך יצא?';
+
+  @override
   String get recipeView => 'מה להציג';
 
   @override

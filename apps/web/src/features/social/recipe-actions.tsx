@@ -21,7 +21,6 @@ import { cn } from "@/lib/utils";
 
 import { CollectionPicker } from "./collection-picker";
 import { ReportDialog } from "./report-dialog";
-import { StarRating } from "./star-rating";
 import { useSignIn } from "./use-sign-in";
 import {
   BookmarkFilledIcon,
@@ -38,8 +37,8 @@ import {
 } from "@/components/icons";
 
 /**
- * The recipe's actions: one main button (save for readers, edit for the author), like with its
- * count, and a menu for the rest (add to a collection, your own version, share, print, report).
+ * The recipe's actions as equal tiles in one row: like and save with their counts, edit for the
+ * author, and a menu for the rest (add to a collection, your own version, share, print, report).
  * See docs/motion.md#recipe-actions.
  */
 export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; signedIn: boolean }) {
@@ -118,78 +117,50 @@ export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; si
   }
 
   const owner = recipe.viewer.can_edit;
-  // The one labelled action. "Start cooking" below is the page's filled button, so this is outlined.
-  const main =
-    "me-1 inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-5 font-medium transition-[color,background-color,border-color,transform] duration-(--duration-fast) ease-out hover:border-primary active:scale-[0.97] disabled:opacity-60 aria-pressed:border-primary aria-pressed:bg-accent-soft aria-pressed:text-accent data-pop:animate-pop";
-  const quiet =
-    "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 font-medium text-ink-soft transition-[color,background-color,transform] duration-(--duration-fast) ease-out hover:bg-surface-2 active:scale-95 disabled:opacity-60 data-pop:animate-pop";
+  // A soft rounded tile, accent-tinted while it is on. "Start cooking" is the page's filled button.
+  const tile =
+    "inline-flex h-13 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-surface-2 px-2 font-semibold text-ink tabular-nums transition-[color,background-color,transform] duration-(--duration-fast) ease-out outline-none hover:bg-line active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-60 aria-pressed:bg-accent-soft aria-pressed:text-accent data-pop:animate-pop";
 
   return (
-    <div className="flex flex-col gap-3 print:hidden" dir="rtl" lang="he">
-      <div className="flex items-center gap-1">
-        {owner ? (
-          <Link href={`/r/${recipe.id}/edit`} className={main}>
-            <EditIcon /> {t("edit")}
-          </Link>
-        ) : (
-          isPublished && (
-            <button
-              type="button"
-              aria-pressed={saved}
-              disabled={busy === "save"}
-              onClick={toggleSave}
-              data-pop={popped === "save" || undefined}
-              className={main}
-            >
-              {saved ? <BookmarkFilledIcon /> : <BookmarkIcon />}
-              {saved ? t("saved") : t("save")}
-              {saves > 0 && (
-                <span
-                  className="text-ink-muted tabular-nums"
-                  aria-label={t("savesCount", { count: saves })}
-                >
-                  {saves}
-                </span>
-              )}
-            </button>
-          )
-        )}
+    <div className="print:hidden" dir="rtl" lang="he">
+      <div className="flex gap-2">
         {isPublished && (
           <button
             type="button"
-            className={quiet}
+            className={tile}
             aria-pressed={liked}
             aria-label={liked ? t("liked") : t("like")}
             disabled={busy === "like"}
             onClick={toggleLike}
             data-pop={popped === "like" || undefined}
           >
-            {liked ? <HeartFilledIcon className="text-accent" /> : <HeartIcon />}
-            <span className="tabular-nums" aria-label={t("likesCount", { count: likes })}>
-              {likes}
-            </span>
+            {liked ? <HeartFilledIcon size={22} /> : <HeartIcon size={22} />}
+            <span aria-label={t("likesCount", { count: likes })}>{likes}</span>
           </button>
         )}
-        {owner && isPublished && (
+        {isPublished && (
           <button
             type="button"
-            className={quiet}
+            className={tile}
             aria-pressed={saved}
             aria-label={saved ? t("saved") : t("save")}
             disabled={busy === "save"}
             onClick={toggleSave}
             data-pop={popped === "save" || undefined}
           >
-            {saved ? <BookmarkFilledIcon className="text-accent" /> : <BookmarkIcon />}
-            <span className="tabular-nums" aria-label={t("savesCount", { count: saves })}>
-              {saves}
-            </span>
+            {saved ? <BookmarkFilledIcon size={22} /> : <BookmarkIcon size={22} />}
+            <span aria-label={t("savesCount", { count: saves })}>{saves}</span>
           </button>
+        )}
+        {owner && (
+          <Link href={`/r/${recipe.id}/edit`} className={cn(tile, "font-medium")}>
+            <EditIcon size={20} /> {t("edit")}
+          </Link>
         )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button type="button" className={cn(quiet, "ms-auto")} aria-label={t("moreActions")}>
-              <DotsIcon />
+            <button type="button" className={tile} aria-label={t("moreActions")}>
+              <DotsIcon size={22} />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-52">
@@ -227,16 +198,6 @@ export function RecipeActions({ recipe, signedIn }: { recipe: RecipeDocument; si
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      {isPublished && (
-        <StarRating
-          recipeId={recipe.id}
-          initial={recipe.viewer.rating ?? null}
-          avg={recipe.stats.rating_avg ?? null}
-          count={recipe.stats.rating_count}
-          signedIn={signedIn}
-          canRate={!owner}
-        />
-      )}
       {picker && (
         <CollectionPicker
           recipeId={recipe.id}

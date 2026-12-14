@@ -10,7 +10,7 @@ import 'package:crispai/app/app.dart';
 import 'package:crispai/app/router.dart';
 import 'package:crispai/app/toasts.dart';
 import 'package:crispai/features/activity/activity_repository.dart';
-import 'package:crispai/features/recipes/domain.dart' show Author;
+import 'package:crispai/features/recipes/domain.dart' show Author, RecipeDetail;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -346,6 +346,61 @@ void main() {
       await tester.pumpAndSettle();
       await _save(tester, '${brightness.name}-recipe-steps');
     });
+    // The recipe with its photo behind it, at the top, part way up and with the photo gone.
+    // SCREEN_PHOTOS names a folder with shakshuka.jpg; without it the photo stays blank.
+    for (final (stage, offset) in [('top', 0.0), ('mid', 170.0), ('end', 700.0)]) {
+      testWidgets('${brightness.name}-recipe-photo-$stage', skip: !enabled, (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        addTearDown(tester.view.reset);
+        final photos = Platform.environment['SCREEN_PHOTOS'];
+        final repo = FakeRecipeRepository()
+          ..detail = RecipeDetail.fromJson({
+            ...sampleRecipe.toJson(),
+            'title': 'שקשוקה עם פטה',
+            'description': 'עגבניות, פלפלים וביצים רכות במחבת אחת, עם פטה מפוררת מעל.',
+            'cover_url': photos == null
+                ? 'https://cdn.example/r1.webp'
+                : 'file://$photos/shakshuka.jpg',
+            'total_minutes': 50,
+            'rating_average': 4.3,
+            'rating_count': 3,
+            'comment_count': 4,
+            'cooked_count': 2,
+            'forks': 2,
+            'likes': 12,
+            'saves': 5,
+            'categories': [
+              {'slug': 'breakfast', 'name': 'ארוחת בוקר'},
+            ],
+            'cuisine': {'slug': 'israeli', 'name': 'ישראלי'},
+          });
+        final container = ProviderContainer(overrides: fakeOverrides(repo, viewer: sampleViewer));
+        addTearDown(container.dispose);
+        await tester.runAsync(_loadChatPhotos);
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: _shotKey,
+            child: UncontrolledProviderScope(container: container, child: const CrispApp()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        container.read(routerProvider).push('/r/r1');
+        await tester.pumpAndSettle();
+        if (offset > 0) {
+          final scrollable = find
+              .descendant(of: find.byType(CustomScrollView).last, matching: find.byType(Scrollable))
+              .first;
+          tester.state<ScrollableState>(scrollable).position.jumpTo(offset);
+          await tester.pumpAndSettle();
+        }
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await tester.pumpAndSettle();
+        await _save(tester, '${brightness.name}-recipe-photo-$stage');
+      });
+    }
     testWidgets('${brightness.name}-toast', skip: !enabled, (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;

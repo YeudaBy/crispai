@@ -446,6 +446,36 @@ abstract class AppLocalizations {
   /// **'מנות'**
   String get recipeServings;
 
+  /// Label under the recipe's total time in the facts card
+  ///
+  /// In he, this message translates to:
+  /// **'זמן כולל'**
+  String get recipeTotalTime;
+
+  /// Time in a recipe that is neither prep nor cooking, such as rising or chilling
+  ///
+  /// In he, this message translates to:
+  /// **'המתנה'**
+  String get recipeWait;
+
+  /// Screen-reader label for the bar that splits the total time
+  ///
+  /// In he, this message translates to:
+  /// **'חלוקת הזמן: {parts}'**
+  String recipeTimeSplit(String parts);
+
+  /// Under the author, for a recipe that is not a version of another
+  ///
+  /// In he, this message translates to:
+  /// **'מתכון מקורי'**
+  String get recipeOriginal;
+
+  /// Heading above the rating stars at the end of a recipe
+  ///
+  /// In he, this message translates to:
+  /// **'הכנתם? איך יצא?'**
+  String get rateTitle;
+
   /// No description provided for @recipeView.
   ///
   /// In he, this message translates to:

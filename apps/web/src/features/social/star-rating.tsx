@@ -17,6 +17,7 @@ export function StarRating({
   count,
   signedIn,
   canRate,
+  centered = false,
 }: {
   recipeId: string;
   initial: number | null;
@@ -24,6 +25,8 @@ export function StarRating({
   count: number;
   signedIn: boolean;
   canRate: boolean;
+  /** Stars in the middle with the average under them, as in the card at the end of a recipe. */
+  centered?: boolean;
 }) {
   const t = useTranslations("social");
   const signIn = useSignIn();
@@ -49,14 +52,25 @@ export function StarRating({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <span className="text-ink-muted">
+    <div
+      className={
+        centered ? "flex flex-col-reverse items-center gap-1" : "flex flex-wrap items-center gap-3"
+      }
+    >
+      <span className={centered ? "text-sm text-ink-muted" : "text-ink-muted"}>
         {summary.avg
           ? t("ratingSummary", { avg: Number(summary.avg).toFixed(1), count: summary.count })
           : t("noRatings")}
       </span>
       {canRate && (
-        <fieldset className="flex items-center gap-1" disabled={busy}>
+        <fieldset
+          className={
+            centered
+              ? "flex flex-wrap items-center justify-center gap-1"
+              : "flex items-center gap-1"
+          }
+          disabled={busy}
+        >
           <legend className="sr-only">{t("yourRating")}</legend>
           {[1, 2, 3, 4, 5].map((n) => (
             <label
@@ -91,5 +105,33 @@ export function StarRating({
         </fieldset>
       )}
     </div>
+  );
+}
+
+/**
+ * The end of a published recipe: "made it? how did it turn out?" and the stars to rate it. The
+ * rating chip by the author links here.
+ */
+export function RateCard(props: {
+  recipeId: string;
+  initial: number | null;
+  avg: string | null;
+  count: number;
+  signedIn: boolean;
+}) {
+  const t = useTranslations("social");
+  return (
+    <section
+      id="rate"
+      aria-labelledby="rate-title"
+      className="mt-10 scroll-mt-24 rounded-[1.25rem] bg-surface-2 px-3 pt-5 pb-3 text-center print:hidden"
+      dir="rtl"
+      lang="he"
+    >
+      <h2 id="rate-title" className="text-lg font-semibold">
+        {t("rateTitle")}
+      </h2>
+      <StarRating {...props} canRate centered />
+    </section>
   );
 }
