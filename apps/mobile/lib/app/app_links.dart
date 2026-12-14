@@ -52,6 +52,9 @@ String? webLinkLocation(Uri uri) {
       return Uri(path: '/search', queryParameters: {'category': _code(slug)}).toString();
     case ['diets', final slug]:
       return Uri(path: '/search', queryParameters: {'diet': _code(slug)}).toString();
+    case ['collections', final param]:
+      final id = _uuid.firstMatch(param)?.group(1);
+      return id == null || param.length != 36 ? null : '/collections/${id.toLowerCase()}';
     case ['saved']:
       return Uri(path: '/saved', queryParameters: _only(query, ['view'])).toString();
     // "What's cooking" is /feed on the website and the activity screen here.

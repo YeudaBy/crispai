@@ -36,6 +36,8 @@ const screens = {
   'login': '/login',
   'register': '/register',
   'forgot': '/forgot-password',
+  'collections': '/saved?view=collections',
+  'collection': '/collections/c1',
 };
 
 Future<void> _loadFonts() async {
@@ -214,6 +216,14 @@ void main() {
               inbox: FakeNotificationsRepository(items: sampleInbox()),
               shopping: FakeShoppingRepository(items: sampleShopping()),
               mine: FakeMyRecipesRepository(items: sampleMyRecipes()),
+              collections: FakeCollectionsRepository(
+                collections: [
+                  sampleCollection(itemCount: 3),
+                  sampleCollection(id: 'c2', name: 'אפייה של חג', isPublic: true, itemCount: 12),
+                  sampleCollection(id: 'c3', name: 'מרקים לחורף'),
+                ],
+                recipes: {'c1': FakeRecipeRepository().sampleCards},
+              ),
             ),
           );
           addTearDown(container.dispose);

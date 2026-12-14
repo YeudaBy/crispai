@@ -1382,6 +1382,108 @@ abstract class AppLocalizations {
   /// **'שם האוסף'**
   String get newCollectionHint;
 
+  /// No description provided for @collectionsTab.
+  ///
+  /// In he, this message translates to:
+  /// **'אוספים'**
+  String get collectionsTab;
+
+  /// No description provided for @collectionsEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'אין לך אוספים עדיין'**
+  String get collectionsEmpty;
+
+  /// No description provided for @collectionsEmptyBody.
+  ///
+  /// In he, this message translates to:
+  /// **'אוסף שומר מתכונים לפי נושא, כמו ארוחות שישי או אפייה. אפשר לפתוח אחד כאן או מכל מתכון.'**
+  String get collectionsEmptyBody;
+
+  /// No description provided for @collectionCount.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =0{ריק} =1{מתכון אחד} other{{count} מתכונים}}'**
+  String collectionCount(int count);
+
+  /// No description provided for @collectionPublic.
+  ///
+  /// In he, this message translates to:
+  /// **'ציבורי'**
+  String get collectionPublic;
+
+  /// No description provided for @collectionPrivate.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי'**
+  String get collectionPrivate;
+
+  /// No description provided for @collectionMakePublic.
+  ///
+  /// In he, this message translates to:
+  /// **'הפיכה לציבורי'**
+  String get collectionMakePublic;
+
+  /// No description provided for @collectionMakePrivate.
+  ///
+  /// In he, this message translates to:
+  /// **'הפיכה לפרטי'**
+  String get collectionMakePrivate;
+
+  /// No description provided for @collectionRename.
+  ///
+  /// In he, this message translates to:
+  /// **'שינוי שם'**
+  String get collectionRename;
+
+  /// No description provided for @collectionSave.
+  ///
+  /// In he, this message translates to:
+  /// **'שמירה'**
+  String get collectionSave;
+
+  /// No description provided for @collectionDelete.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקת האוסף'**
+  String get collectionDelete;
+
+  /// No description provided for @collectionDeleteConfirm.
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את האוסף? המתכונים עצמם לא יימחקו.'**
+  String get collectionDeleteConfirm;
+
+  /// No description provided for @collectionDeleted.
+  ///
+  /// In he, this message translates to:
+  /// **'האוסף נמחק.'**
+  String get collectionDeleted;
+
+  /// No description provided for @collectionEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'האוסף ריק'**
+  String get collectionEmpty;
+
+  /// No description provided for @collectionEmptyBody.
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר להוסיף מתכונים לאוסף מהכפתור \"הוספה לאוסף\" בכל מתכון.'**
+  String get collectionEmptyBody;
+
+  /// No description provided for @collectionMenu.
+  ///
+  /// In he, this message translates to:
+  /// **'פעולות על האוסף'**
+  String get collectionMenu;
+
+  /// No description provided for @collectionMissing.
+  ///
+  /// In he, this message translates to:
+  /// **'האוסף הזה לא קיים או שהוא פרטי.'**
+  String get collectionMissing;
+
   /// No description provided for @create.
   ///
   /// In he, this message translates to:
