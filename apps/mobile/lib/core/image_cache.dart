@@ -49,7 +49,9 @@ class DiskNetworkImageCache implements NetworkImageCache {
     Dio? dio,
     this.maxBytes = 150 * 1024 * 1024,
     this.trimTo = 120 * 1024 * 1024,
+    @visibleForTesting Stream<FileSystemEntity> Function(Directory dir)? listFiles,
   }) : _root = root ?? getApplicationCacheDirectory,
+       _list = listFiles ?? ((dir) => dir.list()),
        _dio =
            dio ??
            Dio(
@@ -61,12 +63,17 @@ class DiskNetworkImageCache implements NetworkImageCache {
            );
 
   final Future<Directory> Function() _root;
+  final Stream<FileSystemEntity> Function(Directory dir) _list;
   final Dio _dio;
   final int maxBytes;
   final int trimTo;
   Future<Directory>? _dir;
   int _writesSinceTrim = 0;
   bool _trimming = false;
+
+  /// When each photo was last stored. A trim judges the folder as it was when it started, so it
+  /// never counts (or drops) a photo stored while it runs.
+  final _storedAt = <String, DateTime>{};
 
   /// Downloads in progress, so two widgets showing one photo fetch it once.
   final _inFlight = <String, Future<Uint8List>>{};
@@ -112,6 +119,7 @@ class DiskNetworkImageCache implements NetworkImageCache {
     try {
       final part = File('${file.path}.part');
       await part.writeAsBytes(data, flush: true);
+      _storedAt[file.path] = DateTime.now();
       await part.rename(file.path);
       if (++_writesSinceTrim >= 25) unawaited(_trim(file.parent));
     } on FileSystemException {
@@ -124,10 +132,12 @@ class DiskNetworkImageCache implements NetworkImageCache {
     if (_trimming) return;
     _trimming = true;
     _writesSinceTrim = 0;
+    final started = DateTime.now();
+    bool newer(File file) => !(_storedAt[file.path]?.isBefore(started) ?? true);
     try {
       final files = <(File, int, DateTime)>[];
       var total = 0;
-      await for (final entity in dir.list()) {
+      await for (final entity in _list(dir)) {
         if (entity is! File) continue;
         final stat = await entity.stat();
         if (entity.path.endsWith('.part') &&
@@ -135,6 +145,7 @@ class DiskNetworkImageCache implements NetworkImageCache {
           await entity.delete().catchError((_) => entity);
           continue;
         }
+        if (newer(entity)) continue;
         files.add((entity, stat.size, stat.modified));
         total += stat.size;
       }
@@ -149,6 +160,7 @@ class DiskNetworkImageCache implements NetworkImageCache {
       // Nothing to do: the next trim tries again.
     } finally {
       _trimming = false;
+      _storedAt.removeWhere((_, at) => at.isBefore(started));
     }
   }
 }
