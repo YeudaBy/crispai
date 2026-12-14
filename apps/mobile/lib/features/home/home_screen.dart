@@ -93,7 +93,7 @@ String greetingFor(AppLocalizations t, int hour) => switch (hour) {
   _ => t.greetingNight,
 };
 
-/// Home, in sections: a greeting and a search field, the categories as round tiles, quick
+/// Home, in sections: a greeting, a search field with the bell, the categories as round tiles, quick
 /// filters, then rows of recipes that scroll sideways around one big recipe of the week. Each
 /// row's "all" link opens the full list. The layout is docs/design.md's "Home".
 class HomeScreen extends ConsumerWidget {
@@ -130,7 +130,7 @@ class HomeScreen extends ConsumerWidget {
               SliverToBoxAdapter(child: _Header(viewer: viewer)),
               if (viewer != null && !viewer.emailVerified)
                 const SliverToBoxAdapter(child: VerifyBanner()),
-              const SliverToBoxAdapter(child: _SearchPill()),
+              SliverToBoxAdapter(child: _SearchPill(viewer: viewer)),
               const SliverToBoxAdapter(child: _Categories()),
               const SliverToBoxAdapter(child: _Moods()),
               if (trending.isLoading && !trending.hasValue)
@@ -150,6 +150,7 @@ class HomeScreen extends ConsumerWidget {
                 // The same order as the website's home (docs/design.md, "Home").
                 _RowSection(
                   title: t.homeQuick,
+                  icon: TablerIcon.quick,
                   recipes: rows[HomeRow.quick]!,
                   allLink: _quickFilters.link,
                 ),
@@ -158,17 +159,20 @@ class HomeScreen extends ConsumerWidget {
                 if (viewer != null)
                   _RowSection(
                     title: t.homeFollowing,
+                    icon: TablerIcon.following,
                     recipes: rows[HomeRow.following]!,
                     allLink: '/feed/${Feed.following.name}',
                   ),
                 _RowSection(
                   title: t.homeTrending,
+                  icon: TablerIcon.trending,
                   // The recipe of the week is the first trending recipe; the row starts after it.
                   recipes: rows[HomeRow.trending]!.whenData((r) => r.skip(1).toList()),
                   allLink: '/feed/${Feed.trending.name}',
                 ),
                 _RowSection(
                   title: t.homeNewest,
+                  icon: TablerIcon.newest,
                   recipes: rows[HomeRow.newest]!,
                   allLink: '/feed/${Feed.newest.name}',
                 ),
@@ -185,6 +189,9 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+/// The top of home: the greeting, then the search field with the notifications bell beside it.
+/// No app-name row: the bottom bar already has the profile tab, and settings and the cooking
+/// chat live under it.
 class _Header extends StatelessWidget {
   const _Header({required this.viewer});
   final Viewer? viewer;
@@ -197,56 +204,10 @@ class _Header extends StatelessWidget {
     final greeting = greetingFor(t, DateTime.now().hour);
     final name = viewer?.displayName.trim().split(RegExp(r'\s+')).first ?? '';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    t.appName,
-                    style: text.titleLarge?.copyWith(color: p.accent, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: t.activityTitle,
-                onPressed: () => context.push('/activity'),
-                icon: AppIcon(TablerIcon.flame, color: p.inkSoft, semanticLabel: t.activityTitle),
-              ),
-              if (viewer != null) const NotificationBell(),
-              if (viewer != null)
-                Semantics(
-                  button: true,
-                  label: t.tabProfile,
-                  child: InkResponse(
-                    onTap: () => context.go('/profile'),
-                    radius: 28,
-                    child: SizedBox.square(
-                      dimension: kControlHeight,
-                      child: Center(
-                        child: UserAvatar(
-                          name: viewer!.displayName,
-                          url: viewer!.avatarUrl,
-                          defaultAvatar: viewer!.defaultAvatar,
-                          size: 36,
-                        ),
-                      ),
-                    ),
-                  ),
-                )
-              else
-                ShadButton.ghost(
-                  enabled: true,
-                  onPressed: () => context.push('/login'),
-                  child: Text(t.signIn),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
           Text(
             name.isEmpty ? greeting : t.greetingNamed(greeting, name),
             style: text.bodyLarge?.copyWith(color: p.inkMuted),
@@ -265,30 +226,31 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Looks like a search field, opens the search tab.
+/// Looks like a search field and opens the search tab. The bell sits beside it when signed in,
+/// a sign-in button when not.
 class _SearchPill extends StatelessWidget {
-  const _SearchPill();
+  const _SearchPill({required this.viewer});
+  final Viewer? viewer;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final p = AppPalette.of(Theme.of(context).brightness);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Semantics(
-        button: true,
-        label: t.homeSearch,
-        excludeSemantics: true,
-        child: PressScale(
-          borderRadius: BorderRadius.circular(999),
-          onTap: () {
-            AppFeedback.tick();
-            context.go('/search');
-          },
-          // The website's search box: a field with a round brand button beside it.
-          child: Row(
-            children: [
-              Expanded(
+      padding: const EdgeInsets.fromLTRB(16, 16, 12, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              button: true,
+              label: t.homeSearch,
+              excludeSemantics: true,
+              child: PressScale(
+                borderRadius: BorderRadius.circular(999),
+                onTap: () {
+                  AppFeedback.tick();
+                  context.go('/search');
+                },
                 child: Ink(
                   height: 48,
                   decoration: BoxDecoration(
@@ -296,28 +258,35 @@ class _SearchPill extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(color: p.lineStrong),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      t.homeSearch,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: p.inkMuted, fontSize: 16),
-                    ),
+                  padding: const EdgeInsetsDirectional.only(start: 16, end: 20),
+                  child: Row(
+                    children: [
+                      AppIcon(TablerIcon.search, size: 20, color: p.inkMuted),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          t.homeSearch,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: p.inkMuted, fontSize: 16),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Ink(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(color: p.accent, shape: BoxShape.circle),
-                child: Center(child: AppIcon(TablerIcon.search, size: 22, color: p.accentInk)),
-              ),
-            ],
+            ),
           ),
-        ),
+          const SizedBox(width: 4),
+          if (viewer != null)
+            const NotificationBell()
+          else
+            ShadButton.ghost(
+              enabled: true,
+              onPressed: () => context.push('/login'),
+              child: Text(t.signIn),
+            ),
+        ],
       ),
     );
   }
@@ -423,17 +392,8 @@ class _ChatPreview extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 8),
-            child: Semantics(
-              header: true,
-              child: Text(
-                t.activityTitle,
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600, color: p.ink),
-              ),
-            ),
-          ),
+          _SectionTitle(title: t.activityTitle, icon: TablerIcon.flame),
+          const SizedBox(height: 4),
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
             clipBehavior: Clip.antiAlias,
@@ -484,14 +444,23 @@ class _ChatPreview extends ConsumerWidget {
   }
 }
 
+/// A titled row of recipes as a Material 3 multi-browse carousel: tall cards, the first ones
+/// big and the later ones cropped narrower, shrinking further as they scroll off.
 class _RowSection extends StatelessWidget {
-  const _RowSection({required this.title, required this.recipes, required this.allLink});
+  const _RowSection({
+    required this.title,
+    required this.icon,
+    required this.recipes,
+    required this.allLink,
+  });
 
   final String title;
+  final TablerIcon icon;
   final AsyncValue<List<RecipeCardData>> recipes;
   final String allLink;
 
-  static const _cardWidth = 216.0;
+  /// Big, medium, small: on a phone about 165, 100 and 65 px wide.
+  static const _weights = [5, 3, 2];
 
   @override
   Widget build(BuildContext context) {
@@ -500,35 +469,34 @@ class _RowSection extends StatelessWidget {
     if (items == null && recipes.hasError) {
       return const SliverToBoxAdapter(child: SizedBox.shrink());
     }
-    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
-    // The photo (3:4 of the width), then two lines of title and one of details.
-    final height = _cardWidth * 3 / 4 + 10 + (2 * 15 * 1.35 + 4 + 13 * 1.4) * scale + 8;
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
     return SliverToBoxAdapter(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _SectionTitle(title: title, allLink: allLink),
+          _SectionTitle(title: title, icon: icon, allLink: allLink),
           SizedBox(
-            height: height,
-            child: items == null
-                ? ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: 3,
-                    separatorBuilder: (_, _) => const SizedBox(width: 12),
-                    itemBuilder: (_, _) => const _CardSkeleton(width: _cardWidth),
-                  )
-                : ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: items.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 12),
-                    itemBuilder: (_, i) => FadeInOnce(
-                      key: ValueKey(items[i].id),
-                      child: _RowCard(recipe: items[i], width: _cardWidth),
-                    ),
-                  ),
+            height: 240 * scale,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: CarouselView.weighted(
+                flexWeights: _weights,
+                itemSnapping: true,
+                enableSplash: false,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                backgroundColor: AppPalette.of(Theme.of(context).brightness).surface2,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRadius * 2)),
+                children: items == null
+                    ? [for (var i = 0; i < 4; i++) const _CardSkeleton()]
+                    : [
+                        for (final recipe in items)
+                          FadeInOnce(
+                            key: ValueKey(recipe.id),
+                            child: _RowCard(recipe: recipe),
+                          ),
+                      ],
+              ),
+            ),
           ),
         ],
       ),
@@ -536,19 +504,26 @@ class _RowSection extends StatelessWidget {
   }
 }
 
+/// A section's title with its small icon, and a thin arrow at the end of the line that opens
+/// the whole list. The arrow points the way the page reads, so left in Hebrew.
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title, required this.allLink});
+  const _SectionTitle({required this.title, required this.icon, this.allLink});
   final String title;
-  final String allLink;
+  final TablerIcon icon;
+  final String? allLink;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final p = AppPalette.of(Theme.of(context).brightness);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final link = allLink;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 4, 4),
+      padding: EdgeInsetsDirectional.fromSTEB(16, 20, link == null ? 16 : 4, 4),
       child: Row(
         children: [
+          AppIcon(icon, size: 22, color: p.accent),
+          const SizedBox(width: 8),
           Expanded(
             child: Semantics(
               header: true,
@@ -559,70 +534,108 @@ class _SectionTitle extends StatelessWidget {
               ),
             ),
           ),
-          Semantics(
-            label: t.homeSeeAllLabel(title),
-            button: true,
-            excludeSemantics: true,
-            child: ShadButton.link(
-              enabled: true,
-              height: kControlHeight,
-              onPressed: () =>
-                  allLink.startsWith('/search') ? context.go(allLink) : context.push(allLink),
-              child: Text(t.homeSeeAll, style: TextStyle(color: p.accent)),
+          if (link != null)
+            IconButton(
+              tooltip: t.homeSeeAllLabel(title),
+              onPressed: () => link.startsWith('/search') ? context.go(link) : context.push(link),
+              icon: AppIcon(
+                rtl ? TablerIcon.arrowNarrowLeft : TablerIcon.arrowNarrowRight,
+                size: 26,
+                color: p.inkSoft,
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 }
 
+/// One carousel card: the photo fills it, with the title and the time · difficulty on a dark
+/// fade at the bottom. The words fade out as the card narrows, so a cropped card is just a photo.
 class _RowCard extends StatelessWidget {
-  const _RowCard({required this.recipe, required this.width});
+  const _RowCard({required this.recipe});
   final RecipeCardData recipe;
-  final double width;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final p = AppPalette.of(Theme.of(context).brightness);
     final details = [
       if (recipe.totalMinutes != null) formatMinutes(t, recipe.totalMinutes!),
       if (recipe.difficulty != null) difficultyLabel(t, recipe.difficulty!),
     ].join(' · ');
-    return SizedBox(
-      width: width,
-      child: PressScale(
-        borderRadius: BorderRadius.circular(kRadius),
-        onTap: () => context.push('/r/${recipe.id}'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(kRadius),
-              child: AspectRatio(aspectRatio: 4 / 3, child: _Cover(recipe.coverUrl)),
+    final subtitle = details.isEmpty ? recipe.author.displayName : details;
+    return Semantics(
+      button: true,
+      label: '${recipe.title}, $subtitle',
+      excludeSemantics: true,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          _Cover(recipe.coverUrl),
+          LayoutBuilder(
+            builder: (context, box) {
+              // Fully shown from 140 px wide, gone below 100.
+              final shown = ((box.maxWidth - 100) / 40).clamp(0.0, 1.0);
+              if (shown == 0) return const SizedBox.shrink();
+              return Opacity(
+                opacity: shown,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.45, 1],
+                      colors: [
+                        Colors.black.withValues(alpha: 0),
+                        Colors.black.withValues(alpha: 0.78),
+                      ],
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          recipe.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            height: 1.3,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            height: 1.35,
+                            color: Colors.white.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: () {
+                AppFeedback.tick();
+                context.push('/r/${recipe.id}');
+              },
             ),
-            const SizedBox(height: 10),
-            Text(
-              recipe.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 15,
-                height: 1.35,
-                fontWeight: FontWeight.w500,
-                color: p.ink,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              details.isEmpty ? recipe.author.displayName : details,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 13, height: 1.4, color: p.inkMuted),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -761,42 +774,15 @@ class _Cover extends StatelessWidget {
 }
 
 class _CardSkeleton extends StatelessWidget {
-  const _CardSkeleton({required this.width});
-  final double width;
+  const _CardSkeleton();
 
   @override
   Widget build(BuildContext context) {
-    final p = AppPalette.of(Theme.of(context).brightness);
-    Widget bar(double w, double h) => Container(
-      width: w,
-      height: h,
-      decoration: BoxDecoration(color: p.surface2, borderRadius: BorderRadius.circular(6)),
-    );
-    return ExcludeSemantics(
-      child: SizedBox(
-        width: width,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(kRadius),
-              child: AspectRatio(
-                aspectRatio: 4 / 3,
-                child: ColoredBox(color: p.surface2),
-              ),
-            ),
-            const SizedBox(height: 10),
-            bar(width * 0.8, 14),
-            const SizedBox(height: 8),
-            bar(width * 0.5, 12),
-          ],
-        ),
-      ),
-    );
+    // The carousel paints the empty card in the surface colour; nothing to add.
+    return const ExcludeSemantics(child: SizedBox.expand());
   }
 }
 
-/// No recipes anywhere yet (a fresh site): a drawing and the way to write the first one.
 class _NothingYet extends StatelessWidget {
   const _NothingYet();
 

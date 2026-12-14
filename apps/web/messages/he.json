@@ -73,13 +73,12 @@
       "glutenFree": "בלי גלוטן"
     },
     "browseCategories": "קטגוריות",
-    "more": "עוד מתכונים",
     "loadMore": "טעינת עוד",
     "loadFailed": "הטעינה נכשלה. נסו שוב.",
     "betaLink": "האפליקציה לאנדרואיד בבטא סגורה. איך מצטרפים",
     "allCategories": "הכל",
     "quick": "מהיר לאמצע השבוע",
-    "quickAll": "הכל",
+    "seeAll": "כל המתכונים: {title}",
     "weekPick": "המתכון של השבוע",
     "aboutLink": "מה זה קריספי?"
   },

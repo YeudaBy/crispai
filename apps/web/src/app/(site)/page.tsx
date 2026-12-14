@@ -13,6 +13,14 @@ import {
 import { ActivityPreview } from "@/features/activity/activity-preview";
 import { RecipeList } from "@/features/discover/recipe-list";
 import { SearchBox } from "@/features/discover/search-box";
+import {
+  ActivityIcon,
+  FollowingIcon,
+  NewestIcon,
+  QuickIcon,
+  TrendingIcon,
+  WeekPickIcon,
+} from "@/components/icons";
 import { TypedHeading } from "@/features/discover/typed-heading";
 import { getTaxonomy } from "@/features/discover/taxonomy";
 import { serverApi } from "@/lib/api/server";
@@ -128,22 +136,27 @@ export default async function HomePage() {
       </section>
 
       {quick && quick.items.length > 0 && (
-        <HomeSection title={t("quick")} more="/search?max_minutes=30" moreLabel={t("quickAll")}>
+        <HomeSection
+          title={t("quick")}
+          icon={QuickIcon}
+          more="/search?max_minutes=30"
+          moreLabel={t("seeAll", { title: t("quick") })}
+        >
           <RecipeRow recipes={quick.items} label={t("quick")} />
         </HomeSection>
       )}
       {weekPick && (
-        <HomeSection title={t("weekPick")}>
+        <HomeSection title={t("weekPick")} icon={WeekPickIcon}>
           <FeaturedRecipe recipe={weekPick} />
         </HomeSection>
       )}
       {chat && chat.items.length > 0 && (
-        <HomeSection title={ta("title")}>
+        <HomeSection title={ta("title")} icon={ActivityIcon}>
           <ActivityPreview items={chat.items} viewerId={viewer?.id ?? null} />
         </HomeSection>
       )}
       {following && (
-        <HomeSection title={t("following")}>
+        <HomeSection title={t("following")} icon={FollowingIcon}>
           <RecipeList
             initial={following}
             source={{ kind: "feed", feed: "following" }}
@@ -152,7 +165,12 @@ export default async function HomePage() {
         </HomeSection>
       )}
       {(!weekPick || rest.length > 0) && (
-        <HomeSection title={t("trending")} more="/search?sort=trending" moreLabel={t("more")}>
+        <HomeSection
+          title={t("trending")}
+          icon={TrendingIcon}
+          more="/search?sort=trending"
+          moreLabel={t("seeAll", { title: t("trending") })}
+        >
           <RecipeList
             initial={{ items: weekPick ? rest : trending.items, next_cursor: null }}
             source={{ kind: "feed", feed: "trending" }}
@@ -160,7 +178,12 @@ export default async function HomePage() {
           />
         </HomeSection>
       )}
-      <HomeSection title={t("newest")} more="/search?sort=new" moreLabel={t("more")}>
+      <HomeSection
+        title={t("newest")}
+        icon={NewestIcon}
+        more="/search?sort=new"
+        moreLabel={t("seeAll", { title: t("newest") })}
+      >
         <RecipeList
           initial={{ items: newest.items, next_cursor: null }}
           source={{ kind: "feed", feed: "discover" }}

@@ -133,8 +133,8 @@ void main() {
     expect(find.text('עוד שקט אצל מי שאתם עוקבים אחריו'), findsOneWidget);
   });
 
-  testWidgets('home has a way into the feed', (tester) async {
-    await _pump(tester, FakeActivityRepository(), viewer: sampleViewer, at: '/');
+  testWidgets('the profile tab has a way into the feed', (tester) async {
+    await _pump(tester, FakeActivityRepository(), viewer: sampleViewer, at: '/profile');
     await tester.tap(find.byTooltip('מה מבשלים'));
     await tester.pumpAndSettle();
     expect(find.byType(ActivityScreen), findsOneWidget);

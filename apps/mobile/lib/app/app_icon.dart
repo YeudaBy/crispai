@@ -68,6 +68,13 @@ enum TablerIcon {
   lock('lock'),
   comment('message-circle'),
   newRecipe('square-rounded-plus'),
+  arrowNarrowLeft('arrow-narrow-left'),
+  arrowNarrowRight('arrow-narrow-right'),
+  // Home section titles.
+  quick('clock-bolt'),
+  following('users'),
+  trending('trending-up'),
+  newest('sparkles'),
   // Recipe categories, matching the website's category row.
   breakfast('egg-fried'),
   meat('meat'),

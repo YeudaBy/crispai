@@ -36,8 +36,9 @@ Future<ProviderContainer> _pump(
 Future<void> _scrollTo(WidgetTester tester, Finder finder) => tester.scrollUntilVisible(
   finder,
   200,
+  // The page itself; the carousels inside it scroll sideways.
   scrollable: find
-      .descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable))
+      .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
       .first,
 );
 
@@ -98,10 +99,40 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('צמחוני|vegetarian')), findsWidgets);
   });
 
+  testWidgets('the top of home is the greeting, then search with the bell beside it', (
+    tester,
+  ) async {
+    final container = await _pump(tester, FakeRecipeRepository());
+    // No app-name row and no profile picture: the profile is in the bottom bar.
+    expect(find.text('Crispi'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('^התראות')), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('מתכון, מצרך או שף'));
+    await tester.pumpAndSettle();
+    expect(container.read(routerProvider).state.uri.path, '/search');
+  });
+
+  testWidgets('a carousel card opens its recipe', (tester) async {
+    final container = await _pump(tester, FakeRecipeRepository());
+    expect(find.byType(CarouselView), findsWidgets);
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^מתכון 0,')).first);
+    await tester.pumpAndSettle();
+    expect(container.read(routerProvider).state.uri.path, '/r/r0');
+  });
+
+  testWidgets('the profile tab has settings and the cooking chat', (tester) async {
+    final container = await _pump(tester, FakeRecipeRepository());
+    container.read(routerProvider).go('/profile');
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('הגדרות חשבון'), findsOneWidget);
+    await tester.tap(find.byTooltip('מה מבשלים'));
+    await tester.pumpAndSettle();
+    expect(container.read(routerProvider).state.uri.path, '/activity');
+  });
+
   testWidgets('a row\'s "all" link opens the whole feed', (tester) async {
     final container = await _pump(tester, FakeRecipeRepository());
-    await _scrollTo(tester, find.bySemanticsLabel('כל המתכונים: חם עכשיו'));
-    await tester.tap(find.bySemanticsLabel('כל המתכונים: חם עכשיו'));
+    await _scrollTo(tester, find.byTooltip('כל המתכונים: חם עכשיו'));
+    await tester.tap(find.byTooltip('כל המתכונים: חם עכשיו'));
     await tester.pumpAndSettle();
     expect(container.read(routerProvider).state.uri.path, '/feed/trending');
     expect(find.text('מתכון 0'), findsOneWidget);

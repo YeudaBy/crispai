@@ -1,10 +1,12 @@
 import { useTranslations } from "next-intl";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SearchIcon } from "@/components/icons";
 
-/** Plain GET form to /search, so it works before (and without) JavaScript. */
+/**
+ * Plain GET form to /search, so it works before (and without) JavaScript. The search button is
+ * a small icon inside the field, at its start, like the app's home.
+ */
 export function SearchBox({
   placeholder,
   defaultValue,
@@ -14,7 +16,7 @@ export function SearchBox({
 }) {
   const t = useTranslations("search");
   return (
-    <form action="/search" role="search" className="flex w-full max-w-xl gap-2">
+    <form action="/search" role="search" className="relative w-full max-w-xl">
       <label htmlFor="home-q" className="sr-only">
         {t("query")}
       </label>
@@ -24,16 +26,15 @@ export function SearchBox({
         type="search"
         defaultValue={defaultValue}
         placeholder={placeholder}
-        className="min-w-0 flex-1 rounded-full px-5 sm:text-lg"
+        className="min-w-0 rounded-full ps-12 pe-5 sm:text-lg"
       />
-      <Button
+      <button
         type="submit"
-        size="icon"
         aria-label={t("submit")}
-        className="size-11 shrink-0 rounded-full"
+        className="absolute inset-y-0 start-0 flex w-12 items-center justify-center rounded-full text-ink-muted outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <SearchIcon size={22} />
-      </Button>
+        <SearchIcon size={20} />
+      </button>
     </form>
   );
 }
