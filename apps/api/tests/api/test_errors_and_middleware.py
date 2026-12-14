@@ -184,6 +184,12 @@ def test_parse_client(header: str | None, expected: tuple[str, str]) -> None:
     assert parse_client(header) == expected
 
 
+def test_older_android_builds_are_known_by_their_dart_user_agent() -> None:
+    assert parse_client(None, "Dart/3.10 (dart:io)") == ("android", "")
+    assert parse_client("android/0.1.20", "Dart/3.10 (dart:io)") == ("android", "0.1.20")
+    assert parse_client(None, "Mozilla/5.0 (Linux; Android 15)") == ("other", "")
+
+
 async def test_access_log_names_the_client_and_version(
     client: AsyncClient, caplog: pytest.LogCaptureFixture
 ) -> None:
