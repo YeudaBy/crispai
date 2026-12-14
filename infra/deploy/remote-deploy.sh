@@ -63,6 +63,7 @@ main() {
 
   if "$deploy_dir/deploy.sh" && healthy; then
     log "deploy $env ${sha:0:12} ok (was ${prev_tag:0:12})"
+    refresh_monitoring
     prune_images "$sha" "$prev_tag"
     return 0
   fi
@@ -129,6 +130,19 @@ healthy() {
   done
   log "health check failed: /readyz or the home page did not answer"
   return 1
+}
+
+# Monitoring is its own Compose project (infra/monitoring). Bring it in line with this commit:
+# dashboards, Vector and Prometheus config, and the play-stats exporter on the new API image.
+# Only where monitoring is installed; a failure is logged and does not undo the app deploy.
+refresh_monitoring() {
+  local dir="$repo/infra/monitoring"
+  [[ -f "$dir/.env.monitoring" ]] || return 0
+  if "$dir/install.sh" > "$HOME/crispai-monitoring-refresh.log" 2>&1; then
+    log "monitoring refreshed"
+  else
+    log "monitoring refresh FAILED, see ~/crispai-monitoring-refresh.log (the app deploy stands)"
+  fi
 }
 
 # Keep the images of the current and previous deploys plus a few more for rollbacks.

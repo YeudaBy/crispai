@@ -1,5 +1,6 @@
 import 'package:crispai_api/crispai_api.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'config.dart';
@@ -15,12 +16,26 @@ final apiProvider = Provider<CrispaiApi>((ref) {
       baseUrl: AppConfig.apiBaseUrl,
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 20),
-      headers: {'Accept-Language': 'he'},
+      headers: {'Accept-Language': 'he', clientHeader: clientHeaderValue()},
     ),
   );
   dio.interceptors.add(AuthInterceptor(dio, store));
   return CrispaiApi(dio: dio);
 });
+
+/// Tells the API which app and version made a request, for usage stats by version.
+/// It names no user or device.
+const clientHeader = 'X-Crispi-Client';
+
+/// `android/0.1.52`, or `ios/…`; `other/…` on platforms the API does not count.
+String clientHeaderValue({TargetPlatform? platform, String version = AppConfig.appVersion}) {
+  final name = switch (platform ?? defaultTargetPlatform) {
+    TargetPlatform.android => 'android',
+    TargetPlatform.iOS => 'ios',
+    _ => 'other',
+  };
+  return '$name/$version';
+}
 
 /// Adds the access token; on a 401 refreshes once (rotating the refresh token) and retries.
 class AuthInterceptor extends QueuedInterceptor {

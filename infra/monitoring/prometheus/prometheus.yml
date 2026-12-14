@@ -39,6 +39,11 @@ scrape_configs:
   - job_name: vector
     static_configs: [{ targets: ["vector:9598"] }]
 
+  # Google Play numbers from play_stats.py. They change every few hours at most.
+  - job_name: play-stats
+    scrape_interval: 60s
+    static_configs: [{ targets: ["play-stats:9599"] }]
+
   - job_name: loki
     static_configs: [{ targets: ["loki:3100"] }]
 

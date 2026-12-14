@@ -113,7 +113,7 @@ jobs:
           code=$((GITHUB_RUN_NUMBER + 10))
           base=$(sed -n 's/^version: *\([0-9]*\.[0-9]*\).*/\1/p' pubspec.yaml)
           echo "Version $base.$code ($code)"
-          args=(--release --build-number="$code" --build-name="$base.$code")
+          args=(--release --build-number="$code" --build-name="$base.$code" --dart-define=APP_VERSION="$base.$code")
           [ -n "$API_BASE_URL" ] && args+=(--dart-define=API_BASE_URL="$API_BASE_URL")
           [ -n "$WEB_BASE_URL" ] && args+=(--dart-define=WEB_BASE_URL="$WEB_BASE_URL")
           flutter build appbundle "${args[@]}"

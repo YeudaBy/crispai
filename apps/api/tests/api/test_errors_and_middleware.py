@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 
 import pytest
@@ -7,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from app.core.auth_deps import Public
 from app.core.errors import ConflictError, NotFoundError
-from app.core.middleware import REQUEST_ID_HEADER
+from app.core.middleware import CLIENT_HEADER, REQUEST_ID_HEADER, parse_client
 
 PROBLEM = "application/problem+json"
 
@@ -162,3 +163,34 @@ async def test_cors_preflight_allows_configured_origin(client: AsyncClient) -> N
 async def test_cors_rejects_unknown_origin(client: AsyncClient) -> None:
     response = await client.get("/healthz", headers={"Origin": "https://evil.example"})
     assert "access-control-allow-origin" not in response.headers
+
+
+@pytest.mark.parametrize(
+    ("header", "expected"),
+    [
+        ("android/0.1.14+14", ("android", "0.1.14")),
+        ("android/0.1.14", ("android", "0.1.14")),
+        ("ios/1.2.3", ("ios", "1.2.3")),
+        ("android/dev", ("android", "dev")),
+        (None, ("other", "")),
+        ("", ("other", "")),
+        ("android/0.1.14; rm -rf", ("other", "")),
+        ("windows/1.0.0", ("other", "")),
+        ("android/" + "1" * 40, ("other", "")),
+        ("android/0.1.14\n", ("other", "")),
+    ],
+)
+def test_parse_client(header: str | None, expected: tuple[str, str]) -> None:
+    assert parse_client(header) == expected
+
+
+async def test_access_log_names_the_client_and_version(
+    client: AsyncClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO)
+    await client.get("/v1/nope", headers={CLIENT_HEADER: "android/0.1.14+14"})
+    requests = [
+        r.msg for r in caplog.records if isinstance(r.msg, dict) and r.msg.get("event") == "request"
+    ]
+    assert requests[-1]["client"] == "android"
+    assert requests[-1]["app_version"] == "0.1.14"

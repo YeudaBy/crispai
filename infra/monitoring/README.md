@@ -16,11 +16,12 @@ node-exporter (host) · cAdvisor (containers) · postgres-exporter · blackbox (
 | Prometheus | Scrapes every 30 s, keeps 30 days (capped at 4 GB), evaluates `prometheus/rules/` | 320 MB |
 | Loki | Stores log lines, 14 days | 256 MB |
 | Vector | Reads container logs from the Docker socket, ships them to Loki, counts them for Prometheus | 128 MB |
-| Grafana | Dashboards *Crispi overview* (home) and *Crispi logs*, Explore, the alert list | 640 MB |
+| Grafana | Dashboards *Crispi overview* (home), *Crispi Android* and *Crispi logs*, Explore, the alert list | 640 MB |
 | cAdvisor | CPU, memory, restarts and OOM kills per container | 160 MB |
 | node-exporter | Host CPU, memory, disk | 64 MB |
 | postgres-exporter | Connections, transactions, size, deadlocks (read-only role `crispai_monitor`) | 64 MB |
 | blackbox | Probes `api:8000/readyz` and `web:3000` inside, and `https://crispai.yeudaby.com` from outside (TLS expiry too) | 48 MB |
+| play-stats | Google Play numbers (Android vitals, installs, ratings) from `play_stats.py`, on the API image | 96 MB |
 
 Measured with a stand-in app it uses about 650 MB of RAM, Grafana 400 MB of it (the limits add up to 1.7 GB),
 and a few percent of one CPU. Disk: around 1 GB for 30 days of metrics and a few hundred MB of
@@ -39,7 +40,11 @@ python3 infra/monitoring/check.py  # health report
 ```
 
 `install.sh` is safe to run again; it updates the stack, the Postgres role and Caddy's
-`conf.d/monitor.caddy`. Secrets live in `infra/monitoring/.env.monitoring` (git-ignored, mode 600).
+`conf.d/monitor.caddy`, restarts Vector and reloads Prometheus when their config changed, and
+puts `play-stats` on the API image the app runs now. Every automatic deploy runs it after the app
+is up (`refresh_monitoring` in `infra/deploy/remote-deploy.sh`), so a merged change to
+dashboards, Vector or Prometheus reaches the server with the next deploy; a failure there is
+logged to `~/crispai-monitoring-refresh.log` and does not undo the app deploy. Secrets live in `infra/monitoring/.env.monitoring` (git-ignored, mode 600).
 
 ### Opening Grafana
 
@@ -76,6 +81,57 @@ How log lines get a level: JSON logs (API, worker, Caddy, Grafana) use their `le
 text (Next.js, Postgres) is matched for `error`, `fatal`/`panic` and `warn`. The API access log
 (`"event": "request"`) becomes `crispai_api_requests_total{route,method,status_class}` and
 `crispai_api_request_duration_seconds`, with `/healthz` and `/readyz` left out.
+
+## Android dashboard
+
+*Crispi Android* (`/d/crispai-android`, linked from the overview) has two parts.
+
+**The app in use**, from the API's access log, with no new access needed. The Android app sends
+`X-Crispi-Client: android/<version>` on every API call (the release build sets the version with
+`--dart-define=APP_VERSION`). The API validates it and logs `client` and `app_version`; anything
+else is logged as `other`. It names no user or device. Vector turns it into
+`crispai_app_requests_total{client,app_version,status_class}`: requests by version, version mix,
+errors the app gets. The worker's `push_sent` log lines become `crispai_push_devices_total` and
+`crispai_push_tokens_removed_total`.
+
+**Google Play**, from `play_stats.py` (the `play-stats` service), every 3 hours:
+
+| Source | Metrics | Needs |
+|---|---|---|
+| Play Developer Reporting API | `crispai_play_crash_rate`, `_user_perceived_crash_rate`, `_crash_rate_7d`, `_anr_rate`, `_user_perceived_anr_rate`, `_anr_rate_7d`, `_daily_users` (latest finished day) | the key below |
+| Play bulk reports in Cloud Storage | `crispai_play_active_device_installs`, `_total_user_installs`, `_daily_device_installs`, `_daily_device_uninstalls`, `_rating_average`, `_rating_daily_average` | the key and `PLAY_REPORTS_BUCKET` |
+
+Google shows vitals only once enough people use the app, and a day or two late; until then
+those panels say *No data*. `crispai_play_stats_configured` and `crispai_play_stats_source_up`
+say whether it is set up and working; the container's log says why a source failed.
+
+### Google Play stats: setup
+
+Use a read-only service account, not the one that publishes releases, because this key lives on
+the server.
+
+1. In Google Cloud (the project that holds the Play service accounts), enable the
+   **Google Play Developer Reporting API**, create a service account such as `crispai-play-stats`
+   and a JSON key for it.
+2. In Play Console, *Users and permissions → Invite new users*, invite the service account's
+   email with only **View app information and download bulk reports (read-only)**, for Crispi.
+3. For installs and ratings: in Play Console, *Download reports → Statistics*, copy the Cloud
+   Storage URI. The bucket is the `pubsite_prod_rev_...` part. Set
+   `PLAY_REPORTS_BUCKET=pubsite_prod_rev_...` in `.env.monitoring`.
+4. On the server, put the key in place and apply:
+
+   ```bash
+   cd ~/crispai/infra/monitoring
+   cat > secrets/play-stats.json        # paste the key, then Ctrl-D
+   ./install.sh                         # or wait for the next deploy
+   docker compose -f docker-compose.yml --env-file .env.monitoring logs play-stats
+   ```
+
+   To check without waiting: `docker compose -f docker-compose.yml --env-file .env.monitoring
+   exec play-stats python /opt/play_stats.py print`.
+
+Permissions can take up to a day to reach the API after the invite. Remove the key with
+`: > secrets/play-stats.json` and a restart of `play-stats`; revoke it in Google Cloud.
 
 ## Checking health
 

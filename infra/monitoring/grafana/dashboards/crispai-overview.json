@@ -2063,6 +2063,12 @@
       "type": "link",
       "url": "/d/crispai-logs",
       "icon": "doc"
+    },
+    {
+      "title": "Android",
+      "type": "link",
+      "url": "/d/crispai-android",
+      "icon": "dashboard"
     }
   ],
   "annotations": {
