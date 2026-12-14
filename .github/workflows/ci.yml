@@ -60,8 +60,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: shellcheck -x infra/backup/*.sh infra/deploy/remote-deploy.sh
+      - run: shellcheck -x infra/backup/*.sh infra/deploy/remote-deploy.sh infra/traffic/*.sh infra/monitoring/install-summary.sh
       - run: python3 -m unittest discover -s infra/backup
+      - run: python3 -m unittest discover -s infra/monitoring -p 'test_*.py'
 
   api:
     needs: detect

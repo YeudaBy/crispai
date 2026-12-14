@@ -1,0 +1,13 @@
+[Unit]
+Description=Crispi staging traffic, every two hours in the daytime (Israel time), never on Shabbat
+
+[Timer]
+# Sunday to Thursday 09:00-21:00 and Friday morning. The helper also skips Friday from 15:00 and
+# Saturday by itself, so a late or caught-up run never lands on Shabbat.
+OnCalendar=Sun,Mon..Thu *-*-* 09,11,13,15,17,19,21:00:00 Asia/Jerusalem
+OnCalendar=Fri *-*-* 09,11,13:00:00 Asia/Jerusalem
+RandomizedDelaySec=40min
+Persistent=false
+
+[Install]
+WantedBy=timers.target

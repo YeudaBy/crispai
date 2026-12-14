@@ -1,0 +1,395 @@
+"""Use a Crispi server the way its members would, so a test server has steady, real traffic.
+
+Each run signs in as the test accounts, browses (feeds, search, recipe pages, comments,
+notifications), sometimes posts a new recipe from the pool, and leaves a handful of likes,
+saves, ratings, comments, replies, "I cooked this" posts and follows. Everything goes through
+the public API as those accounts; nothing touches the database. Meant to run a few times a
+day from a timer (see infra/traffic). It does nothing on Shabbat.
+
+    uv run python -m app.tools.daily_traffic DATA_DIR --base-url https://staging.example
+
+DATA_DIR holds three files, kept on the server and never in the repository:
+
+- accounts.json: the "accounts" object of a post_content plan. Passwords come from the
+  environment variables it names.
+- pool.json: what the accounts post and say (format in apps/api/README.md).
+- state.json: what earlier runs did, so recipes aren't posted twice. Written by the tool.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import random
+import re
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
+
+import httpx
+
+from app.tools.clear_recipes import load_accounts
+from app.tools.post_content import Account, PlanError, Poster, _out
+
+ISRAEL = ZoneInfo("Asia/Jerusalem")
+HEBREW = re.compile(r"[֐-׿]")
+# How often each kind of action comes up, relative to the others.
+WEIGHTS = {"like": 30, "rate": 18, "comment": 18, "reply": 12, "save": 10, "cooked": 8, "follow": 4}
+KINDS = ("baked", "cooked", "fresh")
+SEARCH_WORDS = ("עוגה", "עוף", "סלט", "מרק", "פסטה", "שוקולד", "לחם", "חריף", "soup", "bread")
+
+
+def is_shabbat(now: datetime) -> bool:
+    """Friday from 15:00 to the end of Saturday, Israel time: no traffic, so no emails."""
+    local = now.astimezone(ISRAEL)
+    return local.weekday() == 5 or (local.weekday() == 4 and local.hour >= 15)
+
+
+def validate_pool(pool: dict[str, Any]) -> None:
+    recipes = pool.get("recipes")
+    if not isinstance(recipes, list):
+        raise PlanError("the pool needs a 'recipes' list.")
+    keys: set[str] = set()
+    for number, entry in enumerate(recipes, 1):
+        where = f"pool recipe {number}"
+        if not isinstance(entry, dict) or not isinstance(entry.get("recipe"), dict):
+            raise PlanError(f"{where} needs a 'recipe' object (the API body).")
+        key = entry.get("key")
+        if not isinstance(key, str) or not key or key in keys:
+            raise PlanError(f"{where} needs a unique 'key'.")
+        keys.add(key)
+        if entry.get("kind", "cooked") not in KINDS:
+            raise PlanError(f"{where}: 'kind' must be one of {', '.join(KINDS)}.")
+        if entry.get("cover") and not entry.get("credit"):
+            raise PlanError(f"{where}: a cover photo needs a 'credit' line.")
+    comments = pool.get("comments", {})
+    if not isinstance(comments, dict):
+        raise PlanError("'comments' must be an object of languages.")
+
+
+def _load(path: Path, default: dict[str, Any]) -> dict[str, Any]:
+    if not path.exists():
+        return default
+    try:
+        data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise PlanError(f"can't read {path.name}: {exc}") from exc
+    return data
+
+
+def _save(path: Path, data: dict[str, Any]) -> None:
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(path)
+
+
+@dataclass
+class Report:
+    browsed: int = 0
+    done: list[str] = field(default_factory=list)
+    failed: list[str] = field(default_factory=list)
+
+    def summary(self) -> str:
+        lines = [f"browsed {self.browsed} pages; {len(self.done)} actions"]
+        lines += [f"  {line}" for line in self.done]
+        lines += [f"  failed: {line}" for line in self.failed]
+        return "\n".join(lines)
+
+
+class Traffic:
+    def __init__(
+        self,
+        poster: Poster,
+        pool: dict[str, Any],
+        state: dict[str, Any],
+        rng: random.Random,
+        *,
+        recipe_chance: float = 0.3,
+        actions: tuple[int, int] = (3, 8),
+    ) -> None:
+        self.poster = poster
+        self.pool = pool
+        self.state = state
+        self.rng = rng
+        self.recipe_chance = recipe_chance
+        self.actions = actions
+        self.report = Report()
+        state.setdefault("posted", {})  # pool key -> recipe id
+        state.setdefault("recipes", {})  # recipe id -> {"kind", "lang", "author"}
+        state.setdefault("done", [])  # "action:account:recipe[:text]" already done
+
+    @property
+    def accounts(self) -> list[Account]:
+        return list(self.poster.accounts.values())
+
+    async def run(self) -> Report:
+        feed = await self.browse()
+        if self.rng.random() < self.recipe_chance:
+            await self.post_recipe()
+        for _ in range(self.rng.randint(*self.actions)):
+            await self.act(feed)
+        return self.report
+
+    # ── Browsing ────────────────────────────────────────────────────────────
+
+    async def _get(self, path: str, account: Account | None, **params: Any) -> Any:
+        self.report.browsed += 1
+        return (await self.poster.call("GET", path, account, params=params or None)).json()
+
+    async def browse(self) -> list[dict[str, Any]]:
+        """Read around as a few members would; return the recipes they came across."""
+        seen: dict[str, dict[str, Any]] = {}
+        for account in self.rng.sample(self.accounts, k=min(4, len(self.accounts))):
+            pages: list[tuple[str, dict[str, Any]]] = [
+                ("/v1/feed/discover", {}),
+                ("/v1/feed/following", {}),
+            ]
+            pages.append(("/v1/recipes", {"q": self.rng.choice(SEARCH_WORDS)}))
+            pages.append(("/v1/recipes", {"sort": self.rng.choice(["new", "popular"])}))
+            for path, params in self.rng.sample(pages, k=2):
+                for item in (await self._get(path, account, limit=20, **params))["items"]:
+                    seen[item["id"]] = item
+            for item in self.rng.sample(list(seen.values()), k=min(2, len(seen))):
+                await self._get(f"/v1/recipes/{item['id']}", account)
+                await self._get(f"/v1/recipes/{item['id']}/comments", account)
+            await self._get("/v1/notifications/unread-count", account)
+        anonymous = await self._get("/v1/feed/discover", None, limit=20)
+        for item in anonymous["items"]:
+            seen[item["id"]] = item
+        return list(seen.values())
+
+    # ── Posting ─────────────────────────────────────────────────────────────
+
+    async def post_recipe(self) -> None:
+        waiting = [e for e in self.pool["recipes"] if e["key"] not in self.state["posted"]]
+        if not waiting:
+            return
+        entry = self.rng.choice(waiting)
+        by_name = self.poster.accounts
+        account = by_name.get(entry.get("author", "")) or self.rng.choice(self.accounts)
+        body = dict(entry["recipe"])
+        body.update(await self._taxonomy(entry))
+        if entry.get("credit"):
+            credit = entry["credit"]
+            body["description"] = f"{body.get('description') or ''}\n\n{credit}".strip()[:2000]
+        step = {"as": account.name, "do": "recipe", "recipe": body, "ref": entry["key"]}
+        if entry.get("cover"):
+            step["cover"] = entry["cover"]
+            step["alt"] = entry.get("alt") or body.get("title")
+        recipe_id = await self._run(step, f"{account.handle} posted {body.get('title')}")
+        if recipe_id:
+            self.state["posted"][entry["key"]] = recipe_id
+            self.state["recipes"][recipe_id] = {
+                "kind": entry.get("kind", "cooked"),
+                "lang": body.get("language", "he"),
+                "author": account.name,
+                "key": entry["key"],
+            }
+
+    async def _taxonomy(self, entry: dict[str, Any]) -> dict[str, Any]:
+        if "taxonomy" not in self.state:
+            categories = await self._get("/v1/categories", None)
+            cuisines = await self._get("/v1/cuisines", None)
+            self.state["taxonomy"] = {
+                "categories": {c["slug"]: c["id"] for c in categories},
+                "cuisines": {c["slug"]: c["id"] for c in cuisines},
+            }
+        known = self.state["taxonomy"]
+        out: dict[str, Any] = {
+            "category_ids": [
+                known["categories"][c]
+                for c in entry.get("categories", [])
+                if c in known["categories"]
+            ]
+        }
+        if entry.get("cuisine") in known["cuisines"]:
+            out["cuisine_id"] = known["cuisines"][entry["cuisine"]]
+        return out
+
+    # ── Actions ─────────────────────────────────────────────────────────────
+
+    async def act(self, feed: list[dict[str, Any]]) -> None:
+        action = self.rng.choices(list(WEIGHTS), weights=list(WEIGHTS.values()))[0]
+        actor = self.rng.choice(self.accounts)
+        if action == "follow":
+            await self._follow(actor)
+            return
+        if action == "reply":
+            await self._reply(actor)
+            return
+        others = [r for r in feed if r.get("author", {}).get("id") != actor.user_id]
+        if not others:
+            return
+        recipe = self.rng.choice(others)
+        rid = recipe["id"]
+        if action in {"like", "save"}:
+            if self._first(f"{action}:{actor.name}:{rid}"):
+                await self._run(
+                    {"as": actor.name, "do": action, "recipe": rid},
+                    f"{actor.handle} {action}d {recipe['title']}",
+                )
+        elif action == "rate":
+            if self._first(f"rate:{actor.name}:{rid}"):
+                stars = self.rng.choices([5, 4, 3], weights=[6, 3, 1])[0]
+                await self._run(
+                    {"as": actor.name, "do": "rate", "recipe": rid, "stars": stars},
+                    f"{actor.handle} gave {recipe['title']} {stars} stars",
+                )
+        elif action == "comment":
+            body = self._pick_line("comments", recipe, actor, rid)
+            if body:
+                await self._run(
+                    {"as": actor.name, "do": "comment", "recipe": rid, "body": body},
+                    f"{actor.handle} commented on {recipe['title']}",
+                )
+        elif action == "cooked" and self._first(f"cooked:{actor.name}:{rid}"):
+            note = self._pick_line("cooked_notes", recipe, actor, rid)
+            step: dict[str, Any] = {"as": actor.name, "do": "cooked", "recipe": rid, "note": note}
+            photo = self._cooked_photo(rid)
+            if photo:
+                step["photo"], step["alt"] = photo.get("url"), photo.get("alt")
+            await self._run(step, f"{actor.handle} cooked {recipe['title']}")
+
+    async def _follow(self, actor: Account) -> None:
+        others = [a for a in self.accounts if a.user_id != actor.user_id]
+        if not others:
+            return
+        other = self.rng.choice(others)
+        if self._first(f"follow:{actor.name}:{other.name}"):
+            await self._run(
+                {"as": actor.name, "do": "follow", "user": other.handle},
+                f"{actor.handle} followed {other.handle}",
+            )
+
+    async def _reply(self, author: Account) -> None:
+        """The author of a recipe answers a comment someone left on it."""
+        own = [rid for rid, r in self.state["recipes"].items() if r["author"] == author.name]
+        self.rng.shuffle(own)
+        for rid in own[:3]:
+            comments = await self._get(f"/v1/recipes/{rid}/comments", author, limit=50)
+            for comment in comments["items"]:
+                answered = any(r["author"]["id"] == author.user_id for r in comment["replies"])
+                if answered or comment["author"]["id"] == author.user_id:
+                    continue
+                lang = self.state["recipes"][rid]["lang"]
+                reply = self._reply_text(comment["body"], lang)
+                step = {
+                    "as": author.name,
+                    "do": "comment",
+                    "recipe": rid,
+                    "reply_to": comment["id"],
+                    "body": reply,
+                }
+                await self._run(step, f"{author.handle} answered a comment")
+                return
+
+    # ── Helpers ─────────────────────────────────────────────────────────────
+
+    async def _run(self, step: dict[str, Any], label: str) -> str | None:
+        try:
+            await self.poster.run_steps([step])
+        except PlanError as exc:
+            self.report.failed.append(f"{label}: {exc}")
+            return None
+        self.report.done.append(label)
+        if step.get("ref"):
+            return self.poster.result.refs.get(step["ref"])
+        return label
+
+    def _first(self, key: str) -> bool:
+        if key in self.state["done"]:
+            return False
+        self.state["done"].append(key)
+        return True
+
+    def _lang_kind(self, recipe: dict[str, Any]) -> tuple[str, str]:
+        known = self.state["recipes"].get(recipe["id"])
+        if known:
+            return known["lang"], known["kind"]
+        return ("he" if HEBREW.search(recipe.get("title", "")) else "en"), "cooked"
+
+    def _lines(self, section: str, lang: str, kind: str) -> list[Any]:
+        by_lang = self.pool.get(section, {}).get(lang, {})
+        if isinstance(by_lang, list):
+            return by_lang
+        lines: list[Any] = by_lang.get(kind) or by_lang.get("cooked") or []
+        return lines
+
+    def _pick_line(
+        self, section: str, recipe: dict[str, Any], actor: Account, rid: str
+    ) -> str | None:
+        lang, kind = self._lang_kind(recipe)
+        fresh = []
+        for line in self._lines(section, lang, kind):
+            text = line[0] if isinstance(line, list) else line
+            if text and f"{section}:{rid}:{text}" not in self.state["done"]:
+                fresh.append(text)
+        if not fresh:
+            return None
+        text = self.rng.choice(fresh)
+        self.state["done"].append(f"{section}:{rid}:{text}")
+        return str(text)
+
+    def _reply_text(self, comment: str, lang: str) -> str:
+        for kind in KINDS:
+            for line in self._lines("comments", lang, kind):
+                if isinstance(line, list) and line[0] == comment and len(line) > 1 and line[1]:
+                    return str(line[1])
+        generic = self.pool.get("replies", {}).get(lang) or ["תודה!"]
+        return str(self.rng.choice(generic))
+
+    def _cooked_photo(self, rid: str) -> dict[str, Any] | None:
+        key = self.state["recipes"].get(rid, {}).get("key")
+        photos = self.pool.get("cooked_photos", {}).get(key or "", [])
+        return self.rng.choice(photos) if photos else None
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("data", type=Path, help="folder with accounts.json, pool.json, state.json")
+    parser.add_argument("--base-url", required=True, help="API root, e.g. https://host")
+    parser.add_argument("--recipe-chance", type=float, default=0.3)
+    args = parser.parse_args(argv)
+    if is_shabbat(datetime.now(ISRAEL)):
+        _out("Shabbat: no traffic today")
+        return 0
+    try:
+        accounts = load_accounts(args.data / "accounts.json")
+        pool = _load(args.data / "pool.json", {"recipes": []})
+        validate_pool(pool)
+    except PlanError as exc:
+        _out(f"error: {exc}", err=True)
+        return 1
+    state_path = args.data / "state.json"
+    state = _load(state_path, {})
+
+    async def go() -> Report:
+        async with httpx.AsyncClient(base_url=args.base_url.rstrip("/"), timeout=60) as client:
+            poster = Poster(client, {"accounts": accounts, "steps": []}, base_dir=args.data)
+            await poster.sign_in_all()
+            traffic = Traffic(
+                poster,
+                pool,
+                state,
+                random.Random(),  # noqa: S311 - chooses test traffic, not secrets
+                recipe_chance=args.recipe_chance,
+            )
+            try:
+                return await traffic.run()
+            finally:
+                _save(state_path, state)
+
+    try:
+        report = asyncio.run(go())
+    except PlanError as exc:
+        _out(f"error: {exc}", err=True)
+        return 1
+    _out(report.summary())
+    return 1 if report.failed and not report.done else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

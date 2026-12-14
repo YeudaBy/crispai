@@ -101,6 +101,21 @@ The token can read dashboards and run queries, nothing else. Keep it in a secret
 environment variable of the machine that runs the check), never in the repo or a chat. Revoke it
 in Grafana under *Administration → Service accounts → health-check*.
 
+### Daily log summary email
+
+`log_summary.py` reads the last day's errors and warnings from Loki, counts them per service,
+lists the most frequent messages of each, and emails that from the app's Resend account
+(`EMAIL_FROM` and `SMTP_*` in `infra/deploy/.env.prod`) to `SUMMARY_TO` in `.env.monitoring`.
+A systemd timer sends it at 08:45 Israel time, Sunday to Friday; Sunday's covers the two days
+since Friday's, and nothing is sent on Shabbat. The subject starts with
+`[Crispi] Daily log summary`.
+
+```bash
+python3 infra/monitoring/log_summary.py --print   # see it without sending
+infra/monitoring/install-summary.sh               # install the timer and send one now
+infra/monitoring/install-summary.sh remove
+```
+
 ## Change things
 
 - **Alert rules:** edit `prometheus/rules/crispai.yml`, add a case to `prometheus/tests/`, then

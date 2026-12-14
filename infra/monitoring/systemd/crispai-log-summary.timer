@@ -1,0 +1,9 @@
+[Unit]
+Description=Crispi daily log summary at 08:45 Israel time, Sunday to Friday (none on Shabbat)
+
+[Timer]
+OnCalendar=Sun,Mon..Fri *-*-* 08:45:00 Asia/Jerusalem
+Persistent=false
+
+[Install]
+WantedBy=timers.target
