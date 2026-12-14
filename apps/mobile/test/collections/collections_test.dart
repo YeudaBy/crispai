@@ -137,4 +137,36 @@ void main() {
     );
     expect(webLinkLocation(Uri.parse('https://crispai.yeudaby.com/collections/x')), isNull);
   });
+
+  testWidgets('a profile shows their public collections in a tab of its own', (tester) async {
+    final repo = FakeCollectionsRepository(
+      collections: [
+        sampleCollection(id: 'p1', name: 'עוגות', isPublic: true, itemCount: 2, ownerId: 'u2'),
+        sampleCollection(id: 'p2', name: 'סודי', ownerId: 'u2'),
+        sampleCollection(id: 'p3', name: 'של נועה', isPublic: true),
+      ],
+    );
+    await _pump(tester, repo, '/u/dana');
+
+    expect(find.byType(CollectionCard), findsNothing);
+    await tester.tap(find.text('אוספים'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CollectionCard), findsOneWidget);
+    expect(find.text('עוגות'), findsOneWidget);
+    expect(find.text('2 מתכונים'), findsOneWidget);
+    expect(find.text('סודי'), findsNothing);
+
+    await tester.tap(find.text('עוגות'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CollectionScreen), findsOneWidget);
+  });
+
+  testWidgets('no collections tab on a profile without public collections', (tester) async {
+    final repo = FakeCollectionsRepository(
+      collections: [sampleCollection(id: 'p2', name: 'סודי', ownerId: 'u2')],
+    );
+    await _pump(tester, repo, '/u/dana');
+    expect(find.text('אוספים'), findsNothing);
+  });
 }

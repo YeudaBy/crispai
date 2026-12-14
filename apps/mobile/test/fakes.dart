@@ -901,6 +901,12 @@ class FakeCollectionsRepository implements CollectionsRepository {
   Future<List<CollectionInfo>> mine() async => List.of(collections);
 
   @override
+  Future<List<CollectionInfo>> publicOf(String userId) async => [
+    for (final c in collections)
+      if (c.ownerId == userId && c.isPublic) c,
+  ];
+
+  @override
   Future<CollectionInfo> get(String id) async =>
       collections.firstWhere((c) => c.id == id, orElse: () => throw StateError('missing $id'));
 
