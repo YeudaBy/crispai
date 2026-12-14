@@ -30,6 +30,8 @@
   --color-leaf: var(--leaf);
   --color-danger: var(--danger);
   --color-focus: var(--focus);
+  --color-chat-wall: var(--chat-wall);
+  --color-chat-bubble: var(--chat-bubble);
 
   /*
    * shadcn/ui's token names (https://ui.shadcn.com/docs/theming), pointed at ours so the
@@ -190,6 +192,25 @@
   --danger: #ff8a80;
   --focus: #93c5fd;
   --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230a0a0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/*
+ * The group-chat look of "what's cooking": a quiet wall and bubbles that stand off it. In the
+ * dark the wall goes darker than the bubbles, the way chat apps do it.
+ */
+:root {
+  --chat-wall: var(--surface-2);
+  --chat-bubble: var(--surface);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --chat-wall: var(--bg);
+    --chat-bubble: var(--surface-2);
+  }
+}
+:root[data-theme="dark"] {
+  --chat-wall: var(--bg);
+  --chat-bubble: var(--surface-2);
 }
 
 /* Cooking mode themes (product-spec §4): step text meets WCAG AAA (7:1) in all three. */

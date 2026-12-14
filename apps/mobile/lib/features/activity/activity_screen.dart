@@ -10,6 +10,7 @@ import '../../app/empty_state.dart';
 import '../../app/motion_widgets.dart';
 import '../../app/palette.dart';
 import '../../app/steam_loader.dart';
+import '../../app/theme.dart' show kControlHeight;
 import '../../app/user_avatar.dart';
 import '../../core/image_files.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -17,19 +18,23 @@ import '../auth/session.dart';
 import '../recipes/domain.dart' show Author;
 import '../social/comments_screen.dart' show textDirectionOf;
 import 'activity_repository.dart';
+import 'chat.dart';
 
-/// "What's cooking": what people made, published and commented on lately, newest first. Signed
-/// in, it opens on the people you follow and has a second tab for everyone; signed out, it
-/// shows everyone. The same feed as the website's /feed.
+/// "What's cooking" as a group chat: what people made, published and commented on, each as a
+/// message, the newest at the bottom. Signed in, it opens on the people you follow and has a
+/// second tab for everyone; signed out, it shows everyone. The same chat as the website's /feed.
 class ActivityScreen extends ConsumerStatefulWidget {
-  const ActivityScreen({super.key});
+  const ActivityScreen({super.key, this.everyone = false});
+
+  /// Opens on everyone even when signed in, as the home page's preview does.
+  final bool everyone;
 
   @override
   ConsumerState<ActivityScreen> createState() => _ActivityScreenState();
 }
 
 class _ActivityScreenState extends ConsumerState<ActivityScreen> {
-  ActivityScope? _picked;
+  late ActivityScope? _picked = widget.everyone ? ActivityScope.everyone : null;
 
   @override
   Widget build(BuildContext context) {
@@ -38,14 +43,18 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final scope = signedIn ? (_picked ?? ActivityScope.following) : ActivityScope.everyone;
     return Scaffold(
       appBar: AppBar(title: Text(t.activityTitle)),
-      body: _ActivityList(
-        key: ValueKey(scope),
-        scope: scope,
-        header: _Header(
-          signedIn: signedIn,
-          scope: scope,
-          onScope: (value) => setState(() => _picked = value),
-        ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Header(
+            signedIn: signedIn,
+            scope: scope,
+            onScope: (value) => setState(() => _picked = value),
+          ),
+          Expanded(
+            child: _ActivityList(key: ValueKey(scope), scope: scope),
+          ),
+        ],
       ),
     );
   }
@@ -63,12 +72,10 @@ class _Header extends StatelessWidget {
     final p = AppPalette.of(Theme.of(context).brightness);
     final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(color: p.inkMuted);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(t.activityIntro, style: muted),
-          const SizedBox(height: 12),
           if (signedIn) ...[
             AppSegmented<ActivityScope>(
               value: scope,
@@ -98,11 +105,11 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// One tab: loads a page at a time as the list nears its end, and pulls to refresh.
+/// One tab, as a group chat: the newest message at the bottom, earlier ones load as you scroll
+/// up, and pulling up at the bottom fetches what's new.
 class _ActivityList extends ConsumerStatefulWidget {
-  const _ActivityList({super.key, required this.scope, required this.header});
+  const _ActivityList({super.key, required this.scope});
   final ActivityScope scope;
-  final Widget header;
 
   @override
   ConsumerState<_ActivityList> createState() => _ActivityListState();
@@ -147,7 +154,6 @@ class _ActivityListState extends ConsumerState<_ActivityList> {
   Future<void> _refresh() async {
     setState(() {
       _items.clear();
-      _shown.clear();
       _cursor = null;
       _done = false;
     });
@@ -157,64 +163,160 @@ class _ActivityListState extends ConsumerState<_ActivityList> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
     final following = widget.scope == ActivityScope.following;
-    final now = DateTime.now();
-    return RefreshIndicator(
-      onRefresh: _refresh,
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverToBoxAdapter(child: widget.header),
-          if (_items.isEmpty && !_loading && _error == null)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: EmptyState(
-                  art: EmptyArt.recipes,
-                  title: following ? t.activityEmptyFollowing : t.activityEmptyEveryone,
-                  body: following ? t.activityEmptyFollowingBody : t.activityEmptyEveryoneBody,
-                ),
+    if (_items.isEmpty && !_loading && _error == null) {
+      return Center(
+        child: SingleChildScrollView(
+          child: EmptyState(
+            art: EmptyArt.recipes,
+            title: following ? t.activityEmptyFollowing : t.activityEmptyEveryone,
+            body: following ? t.activityEmptyFollowingBody : t.activityEmptyEveryoneBody,
+          ),
+        ),
+      );
+    }
+    final viewerId = ref.watch(sessionProvider).value?.id;
+    final rows = chatRows(_items, viewerId);
+    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(color: p.inkMuted);
+    return ColoredBox(
+      color: chatWall(p),
+      child: Column(
+        children: [
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _refresh,
+              child: CustomScrollView(
+                // Bottom to top: it opens on the newest message, and earlier ones are added above.
+                reverse: true,
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(8, 8, 12, 4),
+                    sliver: SliverList.builder(
+                      itemCount: rows.length,
+                      itemBuilder: (context, index) {
+                        if (index >= rows.length - 3 && !_done && _error == null) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) => _more());
+                        }
+                        final row = rows[rows.length - 1 - index];
+                        return switch (row) {
+                          ChatDay(:final day) => ChatDayDivider(day: day),
+                          ChatMessage() => FadeInOnce(
+                            key: ValueKey(row.item.id),
+                            animate: _shown.add(row.item.id),
+                            child: ChatBubble(message: row),
+                          ),
+                        };
+                      },
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 12, bottom: 4),
+                      child: Center(
+                        child: _loading
+                            ? const SteamLoader()
+                            : _error != null
+                            ? Column(
+                                children: [
+                                  Text(t.errorGeneric),
+                                  ShadButton.ghost(onPressed: _more, child: Text(t.retry)),
+                                ],
+                              )
+                            : _done
+                            ? _Pill(child: Text(t.activityChatStart, style: muted))
+                            : const SizedBox(height: kControlHeight),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            sliver: SliverList.separated(
-              itemCount: _items.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                if (index >= _items.length - 3) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) => _more());
-                }
-                final item = _items[index];
-                return FadeInOnce(
-                  key: ValueKey(item.id),
-                  animate: _shown.add(item.id),
-                  child: ActivityCard(item: item, now: now),
-                );
-              },
             ),
           ),
-          SliverToBoxAdapter(
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: chatBubble(p),
+              border: Border(top: BorderSide(color: p.line)),
+            ),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(0, 16, 0, 24 + MediaQuery.paddingOf(context).bottom),
-              child: Center(
-                child: _loading
-                    ? const SteamLoader()
-                    : _error != null
-                    ? Column(
-                        children: [
-                          Text(t.errorGeneric),
-                          ShadButton.ghost(onPressed: _more, child: Text(t.retry)),
-                        ],
-                      )
-                    : const SizedBox.shrink(),
-              ),
+              padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + MediaQuery.paddingOf(context).bottom),
+              child: Text(t.activityHowToPost, style: muted, textAlign: TextAlign.center),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+/// The chat's wall: quiet, and darker than the bubbles in the dark, the way chat apps do it.
+Color chatWall(AppPalette p) => p.brightness == Brightness.dark ? p.bg : p.surface2;
+
+/// Other people's bubbles; the viewer's own are [AppPalette.accentSoft].
+Color chatBubble(AppPalette p) => p.brightness == Brightness.dark ? p.surface2 : p.surface;
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: chatBubble(p),
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 1, offset: Offset(0, 1))],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// A day's divider: "today", "yesterday", the weekday, then the date.
+class ChatDayDivider extends StatelessWidget {
+  const ChatDayDivider({super.key, required this.day, this.now});
+  final DateTime day;
+
+  /// For tests; the phone's clock otherwise.
+  final DateTime? now;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final label = chatDayLabel(t, now ?? DateTime.now(), day);
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Center(
+          child: _Pill(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: p.inkMuted, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "היום", "אתמול", the weekday within the week, then the date (with the year once it changes).
+String chatDayLabel(AppLocalizations t, DateTime now, DateTime day) {
+  final today = chatDay(now);
+  final days = today.difference(day).inHours ~/ 24;
+  if (days <= 0) return t.activityToday;
+  if (days == 1) return t.activityYesterday;
+  if (days < 6) return DateFormat.EEEE('he').format(day);
+  if (day.year == today.year) return DateFormat.MMMMd('he').format(day);
+  return DateFormat.yMMMMd('he').format(day);
 }
 
 /// How long ago, the way people say it ("לפני שעתיים"); a date after a week.
@@ -227,18 +329,25 @@ String activityWhen(AppLocalizations t, DateTime now, DateTime at) {
   return DateFormat.yMMMd('he').format(at.toLocal());
 }
 
-/// One post in the feed: who (or "someone"), what they did and when, the recipe's title as a
-/// link, their note or comment, and the photo when there is one.
-class ActivityCard extends StatelessWidget {
-  const ActivityCard({super.key, required this.item, required this.now});
-  final ActivityItem item;
-  final DateTime now;
+/// One post in the group chat, as a message bubble. Other people's sit on the start side under
+/// their name and avatar, the viewer's own on the other side. The first bubble of a run from one
+/// person has a tail; the rest of the run hangs under it. Tapping the bubble opens the recipe.
+class ChatBubble extends StatelessWidget {
+  const ChatBubble({super.key, required this.message, this.compact = false});
+  final ChatMessage message;
+
+  /// A shorter, wide photo, for the preview on Home.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final p = AppPalette.of(Theme.of(context).brightness);
-    final text = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final p = AppPalette.of(theme.brightness);
+    final text = theme.textTheme;
+    final item = message.item;
+    final own = message.own;
+    final first = message.first;
     final actor = item.actor;
     final recipe = item.recipe;
     // A published recipe shows its cover; a cooked post only its own photo.
@@ -250,43 +359,92 @@ class ActivityCard extends StatelessWidget {
     };
     final showFrom =
         item.kind != ActivityKind.published && (actor == null || actor.id != recipe.author.id);
+    final color = own ? p.accentSoft : chatBubble(p);
+    const r = Radius.circular(16);
+    final radius = BorderRadiusDirectional.only(
+      topStart: first && !own ? Radius.zero : r,
+      topEnd: first && own ? Radius.zero : r,
+      bottomStart: r,
+      bottomEnd: r,
+    );
     void openRecipe() => context.push('/r/${recipe.id}');
+    final width = MediaQuery.sizeOf(context).width;
+    // The photo runs almost to the bubble's edge, as in a chat app; the words keep a margin.
+    Widget inset(Widget child) =>
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 7), child: child);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: p.line),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(child: _Who(actor: actor)),
-                Text(
-                  activityWhen(t, now, item.createdAt),
-                  style: text.bodySmall?.copyWith(color: p.inkMuted),
-                ),
-              ],
-            ),
-            Semantics(
-              link: true,
-              child: InkWell(
-                onTap: openRecipe,
-                borderRadius: BorderRadius.circular(8),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text.rich(
+    // A photo sets the bubble's width, as in a chat app, so it fills the bubble edge to edge.
+    final photoWidth = (width * 0.7).clamp(0.0, 300.0);
+
+    final bubble = ConstrainedBox(
+      constraints: photo != null
+          ? BoxConstraints.tightFor(width: photoWidth + 6)
+          : BoxConstraints(maxWidth: (width * 0.78).clamp(0, 360), minWidth: 96),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: const [
+            BoxShadow(color: Color(0x17000000), blurRadius: 1, offset: Offset(0, 1)),
+          ],
+        ),
+        child: Material(
+          color: color,
+          borderRadius: radius,
+          child: InkWell(
+            onTap: openRecipe,
+            borderRadius: radius.resolve(Directionality.of(context)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(3, 3, 3, 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 3),
+                  if (first && !own) ...[
+                    inset(
+                      ExcludeSemantics(
+                        child: Text(
+                          actor?.displayName ?? t.activitySomeone,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: actor == null
+                                ? p.inkMuted
+                                : nameColor(actor.id, theme.brightness),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                  ],
+                  if (photo != null) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(13),
+                      child: SizedBox(
+                        width: photoWidth,
+                        child: AspectRatio(
+                          aspectRatio: compact ? 16 / 10 : 4 / 5,
+                          child: ColoredBox(
+                            color: p.surface2,
+                            child: RecipeImage(
+                              photo,
+                              semanticLabel: actor == null
+                                  ? t.activityPhotoAltSomeone(recipe.title)
+                                  : t.activityPhotoAlt(recipe.title, actor.displayName),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                  inset(
+                    Text.rich(
                       TextSpan(
                         children: [
                           TextSpan(text: '$verb '),
-                          // Isolated, so an English title keeps its own order inside the
-                          // Hebrew sentence.
+                          // Isolated, so an English title keeps its own order inside the Hebrew.
                           TextSpan(
                             text: '\u2068${recipe.title}\u2069',
                             style: TextStyle(color: p.ink, fontWeight: FontWeight.w600),
@@ -296,58 +454,86 @@ class ActivityCard extends StatelessWidget {
                       style: text.bodyLarge?.copyWith(color: p.inkSoft),
                     ),
                   ),
-                ),
-              ),
-            ),
-            if (item.text != null) ...[
-              const SizedBox(height: 4),
-              Container(
-                padding: const EdgeInsetsDirectional.only(start: 12),
-                decoration: BoxDecoration(
-                  border: BorderDirectional(start: BorderSide(color: p.accent, width: 2)),
-                ),
-                child: Text(
-                  item.text!,
-                  textDirection: textDirectionOf(item.text!),
-                  style: text.bodyMedium?.copyWith(color: p.ink),
-                ),
-              ),
-            ],
-            if (photo != null) ...[
-              const SizedBox(height: 12),
-              PressScale(
-                borderRadius: BorderRadius.circular(12),
-                onTap: openRecipe,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: AspectRatio(
-                    aspectRatio: 4 / 5,
-                    child: ColoredBox(
-                      color: p.surface2,
-                      child: RecipeImage(
-                        photo,
-                        semanticLabel: actor == null
-                            ? t.activityPhotoAltSomeone(recipe.title)
-                            : t.activityPhotoAlt(recipe.title, actor.displayName),
+                  if (item.text != null) ...[
+                    const SizedBox(height: 2),
+                    inset(
+                      Text(
+                        item.text!,
+                        textDirection: textDirectionOf(item.text!),
+                        style: text.bodyLarge?.copyWith(color: p.ink),
+                      ),
+                    ),
+                  ],
+                  if (photo == null) ...[
+                    const SizedBox(height: 6),
+                    inset(_RecipeQuote(recipe: recipe, showFrom: showFrom)),
+                  ] else if (showFrom) ...[
+                    const SizedBox(height: 2),
+                    inset(
+                      Text(
+                        t.activityFrom(recipe.author.displayName),
+                        style: text.bodySmall?.copyWith(color: p.inkMuted),
+                      ),
+                    ),
+                  ],
+                  inset(
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Text(
+                        DateFormat.Hm('he').format(item.createdAt.toLocal()),
+                        style: text.labelSmall?.copyWith(
+                          color: p.inkMuted,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
-            if (showFrom) ...[
-              const SizedBox(height: 4),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TapTarget(
-                  onTap: () => context.push('/u/${recipe.author.handle}'),
-                  child: Text(
-                    t.activityFrom(recipe.author.displayName),
-                    style: text.bodySmall?.copyWith(color: p.inkMuted),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final withTail = first
+        ? Stack(
+            clipBehavior: Clip.none,
+            children: [
+              bubble,
+              PositionedDirectional(
+                top: 0,
+                start: own ? null : -7,
+                end: own ? -7 : null,
+                child: CustomPaint(
+                  size: const Size(8, 13),
+                  painter: _TailPainter(
+                    color: color,
+                    // The tail points away from the bubble.
+                    pointsRight: (Directionality.of(context) == TextDirection.rtl) != own,
                   ),
                 ),
               ),
             ],
+          )
+        : bubble;
+
+    return Semantics(
+      container: true,
+      label: '${actor?.displayName ?? t.activitySomeone}: ',
+      child: Padding(
+        padding: EdgeInsets.only(bottom: message.last ? 10 : 3),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: own ? MainAxisAlignment.end : MainAxisAlignment.start,
+          children: [
+            if (!own)
+              SizedBox(
+                width: kControlHeight,
+                child: first ? _Avatar(actor: actor) : null,
+              ),
+            if (!own) const SizedBox(width: 4),
+            Flexible(child: withTail),
           ],
         ),
       ),
@@ -355,62 +541,132 @@ class ActivityCard extends StatelessWidget {
   }
 }
 
-/// The avatar and name, a link to their profile; or a chef's hat and "someone".
-class _Who extends StatelessWidget {
-  const _Who({required this.actor});
+class _TailPainter extends CustomPainter {
+  const _TailPainter({required this.color, required this.pointsRight});
+  final Color color;
+  final bool pointsRight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    double x(double v) => pointsRight ? v : size.width - v;
+    final path = Path()
+      ..moveTo(x(0), 0)
+      ..lineTo(x(size.width), 0)
+      ..cubicTo(x(4.5), 3.5, x(1), 8, x(0), size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_TailPainter old) => old.color != color || old.pointsRight != pointsRight;
+}
+
+/// The avatar beside the first bubble of a run, a 48 dp link to their profile; or a chef's hat
+/// for "someone".
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.actor});
   final Author? actor;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final who = actor;
+    if (who == null) {
+      return Align(
+        alignment: AlignmentDirectional.topEnd,
+        child: Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(color: chatBubble(p), shape: BoxShape.circle),
+          child: Center(child: AppIcon(TablerIcon.chefHat, size: 18, color: p.inkMuted)),
+        ),
+      );
+    }
+    return Semantics(
+      link: true,
+      label: who.displayName,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => context.push('/u/${who.handle}'),
+        child: SizedBox(
+          height: kControlHeight,
+          child: Align(
+            alignment: AlignmentDirectional.topEnd,
+            child: UserAvatar(
+              name: who.displayName,
+              url: who.avatarUrl,
+              defaultAvatar: who.defaultAvatar,
+              size: 34,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The recipe a message is about, quoted inside the bubble like a link preview.
+class _RecipeQuote extends StatelessWidget {
+  const _RecipeQuote({required this.recipe, required this.showFrom});
+  final ActivityRecipe recipe;
+
+  /// Names the recipe's author, when it is someone else's.
+  final bool showFrom;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final p = AppPalette.of(Theme.of(context).brightness);
-    final style = Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500);
-    final who = actor;
-    if (who == null) {
-      return ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(color: p.surface2, shape: BoxShape.circle),
-              child: Center(child: AppIcon(TablerIcon.chefHat, size: 20, color: p.inkMuted)),
-            ),
-            const SizedBox(width: 10),
-            Text(t.activitySomeone, style: style),
-          ],
-        ),
-      );
-    }
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: InkWell(
-        onTap: () => context.push('/u/${who.handle}'),
-        borderRadius: BorderRadius.circular(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              UserAvatar(
-                name: who.displayName,
-                url: who.avatarUrl,
-                defaultAvatar: who.defaultAvatar,
-                size: 36,
+    final text = Theme.of(context).textTheme;
+    final cover = recipe.coverUrl;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: p.ink.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(10),
+        border: BorderDirectional(start: BorderSide(color: p.accent, width: 3)),
+      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 12, 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: SizedBox.square(
+              dimension: 44,
+              child: ColoredBox(
+                color: p.surface2,
+                child: cover == null
+                    ? Center(child: AppIcon(TablerIcon.soup, size: 20, color: p.inkMuted))
+                    : RecipeImage(cover),
               ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  who.displayName,
-                  style: style,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  recipe.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  textDirection: textDirectionOf(recipe.title),
+                  style: text.bodyMedium?.copyWith(color: p.ink, fontWeight: FontWeight.w500),
                 ),
-              ),
-            ],
+                if (showFrom)
+                  Text(
+                    t.activityFrom(recipe.author.displayName),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall?.copyWith(color: p.inkMuted),
+                  ),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

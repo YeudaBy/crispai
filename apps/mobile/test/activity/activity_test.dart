@@ -2,12 +2,14 @@ import 'package:crispai/app/app.dart';
 import 'package:crispai/app/router.dart';
 import 'package:crispai/features/activity/activity_repository.dart';
 import 'package:crispai/features/activity/activity_screen.dart';
+import 'package:crispai/features/activity/chat.dart';
 import 'package:crispai/features/auth/session.dart';
 import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/recipes/recipe_screen.dart';
 import 'package:crispai/l10n/generated/app_localizations_he.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../fakes.dart';
@@ -17,14 +19,10 @@ const _sarah = Author(id: 'u8', handle: 'sarah', displayName: 'שרה');
 
 final _cake = ActivityRecipe(id: 'r9', title: 'עוגת שמרים', language: 'he', author: _yeuda);
 
-ActivityItem _item(String id, ActivityKind kind, {Author? actor, String? text}) => ActivityItem(
-  id: id,
-  kind: kind,
-  actor: actor,
-  recipe: _cake,
-  text: text,
-  createdAt: DateTime.now().subtract(const Duration(hours: 2)),
-);
+ActivityItem _item(String id, ActivityKind kind, {Author? actor, String? text}) =>
+    ActivityItem(id: id, kind: kind, actor: actor, recipe: _cake, text: text, createdAt: _at);
+
+final _at = DateTime.now().subtract(const Duration(hours: 2));
 
 Future<ProviderContainer> _pump(
   WidgetTester tester,
@@ -55,13 +53,17 @@ void main() {
     );
     await _pump(tester, activity, viewer: sampleViewer);
 
-    expect(activity.asked, [ActivityScope.following]);
+    // The home page's preview reads everyone; the chat opens on the people you follow.
+    expect(activity.asked.last, ActivityScope.following);
     expect(find.text('שרה'), findsOneWidget);
     expect(find.textContaining('הכנתי את', findRichText: true), findsOneWidget);
-    expect(find.textContaining('עוגת שמרים', findRichText: true), findsOneWidget);
+    // In the message, and in the quote of the recipe under it.
+    expect(find.textContaining('עוגת שמרים', findRichText: true), findsWidgets);
     expect(find.text('יצא אוורירי'), findsOneWidget);
     expect(find.text('מהמתכון של יהודה בורודיאנסקי'), findsOneWidget);
-    expect(find.text('לפני שעתיים'), findsOneWidget);
+    // Like a chat: a day divider, and the time on the bubble.
+    expect(find.text('היום').evaluate().length + find.text('אתמול').evaluate().length, 1);
+    expect(find.text(DateFormat.Hm('he').format(_at)), findsOneWidget);
 
     await tester.tap(find.text('כולם'));
     await tester.pumpAndSettle();
@@ -95,7 +97,7 @@ void main() {
     );
     await _pump(tester, activity);
 
-    expect(activity.asked, [ActivityScope.everyone]);
+    expect(activity.asked.last, ActivityScope.everyone);
     expect(find.text('במעקב'), findsNothing);
     expect(find.textContaining('התחברו כדי לראות'), findsOneWidget);
     expect(find.textContaining('הגבתי על', findRichText: true), findsOneWidget);
@@ -155,6 +157,82 @@ void main() {
         isButton: true,
       ),
     );
+  });
+
+  testWidgets('home shows the end of the chat and opens all of it on everyone', (tester) async {
+    final activity = FakeActivityRepository(
+      items: {
+        ActivityScope.everyone: [
+          for (var i = 0; i < 6; i++)
+            _item('cooked:$i', ActivityKind.cooked, actor: _sarah, text: 'הודעה $i'),
+        ],
+      },
+    );
+    await _pump(tester, activity, viewer: sampleViewer, at: '/');
+    final open = find.text('לכל השיחה');
+    final home = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(open, 300, scrollable: home);
+    // Four messages from one person: one name over the run.
+    expect(find.text('הודעה 3'), findsOneWidget);
+    expect(find.text('הודעה 4'), findsNothing);
+    expect(find.text('שרה'), findsOneWidget);
+    // Bring it to the middle of the screen, clear of the floating navigation bar.
+    await Scrollable.ensureVisible(tester.element(open), alignment: 0.5);
+    await tester.pumpAndSettle();
+
+    await tester.tap(open);
+    await tester.pumpAndSettle();
+    expect(find.byType(ActivityScreen), findsOneWidget);
+    expect(activity.asked.last, ActivityScope.everyone);
+  });
+
+  testWidgets("the viewer's own message has no name over it", (tester) async {
+    final me = Author(id: sampleViewer.id, handle: sampleViewer.handle, displayName: 'אני');
+    final activity = FakeActivityRepository(
+      items: {
+        ActivityScope.following: [_item('cooked:1', ActivityKind.cooked, actor: me)],
+      },
+    );
+    await _pump(tester, activity, viewer: sampleViewer);
+    expect(find.textContaining('הכנתי את', findRichText: true), findsOneWidget);
+    expect(find.text('אני'), findsNothing);
+  });
+
+  test('chat days read the way people say them', () {
+    final t = AppLocalizationsHe();
+    final now = DateTime(2026, 12, 14, 9);
+    expect(chatDayLabel(t, now, DateTime(2026, 12, 14)), 'היום');
+    expect(chatDayLabel(t, now, DateTime(2026, 12, 13)), 'אתמול');
+    expect(
+      chatDayLabel(t, now, DateTime(2026, 12, 1)),
+      DateFormat.MMMMd('he').format(DateTime(2026, 12, 1)),
+    );
+  });
+
+  test('a run of posts from one person groups under one name, anonymous ones never', () {
+    final at = DateTime(2026, 12, 14, 10);
+    ActivityItem post(String id, Author? actor, int minutes) => ActivityItem(
+      id: id,
+      kind: ActivityKind.cooked,
+      actor: actor,
+      recipe: _cake,
+      createdAt: at.add(Duration(minutes: minutes)),
+    );
+    final rows = chatRows([
+      post('4', null, 4),
+      post('3', null, 3),
+      post('2', _sarah, 2),
+      post('1', _sarah, 1),
+    ], _sarah.id);
+    expect(rows.first, isA<ChatDay>());
+    final messages = rows.whereType<ChatMessage>().toList();
+    expect(messages.map((m) => m.item.id), ['1', '2', '3', '4']);
+    expect(messages.map((m) => (m.first, m.last, m.own)), [
+      (true, false, true),
+      (false, true, true),
+      (true, true, false),
+      (true, true, false),
+    ]);
   });
 
   test('times read the way people say them', () {

@@ -1374,6 +1374,21 @@ class AppLocalizationsHe extends AppLocalizations {
       'יופיע „מישהו הכין…”. אצל מי שעוקב אחריי זה לא יופיע בכלל, כדי שלא יזהו אותי.';
 
   @override
+  String get activityToday => 'היום';
+
+  @override
+  String get activityYesterday => 'אתמול';
+
+  @override
+  String get activityChatStart => 'זו תחילת השיחה';
+
+  @override
+  String get activityHowToPost => 'בישלתם משהו? לחצו על „הכנתי!” בעמוד המתכון, וזה יופיע כאן.';
+
+  @override
+  String get activityOpenChat => 'לכל השיחה';
+
+  @override
   String get activityJustNow => 'עכשיו';
 
   @override
