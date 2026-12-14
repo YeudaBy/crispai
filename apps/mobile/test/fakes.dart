@@ -19,6 +19,7 @@ import 'package:crispai/core/token_store.dart';
 import 'package:crispai/core/web_links.dart';
 import 'package:crispai/features/cooking/cook_text_size.dart';
 import 'package:crispai/features/activity/activity_repository.dart';
+import 'package:crispai/features/auth/recovery.dart';
 import 'package:crispai/features/auth/google_auth.dart';
 import 'package:crispai/features/auth/session.dart';
 import 'package:crispai/features/book/book_repository.dart';
@@ -226,6 +227,7 @@ List<Override> fakeOverrides(
   NotificationsRepository? inbox,
   ShoppingRepository? shopping,
   MyRecipesRepository? mine,
+  AuthRecovery? recovery,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -260,6 +262,7 @@ List<Override> fakeOverrides(
     notificationsRepositoryProvider.overrideWithValue(inbox ?? FakeNotificationsRepository()),
     shoppingRepositoryProvider.overrideWithValue(shopping ?? FakeShoppingRepository()),
     myRecipesRepositoryProvider.overrideWithValue(mine ?? FakeMyRecipesRepository()),
+    authRecoveryProvider.overrideWithValue(recovery ?? FakeAuthRecovery()),
   ];
 }
 
@@ -815,3 +818,23 @@ List<MyRecipe> sampleMyRecipes() => [
     updatedAt: DateTime(2026, 11, 20),
   ),
 ];
+
+/// Records reset and confirmation requests instead of sending mail; [fail] makes them throw.
+class FakeAuthRecovery implements AuthRecovery {
+  FakeAuthRecovery({this.fail});
+  final Object? fail;
+  final resetsFor = <String>[];
+  var resends = 0;
+
+  @override
+  Future<void> forgotPassword(String email) async {
+    if (fail != null) throw fail!;
+    resetsFor.add(email);
+  }
+
+  @override
+  Future<void> resendVerification() async {
+    if (fail != null) throw fail!;
+    resends++;
+  }
+}

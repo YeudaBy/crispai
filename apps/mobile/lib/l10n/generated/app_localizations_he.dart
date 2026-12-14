@@ -315,6 +315,33 @@ class AppLocalizationsHe extends AppLocalizations {
   String get haveAccount => 'כבר יש לך חשבון? להתחברות';
 
   @override
+  String get forgotLink => 'שכחתם סיסמה?';
+
+  @override
+  String get forgotTitle => 'איפוס סיסמה';
+
+  @override
+  String get forgotSubtitle => 'נשלח אליכם קישור לבחירת סיסמה חדשה.';
+
+  @override
+  String get forgotSubmit => 'שליחת קישור';
+
+  @override
+  String get forgotSent => 'אם קיים חשבון עם הכתובת הזו, שלחנו אליו קישור. הקישור תקף לשעה.';
+
+  @override
+  String get backToSignIn => 'חזרה להתחברות';
+
+  @override
+  String get verifyBanner => 'אמתו את כתובת המייל כדי לפרסם מתכונים ולהגיב.';
+
+  @override
+  String get verifyResend => 'שליחה מחדש';
+
+  @override
+  String get verifyResent => 'שלחנו קישור חדש.';
+
+  @override
   String get invalidCredentials => 'האימייל, שם המשתמש או הסיסמה לא נכונים.';
 
   @override

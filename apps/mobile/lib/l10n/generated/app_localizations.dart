@@ -632,6 +632,60 @@ abstract class AppLocalizations {
   /// **'כבר יש לך חשבון? להתחברות'**
   String get haveAccount;
 
+  /// No description provided for @forgotLink.
+  ///
+  /// In he, this message translates to:
+  /// **'שכחתם סיסמה?'**
+  String get forgotLink;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'איפוס סיסמה'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotSubtitle.
+  ///
+  /// In he, this message translates to:
+  /// **'נשלח אליכם קישור לבחירת סיסמה חדשה.'**
+  String get forgotSubtitle;
+
+  /// No description provided for @forgotSubmit.
+  ///
+  /// In he, this message translates to:
+  /// **'שליחת קישור'**
+  String get forgotSubmit;
+
+  /// No description provided for @forgotSent.
+  ///
+  /// In he, this message translates to:
+  /// **'אם קיים חשבון עם הכתובת הזו, שלחנו אליו קישור. הקישור תקף לשעה.'**
+  String get forgotSent;
+
+  /// No description provided for @backToSignIn.
+  ///
+  /// In he, this message translates to:
+  /// **'חזרה להתחברות'**
+  String get backToSignIn;
+
+  /// No description provided for @verifyBanner.
+  ///
+  /// In he, this message translates to:
+  /// **'אמתו את כתובת המייל כדי לפרסם מתכונים ולהגיב.'**
+  String get verifyBanner;
+
+  /// No description provided for @verifyResend.
+  ///
+  /// In he, this message translates to:
+  /// **'שליחה מחדש'**
+  String get verifyResend;
+
+  /// No description provided for @verifyResent.
+  ///
+  /// In he, this message translates to:
+  /// **'שלחנו קישור חדש.'**
+  String get verifyResent;
+
   /// No description provided for @invalidCredentials.
   ///
   /// In he, this message translates to:

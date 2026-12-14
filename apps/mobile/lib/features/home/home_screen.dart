@@ -22,6 +22,7 @@ import '../activity/activity_repository.dart';
 import '../activity/activity_screen.dart' show ChatBubble, ChatDayDivider, chatBubble, chatWall;
 import '../activity/chat.dart';
 import '../auth/session.dart';
+import '../auth/verify_banner.dart';
 import '../library/offline_library.dart' show isOffline;
 import '../notifications/notifications_screen.dart' show NotificationBell;
 import '../recipes/domain.dart';
@@ -127,6 +128,8 @@ class HomeScreen extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(child: _Header(viewer: viewer)),
+              if (viewer != null && !viewer.emailVerified)
+                const SliverToBoxAdapter(child: VerifyBanner()),
               const SliverToBoxAdapter(child: _SearchPill()),
               const SliverToBoxAdapter(child: _Categories()),
               const SliverToBoxAdapter(child: _Moods()),
