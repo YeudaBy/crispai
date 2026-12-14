@@ -1,4 +1,5 @@
 import argparse
+import copy
 import json
 import random
 from collections import Counter
@@ -6,11 +7,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.tools import clear_recipes, daily_traffic
+from app.tools import clear_recipes, daily_traffic, traffic_pool
 from app.tools.clear_recipes import clear, load_accounts
 from app.tools.daily_traffic import ISRAEL, Traffic, is_shabbat, validate_pool
 from app.tools.post_content import PlanError, Poster
@@ -150,6 +152,153 @@ async def test_traffic_posts_copies_once_the_pool_is_up_and_prunes_them(
         v.format(t=t) for v in daily_traffic.VARIANTS["he"] for t in ("שקשוקה", "סלט")
     }
     assert len({m for m in state["done"] if m.startswith("copy:")}) == len(copies)
+
+
+def _with_photos(pool: dict[str, Any]) -> dict[str, Any]:
+    """The same pool, its recipes now with two steps and three photos each."""
+    pool = copy.deepcopy(pool)
+    for entry in pool["recipes"]:
+        entry.pop("cover", None)
+        entry["recipe"]["step_sections"][0]["steps"].append({"text": "מגישים חם."})
+        entry["photos"] = [
+            {"url": name, "alt": entry["recipe"]["title"], "credit": f"Photo: {name}, CC BY 4.0"}
+            for name in ("cover.jpg", "step1.jpg", "step2.jpg")
+        ]
+    return pool
+
+
+async def test_traffic_adds_photos_to_new_and_earlier_recipes(
+    client: AsyncClient,
+    db: AsyncSession,
+    run_jobs: RunJobs,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    await _two_accounts(client, db, monkeypatch)
+    for name in ("cover.jpg", "step1.jpg", "step2.jpg"):
+        (tmp_path / name).write_bytes(jpeg_bytes())
+    poster = await _poster(client, tmp_path, run_jobs)
+    plain = copy.deepcopy(POOL)
+    for entry in plain["recipes"]:
+        entry.pop("cover", None)
+    state: dict[str, Any] = {}
+
+    # An older helper posted both pool recipes with no photos at all.
+    rng = random.Random(1)  # noqa: S311
+    await Traffic(poster, plain, state, rng, recipes=(2, 2), actions=(0, 0)).run()
+    for rid in state["recipes"]:
+        state["recipes"][rid].pop("dressed")
+        assert (await client.get(f"/v1/recipes/{rid}")).json()["cover"] is None
+
+    monkeypatch.setattr(daily_traffic, "COVER_CHANCE", 1.0)
+    monkeypatch.setattr(daily_traffic, "STEP_PHOTO_CHANCE", 1.0)
+    pool = _with_photos(POOL)
+    validate_pool(pool)
+    rng = random.Random(2)  # noqa: S311
+    report = await Traffic(poster, pool, state, rng, recipes=(2, 2), actions=(0, 0)).run()
+    assert report.failed == []
+
+    # The earlier recipes were edited by their authors, and the new copies came with photos.
+    for rid, known in state["recipes"].items():
+        assert known["dressed"] is True
+        doc = (await client.get(f"/v1/recipes/{rid}")).json()
+        if doc.get("forked_from_id"):
+            continue
+        assert doc["status"] == "published"
+        assert doc["cover"] is not None
+        steps = [st for sec in doc["step_sections"] for st in sec["steps"]]
+        assert any(st.get("media") for st in steps)
+        assert "Photo: cover.jpg, CC BY 4.0" in doc["description"]
+
+
+async def test_a_photo_that_fails_does_not_stop_the_post(
+    client: AsyncClient,
+    db: AsyncSession,
+    run_jobs: RunJobs,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    await _two_accounts(client, db, monkeypatch)
+    poster = await _poster(client, tmp_path, run_jobs)  # no photo files: every upload fails
+    monkeypatch.setattr(daily_traffic, "COVER_CHANCE", 1.0)
+    state: dict[str, Any] = {}
+    rng = random.Random(3)  # noqa: S311
+    report = await Traffic(
+        poster, _with_photos(POOL), state, rng, recipes=(2, 2), actions=(0, 0)
+    ).run()
+    assert report.failed == []
+    assert sum("(without photos)" in line for line in report.done) == 2
+    for rid in state["recipes"]:
+        doc = (await client.get(f"/v1/recipes/{rid}")).json()
+        assert doc["cover"] is None
+        assert "CC BY" not in (doc["description"] or "")
+
+
+def _commons(request: httpx.Request) -> httpx.Response:
+    """Wikidata and Commons as the pool builder sees them."""
+    params = dict(request.url.params)
+    action = params.get("action")
+    if action == "wbsearchentities":
+        hits = {
+            "כנפיים ברוטב": [],
+            "כנפיים": [
+                {"id": "Q1", "label": "wing", "description": "appendage used for flight"},
+                {"id": "Q2", "label": "chicken wings", "description": "chicken dish"},
+            ],
+        }
+        return httpx.Response(200, json={"search": hits.get(params["search"], [])})
+    if action == "wbgetentities":
+        value = lambda v: {"mainsnak": {"datavalue": {"value": v}}}  # noqa: E731
+        claims = {"P18": [value("Wings.jpg")], "P373": [value("Chicken wings")]}
+        return httpx.Response(200, json={"entities": {params["ids"]: {"claims": claims}}})
+    if params.get("list") == "categorymembers":
+        members = [
+            {"title": t}
+            for t in ("File:Wings.jpg", "File:Plate.jpg", "File:Logo.svg", "File:NC.jpg")
+        ]
+        return httpx.Response(200, json={"query": {"categorymembers": members}})
+
+    def info(name: str, mime: str, license_name: str) -> dict[str, Any]:
+        artist = '<a href="//x">Jane Cook</a> (jane@example.com)'
+        meta = {"Artist": {"value": artist}, "LicenseShortName": {"value": license_name}}
+        return {
+            "title": f"File:{name}",
+            "imageinfo": [
+                {
+                    "mime": mime,
+                    "width": 2000,
+                    "url": f"https://upload.example/{name}",
+                    "thumburl": f"https://upload.example/1280px-{name}",
+                    "descriptionurl": f"https://commons.example/wiki/File:{name}",
+                    "extmetadata": meta,
+                }
+            ],
+        }
+
+    pages = [
+        info("Wings.jpg", "image/jpeg", "CC BY-SA 4.0"),
+        info("Plate.jpg", "image/jpeg", "Public domain"),
+        info("Logo.svg", "image/svg+xml", "CC0"),
+        info("NC.jpg", "image/jpeg", "CC BY-NC 2.0"),
+    ]
+    return httpx.Response(200, json={"query": {"pages": pages}})
+
+
+async def test_pool_builder_finds_free_photos_with_credits() -> None:
+    async with httpx.AsyncClient(transport=httpx.MockTransport(_commons)) as outside:
+        finder = traffic_pool.Finder(outside, pause=0)
+        photos = await finder.photos_for("כנפיים ברוטב", "he", 6)
+    # The bird's wing is skipped, the dish's own picture comes first, and only free images stay.
+    assert finder.matched == {"כנפיים ברוטב": "chicken wings"}
+    assert [p["url"] for p in photos] == [
+        "https://upload.example/1280px-Wings.jpg",
+        "https://upload.example/1280px-Plate.jpg",
+    ]
+    assert photos[0]["credit"] == (
+        "צילום: Jane Cook, CC BY-SA 4.0, דרך Wikimedia Commons: "
+        "https://commons.example/wiki/File:Wings.jpg"
+    )
+    assert traffic_pool.queries("מרק עדשים כתומות") == ["מרק עדשים כתומות", "מרק עדשים", "מרק"]
 
 
 def test_parse_range() -> None:
