@@ -8,8 +8,10 @@ Nothing writes to the database directly, and no content or password is in the re
 
 **When:** every two hours from 09:00 to 21:00 Israel time Sunday to Thursday, and at 09:00,
 11:00 and 13:00 on Friday, each up to 40 minutes late at random. Nothing runs from Friday
-15:00 to the end of Saturday. A run posts a new recipe about a third of the time and does 3 to 8
-other things.
+15:00 to the end of Saturday. A run posts 6 or 7 recipes and does 25 to 40
+other things (`--recipes`, `--actions`). Pool recipes go up first. Once they are all up, members
+post their own versions of them (a new title and a note) or fork them, and once the helper has
+more than 300 recipes up (`--keep`) it deletes the oldest of those copies.
 
 ## Set up
 

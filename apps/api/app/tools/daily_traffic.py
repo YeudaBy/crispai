@@ -1,8 +1,11 @@
 """Use a Crispi server the way its members would, so a test server has steady, real traffic.
 
 Each run signs in as the test accounts, browses (feeds, search, recipe pages, comments,
-notifications), sometimes posts a new recipe from the pool, and leaves a handful of likes,
-saves, ratings, comments, replies, "I cooked this" posts and follows. Everything goes through
+notifications), posts several recipes and leaves a few dozen likes, saves, ratings, comments,
+replies, "I cooked this" posts and follows. Recipes come from the pool first; once every pool
+recipe is up, members post their own versions of them (a new title and a note) or fork them.
+To keep the server from growing without end, the oldest of those copies are deleted once the
+helper has more than --keep recipes up. Everything goes through
 the public API as those accounts; nothing touches the database. Meant to run a few times a
 day from a timer (see infra/traffic). It does nothing on Shabbat.
 
@@ -20,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import copy
 import json
 import random
 import re
@@ -40,6 +44,47 @@ HEBREW = re.compile(r"[֐-׿]")
 WEIGHTS = {"like": 30, "rate": 18, "comment": 18, "reply": 12, "save": 10, "cooked": 8, "follow": 4}
 KINDS = ("baked", "cooked", "fresh")
 SEARCH_WORDS = ("עוגה", "עוף", "סלט", "מרק", "פסטה", "שוקולד", "לחם", "חריף", "soup", "bread")
+# A member's own version of a pool recipe gets one of these titles and opens with one note.
+VARIANTS = {
+    "he": [
+        "{t} בגרסה שלי",
+        "{t} בגרסה מהירה",
+        "{t} כמו של סבתא",
+        "{t} לשישי בערב",
+        "{t} בגרסה קלה",
+    ],
+    "en": ["My {t}", "Quick {t}", "{t}, my way", "Weeknight {t}", "Easy {t}"],
+}
+TWEAKS = {
+    "he": [
+        "הכנתי לפי מתכון שאהבתי ושיניתי קצת לטעמי.",
+        "בגרסה הזו יש קצת יותר תבלינים.",
+        "קיצרתי כמה שלבים כדי שיהיה מהיר יותר.",
+        "ככה מכינים את זה אצלנו בבית.",
+        "פחות סוכר ופחות שמן, ועדיין טעים.",
+    ],
+    "en": [
+        "Based on a recipe I love, changed a little to my taste.",
+        "This one has a bit more spice.",
+        "I cut a few steps so it's quicker.",
+        "This is how we make it at home.",
+        "Less sugar and oil, still tasty.",
+    ],
+}
+
+
+def parse_range(text: str) -> tuple[int, int]:
+    """ "6-7" -> (6, 7); "5" -> (5, 5)."""
+    low, _, high = text.partition("-")
+    try:
+        first, last = int(low), int(high or low)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"expected a number or a range like 6-7, got {text!r}"
+        ) from None
+    if first < 0 or last < first:
+        raise argparse.ArgumentTypeError(f"bad range {text!r}")
+    return first, last
 
 
 def is_shabbat(now: datetime) -> bool:
@@ -107,18 +152,22 @@ class Traffic:
         state: dict[str, Any],
         rng: random.Random,
         *,
-        recipe_chance: float = 0.3,
-        actions: tuple[int, int] = (3, 8),
+        recipes: tuple[int, int] = (6, 7),
+        actions: tuple[int, int] = (25, 40),
+        keep: int = 300,
     ) -> None:
         self.poster = poster
         self.pool = pool
         self.state = state
         self.rng = rng
-        self.recipe_chance = recipe_chance
+        self.recipes = recipes
         self.actions = actions
+        self.keep = keep
         self.report = Report()
-        state.setdefault("posted", {})  # pool key -> recipe id
-        state.setdefault("recipes", {})  # recipe id -> {"kind", "lang", "author"}
+        state.setdefault(
+            "posted", {}
+        )  # pool key (or "key~n" for a copy) -> recipe id, oldest first
+        state.setdefault("recipes", {})  # recipe id -> {"kind", "lang", "author", "key", "copy"?}
         state.setdefault("done", [])  # "action:account:recipe[:text]" already done
 
     @property
@@ -127,8 +176,11 @@ class Traffic:
 
     async def run(self) -> Report:
         feed = await self.browse()
-        if self.rng.random() < self.recipe_chance:
-            await self.post_recipe()
+        await self.prune()
+        for _ in range(self.rng.randint(*self.recipes)):
+            posted = await self.post_recipe()
+            if posted:
+                feed.append(posted)
         for _ in range(self.rng.randint(*self.actions)):
             await self.act(feed)
         return self.report
@@ -163,31 +215,130 @@ class Traffic:
 
     # ── Posting ─────────────────────────────────────────────────────────────
 
-    async def post_recipe(self) -> None:
+    async def post_recipe(self) -> dict[str, Any] | None:
+        """Post the next pool recipe, or a member's copy once the pool is all up."""
         waiting = [e for e in self.pool["recipes"] if e["key"] not in self.state["posted"]]
         if not waiting:
-            return
+            return await self.post_copy()
         entry = self.rng.choice(waiting)
-        by_name = self.poster.accounts
-        account = by_name.get(entry.get("author", "")) or self.rng.choice(self.accounts)
-        body = dict(entry["recipe"])
+        account = self.poster.accounts.get(entry.get("author", "")) or self.rng.choice(
+            self.accounts
+        )
+        return await self._post(entry, account, entry["key"])
+
+    async def post_copy(self) -> dict[str, Any] | None:
+        """A member posts their own version of a pool recipe, or forks it."""
+        by_key = {e["key"]: e for e in self.pool["recipes"]}
+        originals = [
+            (key, rid)
+            for key, rid in self.state["posted"].items()
+            if "~" not in key and key in by_key and rid in self.state["recipes"]
+        ]
+        for _ in range(30):
+            if not originals:
+                return None
+            key, source = self.rng.choice(originals)
+            entry = by_key[key]
+            author = self.state["recipes"][source]["author"]
+            others = [a for a in self.accounts if a.name != author]
+            if not others:
+                return None
+            account = self.rng.choice(others)
+            lang = entry["recipe"].get("language", "he")
+            how = self.rng.choice(["fork", *range(len(VARIANTS.get(lang, VARIANTS["en"])))])
+            mark = f"copy:{key}:{account.name}:{how}"
+            if mark in self.state["done"]:
+                continue
+            self.state["copies"] = self.state.get("copies", 0) + 1
+            ref = f"{key}~{self.state['copies']}"
+            title = entry["recipe"].get("title", "")
+            if how == "fork":
+                step = {"as": account.name, "do": "fork", "recipe": source, "ref": ref}
+                rid = await self._run(step, f"{account.handle} forked {title}")
+                if not rid:
+                    return None
+                self._remember(rid, ref, entry, account, lang, mark)
+                return {"id": rid, "title": title, "author": {"id": account.user_id}}
+            names = VARIANTS.get(lang, VARIANTS["en"])
+            new_title = names[int(how)].format(t=title)[:200]
+            note = self.rng.choice(TWEAKS.get(lang, TWEAKS["en"]))
+            return await self._post(entry, account, ref, title=new_title, note=note, mark=mark)
+        return None
+
+    async def _post(
+        self,
+        entry: dict[str, Any],
+        account: Account,
+        ref: str,
+        *,
+        title: str | None = None,
+        note: str | None = None,
+        mark: str | None = None,
+    ) -> dict[str, Any] | None:
+        body = copy.deepcopy(entry["recipe"])
         body.update(await self._taxonomy(entry))
+        if title:
+            body["title"] = title
+        description = body.get("description") or ""
+        if note:
+            description = f"{note}\n\n{description}".strip()
         if entry.get("credit"):
-            credit = entry["credit"]
-            body["description"] = f"{body.get('description') or ''}\n\n{credit}".strip()[:2000]
-        step = {"as": account.name, "do": "recipe", "recipe": body, "ref": entry["key"]}
+            description = f"{description}\n\n{entry['credit']}".strip()
+        if description:
+            body["description"] = description[:2000]
+        step = {"as": account.name, "do": "recipe", "recipe": body, "ref": ref}
         if entry.get("cover"):
             step["cover"] = entry["cover"]
             step["alt"] = entry.get("alt") or body.get("title")
-        recipe_id = await self._run(step, f"{account.handle} posted {body.get('title')}")
-        if recipe_id:
-            self.state["posted"][entry["key"]] = recipe_id
-            self.state["recipes"][recipe_id] = {
-                "kind": entry.get("kind", "cooked"),
-                "lang": body.get("language", "he"),
-                "author": account.name,
-                "key": entry["key"],
-            }
+        rid = await self._run(step, f"{account.handle} posted {body.get('title')}")
+        if not rid:
+            return None
+        lang = body.get("language", "he")
+        self._remember(rid, ref, entry, account, lang, mark)
+        return {"id": rid, "title": body.get("title", ""), "author": {"id": account.user_id}}
+
+    def _remember(
+        self,
+        rid: str,
+        ref: str,
+        entry: dict[str, Any],
+        account: Account,
+        lang: str,
+        mark: str | None,
+    ) -> None:
+        self.state["posted"][ref] = rid
+        known: dict[str, Any] = {
+            "kind": entry.get("kind", "cooked"),
+            "lang": lang,
+            "author": account.name,
+            "key": entry["key"],
+        }
+        if mark:
+            known["copy"] = mark
+            self.state["done"].append(mark)
+        self.state["recipes"][rid] = known
+
+    async def prune(self) -> None:
+        """Delete the oldest copies once more than `keep` of the helper's recipes are up."""
+        extra = len(self.state["posted"]) - self.keep
+        copies = [(ref, rid) for ref, rid in self.state["posted"].items() if "~" in ref]
+        for ref, rid in copies[: max(extra, 0)]:
+            known = self.state["recipes"].get(rid, {})
+            account = self.poster.accounts.get(known.get("author", ""))
+            if account is None:
+                continue
+            try:
+                await self.poster.call("DELETE", f"/v1/recipes/{rid}", account)
+            except PlanError as exc:
+                if "(404)" not in str(exc):
+                    self.report.failed.append(f"deleting an old copy: {exc}")
+                    continue
+            del self.state["posted"][ref]
+            self.state["recipes"].pop(rid, None)
+            self.state["done"] = [
+                d for d in self.state["done"] if rid not in d and d != known.get("copy")
+            ]
+            self.report.done.append(f"{account.handle} deleted an old copy")
 
     async def _taxonomy(self, entry: dict[str, Any]) -> dict[str, Any]:
         if "taxonomy" not in self.state:
@@ -351,7 +502,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("data", type=Path, help="folder with accounts.json, pool.json, state.json")
     parser.add_argument("--base-url", required=True, help="API root, e.g. https://host")
-    parser.add_argument("--recipe-chance", type=float, default=0.3)
+    parser.add_argument(
+        "--recipes", type=parse_range, default=(6, 7), help="recipes per run, e.g. 6-7"
+    )
+    parser.add_argument("--actions", type=parse_range, default=(25, 40), help="actions per run")
+    parser.add_argument(
+        "--keep", type=int, default=300, help="delete the oldest copies past this many recipes"
+    )
     args = parser.parse_args(argv)
     if is_shabbat(datetime.now(ISRAEL)):
         _out("Shabbat: no traffic today")
@@ -375,7 +532,9 @@ def main(argv: list[str] | None = None) -> int:
                 pool,
                 state,
                 random.Random(),  # noqa: S311 - chooses test traffic, not secrets
-                recipe_chance=args.recipe_chance,
+                recipes=args.recipes,
+                actions=args.actions,
+                keep=args.keep,
             )
             try:
                 return await traffic.run()
