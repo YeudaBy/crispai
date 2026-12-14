@@ -78,7 +78,10 @@ void main() {
   testWidgets('sharing a profile hands its web address to the share sheet', (tester) async {
     final links = FakeWebLinks();
     await _pump(tester, '/u/dana', social: FakeSocialRepository(), links: links);
-    await tester.tap(find.byTooltip('שיתוף הפרופיל'));
+    // Sharing sits in the floating ⋮ menu at the top.
+    await tester.tap(find.byTooltip('עוד פעולות'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('שיתוף הפרופיל'));
     await tester.pumpAndSettle();
     expect(links.shared, hasLength(1));
     expect(links.shared.single, contains('/@dana'));
@@ -102,7 +105,11 @@ void main() {
       links: FakeWebLinks(),
       viewer: null,
     );
-    expect(find.byTooltip('עוד פעולות'), findsNothing);
+    await tester.tap(find.byTooltip('עוד פעולות'));
+    await tester.pumpAndSettle();
+    expect(find.text('דיווח על המשתמש'), findsNothing);
+    await tester.tapAt(Offset.zero);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('מעקב'));
     await tester.pumpAndSettle();
     expect(find.text('התחברות'), findsWidgets);

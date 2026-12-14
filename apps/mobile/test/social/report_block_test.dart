@@ -85,13 +85,17 @@ void main() {
     expect(find.text('מעקב'), findsOneWidget);
   });
 
-  testWidgets('no report or block menu on your own profile', (tester) async {
+  testWidgets('no report or block on your own profile, only sharing', (tester) async {
     await pumpAt(
       tester,
       '/u/dana',
       viewer: const Viewer(id: 'u2', handle: 'dana', displayName: 'דנה', emailVerified: true),
     );
-    expect(find.byTooltip('עוד פעולות'), findsNothing);
+    await tester.tap(find.byTooltip('עוד פעולות'));
+    await tester.pumpAndSettle();
+    expect(find.text('שיתוף הפרופיל'), findsOneWidget);
+    expect(find.text('דיווח על המשתמש'), findsNothing);
+    expect(find.text('חסימה'), findsNothing);
   });
 }
 

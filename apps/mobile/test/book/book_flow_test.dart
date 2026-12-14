@@ -67,6 +67,9 @@ void main() {
     ))!).single;
     expect(copy.sourceId, 'r1');
 
+    // The toast sits over the floating menu button until it goes.
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('עוד פעולות'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('פתיחה מהספר בטלפון'));
