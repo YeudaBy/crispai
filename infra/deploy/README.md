@@ -179,14 +179,14 @@ Photos live on the server's disk (`media` volume, served at `/media`) until R2 i
 Media URLs are built from storage keys, so moving only means copying the files and changing
 `STORAGE_BACKEND`.
 
-The bucket stays private and needs no custom domain (yeudaby.com's DNS isn't on Cloudflare).
+The bucket stays private and needs no custom domain.
 Photo links stay on the site's own origin: with the s3 backend, the API answers
 `/media/<key>` with a redirect to a signed link into the bucket (valid 7 days, cached by the
 browser for a day), so `MEDIA_PUBLIC_BASE_URL` keeps its default `${SITE_URL}/media`. Only
 finished image sizes are served this way; original uploads stay private.
 
-1. In Cloudflare: turn on R2, create the bucket (for example `crispai-media`), and create an R2
-   API token with Object Read & Write on that bucket only.
+1. In Cloudflare: turn on R2, create the private bucket (staging uses `crispi-media`), and create
+   an R2 API token with Object Read & Write on that bucket only.
 2. Add a CORS rule to the bucket so browsers can upload with the presigned URLs:
 
    ```json
