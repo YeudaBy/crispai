@@ -158,7 +158,8 @@ A cook's public page (`/@handle`) reads like a profile on a social network:
 - Then the bio, the social links as quiet round icons, and "on Crispi since" the month joined.
 - One row of actions: Follow (filled; outlined with a check once following), a round Share, and a
   round ⋯ menu with Block (asks first) and Report. On your own page: Edit profile and Share profile.
-  Following pops and vibrates like a like.
+  Following pops and vibrates like a like. On Android the row holds only Follow (or Edit profile);
+  Share, Report and Block are in the floating ⋮ menu at the top.
 - Tabs under a hairline: Recipes (the recipe grid) and Collections (square covers in a grid), only
   when there are public collections. Tabs are links (`?tab=collections`), so each has an address.
 - No recipes yet: one line, and on your own page a button to start the first one.
@@ -166,6 +167,31 @@ A cook's public page (`/@handle`) reads like a profile on a social network:
   link opens in the browser (copied, with a toast, when no browser takes it). The profile tab uses
   the same header, with the drafts and settings icons in its app bar. Android has no Collections
   tab yet, because it has no page for one collection.
+
+## Floating top buttons
+
+Android screens whose top bar would hold only a back arrow (someone's profile, a recipe) have no
+top bar. A round back button floats at the start and, when the screen has a menu, a round ⋮ button
+floats level with it at the end.
+
+- 48 dp circles on the surface colour at 88% with a hairline and a soft shadow, so they read on a
+  photo and on the page. They sit 8 dp below the status bar and 12 dp from the sides (on a profile
+  banner, inside its corners).
+- With no photo at the top, the content starts below them. A strip the page colour sits behind
+  the status bar once content scrolls under it; over a cover photo a soft shade does that job and
+  the status-bar icons turn light.
+- The ⋮ menu holds the screen's actions: on a profile, Share and (someone else's) Report and Block;
+  on a recipe, the recipe menu (see motion.md, "Recipe actions").
+- Screens with a real title (settings, search, the cooking chat) keep their top bar.
+
+## Edit profile photos
+
+On the edit profile screen (web and Android) the banner and the round photo carry their own
+controls: a small round edit button (pencil) and, only when a photo is set, a round delete button
+(trash, in the danger colour). On the banner they sit together at the bottom end corner; on the
+round photo, edit at the bottom end and delete at the top end. 44 px on the web, 40 dp on Android,
+on a see-through surface with a hairline and soft shadow. Each has a tooltip and a spoken label
+("החלפת הבאנר", "הסרת התמונה"), and edit shows a spinner while the photo saves.
 
 ## Navigation
 
@@ -235,8 +261,8 @@ The home page is sectioned, the same order on the web and on Android:
   screens keep the start button above the ingredients.
 - Under the photo, the author's avatar (photo or kitchen drawing) sits before their name.
 - Android has the same row of numbers, the same segmented pill and the fixed "מתחילים להכין" bar.
-  It has no shopping list yet, so the bar holds only the start button. Over a photo the back
-  button is a round chip so it reads on any picture.
+  It has no shopping list yet, so the bar holds only the start button. It has no top bar: the back
+  button and the ⋮ menu float as round buttons over the photo (see "Floating top buttons").
 - The ingredient count ("2 מתוך 8 מוכנים") turns the fresh green once something is checked, with
   "ניקוי סימונים" beside it. Suggested for the web too.
 - Tips sit on a soft card with a small kitchen drawing (the spoon) at the start. Suggested for

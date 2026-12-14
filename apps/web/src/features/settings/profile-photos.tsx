@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
 import { type CropShape, ImageCropper } from "@/components/image-cropper";
-import { Button } from "@/components/ui/button";
+import { EditIcon, TrashIcon } from "@/components/icons";
 import { UserAvatar } from "@/components/user-avatar";
 import { browserApi } from "@/lib/api/browser";
 import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
@@ -89,29 +89,43 @@ export function ProfilePhotos({ me }: { me: Me }) {
     />
   );
 
-  const actions = (slot: Slot, has: boolean) => (
-    <div className="flex flex-wrap gap-2">
-      <Button
-        variant="outline"
-        size="sm"
+  // Small round edit and delete buttons that sit on the photo itself. Delete only when a photo
+  // is set. Each says what it does to a screen reader and on hover.
+  const iconButton =
+    "pointer-events-auto flex size-11 items-center justify-center rounded-full border border-line bg-surface/90 shadow-md backdrop-blur-sm transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60";
+  const editButton = (slot: Slot, has: boolean) => {
+    const label = t(has ? `${slot}Change` : `${slot}Upload`);
+    return (
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
         disabled={busy !== null}
         onClick={() => inputs[slot].current?.click()}
+        className={`${iconButton} text-ink`}
       >
-        {t(has ? `${slot}Change` : `${slot}Upload`)}
-      </Button>
-      {has && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="text-danger"
-          disabled={busy !== null}
-          onClick={() => remove(slot)}
-        >
-          {t(`${slot}Remove`)}
-        </Button>
-      )}
-      {picker(slot)}
-    </div>
+        {busy === slot ? (
+          <span
+            aria-hidden
+            className="size-4 animate-spin rounded-full border-2 border-ink border-t-transparent"
+          />
+        ) : (
+          <EditIcon size={18} aria-hidden />
+        )}
+      </button>
+    );
+  };
+  const deleteButton = (slot: Slot) => (
+    <button
+      type="button"
+      aria-label={t(`${slot}Remove`)}
+      title={t(`${slot}Remove`)}
+      disabled={busy !== null}
+      onClick={() => remove(slot)}
+      className={`${iconButton} text-danger`}
+    >
+      <TrashIcon size={18} aria-hidden />
+    </button>
   );
 
   return (
@@ -129,18 +143,26 @@ export function ProfilePhotos({ me }: { me: Me }) {
               {t("bannerEmpty")}
             </p>
           )}
+          <div className="pointer-events-none absolute end-2 bottom-2 flex gap-2">
+            {bannerUrl !== null && deleteButton("banner")}
+            {editButton("banner", bannerUrl !== null)}
+          </div>
+          {picker("banner")}
         </div>
-        {actions("banner", bannerUrl !== null)}
       </div>
       <div className="flex items-center gap-4">
-        <UserAvatar
-          user={{ ...me, avatar_url: avatarUrl }}
-          className="size-20 border border-line"
-        />
-        <div className="flex flex-col gap-2">
-          <p className="text-sm text-muted-foreground">{t("avatarPhotoHint")}</p>
-          {actions("avatar", avatarUrl !== null)}
+        <div className="relative shrink-0 p-2">
+          <UserAvatar
+            user={{ ...me, avatar_url: avatarUrl }}
+            className="size-24 border border-line"
+          />
+          {avatarUrl !== null && (
+            <div className="absolute end-0 top-0">{deleteButton("avatar")}</div>
+          )}
+          <div className="absolute end-0 bottom-0">{editButton("avatar", avatarUrl !== null)}</div>
+          {picker("avatar")}
         </div>
+        <p className="text-sm text-muted-foreground">{t("avatarPhotoHint")}</p>
       </div>
       <p role="status" aria-live="polite" className="min-h-5 text-sm text-ink-muted">
         {status}

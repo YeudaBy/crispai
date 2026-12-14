@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +11,7 @@ import '../../app/controls.dart';
 import '../../app/drawing.dart';
 import '../../app/durations.dart';
 import '../../app/feedback.dart';
+import '../../app/floating_bar.dart';
 import '../../app/layout.dart';
 import '../../app/motion.dart';
 import '../../app/motion_widgets.dart';
@@ -78,6 +81,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
   RecipeDetail? _shown;
   var _view = _View.ingredients;
 
+  /// Whether the cover photo still fills the top of the screen, under the status bar and the
+  /// floating buttons; it decides the status-bar icons and the shade behind them.
+  var _overPhoto = true;
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -86,21 +93,25 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
     final recipe = _overlay ?? _shown;
     if (recipe == null) {
       return Scaffold(
-        appBar: AppBar(),
-        body: Center(
-          child: async.hasError
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(t.errorGeneric),
-                    const SizedBox(height: 12),
-                    ShadButton.outline(
-                      onPressed: () => ref.invalidate(_recipeProvider),
-                      child: Text(t.retry),
-                    ),
-                  ],
-                )
-              : const SteamLoader(),
+        body: Stack(
+          children: [
+            Center(
+              child: async.hasError
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(t.errorGeneric),
+                        const SizedBox(height: 12),
+                        ShadButton.outline(
+                          onPressed: () => ref.invalidate(_recipeProvider),
+                          child: Text(t.retry),
+                        ),
+                      ],
+                    )
+                  : const SteamLoader(),
+            ),
+            const FloatingTopBar(),
+          ],
         ),
       );
     }
@@ -126,21 +137,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
     final steps = _StepList(recipe: recipe);
     final tips = recipe.tips == null ? null : _ChefTip(text: recipe.tips!);
 
-    return Scaffold(
-      extendBodyBehindAppBar: hasCover,
-      appBar: AppBar(
-        forceMaterialTransparency: hasCover,
-        // Over the photo: no hairline, light status-bar icons, and a soft shade behind them.
-        shape: hasCover ? const Border() : null,
-        systemOverlayStyle: hasCover ? SystemUiOverlayStyle.light : null,
-        flexibleSpace: hasCover ? const _PhotoScrim() : null,
-        leading: Navigator.of(context).canPop()
-            ? Padding(
-                padding: const EdgeInsets.all(4),
-                child: _RoundBack(onPhoto: hasCover),
-              )
-            : null,
-      ),
+    final topInset = MediaQuery.paddingOf(context).top;
+    final coverHeight = math.min(MediaQuery.sizeOf(context).width, maxContentWidth) * 3 / 4;
+    final overPhoto = hasCover && _overPhoto;
+    final scaffold = Scaffold(
       bottomNavigationBar: recipe.steps.isEmpty
           ? null
           : _StartBar(
@@ -152,90 +152,138 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                 '/r/${recipe.id}/cook${_servings == null ? '' : '?servings=${formatServings(_servings!)}'}',
               ),
             ),
-      body: Directionality(
-        textDirection: direction,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: maxContentWidth),
-            child: CustomScrollView(
-              slivers: [
-                if (hasCover)
-                  SliverToBoxAdapter(
-                    child: AspectRatio(
-                      aspectRatio: 4 / 3,
-                      child: RecipeImage(recipe.coverUrl!, semanticLabel: recipe.title),
-                    ),
-                  ),
-                SliverToBoxAdapter(
-                  child: _Header(
-                    recipe: recipe,
-                    bookCopy:
-                        isBookRecipeId(recipe.id) &&
-                        ref.watch(bookEntryProvider(recipe.id)).value?.sourceId != null,
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: _ActionsRow(
-                    recipe: recipe,
-                    onLike: () => _toggleLike(recipe),
-                    onSave: () => _toggleSave(recipe),
-                    onEdit: () => _edit(recipe),
-                    onFork: () => _fork(recipe),
-                  ),
-                ),
-                SliverToBoxAdapter(child: _MetaRow(recipe: recipe)),
-                if (recipe.published && !recipe.fromDevice)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: RecipeSocialBar(
-                        recipe: recipe,
-                        onChanged: (updated) => setState(() => _overlay = updated),
+      body: Stack(
+        children: [
+          Directionality(
+            textDirection: direction,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: maxContentWidth),
+                child: NotificationListener<ScrollUpdateNotification>(
+                  onNotification: (n) {
+                    if (n.depth != 0 || !hasCover) return false;
+                    final over = n.metrics.pixels < coverHeight - topInset - floatingBarHeight;
+                    if (over != _overPhoto) setState(() => _overPhoto = over);
+                    return false;
+                  },
+                  child: CustomScrollView(
+                    slivers: [
+                      // With no photo, room for the floating back and menu buttons above the title.
+                      if (!hasCover)
+                        SliverToBoxAdapter(
+                          child: SizedBox(height: topInset + floatingBarHeight - 8),
+                        ),
+                      if (hasCover)
+                        SliverToBoxAdapter(
+                          child: AspectRatio(
+                            aspectRatio: 4 / 3,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                RecipeImage(recipe.coverUrl!, semanticLabel: recipe.title),
+                                // A soft shade at the top keeps the status bar and the buttons
+                                // readable on any picture; it scrolls away with the photo.
+                                PositionedDirectional(
+                                  top: 0,
+                                  start: 0,
+                                  end: 0,
+                                  height: topInset + floatingBarHeight + 16,
+                                  child: const _PhotoScrim(),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      SliverToBoxAdapter(
+                        child: _Header(
+                          recipe: recipe,
+                          bookCopy:
+                              isBookRecipeId(recipe.id) &&
+                              ref.watch(bookEntryProvider(recipe.id)).value?.sourceId != null,
+                        ),
                       ),
-                    ),
-                  ),
-                if (wide)
-                  SliverToBoxAdapter(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(width: 340, child: ingredients),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [steps, ?tips],
+                      SliverToBoxAdapter(
+                        child: _ActionsRow(
+                          recipe: recipe,
+                          onLike: () => _toggleLike(recipe),
+                          onSave: () => _toggleSave(recipe),
+                          onEdit: () => _edit(recipe),
+                        ),
+                      ),
+                      SliverToBoxAdapter(child: _MetaRow(recipe: recipe)),
+                      if (recipe.published && !recipe.fromDevice)
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: RecipeSocialBar(
+                              recipe: recipe,
+                              onChanged: (updated) => setState(() => _overlay = updated),
+                            ),
+                          ),
+                        ),
+                      if (wide)
+                        SliverToBoxAdapter(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(width: 340, child: ingredients),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [steps, ?tips],
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      else ...[
+                        SliverToBoxAdapter(
+                          child: _ViewSwitch(
+                            value: _view,
+                            stepCount: recipe.steps.length,
+                            onChanged: (view) => setState(() => _view = view),
+                          ),
+                        ),
+                        SliverToBoxAdapter(
+                          child: AnimatedSwitcher(
+                            duration: Motion.of(context, Motion.fast),
+                            child: _view == _View.ingredients
+                                ? KeyedSubtree(
+                                    key: const ValueKey(_View.ingredients),
+                                    child: ingredients,
+                                  )
+                                : Column(
+                                    key: const ValueKey(_View.steps),
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [steps, ?tips],
+                                  ),
                           ),
                         ),
                       ],
-                    ),
-                  )
-                else ...[
-                  SliverToBoxAdapter(
-                    child: _ViewSwitch(
-                      value: _view,
-                      stepCount: recipe.steps.length,
-                      onChanged: (view) => setState(() => _view = view),
-                    ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 32)),
+                    ],
                   ),
-                  SliverToBoxAdapter(
-                    child: AnimatedSwitcher(
-                      duration: Motion.of(context, Motion.fast),
-                      child: _view == _View.ingredients
-                          ? KeyedSubtree(key: const ValueKey(_View.ingredients), child: ingredients)
-                          : Column(
-                              key: const ValueKey(_View.steps),
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [steps, ?tips],
-                            ),
-                    ),
-                  ),
-                ],
-                const SliverToBoxAdapter(child: SizedBox(height: 32)),
-              ],
+                ),
+              ),
             ),
           ),
-        ),
+          StatusBarShade(visible: !overPhoto),
+          FloatingTopBar(
+            menu: recipe.published
+                ? _RecipeMenu(recipe: recipe, onFork: () => _fork(recipe))
+                : null,
+          ),
+        ],
       ),
+    );
+    // Light status-bar icons over the photo, the theme's own over the page. Always wrapped, so
+    // the screen keeps its place in the tree (and its scroll) when this flips.
+    final pageIcons = Theme.of(context).brightness == Brightness.dark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overPhoto ? SystemUiOverlayStyle.light : pageIcons,
+      child: scaffold,
     );
   }
 
@@ -355,25 +403,6 @@ class _PhotoScrim extends StatelessWidget {
         ),
         child: SizedBox.expand(),
       ),
-    );
-  }
-}
-
-/// The back button; a round chip over the photo so it reads on any picture.
-class _RoundBack extends StatelessWidget {
-  const _RoundBack({required this.onPhoto});
-  final bool onPhoto;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AppPalette.of(Theme.of(context).brightness);
-    return BackButton(
-      style: onPhoto
-          ? IconButton.styleFrom(
-              backgroundColor: p.surface.withValues(alpha: 0.92),
-              foregroundColor: p.ink,
-            )
-          : null,
     );
   }
 }
@@ -526,28 +555,25 @@ class _ForkLine extends ConsumerWidget {
   }
 }
 
-/// One labelled action and the rest quiet or in the ⋯ menu (docs/motion.md, "Recipe actions").
+/// One labelled action and the rest quiet; the rest live in the floating ⋮ menu at the top
+/// (docs/motion.md, "Recipe actions").
 class _ActionsRow extends ConsumerWidget {
   const _ActionsRow({
     required this.recipe,
     required this.onLike,
     required this.onSave,
     required this.onEdit,
-    required this.onFork,
   });
 
   final RecipeDetail recipe;
   final VoidCallback onLike;
   final VoidCallback onSave;
   final VoidCallback onEdit;
-  final VoidCallback onFork;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final signedIn = ref.watch(sessionProvider).value != null;
     final social = recipe.published;
-    final bookCopyId = social ? ref.watch(bookCopyIdProvider(recipe.id)).value : null;
     final edit = ShadButton.ghost(
       onPressed: onEdit,
       leading: const AppIcon(TablerIcon.pencil, size: 18),
@@ -564,73 +590,80 @@ class _ActionsRow extends ConsumerWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 4,
-                runSpacing: 4,
-                children: [
-                  if (recipe.canEdit) ...[
-                    _Pill(child: edit),
-                    if (social) ...[
-                      like,
-                      _CountButton(
-                        on: recipe.saved,
-                        icon: TablerIcon.bookmark,
-                        onIcon: TablerIcon.bookmarkFilled,
-                        label: recipe.saved ? t.saved : t.save,
-                        count: recipe.saves,
-                        onPressed: onSave,
-                      ),
-                    ],
-                  ] else if (social) ...[
-                    _SavePill(recipe: recipe, onPressed: onSave),
-                    like,
-                  ],
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 12),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              if (recipe.canEdit) ...[
+                _Pill(child: edit),
+                if (social) ...[
+                  like,
+                  _CountButton(
+                    on: recipe.saved,
+                    icon: TablerIcon.bookmark,
+                    onIcon: TablerIcon.bookmarkFilled,
+                    label: recipe.saved ? t.saved : t.save,
+                    count: recipe.saves,
+                    onPressed: onSave,
+                  ),
                 ],
-              ),
-            ),
-            if (social)
-              PopupMenuButton<void>(
-                tooltip: t.moreActions,
-                icon: AppIcon(TablerIcon.more, semanticLabel: t.moreActions),
-                itemBuilder: (_) => [
-                  if (bookCopyId != null)
-                    _menuItem(TablerIcon.device, t.bookOpen, () => context.push('/r/$bookCopyId'))
-                  else
-                    _menuItem(
-                      TablerIcon.device,
-                      t.bookSave,
-                      () => saveToBook(context, ref, recipe),
-                    ),
-                  // The rest needs the network.
-                  if (signedIn && !recipe.fromDevice)
-                    _menuItem(
-                      TablerIcon.bookmark,
-                      t.addToCollection,
-                      () => showCollectionsSheet(context, recipe.id),
-                    ),
-                  if (!recipe.fromDevice && !isBookRecipeId(recipe.id))
-                    _menuItem(TablerIcon.fork, t.recipeFork, onFork, hint: t.recipeForkHint),
-                  if (!recipe.fromDevice)
-                    _menuItem(TablerIcon.link, t.copyLink, () => _copyLink(context)),
-                  if (!recipe.canEdit && !recipe.fromDevice) ...[
-                    const PopupMenuDivider(),
-                    _menuItem(
-                      TablerIcon.flag,
-                      t.reportRecipe,
-                      () => showReportSheet(context, ref, ReportTarget.recipe, recipe.id),
-                      danger: true,
-                    ),
-                  ],
-                ],
-              ),
-          ],
+              ] else if (social) ...[
+                _SavePill(recipe: recipe, onPressed: onSave),
+                like,
+              ],
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// The recipe's ⋮ menu, floating at the top of the screen: keep it in the book, add it to a
+/// collection, fork it, copy its link and, on someone else's recipe, report it.
+class _RecipeMenu extends ConsumerWidget {
+  const _RecipeMenu({required this.recipe, required this.onFork});
+  final RecipeDetail recipe;
+  final VoidCallback onFork;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final signedIn = ref.watch(sessionProvider).value != null;
+    final bookCopyId = ref.watch(bookCopyIdProvider(recipe.id)).value;
+    return PopupMenuButton<void>(
+      tooltip: t.moreActions,
+      style: floatingRoundStyle(context),
+      icon: const AppIcon(TablerIcon.more, size: 20),
+      itemBuilder: (_) => [
+        if (bookCopyId != null)
+          _menuItem(TablerIcon.device, t.bookOpen, () => context.push('/r/$bookCopyId'))
+        else
+          _menuItem(TablerIcon.device, t.bookSave, () => saveToBook(context, ref, recipe)),
+        // The rest needs the network.
+        if (signedIn && !recipe.fromDevice)
+          _menuItem(
+            TablerIcon.bookmark,
+            t.addToCollection,
+            () => showCollectionsSheet(context, recipe.id),
+          ),
+        if (!recipe.fromDevice && !isBookRecipeId(recipe.id))
+          _menuItem(TablerIcon.fork, t.recipeFork, onFork, hint: t.recipeForkHint),
+        if (!recipe.fromDevice) _menuItem(TablerIcon.link, t.copyLink, () => _copyLink(context)),
+        if (!recipe.canEdit && !recipe.fromDevice) ...[
+          const PopupMenuDivider(),
+          _menuItem(
+            TablerIcon.flag,
+            t.reportRecipe,
+            () => showReportSheet(context, ref, ReportTarget.recipe, recipe.id),
+            danger: true,
+          ),
+        ],
+      ],
     );
   }
 

@@ -86,4 +86,5 @@ page's one filled button is "Start cooking" further down, so this row stays outl
 - Each menu item has an icon and a label, 44 px tall (48 dp on Android). Report is last, after a
   divider, in the danger colour.
 - Errors show as a toast; a copied link shows "הקישור הועתק" as a toast.
-- Android: the same order, with a `PopupMenu` / `DropdownMenu` anchored to a ⋯ icon button.
+- Android: the same items, in a `PopupMenu` on the floating round ⋮ button at the top of the
+  screen, level with the floating back button (see design.md, "Floating top buttons").

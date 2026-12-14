@@ -84,27 +84,32 @@ void main() {
   testWidgets('a banner is cropped wide, uploaded and saved, then can be removed', (tester) async {
     final (uploader, session, asked) = await _pump(tester);
     expect(find.text('כאן תופיע תמונה רחבה בראש העמוד שלכם'), findsOneWidget);
-    await tester.tap(find.text('הוספת באנר'));
+    // No photo yet: only the edit icon, no delete.
+    expect(find.byTooltip('הסרת הבאנר'), findsNothing);
+    await tester.tap(find.byTooltip('הוספת באנר'));
     await tester.pumpAndSettle();
     expect(asked, [CropShape.wide]);
     expect(uploader.uploads, [(42, 'image/png')]);
     expect(session.changes, [(ProfilePhoto.banner, 'm1')]);
     expect(find.text('הבאנר נשמר.'), findsOneWidget);
 
-    await tester.tap(find.text('הסרת הבאנר'));
+    expect(find.byTooltip('החלפת הבאנר'), findsOneWidget);
+    await tester.tap(find.byTooltip('הסרת הבאנר'));
     await tester.pumpAndSettle();
     expect(session.changes.last, (ProfilePhoto.banner, null));
-    expect(find.text('הוספת באנר'), findsOneWidget);
+    expect(find.byTooltip('הוספת באנר'), findsOneWidget);
+    expect(find.byTooltip('הסרת הבאנר'), findsNothing);
   });
 
   testWidgets('a profile photo is cropped round', (tester) async {
     final (uploader, session, asked) = await _pump(tester);
-    await tester.tap(find.text('העלאת תמונת פרופיל'));
+    expect(find.byTooltip('הסרת התמונה'), findsNothing);
+    await tester.tap(find.byTooltip('העלאת תמונת פרופיל'));
     await tester.pumpAndSettle();
     expect(asked, [CropShape.circle]);
     expect(session.changes, [(ProfilePhoto.avatar, 'm1')]);
-    expect(find.text('החלפת התמונה'), findsOneWidget);
-    expect(find.text('הסרת התמונה'), findsOneWidget);
+    expect(find.byTooltip('החלפת התמונה'), findsOneWidget);
+    expect(find.byTooltip('הסרת התמונה'), findsOneWidget);
   });
 
   testWidgets('the cropped photo is the frame, never larger than the photo', (tester) async {

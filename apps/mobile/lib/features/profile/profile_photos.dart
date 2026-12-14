@@ -3,10 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
-import '../../app/controls.dart';
 import '../../app/feedback.dart';
 import '../../app/palette.dart';
 import '../../app/toasts.dart';
@@ -98,42 +96,24 @@ class _ProfilePhotosState extends ConsumerState<ProfilePhotos> {
     }
   }
 
-  Widget _actions(
-    ProfilePhoto which, {
-    required bool has,
-    required String add,
-    required String change,
-    required String remove,
-  }) {
-    final t = AppLocalizations.of(context);
-    final busy = _busy == which;
+  /// The small round edit button on a photo: add or change it. Shows a spinner while it saves.
+  Widget _edit(ProfilePhoto which, String label) {
     final idle = _busy == null;
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        ShadButton.outline(
-          size: ShadButtonSize.sm,
-          enabled: idle,
-          onPressed: idle ? () => _change(which) : null,
-          leading: busy ? const ButtonSpinner() : const AppIcon(TablerIcon.photo, size: 16),
-          child: Flexible(
-            child: Text(
-              busy ? t.photoUploading : (has ? change : add),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ),
-        if (has)
-          ShadButton.ghost(
-            size: ShadButtonSize.sm,
-            enabled: idle,
-            onPressed: idle ? () => _remove(which) : null,
-            child: Flexible(child: Text(remove, overflow: TextOverflow.ellipsis)),
-          ),
-      ],
+    return _PhotoIconButton(
+      icon: TablerIcon.pencil,
+      label: label,
+      busy: _busy == which,
+      onPressed: idle ? () => _change(which) : null,
     );
   }
+
+  /// The small round delete button on a photo; only there when a photo is set.
+  Widget _delete(ProfilePhoto which, String label) => _PhotoIconButton(
+    icon: TablerIcon.trash,
+    label: label,
+    danger: true,
+    onPressed: _busy == null ? () => _remove(which) : null,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -152,61 +132,129 @@ class _ProfilePhotosState extends ConsumerState<ProfilePhotos> {
         const SizedBox(height: 8),
         AspectRatio(
           aspectRatio: CropShape.wide.aspect,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: p.surface2,
-                border: Border.all(color: p.line),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: p.surface2,
+                    border: Border.all(color: p.line),
+                  ),
+                  child: hasBanner
+                      ? RecipeImage(banner, semanticLabel: t.bannerAlt)
+                      : Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Text(t.bannerEmpty, style: muted, textAlign: TextAlign.center),
+                          ),
+                        ),
+                ),
               ),
-              child: hasBanner
-                  ? RecipeImage(banner, semanticLabel: t.bannerAlt)
-                  : Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Text(t.bannerEmpty, style: muted, textAlign: TextAlign.center),
-                      ),
-                    ),
-            ),
+              // Edit and delete sit on the banner's corner.
+              PositionedDirectional(
+                end: 8,
+                bottom: 8,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (hasBanner) ...[
+                      _delete(ProfilePhoto.banner, t.bannerRemove),
+                      const SizedBox(width: 8),
+                    ],
+                    _edit(ProfilePhoto.banner, hasBanner ? t.bannerChange : t.bannerAdd),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: 8),
-        _actions(
-          ProfilePhoto.banner,
-          has: hasBanner,
-          add: t.bannerAdd,
-          change: t.bannerChange,
-          remove: t.bannerRemove,
         ),
         const SizedBox(height: 20),
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            UserAvatar(
-              name: viewer.displayName,
-              url: viewer.avatarUrl,
-              defaultAvatar: widget.defaultAvatar,
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            // The round photo with edit at its bottom corner and delete at its top corner.
+            SizedBox.square(
+              dimension: 104,
+              child: Stack(
                 children: [
-                  Text(t.avatarHint, style: muted),
-                  const SizedBox(height: 8),
-                  _actions(
-                    ProfilePhoto.avatar,
-                    has: hasAvatar,
-                    add: t.avatarPhotoAdd,
-                    change: t.avatarPhotoChange,
-                    remove: t.avatarPhotoRemove,
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: UserAvatar(
+                        name: viewer.displayName,
+                        url: viewer.avatarUrl,
+                        defaultAvatar: widget.defaultAvatar,
+                        size: 88,
+                      ),
+                    ),
                   ),
+                  PositionedDirectional(
+                    end: 0,
+                    bottom: 0,
+                    child: _edit(
+                      ProfilePhoto.avatar,
+                      hasAvatar ? t.avatarPhotoChange : t.avatarPhotoAdd,
+                    ),
+                  ),
+                  if (hasAvatar)
+                    PositionedDirectional(
+                      end: 0,
+                      top: 0,
+                      child: _delete(ProfilePhoto.avatar, t.avatarPhotoRemove),
+                    ),
                 ],
               ),
             ),
+            const SizedBox(width: 16),
+            Expanded(child: Text(t.avatarHint, style: muted)),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// A 40 dp round icon button that sits on a photo: a see-through surface, a hairline and a soft
+/// shadow, so it reads on any picture. Its label is the tooltip and what a screen reader says.
+class _PhotoIconButton extends StatelessWidget {
+  const _PhotoIconButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.busy = false,
+    this.danger = false,
+  });
+
+  final TablerIcon icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final bool busy;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final color = danger ? p.danger : p.ink;
+    return IconButton(
+      tooltip: label,
+      onPressed: onPressed,
+      style: IconButton.styleFrom(
+        minimumSize: const Size.square(40),
+        fixedSize: const Size.square(40),
+        padding: EdgeInsets.zero,
+        backgroundColor: p.surface.withValues(alpha: 0.92),
+        disabledBackgroundColor: p.surface.withValues(alpha: 0.92),
+        elevation: 2,
+        shadowColor: Colors.black.withValues(alpha: 0.3),
+        shape: CircleBorder(side: BorderSide(color: p.line)),
+      ),
+      icon: busy
+          ? SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(strokeWidth: 2, color: p.ink),
+            )
+          : AppIcon(icon, size: 18, color: onPressed == null ? p.inkMuted : color),
     );
   }
 }

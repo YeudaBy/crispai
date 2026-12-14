@@ -6,6 +6,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../app/app_icon.dart';
 import '../../app/controls.dart';
 import '../../app/feedback.dart';
+import '../../app/floating_bar.dart';
 import '../../app/motion_widgets.dart';
 import '../../app/steam_loader.dart';
 import '../../app/palette.dart';
@@ -66,14 +67,18 @@ class _UserScreenState extends ConsumerState<UserScreen> {
     final profile = async.value;
     if (profile == null) {
       return Scaffold(
-        appBar: AppBar(),
-        body: Center(
-          child: async.hasError
-              ? ShadButton.outline(
-                  onPressed: () => ref.invalidate(profileProvider(handle)),
-                  child: Text(t.retry),
-                )
-              : const SteamLoader(),
+        body: Stack(
+          children: [
+            Center(
+              child: async.hasError
+                  ? ShadButton.outline(
+                      onPressed: () => ref.invalidate(profileProvider(handle)),
+                      child: Text(t.retry),
+                    )
+                  : const SteamLoader(),
+            ),
+            const FloatingTopBar(),
+          ],
         ),
       );
     }
@@ -89,11 +94,6 @@ class _UserScreenState extends ConsumerState<UserScreen> {
       ref.invalidate(profileProvider(handle));
     }
 
-    final share = ProfileRoundButton(
-      icon: TablerIcon.share,
-      label: t.shareProfile,
-      onPressed: () => shareProfile(context, ref, author),
-    );
     final Widget main;
     if (viewer == null) {
       main = ShadButton(
@@ -130,85 +130,107 @@ class _UserScreenState extends ConsumerState<UserScreen> {
       links: profile.links,
       joined: profile.joined,
       bannerUrl: profile.bannerUrl,
-      actions: Row(
-        children: [
-          Expanded(child: main),
-          const SizedBox(width: 8),
-          share,
-          if (other) ...[
-            const SizedBox(width: 8),
-            _UserMenu(userId: author.id, blocked: blocked, onBlockChanged: refresh),
-          ],
-        ],
-      ),
+      actions: Row(children: [Expanded(child: main)]),
     );
     final collections = ref.watch(_publicCollectionsProvider(author.id)).value ?? const [];
     final tab = collections.isEmpty ? _ProfileTab.recipes : _tab;
-    final top = collections.isEmpty
-        ? header
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              header,
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: AppSegmented<_ProfileTab>(
-                  value: tab,
-                  options: [
-                    (
-                      _ProfileTab.recipes,
-                      t.statRecipes,
-                      const AppIcon(TablerIcon.allCategories, size: 18),
-                    ),
-                    (
-                      _ProfileTab.collections,
-                      t.collectionsTab,
-                      const AppIcon(TablerIcon.folders, size: 18),
-                    ),
-                  ],
-                  onChanged: (value) => setState(() => _tab = value),
-                ),
-              ),
-            ],
-          );
-    return Scaffold(
-      appBar: AppBar(),
-      body: switch (tab) {
-        _ProfileTab.recipes => PagedRecipeGrid(
-          load: (cursor) => ref.read(recipeRepositoryProvider).byAuthor(handle, cursor: cursor),
-          empty: t.emptyRecipes,
-          emptyBody: me ? t.emptyRecipesOwnBody : null,
-          header: top,
+    // The back and menu buttons float over the top: on the banner's corners when there is one,
+    // otherwise in a strip of their own above the avatar.
+    final hasBanner = profile.bannerUrl?.isNotEmpty ?? false;
+    final top = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: MediaQuery.paddingOf(context).top + (hasBanner ? 0 : floatingBarHeight - 8),
         ),
-        _ProfileTab.collections => CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(child: top),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-              sliver: SliverGrid.builder(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 240,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 0.88,
+        header,
+        if (collections.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: AppSegmented<_ProfileTab>(
+              value: tab,
+              options: [
+                (
+                  _ProfileTab.recipes,
+                  t.statRecipes,
+                  const AppIcon(TablerIcon.allCategories, size: 18),
                 ),
-                itemCount: collections.length,
-                itemBuilder: (_, i) =>
-                    CollectionCard(collection: collections[i], showVisibility: false),
-              ),
+                (
+                  _ProfileTab.collections,
+                  t.collectionsTab,
+                  const AppIcon(TablerIcon.folders, size: 18),
+                ),
+              ],
+              onChanged: (value) => setState(() => _tab = value),
             ),
-          ],
-        ),
-      },
+          ),
+      ],
+    );
+    final body = switch (tab) {
+      _ProfileTab.recipes => PagedRecipeGrid(
+        load: (cursor) => ref.read(recipeRepositoryProvider).byAuthor(handle, cursor: cursor),
+        empty: t.emptyRecipes,
+        emptyBody: me ? t.emptyRecipesOwnBody : null,
+        header: top,
+      ),
+      _ProfileTab.collections => CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(child: top),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+            sliver: SliverGrid.builder(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 240,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 0.88,
+              ),
+              itemCount: collections.length,
+              itemBuilder: (_, i) =>
+                  CollectionCard(collection: collections[i], showVisibility: false),
+            ),
+          ),
+        ],
+      ),
+    };
+    return Scaffold(
+      body: Stack(
+        children: [
+          body,
+          const StatusBarShade(),
+          FloatingTopBar(
+            inset: hasBanner ? 24 : 12,
+            top: hasBanner ? 16 : 8,
+            menu: _UserMenu(
+              userId: author.id,
+              other: other,
+              blocked: blocked,
+              onShare: () => shareProfile(context, ref, author),
+              onBlockChanged: refresh,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-/// Report and block, as a round ⋯ button beside Follow on someone else's profile.
+/// The profile's ⋮ menu, floating at the top: share and, on someone else's profile, report and
+/// block.
 class _UserMenu extends ConsumerWidget {
-  const _UserMenu({required this.userId, required this.blocked, required this.onBlockChanged});
+  const _UserMenu({
+    required this.userId,
+    required this.other,
+    required this.blocked,
+    required this.onShare,
+    required this.onBlockChanged,
+  });
   final String userId;
+
+  /// Whether a signed-in viewer is looking at someone else, who they can report or block.
+  final bool other;
   final bool blocked;
+  final VoidCallback onShare;
   final VoidCallback onBlockChanged;
 
   Future<void> _setBlocked(BuildContext context, WidgetRef ref, bool block) async {
@@ -242,20 +264,20 @@ class _UserMenu extends ConsumerWidget {
     final p = AppPalette.of(Theme.of(context).brightness);
     return PopupMenuButton<void>(
       tooltip: t.moreActions,
-      style: IconButton.styleFrom(
-        minimumSize: const Size.square(48),
-        shape: CircleBorder(side: BorderSide(color: p.lineStrong)),
-      ),
-      icon: AppIcon(TablerIcon.more, size: 20, color: p.ink, semanticLabel: t.moreActions),
+      style: floatingRoundStyle(context),
+      icon: AppIcon(TablerIcon.more, size: 20, color: p.ink),
       itemBuilder: (_) => [
-        PopupMenuItem(
-          onTap: () => showReportSheet(context, ref, ReportTarget.user, userId),
-          child: item(TablerIcon.flag, t.reportUser),
-        ),
-        PopupMenuItem(
-          onTap: () => _setBlocked(context, ref, !blocked),
-          child: item(TablerIcon.block, blocked ? t.unblock : t.block),
-        ),
+        PopupMenuItem(onTap: onShare, child: item(TablerIcon.share, t.shareProfile)),
+        if (other) ...[
+          PopupMenuItem(
+            onTap: () => showReportSheet(context, ref, ReportTarget.user, userId),
+            child: item(TablerIcon.flag, t.reportUser),
+          ),
+          PopupMenuItem(
+            onTap: () => _setBlocked(context, ref, !blocked),
+            child: item(TablerIcon.block, blocked ? t.unblock : t.block),
+          ),
+        ],
       ],
     );
   }

@@ -57,17 +57,23 @@ void main() {
     }
   });
 
-  testWidgets('the bar over a cover photo has a soft shade and no line', (tester) async {
+  testWidgets('over a cover photo there is no bar, only floating buttons and light icons', (
+    tester,
+  ) async {
     final repo = FakeRecipeRepository()
       ..detail = RecipeDetail.fromJson({
         ...sampleRecipe.toJson(),
         'cover_url': 'https://cdn.example/r1.webp',
       });
     await _pump(tester, repo: repo);
-    final bar = tester.widget<AppBar>(find.byType(AppBar).last);
-    expect(bar.shape, const Border());
-    expect(bar.flexibleSpace, isNotNull);
-    expect(bar.systemOverlayStyle, SystemUiOverlayStyle.light);
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.byTooltip('עוד פעולות'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is AnnotatedRegion<SystemUiOverlayStyle> && w.value == SystemUiOverlayStyle.light,
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a reader saves from the labelled pill', (tester) async {
