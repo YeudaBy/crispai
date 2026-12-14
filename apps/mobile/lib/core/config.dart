@@ -8,8 +8,12 @@ class AppConfig {
     defaultValue: 'https://crispai.yeudaby.com',
   );
 
-  /// The public web origin, used for share links.
-  static const webBaseUrl = String.fromEnvironment('WEB_BASE_URL', defaultValue: apiBaseUrl);
+  /// The public web origin, used for share links. This is the app host: the bare
+  /// `crispai.yeudaby.com` is the landing page and only redirects other paths here.
+  static const webBaseUrl = String.fromEnvironment(
+    'WEB_BASE_URL',
+    defaultValue: 'https://app.crispai.yeudaby.com',
+  );
 
   /// The app's version name, such as `0.1.52`, set by the release build. `dev` elsewhere.
   static const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: 'dev');
