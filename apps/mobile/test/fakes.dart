@@ -1,3 +1,5 @@
+import 'package:crispai/features/settings/units.dart';
+
 import 'dart:async';
 
 import 'package:crispai/app/appearance.dart';
@@ -232,6 +234,7 @@ List<Override> fakeOverrides(
   MyRecipesRepository? mine,
   AuthRecovery? recovery,
   CollectionsRepository? collections,
+  UnitsRepository? units,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -268,6 +271,7 @@ List<Override> fakeOverrides(
     myRecipesRepositoryProvider.overrideWithValue(mine ?? FakeMyRecipesRepository()),
     authRecoveryProvider.overrideWithValue(recovery ?? FakeAuthRecovery()),
     collectionsRepositoryProvider.overrideWithValue(collections ?? FakeCollectionsRepository()),
+    unitsRepositoryProvider.overrideWithValue(units ?? FakeUnitsRepository()),
   ];
 }
 
@@ -614,6 +618,27 @@ class FakeCookingSessionRemote implements CookingSessionRemote {
 }
 
 /// The activity feed, one page per scope, and the visibility the viewer last saved.
+/// Saves units in memory; [fail] makes every save throw.
+class FakeUnitsRepository implements UnitsRepository {
+  FakeUnitsRepository({this.fail = false});
+  final bool fail;
+  final saved = <Units>[];
+
+  @override
+  Future<Viewer> set(Units units) async {
+    if (fail) throw StateError('offline');
+    saved.add(units);
+    return Viewer(
+      id: sampleViewer.id,
+      handle: sampleViewer.handle,
+      displayName: sampleViewer.displayName,
+      emailVerified: sampleViewer.emailVerified,
+      defaultAvatar: sampleViewer.defaultAvatar,
+      units: units,
+    );
+  }
+}
+
 class FakeActivityRepository implements ActivityRepository {
   FakeActivityRepository({Map<ActivityScope, List<ActivityItem>>? items, this.failSave = false})
     : items = items ?? {};

@@ -8,6 +8,7 @@ import '../activity/activity_repository.dart'
     show ActivityVisibility, activityRepositoryProvider, activityVisibilityFrom;
 import '../notifications/push.dart' show pushRegistrationProvider;
 import '../recipes/domain.dart' show avatarKey;
+import '../settings/units.dart' show Units, unitsFrom, unitsRepositoryProvider;
 import 'google_auth.dart';
 
 class Viewer {
@@ -25,6 +26,7 @@ class Viewer {
     this.followerCount = 0,
     this.signInMethods = const [],
     this.activityVisibility = ActivityVisibility.followers,
+    this.units = Units.metric,
   });
 
   final String id;
@@ -52,6 +54,9 @@ class Viewer {
   /// Who sees what they make, publish and comment on in the activity feed.
   final ActivityVisibility activityVisibility;
 
+  /// Metric or imperial: how quantities in recipes are shown to them.
+  final Units units;
+
   factory Viewer.fromMe(api.Me me) => Viewer(
     id: me.id,
     handle: me.handle,
@@ -66,6 +71,7 @@ class Viewer {
     followerCount: me.followerCount,
     signInMethods: [for (final m in me.signInMethods) m.name],
     activityVisibility: activityVisibilityFrom(me.activityVisibility),
+    units: unitsFrom(me.measurementSystem),
   );
 }
 
@@ -154,6 +160,11 @@ class SessionController extends AsyncNotifier<Viewer?> {
   /// Saves who sees the viewer's activity in the feed. Throws on failure.
   Future<void> setActivityVisibility(ActivityVisibility visibility) async {
     state = AsyncData(await ref.read(activityRepositoryProvider).setVisibility(visibility));
+  }
+
+  /// Saves how quantities in recipes are shown. Throws on failure.
+  Future<void> setUnits(Units units) async {
+    state = AsyncData(await ref.read(unitsRepositoryProvider).set(units));
   }
 
   /// Sets the profile photo or the banner to an uploaded image, or removes it ([mediaId] null).
