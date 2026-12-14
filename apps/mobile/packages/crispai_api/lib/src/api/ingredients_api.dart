@@ -16,6 +16,7 @@ import 'package:crispai_api/src/model/ingredient_detail.dart';
 import 'package:crispai_api/src/model/ingredient_match_in.dart';
 import 'package:crispai_api/src/model/ingredient_match_out.dart';
 import 'package:crispai_api/src/model/ingredient_ref.dart';
+import 'package:crispai_api/src/model/ingredient_suggest_in.dart';
 import 'package:crispai_api/src/model/problem.dart';
 
 class IngredientsApi {
@@ -236,7 +237,7 @@ class IngredientsApi {
   }
 
   /// Search the ingredient catalog
-  /// With &#x60;q&#x60;: the best matches for a name or the start of one, in any language. Without &#x60;q&#x60;: the whole catalog, ordered by category, for a picker.
+  /// With &#x60;q&#x60;: the best matches for a name or the start of one, in any language. Signed in, the ingredients you added that wait for approval come first (&#x60;pending&#x60;). Without &#x60;q&#x60;: the whole catalog, ordered by category, for a picker.
   ///
   /// Parameters:
   /// * [q] 
@@ -269,7 +270,13 @@ class IngredientsApi {
         ...?headers,
       },
       extra: <String, dynamic>{
-        'secure': <Map<String, String>>[],
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'HTTPBearer',
+          },
+        ],
         ...?extra,
       },
       validateStatus: validateStatus,
@@ -411,6 +418,107 @@ class IngredientsApi {
     }
 
     return Response<BuiltList<IngredientMatchOut>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Add an ingredient the catalog doesn&#39;t have
+  /// For a recipe line the catalog has no match for. The new ingredient waits for staff approval (&#x60;pending&#x60;): you can link your lines to it and see it at once, everyone else sees it once approved. If the catalog, or your own waiting list, already has this name, that ingredient comes back with 200 instead.
+  ///
+  /// Parameters:
+  /// * [ingredientSuggestIn] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [IngredientRef] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<IngredientRef>> ingredientsSuggest({ 
+    required IngredientSuggestIn ingredientSuggestIn,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/ingredients';
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'HTTPBearer',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(IngredientSuggestIn);
+      _bodyData = _serializers.serialize(ingredientSuggestIn, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    IngredientRef? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(IngredientRef),
+      ) as IngredientRef;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<IngredientRef>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

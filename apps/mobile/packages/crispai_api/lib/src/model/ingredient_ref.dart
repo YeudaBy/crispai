@@ -17,6 +17,7 @@ part 'ingredient_ref.g.dart';
 /// * [namePlural] 
 /// * [category] 
 /// * [imageUrl] 
+/// * [pending] - Added by you and waiting for staff approval. Only you see it until then.
 @BuiltValue()
 abstract class IngredientRef implements Built<IngredientRef, IngredientRefBuilder> {
   @BuiltValueField(wireName: r'id')
@@ -37,12 +38,17 @@ abstract class IngredientRef implements Built<IngredientRef, IngredientRefBuilde
   @BuiltValueField(wireName: r'image_url')
   String? get imageUrl;
 
+  /// Added by you and waiting for staff approval. Only you see it until then.
+  @BuiltValueField(wireName: r'pending')
+  bool? get pending;
+
   IngredientRef._();
 
   factory IngredientRef([void updates(IngredientRefBuilder b)]) = _$IngredientRef;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(IngredientRefBuilder b) => b;
+  static void _defaults(IngredientRefBuilder b) => b
+      ..pending = false;
 
   @BuiltValueSerializer(custom: true)
   static Serializer<IngredientRef> get serializer => _$IngredientRefSerializer();
@@ -90,6 +96,13 @@ class _$IngredientRefSerializer implements PrimitiveSerializer<IngredientRef> {
       object.imageUrl,
       specifiedType: const FullType.nullable(String),
     );
+    if (object.pending != null) {
+      yield r'pending';
+      yield serializers.serialize(
+        object.pending,
+        specifiedType: const FullType(bool),
+      );
+    }
   }
 
   @override
@@ -157,6 +170,13 @@ class _$IngredientRefSerializer implements PrimitiveSerializer<IngredientRef> {
           ) as String?;
           if (valueDes == null) continue;
           result.imageUrl = valueDes;
+          break;
+        case r'pending':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.pending = valueDes;
           break;
         default:
           unhandled.add(key);

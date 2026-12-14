@@ -19,6 +19,8 @@ class _$IngredientRef extends IngredientRef {
   final String? category;
   @override
   final String? imageUrl;
+  @override
+  final bool? pending;
 
   factory _$IngredientRef([void Function(IngredientRefBuilder)? updates]) =>
       (IngredientRefBuilder()..update(updates))._build();
@@ -29,7 +31,8 @@ class _$IngredientRef extends IngredientRef {
       required this.name,
       this.namePlural,
       this.category,
-      this.imageUrl})
+      this.imageUrl,
+      this.pending})
       : super._();
   @override
   IngredientRef rebuild(void Function(IngredientRefBuilder) updates) =>
@@ -47,7 +50,8 @@ class _$IngredientRef extends IngredientRef {
         name == other.name &&
         namePlural == other.namePlural &&
         category == other.category &&
-        imageUrl == other.imageUrl;
+        imageUrl == other.imageUrl &&
+        pending == other.pending;
   }
 
   @override
@@ -59,6 +63,7 @@ class _$IngredientRef extends IngredientRef {
     _$hash = $jc(_$hash, namePlural.hashCode);
     _$hash = $jc(_$hash, category.hashCode);
     _$hash = $jc(_$hash, imageUrl.hashCode);
+    _$hash = $jc(_$hash, pending.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -71,7 +76,8 @@ class _$IngredientRef extends IngredientRef {
           ..add('name', name)
           ..add('namePlural', namePlural)
           ..add('category', category)
-          ..add('imageUrl', imageUrl))
+          ..add('imageUrl', imageUrl)
+          ..add('pending', pending))
         .toString();
   }
 }
@@ -104,6 +110,10 @@ class IngredientRefBuilder
   String? get imageUrl => _$this._imageUrl;
   set imageUrl(String? imageUrl) => _$this._imageUrl = imageUrl;
 
+  bool? _pending;
+  bool? get pending => _$this._pending;
+  set pending(bool? pending) => _$this._pending = pending;
+
   IngredientRefBuilder() {
     IngredientRef._defaults(this);
   }
@@ -117,6 +127,7 @@ class IngredientRefBuilder
       _namePlural = $v.namePlural;
       _category = $v.category;
       _imageUrl = $v.imageUrl;
+      _pending = $v.pending;
       _$v = null;
     }
     return this;
@@ -146,6 +157,7 @@ class IngredientRefBuilder
           namePlural: namePlural,
           category: category,
           imageUrl: imageUrl,
+          pending: pending,
         );
     replace(_$result);
     return _$result;

@@ -7,7 +7,7 @@ from typing import cast
 
 from app.core.config import Settings
 from app.modules.ingredients.schemas import IngredientRef
-from app.modules.ingredients.service import CatalogSnapshot, to_ref
+from app.modules.ingredients.service import CatalogItem, CatalogSnapshot, to_ref
 from app.modules.media.models import Media
 from app.modules.media.urls import media_url, media_urls, video_url
 from app.modules.recipes.domain.links import classify
@@ -56,6 +56,8 @@ class RenderContext:
     system: MeasurementSystem | None = None
     avatars: dict[uuid.UUID, str | None] = field(default_factory=dict)
     catalog: CatalogSnapshot | None = None  # for the ingredient lines' catalog items
+    # Ingredients the viewer added that wait for approval: shown only on their own recipes.
+    own_ingredients: dict[uuid.UUID, CatalogItem] = field(default_factory=dict)
 
 
 def localized(names: dict[str, object], locale: str) -> str:
@@ -123,9 +125,12 @@ def _catalog_ref(ingredient_id: uuid.UUID | None, ctx: RenderContext) -> Ingredi
     if ingredient_id is None or ctx.catalog is None:
         return None
     item = ctx.catalog.items.get(ingredient_id)
-    if item is None:
-        return None
-    return to_ref(ctx.settings, item, ctx.catalog, ctx.content_locale)
+    if item is not None:
+        return to_ref(ctx.settings, item, ctx.catalog, ctx.content_locale)
+    own = ctx.own_ingredients.get(ingredient_id)
+    if own is not None:
+        return to_ref(ctx.settings, own, ctx.catalog, ctx.content_locale, pending=True)
+    return None
 
 
 def _line(item: RecipeIngredient, ctx: RenderContext) -> IngredientLine:

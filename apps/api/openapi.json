@@ -3081,8 +3081,13 @@
           "ingredients"
         ],
         "summary": "Search the ingredient catalog",
-        "description": "With `q`: the best matches for a name or the start of one, in any language. Without `q`: the whole catalog, ordered by category, for a picker.",
+        "description": "With `q`: the best matches for a name or the start of one, in any language. Signed in, the ingredients you added that wait for approval come first (`pending`). Without `q`: the whole catalog, ordered by category, for a picker.",
         "operationId": "ingredients_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "q",
@@ -3151,6 +3156,95 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ingredients"
+        ],
+        "summary": "Add an ingredient the catalog doesn't have",
+        "description": "For a recipe line the catalog has no match for. The new ingredient waits for staff approval (`pending`): you can link your lines to it and see it at once, everyone else sees it once approved. If the catalog, or your own waiting list, already has this name, that ingredient comes back with 200 instead.",
+        "operationId": "ingredients_suggest",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngredientSuggestIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientRef"
+                }
+              }
+            }
+          },
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientRef"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -8098,6 +8192,301 @@
         ]
       }
     },
+    "/v1/admin/ingredients": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Ingredients authors added",
+        "description": "`pending` (the default) is the review queue, oldest first.",
+        "operationId": "admin_ingredients_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SuggestionStatus",
+              "default": "pending"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminIngredientSuggestion"
+                  },
+                  "title": "Response Admin Ingredients List"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/ingredients/{suggestion_id}/approve": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Add an author's ingredient to the catalog for everyone",
+        "description": "Names and category can be fixed on the way. Audited.",
+        "operationId": "admin_ingredients_approve",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "suggestion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Suggestion Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveSuggestionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminIngredientSuggestion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/ingredients/{suggestion_id}/reject": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Turn down an author's ingredient",
+        "description": "With `merge_into_id` its recipe lines move to that catalog ingredient. Audited.",
+        "operationId": "admin_ingredients_reject",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "suggestion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Suggestion Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectSuggestionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminIngredientSuggestion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/push/config": {
       "get": {
         "tags": [
@@ -8855,6 +9244,82 @@
         "title": "ActivityVisibility",
         "description": "Who sees your activity (cooked, published, commented) in the activity feed."
       },
+      "AdminIngredientSuggestion": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Names"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SuggestionStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "type": "integer",
+            "title": "Lines",
+            "description": "Recipe lines linked to it."
+          },
+          "similar": {
+            "items": {
+              "$ref": "#/components/schemas/IngredientRef"
+            },
+            "type": "array",
+            "title": "Similar",
+            "description": "Catalog ingredients with a close name."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "names",
+          "category",
+          "status",
+          "created_at",
+          "created_by",
+          "lines",
+          "similar"
+        ],
+        "title": "AdminIngredientSuggestion",
+        "description": "An ingredient an author added, for the staff review queue."
+      },
       "AdminReport": {
         "properties": {
           "id": {
@@ -9223,6 +9688,64 @@
         "type": "object",
         "title": "AnnouncementSettings",
         "description": "News from the Crispi team. Push and email are opt-in."
+      },
+      "ApproveSuggestionIn": {
+        "properties": {
+          "name_he": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name He"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id",
+            "description": "The family, e.g. \"flour\" for a new kind of flour."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ApproveSuggestionIn",
+        "description": "Staff may fix the names and category while approving."
       },
       "AuthProvider": {
         "type": "string",
@@ -10346,6 +10869,12 @@
             "title": "Image Url",
             "description": "Drawing of the ingredient, or of its family or category. Null: none yet."
           },
+          "pending": {
+            "type": "boolean",
+            "title": "Pending",
+            "description": "Added by you and waiting for staff approval. Only you see it until then.",
+            "default": false
+          },
           "parent": {
             "anyOf": [
               {
@@ -10819,6 +11348,12 @@
             ],
             "title": "Image Url",
             "description": "Drawing of the ingredient, or of its family or category. Null: none yet."
+          },
+          "pending": {
+            "type": "boolean",
+            "title": "Pending",
+            "description": "Added by you and waiting for staff approval. Only you see it until then.",
+            "default": false
           }
         },
         "type": "object",
@@ -10915,6 +11450,35 @@
         "additionalProperties": false,
         "type": "object",
         "title": "IngredientSectionIn"
+      },
+      "IngredientSuggestIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category",
+            "description": "Category code, if the author knows."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "IngredientSuggestIn",
+        "description": "A new ingredient an author wants to link a line to."
       },
       "LikeState": {
         "properties": {
@@ -13467,6 +14031,26 @@
         ],
         "title": "RegisterRequest"
       },
+      "RejectSuggestionIn": {
+        "properties": {
+          "merge_into_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merge Into Id",
+            "description": "An existing catalog ingredient that means the same. Lines that used the suggestion are linked to it. Without it they lose their link."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RejectSuggestionIn"
+      },
       "Relationship": {
         "properties": {
           "following": {
@@ -14501,6 +15085,15 @@
         "additionalProperties": false,
         "type": "object",
         "title": "StepSectionIn"
+      },
+      "SuggestionStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "active",
+          "rejected"
+        ],
+        "title": "SuggestionStatus"
       },
       "TagOut": {
         "properties": {

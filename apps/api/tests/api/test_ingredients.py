@@ -39,7 +39,7 @@ async def test_catalog_is_listed_by_category(client: AsyncClient) -> None:
     assert items[0]["category"] == "vegetables"
     flour = next(i for i in items if i["slug"] == "flour")
     assert flour["name"] == "קמח"
-    assert set(flour) == {"id", "slug", "name", "name_plural", "category", "image_url"}
+    assert set(flour) == {"id", "slug", "name", "name_plural", "category", "image_url", "pending"}
 
     english = (await client.get("/v1/ingredients", params={"locale": "en", "limit": 3})).json()
     assert len(english) == 3

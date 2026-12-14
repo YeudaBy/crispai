@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { unwrap } from "@crispai/api-client";
 import { useTranslations } from "next-intl";
 
-import { CloseIcon, LinkIcon, SearchIcon } from "@/components/icons";
+import { CloseIcon, LinkIcon, PlusIcon, SearchIcon } from "@/components/icons";
 import { IngredientPicture } from "@/components/ingredient-picture";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -54,6 +54,7 @@ export function IngredientLink({
             >
               <IngredientPicture src={shown.image_url} className="size-8" />
               <span>{shown.name}</span>
+              {shown.pending && <PendingBadge />}
             </button>
           ) : (
             <button
@@ -91,7 +92,26 @@ export function IngredientLink({
   );
 }
 
-/** A search box over the ingredient catalog. */
+/** An ingredient the author added that the team hasn't approved yet: only they see it. */
+function PendingBadge() {
+  const t = useTranslations("editor");
+  return (
+    <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs text-ink-muted">
+      {t("ingredientPending")}
+    </span>
+  );
+}
+
+/** Same name, ignoring case and extra spaces. */
+function sameName(a: string, b: string): boolean {
+  const clean = (value: string) => value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+  return clean(a) === clean(b);
+}
+
+/**
+ * A search box over the ingredient catalog. When nothing has this exact name, the author can
+ * add it: they see it right away, everyone else once the team approves it.
+ */
 function IngredientSearch({
   initial,
   onPick,
@@ -103,10 +123,26 @@ function IngredientSearch({
   const listId = useId();
   const [query, setQuery] = useState(initial.slice(0, 60));
   const [found, setFound] = useState<{ q: string; items: IngredientRef[] } | null>(null);
-  const results = found && found.q === query.trim() ? found.items : null;
+  const [adding, setAdding] = useState(false);
+  const [addFailed, setAddFailed] = useState(false);
+  const q = query.trim();
+  const results = found && found.q === q ? found.items : null;
+  const canAdd = results !== null && !results.some((item) => sameName(item.name, q));
+
+  async function add() {
+    setAdding(true);
+    setAddFailed(false);
+    try {
+      const item = unwrap(await browserApi.POST("/v1/ingredients", { body: { name: q } }));
+      onPick(item);
+    } catch {
+      setAddFailed(true);
+    } finally {
+      setAdding(false);
+    }
+  }
 
   useEffect(() => {
-    const q = query.trim();
     if (!q) return;
     let live = true;
     const timer = setTimeout(async () => {
@@ -123,7 +159,7 @@ function IngredientSearch({
       live = false;
       clearTimeout(timer);
     };
-  }, [query]);
+  }, [q]);
 
   return (
     <div className="flex flex-col gap-2">
@@ -152,6 +188,7 @@ function IngredientSearch({
             >
               <IngredientPicture src={item.image_url} className="size-8" />
               <span>{item.name}</span>
+              {item.pending && <PendingBadge />}
             </button>
           </li>
         ))}
@@ -159,6 +196,26 @@ function IngredientSearch({
           <li className="px-2 py-2 text-sm text-ink-muted">{t("ingredientNoResults")}</li>
         )}
       </ul>
+      {canAdd && (
+        <div className="flex flex-col gap-1 border-t border-line pt-2">
+          <button
+            type="button"
+            onClick={add}
+            disabled={adding}
+            aria-disabled={adding}
+            className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1 text-start hover:bg-surface-2 disabled:opacity-60"
+          >
+            <PlusIcon size={16} />
+            <span>{t("ingredientAdd", { name: q })}</span>
+          </button>
+          <p className="px-2 text-xs text-ink-muted">{t("ingredientAddHint")}</p>
+          {addFailed && (
+            <p role="alert" className="px-2 text-sm text-danger">
+              {t("ingredientAddFailed")}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

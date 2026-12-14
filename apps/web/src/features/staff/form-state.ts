@@ -13,6 +13,9 @@ const KNOWN = new Set([
   "cannot_hide_user",
   "rate_limited",
   "no_channels",
+  "already_reviewed",
+  "unknown_category",
+  "unknown_ingredient",
 ]);
 
 /**

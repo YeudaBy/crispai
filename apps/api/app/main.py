@@ -28,6 +28,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.health.metrics import StorageMetrics
 from app.modules.health.metrics import router as metrics_router
 from app.modules.health.router import router as health_router
+from app.modules.ingredients.router import admin_router as ingredients_admin_router
 from app.modules.ingredients.router import router as ingredients_router
 from app.modules.media.public import MediaFiles, build_media_redirect_router
 from app.modules.media.router import router as media_router
@@ -65,6 +66,7 @@ def _build_v1_router() -> APIRouter:
     for social_router in social_routers:
         v1.include_router(social_router)
     v1.include_router(admin_router)
+    v1.include_router(ingredients_admin_router)
     for notifications_router in notifications_routers:
         v1.include_router(notifications_router)
     return v1

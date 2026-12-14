@@ -14,6 +14,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ActivityRecipe.serializer)
       ..add(ActivityScope.serializer)
       ..add(ActivityVisibility.serializer)
+      ..add(AdminIngredientSuggestion.serializer)
       ..add(AdminReport.serializer)
       ..add(AdminReportPage.serializer)
       ..add(AllergenOut.serializer)
@@ -24,6 +25,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(AnnouncementList.serializer)
       ..add(AnnouncementOut.serializer)
       ..add(AnnouncementSettings.serializer)
+      ..add(ApproveSuggestionIn.serializer)
       ..add(AuthProvider.serializer)
       ..add(AuthResult.serializer)
       ..add(AuthResultTokenTypeEnum.serializer)
@@ -70,6 +72,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(IngredientRef.serializer)
       ..add(IngredientSection.serializer)
       ..add(IngredientSectionIn.serializer)
+      ..add(IngredientSuggestIn.serializer)
       ..add(LikeState.serializer)
       ..add(Liveness.serializer)
       ..add(LoginRequest.serializer)
@@ -130,6 +133,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(RecipeVisibilityIn.serializer)
       ..add(RefreshRequest.serializer)
       ..add(RegisterRequest.serializer)
+      ..add(RejectSuggestionIn.serializer)
       ..add(Relationship.serializer)
       ..add(ReportIn.serializer)
       ..add(ReportOut.serializer)
@@ -165,6 +169,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(StepSection.serializer)
       ..add(StepSectionIn.serializer)
       ..add(StepTimeKindEnum.serializer)
+      ..add(SuggestionStatus.serializer)
       ..add(TagOut.serializer)
       ..add(TaxonomyRef.serializer)
       ..add(TemperatureC.serializer)
@@ -412,7 +417,14 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(
               BuiltMap, const [const FullType(String), const FullType(String)]),
-          () => MapBuilder<String, String>()))
+          () => MapBuilder<String, String>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltMap, const [const FullType(String), const FullType(String)]),
+          () => MapBuilder<String, String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(IngredientRef)]),
+          () => ListBuilder<IngredientRef>()))
     .build();
 
 // ignore_for_file: deprecated_member_use_from_same_package,type=lint
