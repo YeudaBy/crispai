@@ -60,16 +60,19 @@ class ModerationService:
             if target_type is not None:
                 where.append(Report.target_type == target_type)
             total = await self.session.scalar(select(func.count()).where(*where)) or 0
-            # Waiting reports are worked oldest first; closed ones are looked up newest first.
+            # Waiting reports are worked urgent first, then oldest first; closed ones are looked
+            # up newest first.
             order = (
-                Report.created_at.asc() if queue is ReportQueue.ACTIVE else Report.created_at.desc()
+                (Report.urgent.desc(), Report.created_at.asc())
+                if queue is ReportQueue.ACTIVE
+                else (Report.created_at.desc(),)
             )
             reports = list(
                 (
                     await self.session.execute(
                         select(Report)
                         .where(*where)
-                        .order_by(order, Report.id)
+                        .order_by(*order, Report.id)
                         .offset((page - 1) * page_size)
                         .limit(page_size)
                     )
@@ -438,6 +441,7 @@ class ModerationService:
                 target=content(r),
                 reason=r.reason,
                 details=r.details,
+                urgent=r.urgent,
                 status=r.status,
                 reporter=people.get(r.reporter_id) if r.reporter_id else None,
                 assignee=people.get(r.assignee_id) if r.assignee_id else None,

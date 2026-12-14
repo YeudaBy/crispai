@@ -21,6 +21,8 @@ from app.core.config import Settings
 from app.core.errors import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from app.core.ids import new_id
 from app.core.pagination import Page, decode_cursor, encode_cursor
+from app.modules.emails.jobs import SEND_EMAIL
+from app.modules.jobs.outbox import enqueue
 from app.modules.media.models import Media, MediaKind, MediaStatus
 from app.modules.notifications.dispatch import merge_settings, notify
 from app.modules.recipes.models import ModerationState, Recipe
@@ -65,7 +67,7 @@ from app.modules.social.schemas import (
     TimerState,
     UnreadCount,
 )
-from app.modules.users.models import User
+from app.modules.users.models import Role, User, UserStatus
 from app.modules.users.schemas import UserSummary
 from app.modules.users.service import avatar_urls, to_summary
 
@@ -1156,6 +1158,9 @@ class SocialService:
                 )
             )
             if duplicate is not None:
+                if data.urgent and not duplicate.urgent:
+                    await self._alert_staff(duplicate)
+                    duplicate.urgent = True
                 return ReportOut(
                     id=duplicate.id, status=duplicate.status.value, created_at=duplicate.created_at
                 )
@@ -1165,11 +1170,54 @@ class SocialService:
                 target_id=data.target_id,
                 reason=data.reason,
                 details=data.details or None,
+                urgent=data.urgent,
             )
+            if data.urgent:
+                await self._alert_staff(report)
             self.session.add(report)
             await self.session.flush()
             await self.session.refresh(report, ["created_at"])
             return ReportOut(id=report.id, status=report.status.value, created_at=report.created_at)
+
+    async def _alert_staff(self, report: Report) -> None:
+        """Email every active staff member about an urgent report. Once per piece of content:
+        another urgent report on the same content while one is still waiting sends nothing.
+        The email names the reason only; staff open the queue to see what was reported."""
+        already = await self.session.scalar(
+            select(
+                exists().where(
+                    Report.target_type == report.target_type,
+                    Report.target_id == report.target_id,
+                    Report.urgent.is_(True),
+                    Report.resolved_at.is_(None),
+                )
+            )
+        )
+        if already:
+            return
+        staff = await self.session.execute(
+            select(User.email, User.display_name, User.locale).where(
+                User.role.in_([Role.MODERATOR, Role.ADMIN, Role.SUPER_ADMIN]),
+                User.status == UserStatus.ACTIVE,
+                User.deleted_at.is_(None),
+                User.email_verified_at.is_not(None),
+            )
+        )
+        for email, name, locale in staff:
+            enqueue(
+                self.session,
+                SEND_EMAIL,
+                {
+                    "to": email,
+                    "template": "urgent_report",
+                    "locale": locale,
+                    "params": {
+                        "name": name,
+                        "reason": report.reason.value,
+                        "link": f"{self.settings.web_base_url}/staff",
+                    },
+                },
+            )
 
     async def _check_report_target(
         self, viewer: CurrentUser, target: ReportTarget, target_id: uuid.UUID

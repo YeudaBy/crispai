@@ -21,7 +21,8 @@ class _Out(BaseModel):
 
 
 class ReportQueue(StrEnum):
-    """Which reports to list. `active` is open and in-review reports, oldest first."""
+    """Which reports to list. `active` is open and in-review reports, urgent ones first, then
+    oldest first."""
 
     ACTIVE = "active"
     OPEN = "open"
@@ -49,6 +50,7 @@ class AdminReport(_Out):
     target: ReportedContent
     reason: ReportReason
     details: str | None
+    urgent: bool = Field(description="The reporter marked it urgent. Listed first.")
     status: ReportStatus
     reporter: UserSummary | None
     assignee: UserSummary | None

@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { browserApi } from "@/lib/api/browser";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
@@ -69,6 +70,7 @@ export function ReportDialog({
     try {
       const reason = String(form.get("reason") ?? "other") as (typeof REASONS)[number];
       const details = String(form.get("details") ?? "").trim();
+      const urgent = form.get("urgent") === "on";
       unwrap(
         await browserApi.POST("/v1/reports", {
           body: {
@@ -76,6 +78,7 @@ export function ReportDialog({
             target_id: targetId,
             reason,
             ...(details ? { details } : {}),
+            urgent,
           },
         }),
       );
@@ -113,6 +116,15 @@ export function ReportDialog({
             <Label htmlFor="report-details">{t("details")}</Label>
             <Textarea id="report-details" name="details" maxLength={2000} rows={3} />
           </div>
+          <Label className="min-h-11 cursor-pointer items-start gap-3 font-normal">
+            <Checkbox name="urgent" aria-describedby="report-urgent-hint" className="mt-0.5" />
+            <span className="flex flex-col gap-0.5">
+              <span className="font-medium">{t("urgent")}</span>
+              <span id="report-urgent-hint" className="text-sm text-muted-foreground">
+                {t("urgentHint")}
+              </span>
+            </span>
+          </Label>
           <div className="flex gap-2">
             <Button type="submit" disabled={busy}>
               {t("submit")}

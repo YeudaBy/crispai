@@ -156,6 +156,11 @@ export function ReportCard({ report, actions }: { report: Report; actions: Repor
     >
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2 text-sm">
+          {report.urgent ? (
+            <span className="rounded-full bg-danger px-3 py-1 font-medium text-bg">
+              {t("report.urgent")}
+            </span>
+          ) : null}
           <span className="rounded-full bg-danger/10 px-3 py-1 font-medium text-danger">
             {tReason(report.reason)}
           </span>

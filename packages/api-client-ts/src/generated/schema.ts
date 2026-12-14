@@ -1752,6 +1752,11 @@ export interface components {
       reason: components["schemas"]["ReportReason"];
       /** Details */
       details: string | null;
+      /**
+       * Urgent
+       * @description The reporter marked it urgent. Listed first.
+       */
+      urgent: boolean;
       status: components["schemas"]["ReportStatus"];
       reporter: components["schemas"]["UserSummary"] | null;
       assignee: components["schemas"]["UserSummary"] | null;
@@ -3595,6 +3600,12 @@ export interface components {
       reason: components["schemas"]["ReportReason"];
       /** Details */
       details?: string | null;
+      /**
+       * Urgent
+       * @description Someone may get hurt, or it can't wait. Staff get an email about it.
+       * @default false
+       */
+      urgent: boolean;
     };
     /** ReportOut */
     ReportOut: {
@@ -3613,7 +3624,8 @@ export interface components {
     };
     /**
      * ReportQueue
-     * @description Which reports to list. `active` is open and in-review reports, oldest first.
+     * @description Which reports to list. `active` is open and in-review reports, urgent ones first, then
+     *     oldest first.
      * @enum {string}
      */
     ReportQueue: "active" | "open" | "in_review" | "actioned" | "dismissed";

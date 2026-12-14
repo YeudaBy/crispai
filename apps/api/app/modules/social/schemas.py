@@ -303,6 +303,10 @@ class ReportIn(_In):
     target_id: uuid.UUID
     reason: ReportReason
     details: Annotated[Text, StringConstraints(max_length=2000)] | None = None
+    urgent: bool = Field(
+        default=False,
+        description="Someone may get hurt, or it can't wait. Staff get an email about it.",
+    )
 
 
 class ReportOut(_Out):
