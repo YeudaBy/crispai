@@ -163,6 +163,15 @@ ServerRecipe serverRecipeFrom(api.RecipeDocument d, Serializers serializers) {
               BaseIngredient(
                 i.id,
                 i.rawText.isEmpty ? i.display : i.rawText,
+                name: i.name,
+                ingredient: switch (i.ingredient) {
+                  final ref? => DraftIngredientLink(
+                    id: ref.id,
+                    name: ref.name,
+                    imageUrl: ref.imageUrl,
+                  ),
+                  null => null,
+                },
                 authorIngredientId: i.matchSource == api.IngredientLineMatchSourceEnum.author
                     ? i.ingredient?.id
                     : null,

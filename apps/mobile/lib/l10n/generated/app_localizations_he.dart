@@ -1873,4 +1873,46 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get myRecipesOffline => 'אין חיבור לרשת. אלה הטיוטות שבטלפון.';
+
+  @override
+  String get ingredientLinksTitle => 'רכיבים מהרשימה';
+
+  @override
+  String get ingredientLinksHint =>
+      'לכל מצרך מוצג הרכיב שלו מהרשימה, עם ציור. אם הרכיב לא נכון, אפשר לבחור אחר.';
+
+  @override
+  String get ingredientLinksEmpty => 'כשהמצרכים כתובים, יופיע כאן הרכיב של כל אחד מהם.';
+
+  @override
+  String get ingredientLinkPending => 'הרכיב ייבחר בשמירה';
+
+  @override
+  String get ingredientNotLinked => 'בלי רכיב מהרשימה';
+
+  @override
+  String get ingredientLinkChange => 'שינוי';
+
+  @override
+  String ingredientLinkLabel(String line, String status) {
+    return '$line: $status. לבחור רכיב אחר';
+  }
+
+  @override
+  String get ingredientPickerTitle => 'איזה רכיב זה?';
+
+  @override
+  String get ingredientSearch => 'חיפוש רכיב';
+
+  @override
+  String get ingredientNoResults => 'לא מצאנו רכיב כזה ברשימה';
+
+  @override
+  String get ingredientSearchFailed => 'החיפוש לא הצליח. כדאי לבדוק את החיבור לרשת ולנסות שוב.';
+
+  @override
+  String get ingredientPickNone => 'בלי רכיב מהרשימה';
+
+  @override
+  String get ingredientPickNoneHint => 'למשל „ירקות שנשארו במקרר”';
 }

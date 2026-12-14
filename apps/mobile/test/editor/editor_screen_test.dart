@@ -5,7 +5,9 @@ import 'dart:typed_data';
 
 import 'package:crispai/core/local_db.dart';
 import 'package:crispai/core/media_upload.dart';
+import 'package:crispai/features/editor/draft.dart';
 import 'package:crispai/features/editor/draft_store.dart';
+import 'package:crispai/features/editor/ingredient_links_editor.dart';
 import 'package:crispai/features/editor/step_media_editor.dart';
 import 'package:crispai/features/profile/photo_cropper.dart';
 import 'package:crispai/features/profile/profile_photos.dart';
@@ -148,6 +150,64 @@ void main() {
     expect(find.text('הוספת תמונה'), findsOneWidget);
     await finish(tester);
   });
+  testWidgets('each ingredient line can be linked to a catalog ingredient, or to none', (
+    tester,
+  ) async {
+    final searched = <String>[];
+    await pumpDrafts(
+      tester,
+      extra: [
+        ingredientSearchProvider.overrideWithValue((query) async {
+          searched.add(query);
+          return const [
+            DraftIngredientLink(id: 'cat-flour', name: 'קמח'),
+            DraftIngredientLink(id: 'cat-bread-flour', name: 'קמח לחם'),
+          ];
+        }),
+      ],
+    );
+    await tester.tap(find.text('מתכון חדש'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('רכיבים מהרשימה'));
+    expect(find.textContaining('כשהמצרכים כתובים'), findsOneWidget);
+
+    await tester.enterText(field('מצרכים'), 'לבצק:\n2 כוסות קמח\nמים');
+    await tester.pump();
+    expect(find.text('הרכיב ייבחר בשמירה'), findsNWidgets(2));
+
+    await tester.ensureVisible(find.text('2 כוסות קמח').last);
+    await tester.tap(find.text('2 כוסות קמח').last);
+    await tester.pumpAndSettle();
+    expect(find.text('איזה רכיב זה?'), findsOneWidget);
+    expect(searched, ['2 כוסות קמח']); // the fake parser keeps the whole line as the name
+    await tester.tap(find.text('קמח לחם'));
+    await tester.pumpAndSettle();
+    expect(find.text('קמח לחם'), findsOneWidget);
+
+    await tester.tap(find.text('מים').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('בלי רכיב מהרשימה').last);
+    await tester.pumpAndSettle();
+
+    await tester.pump(const Duration(milliseconds: 500)); // editor pause → device
+    final draft = (await container.read(draftStoreProvider).list(sampleViewer.id)).single;
+    expect(draft.form.ingredientLinks['2 כוסות קמח']?.id, 'cat-bread-flour');
+    expect(draft.form.ingredientLinks.containsKey('מים'), isTrue);
+    expect(draft.form.ingredientLinks['מים'], isNull);
+
+    await tester.pump(const Duration(seconds: 2)); // sync debounce → server
+    await tester.pump();
+    final items = [
+      for (final s in remote.bodies.last['ingredient_sections']! as List)
+        for (final i in (s as Map)['items'] as List) i as Map,
+    ];
+    expect(
+      [for (final i in items) (i['raw_text'], i['ingredient_id'], i['unlinked'])],
+      [('2 כוסות קמח', 'cat-bread-flour', false), ('מים', null, true)],
+    );
+    await finish(tester);
+  });
+
   testWidgets('each step can get a photo or a short video, which follows the step', (tester) async {
     final uploader = _Uploader();
     final types = <String>[];

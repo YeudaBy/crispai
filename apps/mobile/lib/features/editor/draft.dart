@@ -38,6 +38,26 @@ class DraftStepMedia {
   }
 }
 
+/// A catalog ingredient chosen for an ingredient line: what the editor shows next to the line.
+class DraftIngredientLink {
+  const DraftIngredientLink({required this.id, required this.name, this.imageUrl});
+
+  final String id;
+  final String name;
+  final String? imageUrl;
+
+  Map<String, Object?> toJson() => {'id': id, 'name': name, 'image_url': imageUrl};
+
+  static DraftIngredientLink? fromJson(Object? value) {
+    if (value is! Map || value['id'] is! String) return null;
+    return DraftIngredientLink(
+      id: value['id'] as String,
+      name: value['name'] as String? ?? '',
+      imageUrl: value['image_url'] as String?,
+    );
+  }
+}
+
 /// The fields the mobile editor shows. Numbers stay as the text the user typed.
 class DraftForm {
   const DraftForm({
@@ -55,6 +75,7 @@ class DraftForm {
     this.coverMediaId,
     this.coverUrl,
     this.stepMedia = const {},
+    this.ingredientLinks = const {},
   });
 
   final String title;
@@ -87,6 +108,11 @@ class DraftForm {
   /// null had its media removed; a step that isn't listed keeps whatever the server has.
   final Map<String, DraftStepMedia?> stepMedia;
 
+  /// The author's own pick for an ingredient line, by the line's trimmed text. A line listed with
+  /// null is "not a catalog ingredient"; a line that isn't listed keeps what the server has, or is
+  /// matched by the server on save.
+  final Map<String, DraftIngredientLink?> ingredientLinks;
+
   bool get isRtl => language == 'he';
 
   DraftForm copyWith({
@@ -102,6 +128,7 @@ class DraftForm {
     String? steps,
     String? tips,
     Map<String, DraftStepMedia?>? stepMedia,
+    Map<String, DraftIngredientLink?>? ingredientLinks,
   }) => DraftForm(
     title: title ?? this.title,
     language: language ?? this.language,
@@ -117,6 +144,7 @@ class DraftForm {
     coverMediaId: coverMediaId,
     coverUrl: coverUrl,
     stepMedia: stepMedia ?? this.stepMedia,
+    ingredientLinks: ingredientLinks ?? this.ingredientLinks,
   );
 
   Map<String, Object?> toJson() => {
@@ -135,6 +163,8 @@ class DraftForm {
     if (coverUrl != null) 'cover_url': coverUrl,
     if (stepMedia.isNotEmpty)
       'step_media': {for (final e in stepMedia.entries) e.key: e.value?.toJson()},
+    if (ingredientLinks.isNotEmpty)
+      'ingredient_links': {for (final e in ingredientLinks.entries) e.key: e.value?.toJson()},
   };
 
   factory DraftForm.fromJson(Map<String, Object?> json) {
@@ -157,6 +187,10 @@ class DraftForm {
         for (final e in ((json['step_media'] as Map?) ?? const {}).entries)
           if (e.key is String) e.key as String: DraftStepMedia.fromJson(e.value),
       },
+      ingredientLinks: {
+        for (final e in ((json['ingredient_links'] as Map?) ?? const {}).entries)
+          if (e.key is String) e.key as String: DraftIngredientLink.fromJson(e.value),
+      },
     );
   }
 
@@ -169,9 +203,22 @@ class DraftForm {
 }
 
 class BaseIngredient {
-  const BaseIngredient(this.id, this.rawText, {this.authorIngredientId, this.unlinked = false});
+  const BaseIngredient(
+    this.id,
+    this.rawText, {
+    this.name,
+    this.ingredient,
+    this.authorIngredientId,
+    this.unlinked = false,
+  });
   final String id;
   final String rawText;
+
+  /// The ingredient name the server read from the line, e.g. "קמח" for "2 כוסות קמח".
+  final String? name;
+
+  /// The catalog ingredient the line is linked to now, however it was linked.
+  final DraftIngredientLink? ingredient;
 
   /// The catalog ingredient the author chose for this line (on the web), kept while the line's
   /// text stays the same. Lines the server linked on its own are matched again on save.
@@ -265,6 +312,8 @@ class DraftBase {
               {
                 'id': i.id,
                 'raw_text': i.rawText,
+                'name': ?i.name,
+                'ingredient': ?i.ingredient?.toJson(),
                 'author_ingredient_id': ?i.authorIngredientId,
                 if (i.unlinked) 'unlinked': true,
               },
@@ -314,6 +363,8 @@ class DraftBase {
                 BaseIngredient(
                   i['id'] as String,
                   i['raw_text'] as String,
+                  name: i['name'] as String?,
+                  ingredient: DraftIngredientLink.fromJson(i['ingredient']),
                   authorIngredientId: i['author_ingredient_id'] as String?,
                   unlinked: i['unlinked'] as bool? ?? false,
                 ),
