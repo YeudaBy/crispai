@@ -608,6 +608,24 @@ abstract class AppLocalizations {
   /// **'כבר יש חשבון עם האימייל הזה.'**
   String get emailTaken;
 
+  /// No description provided for @invalidEmail.
+  ///
+  /// In he, this message translates to:
+  /// **'כתובת האימייל לא נראית תקינה.'**
+  String get invalidEmail;
+
+  /// No description provided for @invalidDisplayName.
+  ///
+  /// In he, this message translates to:
+  /// **'השם לתצוגה יכול להכיל עד 60 תווים.'**
+  String get invalidDisplayName;
+
+  /// No description provided for @tooManyAttempts.
+  ///
+  /// In he, this message translates to:
+  /// **'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.'**
+  String get tooManyAttempts;
+
   /// No description provided for @signInTitle.
   ///
   /// In he, this message translates to:

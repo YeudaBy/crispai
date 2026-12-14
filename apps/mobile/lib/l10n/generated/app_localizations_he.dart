@@ -293,6 +293,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get emailTaken => 'כבר יש חשבון עם האימייל הזה.';
 
   @override
+  String get invalidEmail => 'כתובת האימייל לא נראית תקינה.';
+
+  @override
+  String get invalidDisplayName => 'השם לתצוגה יכול להכיל עד 60 תווים.';
+
+  @override
+  String get tooManyAttempts => 'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.';
+
+  @override
   String get signInTitle => 'ברוכים השבים';
 
   @override
