@@ -26,6 +26,8 @@ class _$IngredientLineIn extends IngredientLineIn {
   @override
   final String? ingredientId;
   @override
+  final bool? unlinked;
+  @override
   final num? parseConfidence;
 
   factory _$IngredientLineIn(
@@ -42,6 +44,7 @@ class _$IngredientLineIn extends IngredientLineIn {
       this.optional,
       this.rawText,
       this.ingredientId,
+      this.unlinked,
       this.parseConfidence})
       : super._();
   @override
@@ -65,6 +68,7 @@ class _$IngredientLineIn extends IngredientLineIn {
         optional == other.optional &&
         rawText == other.rawText &&
         ingredientId == other.ingredientId &&
+        unlinked == other.unlinked &&
         parseConfidence == other.parseConfidence;
   }
 
@@ -80,6 +84,7 @@ class _$IngredientLineIn extends IngredientLineIn {
     _$hash = $jc(_$hash, optional.hashCode);
     _$hash = $jc(_$hash, rawText.hashCode);
     _$hash = $jc(_$hash, ingredientId.hashCode);
+    _$hash = $jc(_$hash, unlinked.hashCode);
     _$hash = $jc(_$hash, parseConfidence.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -97,6 +102,7 @@ class _$IngredientLineIn extends IngredientLineIn {
           ..add('optional', optional)
           ..add('rawText', rawText)
           ..add('ingredientId', ingredientId)
+          ..add('unlinked', unlinked)
           ..add('parseConfidence', parseConfidence))
         .toString();
   }
@@ -143,6 +149,10 @@ class IngredientLineInBuilder
   String? get ingredientId => _$this._ingredientId;
   set ingredientId(String? ingredientId) => _$this._ingredientId = ingredientId;
 
+  bool? _unlinked;
+  bool? get unlinked => _$this._unlinked;
+  set unlinked(bool? unlinked) => _$this._unlinked = unlinked;
+
   num? _parseConfidence;
   num? get parseConfidence => _$this._parseConfidence;
   set parseConfidence(num? parseConfidence) =>
@@ -164,6 +174,7 @@ class IngredientLineInBuilder
       _optional = $v.optional;
       _rawText = $v.rawText;
       _ingredientId = $v.ingredientId;
+      _unlinked = $v.unlinked;
       _parseConfidence = $v.parseConfidence;
       _$v = null;
     }
@@ -198,6 +209,7 @@ class IngredientLineInBuilder
             optional: optional,
             rawText: rawText,
             ingredientId: ingredientId,
+            unlinked: unlinked,
             parseConfidence: parseConfidence,
           );
     } catch (_) {

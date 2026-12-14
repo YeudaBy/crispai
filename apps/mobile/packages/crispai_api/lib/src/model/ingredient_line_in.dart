@@ -22,6 +22,7 @@ part 'ingredient_line_in.g.dart';
 /// * [optional] 
 /// * [rawText] 
 /// * [ingredientId] 
+/// * [unlinked] - The author removed the catalog link: leave this line without one.
 /// * [parseConfidence] 
 @BuiltValue()
 abstract class IngredientLineIn implements Built<IngredientLineIn, IngredientLineInBuilder> {
@@ -52,6 +53,10 @@ abstract class IngredientLineIn implements Built<IngredientLineIn, IngredientLin
   @BuiltValueField(wireName: r'ingredient_id')
   String? get ingredientId;
 
+  /// The author removed the catalog link: leave this line without one.
+  @BuiltValueField(wireName: r'unlinked')
+  bool? get unlinked;
+
   @BuiltValueField(wireName: r'parse_confidence')
   num? get parseConfidence;
 
@@ -61,7 +66,8 @@ abstract class IngredientLineIn implements Built<IngredientLineIn, IngredientLin
 
   @BuiltValueHook(initializeBuilder: true)
   static void _defaults(IngredientLineInBuilder b) => b
-      ..optional = false;
+      ..optional = false
+      ..unlinked = false;
 
   @BuiltValueSerializer(custom: true)
   static Serializer<IngredientLineIn> get serializer => _$IngredientLineInSerializer();
@@ -138,6 +144,13 @@ class _$IngredientLineInSerializer implements PrimitiveSerializer<IngredientLine
       yield serializers.serialize(
         object.ingredientId,
         specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.unlinked != null) {
+      yield r'unlinked';
+      yield serializers.serialize(
+        object.unlinked,
+        specifiedType: const FullType(bool),
       );
     }
     if (object.parseConfidence != null) {
@@ -239,6 +252,13 @@ class _$IngredientLineInSerializer implements PrimitiveSerializer<IngredientLine
           ) as String?;
           if (valueDes == null) continue;
           result.ingredientId = valueDes;
+          break;
+        case r'unlinked':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.unlinked = valueDes;
           break;
         case r'parse_confidence':
           final valueDes = serializers.deserialize(

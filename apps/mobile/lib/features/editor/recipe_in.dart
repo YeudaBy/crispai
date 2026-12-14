@@ -156,10 +156,10 @@ Map<String, Object?> buildRecipeIn({
   required String Function() tmpId,
 }) {
   // Ingredients: an unchanged line (same raw text) keeps its id, each id at most once.
-  final pool = <String, List<String>>{};
+  final pool = <String, List<BaseIngredient>>{};
   for (final s in base?.ingredientSections ?? const <BaseSection<BaseIngredient>>[]) {
     for (final item in s.items) {
-      (pool[item.rawText.trim()] ??= []).add(item.id);
+      (pool[item.rawText.trim()] ??= []).add(item);
     }
   }
   final ingredientSectionId = _sectionIds(base?.ingredientSections ?? const []);
@@ -171,8 +171,9 @@ Map<String, Object?> buildRecipeIn({
       final id = ingredientSectionId(title);
       ingredientSections.add({'id': ?id, 'title': title, 'items': <Map<String, Object?>>[]});
     }
-    final ids = pool[line.rawText.trim()];
-    final reuse = ids == null || ids.isEmpty ? null : ids.removeAt(0);
+    final same = pool[line.rawText.trim()];
+    final reused = same == null || same.isEmpty ? null : same.removeAt(0);
+    final reuse = reused?.id;
     if (reuse != null) kept.add(reuse);
     final name = _clip(line.name.trim(), 120);
     (ingredientSections.last['items']! as List<Map<String, Object?>>).add({
@@ -185,6 +186,8 @@ Map<String, Object?> buildRecipeIn({
       'note': line.note == null ? null : _clip(line.note!, 200),
       'optional': line.optional,
       'raw_text': _clip(line.rawText, 300),
+      'ingredient_id': ?reused?.authorIngredientId,
+      'unlinked': reused?.unlinked ?? false,
       'parse_confidence': line.confidence.clamp(0, 1),
     });
   }

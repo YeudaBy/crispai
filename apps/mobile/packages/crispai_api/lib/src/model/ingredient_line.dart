@@ -3,7 +3,9 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:crispai_api/src/model/quantity.dart';
+import 'package:crispai_api/src/model/ingredient_ref.dart';
 import 'package:crispai_api/src/model/unit_ref.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -22,6 +24,8 @@ part 'ingredient_line.g.dart';
 /// * [optional] 
 /// * [rawText] 
 /// * [ingredientId] 
+/// * [ingredient] 
+/// * [matchSource] 
 /// * [parseConfidence] 
 /// * [display] - Ready-to-show line, e.g. \"1½ cups flour, sifted\".
 @BuiltValue()
@@ -52,6 +56,13 @@ abstract class IngredientLine implements Built<IngredientLine, IngredientLineBui
 
   @BuiltValueField(wireName: r'ingredient_id')
   String? get ingredientId;
+
+  @BuiltValueField(wireName: r'ingredient')
+  IngredientRef? get ingredient;
+
+  @BuiltValueField(wireName: r'match_source')
+  IngredientLineMatchSourceEnum? get matchSource;
+  // enum matchSourceEnum {  author,  auto,  none,  };
 
   @BuiltValueField(wireName: r'parse_confidence')
   num? get parseConfidence;
@@ -127,6 +138,16 @@ class _$IngredientLineSerializer implements PrimitiveSerializer<IngredientLine> 
     yield object.ingredientId == null ? null : serializers.serialize(
       object.ingredientId,
       specifiedType: const FullType.nullable(String),
+    );
+    yield r'ingredient';
+    yield object.ingredient == null ? null : serializers.serialize(
+      object.ingredient,
+      specifiedType: const FullType.nullable(IngredientRef),
+    );
+    yield r'match_source';
+    yield object.matchSource == null ? null : serializers.serialize(
+      object.matchSource,
+      specifiedType: const FullType.nullable(IngredientLineMatchSourceEnum),
     );
     yield r'parse_confidence';
     yield object.parseConfidence == null ? null : serializers.serialize(
@@ -229,6 +250,22 @@ class _$IngredientLineSerializer implements PrimitiveSerializer<IngredientLine> 
           if (valueDes == null) continue;
           result.ingredientId = valueDes;
           break;
+        case r'ingredient':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(IngredientRef),
+          ) as IngredientRef?;
+          if (valueDes == null) continue;
+          result.ingredient.replace(valueDes);
+          break;
+        case r'match_source':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(IngredientLineMatchSourceEnum),
+          ) as IngredientLineMatchSourceEnum?;
+          if (valueDes == null) continue;
+          result.matchSource = valueDes;
+          break;
         case r'parse_confidence':
           final valueDes = serializers.deserialize(
             value,
@@ -271,5 +308,22 @@ class _$IngredientLineSerializer implements PrimitiveSerializer<IngredientLine> 
     );
     return result.build();
   }
+}
+
+class IngredientLineMatchSourceEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'author')
+  static const IngredientLineMatchSourceEnum author = _$ingredientLineMatchSourceEnum_author;
+  @BuiltValueEnumConst(wireName: r'auto')
+  static const IngredientLineMatchSourceEnum auto = _$ingredientLineMatchSourceEnum_auto;
+  @BuiltValueEnumConst(wireName: r'none')
+  static const IngredientLineMatchSourceEnum none = _$ingredientLineMatchSourceEnum_none;
+
+  static Serializer<IngredientLineMatchSourceEnum> get serializer => _$ingredientLineMatchSourceEnumSerializer;
+
+  const IngredientLineMatchSourceEnum._(String name): super(name);
+
+  static BuiltSet<IngredientLineMatchSourceEnum> get values => _$ingredientLineMatchSourceEnumValues;
+  static IngredientLineMatchSourceEnum valueOf(String name) => _$ingredientLineMatchSourceEnumValueOf(name);
 }
 

@@ -84,10 +84,13 @@ class RecipeCardData {
 }
 
 class Ingredient {
-  const Ingredient({required this.id, required this.display, this.optional = false});
+  const Ingredient({required this.id, required this.display, this.optional = false, this.imageUrl});
   final String id;
   final String display;
   final bool optional;
+
+  /// The drawing of the catalog ingredient this line is linked to, if any.
+  final String? imageUrl;
 }
 
 class IngredientGroup {
@@ -351,7 +354,8 @@ class RecipeDetail {
         {
           'title': g.title,
           'items': [
-            for (final i in g.items) {'id': i.id, 'display': i.display, 'optional': i.optional},
+            for (final i in g.items)
+              {'id': i.id, 'display': i.display, 'optional': i.optional, 'image_url': i.imageUrl},
           ],
         },
     ],
@@ -429,6 +433,7 @@ class RecipeDetail {
                   id: i['id']! as String,
                   display: i['display']! as String,
                   optional: i['optional'] as bool? ?? false,
+                  imageUrl: i['image_url'] as String?,
                 ),
             ],
           ),
@@ -576,7 +581,12 @@ RecipeDetail detailFrom(api.RecipeDocument d) {
           title: section.title,
           items: [
             for (final i in section.items)
-              Ingredient(id: i.id, display: i.display, optional: i.optional),
+              Ingredient(
+                id: i.id,
+                display: i.display,
+                optional: i.optional,
+                imageUrl: i.ingredient?.imageUrl,
+              ),
           ],
         ),
     ],

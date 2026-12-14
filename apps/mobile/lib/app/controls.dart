@@ -214,9 +214,13 @@ class AppCheckRow extends StatelessWidget {
     this.subtitle,
     this.textDirection,
     this.strikeWhenChecked = false,
+    this.leading,
   });
 
   final String label;
+
+  /// A small picture between the box and the label (an ingredient's drawing).
+  final Widget? leading;
   final String? subtitle;
   final bool value;
   final ValueChanged<bool>? onChanged;
@@ -248,6 +252,7 @@ class AppCheckRow extends StatelessWidget {
                   child: AppCheckBox(value: value, onChanged: onChanged),
                 ),
                 const SizedBox(width: 12),
+                if (leading != null) ...[leading!, const SizedBox(width: 10)],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

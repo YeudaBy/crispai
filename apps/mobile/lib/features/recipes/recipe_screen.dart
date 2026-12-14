@@ -8,6 +8,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app/app_icon.dart';
 import '../../app/controls.dart';
+import '../../app/ingredient_picture.dart';
 import '../../app/drawing.dart';
 import '../../app/durations.dart';
 import '../../app/feedback.dart';
@@ -1067,6 +1068,9 @@ class _IngredientList extends StatelessWidget {
                       value: checked.contains(item.id),
                       onChanged: (_) => onToggle(item.id),
                       strikeWhenChecked: true,
+                      leading: item.imageUrl == null
+                          ? null
+                          : IngredientPicture(url: item.imageUrl!),
                       label: item.optional ? '${item.display} (${t.optional})' : item.display,
                     ),
                   ),

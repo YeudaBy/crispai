@@ -11,6 +11,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../app/app_icon.dart';
 import '../../app/durations.dart';
 import '../../app/feedback.dart';
+import '../../app/ingredient_picture.dart';
 import '../../app/layout.dart';
 import '../../app/motion.dart';
 import '../../app/steam_loader.dart';
@@ -544,7 +545,7 @@ class _StepPage extends StatelessWidget {
             for (final i in ingredients)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Text(i.display, style: theme.textTheme.titleLarge),
+                child: _IngredientRow(ingredient: i, style: theme.textTheme.titleLarge, size: 44),
               ),
           ],
         ],
@@ -602,7 +603,7 @@ class _SidePanel extends StatelessWidget {
         for (final i in ingredients)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Text(i.display, style: theme.textTheme.titleMedium),
+            child: _IngredientRow(ingredient: i, style: theme.textTheme.titleMedium, size: 36),
           ),
       ],
     );
@@ -799,4 +800,25 @@ CookingNow? cookingNow(RecipeDetail recipe, int page, List<CookingTimer> timers,
           ),
     ],
   );
+}
+
+/// An ingredient in cooking mode, with its drawing when the line is linked to the catalog.
+class _IngredientRow extends StatelessWidget {
+  const _IngredientRow({required this.ingredient, required this.style, required this.size});
+  final Ingredient ingredient;
+  final TextStyle? style;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = ingredient.imageUrl;
+    if (url == null) return Text(ingredient.display, style: style);
+    return Row(
+      children: [
+        IngredientPicture(url: url, size: size),
+        const SizedBox(width: 12),
+        Expanded(child: Text(ingredient.display, style: style)),
+      ],
+    );
+  }
 }
