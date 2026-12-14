@@ -40,4 +40,15 @@ describe("BetaGuide", () => {
     expect(screen.getByRole("link", { name: text.steps.play.cta })).toHaveAttribute("href", url);
     expect(screen.queryByText(text.steps.play.soon)).not.toBeInTheDocument();
   });
+
+  it("explains updates, feedback and what to check when Play shows nothing", () => {
+    renderWithProviders(<BetaGuide playOptInUrl={null} />);
+    for (const key of ["updates", "feedback", "account", "trouble"] as const) {
+      expect(screen.getByRole("heading", { level: 2, name: text[key].title })).toBeInTheDocument();
+    }
+    expect(screen.getByRole("link", { name: text.feedback.email })).toHaveAttribute(
+      "href",
+      `mailto:${text.feedback.email}`,
+    );
+  });
 });

@@ -6,12 +6,18 @@ import { Button } from "@/components/ui/button";
 export const TESTERS_GROUP_URL = "https://groups.google.com/g/crispai-testers";
 
 /**
- * Play's opt-in page for the closed test. It only works once a build is in the closed track,
- * so until then step 2 says the link is on its way.
+ * Play's opt-in page for the closed test. The Google Group is attached to the closed (Alpha)
+ * track only; internal testing takes email lists, so group members get nothing from it. Joining
+ * the group comes first, because the opt-in page only lets group members in. Set this to null to
+ * show the "link is on its way" note instead.
  */
-export const PLAY_OPT_IN_URL: string | null = null;
+export const PLAY_OPT_IN_URL: string | null =
+  "https://play.google.com/apps/testing/com.yeudaby.crispai";
 
-/** The closed-beta guide: three steps to get the Android app from Google Play's closed test. */
+/**
+ * The closed-beta guide: three steps to get the Android app from Google Play's closed test,
+ * then how updates arrive, how to send feedback and what to check when the store shows nothing.
+ */
 export function BetaGuide({ playOptInUrl = PLAY_OPT_IN_URL }: { playOptInUrl?: string | null }) {
   const t = useTranslations("beta");
   const steps = [
@@ -74,10 +80,28 @@ export function BetaGuide({ playOptInUrl = PLAY_OPT_IN_URL }: { playOptInUrl?: s
         ))}
       </ol>
 
-      <section className="flex flex-col gap-2 rounded-card bg-surface-2 p-5 sm:p-6">
-        <h2 className="text-lg font-medium">{t("account.title")}</h2>
-        <p className="text-pretty text-ink-soft">{t("account.body")}</p>
-      </section>
+      <div className="flex flex-col gap-4">
+        {(["updates", "feedback", "account", "trouble"] as const).map((key) => (
+          <section key={key} className="flex flex-col gap-2 rounded-card bg-surface-2 p-5 sm:p-6">
+            <h2 className="text-lg font-medium">{t(`${key}.title`)}</h2>
+            <p className="text-pretty text-ink-soft">
+              {t(`${key}.body`)}
+              {key === "feedback" ? (
+                <>
+                  {" "}
+                  <a
+                    href={`mailto:${t("feedback.email")}`}
+                    dir="ltr"
+                    className="inline-flex min-h-11 items-center font-medium text-accent hover:text-ink"
+                  >
+                    {t("feedback.email")}
+                  </a>
+                </>
+              ) : null}
+            </p>
+          </section>
+        ))}
+      </div>
     </article>
   );
 }
