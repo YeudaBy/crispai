@@ -170,21 +170,27 @@ class Poster:
         self.user_ids: dict[str, str] = {}
 
     async def run(self) -> Result:
+        await self.sign_in_all()
+        await self.run_steps(self.plan["steps"])
+        return self.result
+
+    async def sign_in_all(self) -> None:
         for name, spec in self.plan["accounts"].items():
             self.accounts[name] = Account(name, spec["login"], _password(name, spec))
         for account in self.accounts.values():
-            await self._sign_in(account)
-        for number, step in enumerate(self.plan["steps"], 1):
+            await self.sign_in(account)
+
+    async def run_steps(self, steps: list[dict[str, Any]]) -> None:
+        for number, step in enumerate(steps, 1):
             try:
-                note = await self._step(step)
+                note = await self.step(step)
             except PlanError as exc:
                 raise PlanError(f"step {number} ({step['do']}): {exc}") from exc
             self.result.done.append(f"{number}. {step['as']} {step['do']}: {note}")
-        return self.result
 
     # ── HTTP ────────────────────────────────────────────────────────────────
 
-    async def _call(
+    async def call(
         self, method: str, path: str, account: Account | None = None, **kwargs: Any
     ) -> httpx.Response:
         headers = {"User-Agent": USER_AGENT, **kwargs.pop("headers", {})}
@@ -200,9 +206,9 @@ class Poster:
             raise PlanError(f"{method} {path} failed ({response.status_code}): {problem}")
         return response
 
-    async def _sign_in(self, account: Account) -> None:
+    async def sign_in(self, account: Account) -> None:
         body = {"login": account.login, "password": account.password, "client": "web"}
-        data = (await self._call("POST", "/v1/auth/login", json=body)).json()
+        data = (await self.call("POST", "/v1/auth/login", json=body)).json()
         if "access_token" not in data:
             raise PlanError(f"{account.login} uses two-step sign-in (MFA); use another account.")
         account.token = data["access_token"]
@@ -212,7 +218,7 @@ class Poster:
 
     # ── Steps ───────────────────────────────────────────────────────────────
 
-    async def _step(self, step: dict[str, Any]) -> str:
+    async def step(self, step: dict[str, Any]) -> str:
         account = self.accounts[step["as"]]
         action = step["do"]
         if action == "recipe":
@@ -221,23 +227,23 @@ class Poster:
             return await self._fork(account, step)
         if action == "follow":
             user_id = await self._user_id(step["user"])
-            await self._call("POST", f"/v1/users/{user_id}/follow", account)
+            await self.call("POST", f"/v1/users/{user_id}/follow", account)
             return f"follows @{step['user'].lstrip('@')}"
         if action == "report":
             return await self._report(account, step)
         recipe_id = self._id(step["recipe"])
         if action in {"like", "save"}:
-            await self._call("POST", f"/v1/recipes/{recipe_id}/{action}", account)
+            await self.call("POST", f"/v1/recipes/{recipe_id}/{action}", account)
             return recipe_id
         if action == "rate":
             body = {"stars": step["stars"]}
-            await self._call("PUT", f"/v1/recipes/{recipe_id}/rating", account, json=body)
+            await self.call("PUT", f"/v1/recipes/{recipe_id}/rating", account, json=body)
             return f"{step['stars']} stars on {recipe_id}"
         if action == "comment":
             payload: dict[str, Any] = {"body": step["body"]}
             if step.get("reply_to"):
                 payload["parent_id"] = self._id(step["reply_to"])
-            response = await self._call(
+            response = await self.call(
                 "POST", f"/v1/recipes/{recipe_id}/comments", account, json=payload
             )
             return self._remember(step, response.json()["id"])
@@ -245,7 +251,7 @@ class Poster:
             cooked: dict[str, Any] = {"note": step.get("note")}
             if step.get("photo"):
                 cooked["media_id"] = await self._upload(account, step["photo"], step.get("alt"))
-            response = await self._call(
+            response = await self.call(
                 "POST", f"/v1/recipes/{recipe_id}/cooked", account, json=cooked
             )
             return self._remember(step, response.json()["id"])
@@ -257,18 +263,18 @@ class Poster:
             body["cover_media_id"] = await self._upload(
                 account, step["cover"], step.get("alt") or body.get("title")
             )
-        created = (await self._call("POST", "/v1/recipes", account, json=body)).json()
+        created = (await self.call("POST", "/v1/recipes", account, json=body)).json()
         if step.get("publish", True):
             await self._publish(account, created["id"], created["version"])
         return self._remember(step, created["id"])
 
     async def _fork(self, account: Account, step: dict[str, Any]) -> str:
         source = self._id(step["recipe"])
-        forked = (await self._call("POST", f"/v1/recipes/{source}/fork", account)).json()
+        forked = (await self.call("POST", f"/v1/recipes/{source}/fork", account)).json()
         version = forked["version"]
         if step.get("publish", True):
             visibility = step.get("visibility", "public")
-            changed = await self._call(
+            changed = await self.call(
                 "PUT",
                 f"/v1/recipes/{forked['id']}/visibility",
                 account,
@@ -280,7 +286,7 @@ class Poster:
         return self._remember(step, forked["id"])
 
     async def _publish(self, account: Account, recipe_id: str, version: int) -> None:
-        await self._call(
+        await self.call(
             "POST",
             f"/v1/recipes/{recipe_id}/publish",
             account,
@@ -296,7 +302,7 @@ class Poster:
             "reason": step["reason"],
             "details": step.get("details"),
         }
-        await self._call("POST", "/v1/reports", account, json=body)
+        await self.call("POST", "/v1/reports", account, json=body)
         return f"{target} {target_id} as {step['reason']}"
 
     # ── Helpers ─────────────────────────────────────────────────────────────
@@ -316,7 +322,7 @@ class Poster:
     async def _user_id(self, handle: str) -> str:
         handle = handle.lstrip("@")
         if handle not in self.user_ids:
-            profile = (await self._call("GET", f"/v1/users/{handle}")).json()
+            profile = (await self.call("GET", f"/v1/users/{handle}")).json()
             self.user_ids[handle] = profile["id"]
         return self.user_ids[handle]
 
@@ -342,7 +348,7 @@ class Poster:
         if kind not in IMAGE_TYPES:
             raise PlanError(f"{source} is not a JPEG, PNG or WebP image ({kind or 'unknown'})")
         ticket = (
-            await self._call(
+            await self.call(
                 "POST",
                 "/v1/media/uploads",
                 account,
@@ -354,9 +360,9 @@ class Poster:
         if put.is_error:
             raise PlanError(f"uploading {source} failed ({put.status_code})")
         media_id: str = ticket["media_id"]
-        await self._call("POST", f"/v1/media/{media_id}/complete", account)
+        await self.call("POST", f"/v1/media/{media_id}/complete", account)
         for _ in range(self.media_attempts):
-            status = (await self._call("GET", f"/v1/media/{media_id}", account)).json()["status"]
+            status = (await self.call("GET", f"/v1/media/{media_id}", account)).json()["status"]
             if status == "ready":
                 return media_id
             if status in {"failed", "rejected"}:

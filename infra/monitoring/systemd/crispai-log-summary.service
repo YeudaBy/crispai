@@ -1,0 +1,11 @@
+[Unit]
+Description=Crispi daily log summary email (errors and warnings per service, from Loki)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=@USER@
+Group=@GROUP@
+ExecStart=/usr/bin/python3 @REPO@/infra/monitoring/log_summary.py
+Nice=10
