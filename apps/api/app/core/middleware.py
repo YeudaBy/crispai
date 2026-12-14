@@ -1,4 +1,5 @@
-"""Pure-ASGI middleware: request id + access log, security headers, body size limit.
+"""Pure-ASGI middleware: request id + access log, security headers, body size limit, empty query
+values.
 
 Pure ASGI (instead of BaseHTTPMiddleware) keeps streaming and contextvars working.
 """
@@ -6,6 +7,7 @@ Pure ASGI (instead of BaseHTTPMiddleware) keeps streaming and contextvars workin
 import re
 import time
 from typing import Final
+from urllib.parse import parse_qsl, urlencode
 
 import structlog
 from starlette.datastructures import MutableHeaders
@@ -211,3 +213,23 @@ def _header(scope: Scope, name: str) -> str | None:
             decoded: str = value.decode("latin-1")
             return decoded
     return None
+
+
+class DropEmptyQueryParamsMiddleware:
+    """Treats `?name=` as if `name` were not sent at all.
+
+    The generated Dart client sends every optional query parameter, writing a missing one as an
+    empty value (`/v1/collections?recipe_id=`). FastAPI then tries to read "" as a UUID, number
+    or enum and answers 422, so the Android app's Saved tab failed on every load.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and (raw := scope.get("query_string", b"")):
+            pairs = parse_qsl(raw.decode("latin-1"), keep_blank_values=True)
+            kept = [(k, v) for k, v in pairs if v != ""]
+            if len(kept) != len(pairs):
+                scope = {**scope, "query_string": urlencode(kept).encode("latin-1")}
+        await self.app(scope, receive, send)
