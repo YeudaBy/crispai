@@ -3505,6 +3505,36 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'למשל „ירקות שנשארו במקרר”'**
   String get ingredientPickNoneHint;
+
+  /// No description provided for @ingredientPending.
+  ///
+  /// In he, this message translates to:
+  /// **'ממתין לאישור'**
+  String get ingredientPending;
+
+  /// No description provided for @ingredientPendingName.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} · ממתין לאישור'**
+  String ingredientPendingName(String name);
+
+  /// No description provided for @ingredientAdd.
+  ///
+  /// In he, this message translates to:
+  /// **'להוסיף את „{name}” כרכיב חדש'**
+  String ingredientAdd(String name);
+
+  /// No description provided for @ingredientAddHint.
+  ///
+  /// In he, this message translates to:
+  /// **'תראו אותו מיד. אחרים יראו אותו אחרי שנאשר.'**
+  String get ingredientAddHint;
+
+  /// No description provided for @ingredientAddFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו להוסיף את הרכיב. נסו שוב.'**
+  String get ingredientAddFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
