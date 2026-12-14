@@ -44,39 +44,60 @@ RecipeDetail _withTaxonomy() => RecipeDetail.fromJson({
 });
 
 void main() {
-  testWidgets('the numbers row shows prep, cook, total, difficulty and servings', (tester) async {
+  testWidgets('the facts card shows the total, difficulty and servings, and splits the time', (
+    tester,
+  ) async {
     await _pump(tester);
-    for (final label in [
-      'הכנה: 10 דק׳',
-      'בישול/אפייה: 25 דק׳',
-      'סה״כ: 35 דק׳',
-      'קושי: קל',
-      'מנות: 4',
-    ]) {
+    for (final label in ['זמן כולל: 35 דק׳', 'קושי: קל', 'מנות: 4']) {
       expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
     }
+    expect(find.bySemanticsLabel('חלוקת הזמן: הכנה 10 דק׳, בישול/אפייה 25 דק׳'), findsOneWidget);
   });
 
-  testWidgets('the bar over a cover photo has a soft shade and no line', (tester) async {
+  testWidgets('time the author left over is shown as waiting', (tester) async {
+    final repo = FakeRecipeRepository()
+      ..detail = RecipeDetail.fromJson({...sampleRecipe.toJson(), 'total_minutes': 95});
+    await _pump(tester, repo: repo);
+    expect(
+      find.bySemanticsLabel('חלוקת הזמן: הכנה 10 דק׳, המתנה שעה, בישול/אפייה 25 דק׳'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the photo stays behind the recipe and fades as it scrolls up', (tester) async {
     final repo = FakeRecipeRepository()
       ..detail = RecipeDetail.fromJson({
         ...sampleRecipe.toJson(),
         'cover_url': 'https://cdn.example/r1.webp',
       });
     await _pump(tester, repo: repo);
-    final bar = tester.widget<AppBar>(find.byType(AppBar).last);
-    expect(bar.shape, const Border());
-    expect(bar.flexibleSpace, isNotNull);
-    expect(bar.systemOverlayStyle, SystemUiOverlayStyle.light);
+    // No bar over the photo: light status-bar icons, a round back button.
+    expect(find.byType(AppBar), findsNothing);
+    final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+      find.byType(AnnotatedRegion<SystemUiOverlayStyle>).last,
+    );
+    expect(region.value, SystemUiOverlayStyle.light);
+    expect(find.byType(BackButton), findsOneWidget);
+
+    double photoOpacity() => tester
+        .widget<Opacity>(
+          find.ancestor(of: find.bySemanticsLabel('שקשוקה'), matching: find.byType(Opacity)).first,
+        )
+        .opacity;
+    expect(photoOpacity(), 1);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(photoOpacity(), inExclusiveRange(0, 1));
   });
 
-  testWidgets('a reader saves from the labelled pill', (tester) async {
+  testWidgets('a reader saves from the save tile', (tester) async {
     final repo = FakeRecipeRepository();
     await _pump(tester, repo: repo);
-    await tester.tap(find.text('שמירה'));
+    await tester.tap(find.bySemanticsLabel('שמירה'));
     await tester.pumpAndSettle();
     expect(repo.savedCalls, [('r1', true)]);
-    expect(find.text('נשמר'), findsOneWidget);
+    expect(find.bySemanticsLabel('נשמר'), findsOneWidget);
   });
 
   testWidgets('checking ingredients counts them, and the count clears', (tester) async {

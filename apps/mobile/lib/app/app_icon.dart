@@ -73,6 +73,8 @@ enum TablerIcon {
   // Home section titles.
   quick('clock-bolt'),
   following('users'),
+  people('users'),
+  difficulty('chart-bar'),
   trending('trending-up'),
   newest('sparkles'),
   // Recipe categories, matching the website's category row.

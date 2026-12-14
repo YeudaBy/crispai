@@ -32,10 +32,20 @@ Future<ProviderContainer> pumpAt(
   return container;
 }
 
+/// Scrolls the recipe page down to its rating card.
+Future<void> _toRating(WidgetTester tester) => tester.scrollUntilVisible(
+  find.text('הכנתם? איך יצא?'),
+  300,
+  scrollable: find
+      .descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable))
+      .first,
+);
+
 void main() {
   testWidgets('rating a recipe updates the stars and the summary', (tester) async {
     final social = FakeSocialRepository();
     await pumpAt(tester, '/r/r1', social: social);
+    await _toRating(tester);
     expect(find.text('עוד אין דירוגים'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('4 כוכבים'));
     await tester.pumpAndSettle();
@@ -47,12 +57,41 @@ void main() {
     expect(social.rated, isNull);
   });
 
+  testWidgets('the rating by the author jumps to the stars at the end', (tester) async {
+    final social = FakeSocialRepository();
+    await pumpAt(tester, '/r/r1', social: social);
+    // No ratings yet: no chip by the author.
+    expect(find.bySemanticsLabel(RegExp(r'מתוך 5')), findsNothing);
+    await _toRating(tester);
+    await tester.tap(find.bySemanticsLabel('4 כוכבים'));
+    await tester.pumpAndSettle();
+    final scrollable = find
+        .descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable))
+        .first;
+    tester.state<ScrollableState>(scrollable).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    final chip = find.bySemanticsLabel('4.0 מתוך 5 (1 דירוגים)');
+    expect(chip, findsOneWidget);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(tester.state<ScrollableState>(scrollable).position.pixels, greaterThan(0));
+    expect(find.text('הכנתם? איך יצא?').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('signed-out visitors see ratings but cannot rate', (tester) async {
     final social = FakeSocialRepository();
     await pumpAt(tester, '/r/r1', social: social, viewer: null);
+    await _toRating(tester);
     await tester.tap(find.bySemanticsLabel('4 כוכבים'));
     await tester.pumpAndSettle();
     expect(social.rated, isNull);
+    await tester.scrollUntilVisible(
+      find.byTooltip('עוד פעולות'),
+      -300,
+      scrollable: find
+          .descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable))
+          .first,
+    );
     await tester.tap(find.byTooltip('עוד פעולות'));
     await tester.pumpAndSettle();
     expect(find.text('העתקת קישור'), findsOneWidget);
