@@ -1,3 +1,4 @@
+import argparse
 import json
 import random
 from collections import Counter
@@ -84,27 +85,79 @@ async def test_traffic_posts_from_the_pool_and_acts_like_members(
     state: dict[str, Any] = {}
 
     for seed in range(6):
-        traffic = Traffic(poster, POOL, state, random.Random(seed), recipe_chance=1.0)  # noqa: S311
+        rng = random.Random(seed)  # noqa: S311
+        traffic = Traffic(poster, POOL, state, rng, recipes=(1, 1), actions=(3, 8))
         report = await traffic.run()
         assert report.failed == []
         assert report.browsed > 0
 
-    # Both pool recipes went up once each, with the photo credit, and nothing twice.
-    assert set(state["posted"]) == {"shakshuka", "salad"}
+    # Both pool recipes went up once each, with the photo credit, then members' copies.
+    assert {"shakshuka", "salad"} <= set(state["posted"])
+    assert all("~" in key for key in set(state["posted"]) - {"shakshuka", "salad"})
     shak = (await client.get(f"/v1/recipes/{state['posted']['shakshuka']}")).json()
     assert shak["status"] == "published"
     assert shak["visibility"] == "public"
     assert shak["description"].endswith("Wikimedia Commons")
     assert shak["cover"] is not None
-    mine = await client.get("/v1/me/recipes", headers=bearer(poster.accounts["dana"].token))
-    assert [r["title"] for r in mine.json()["items"]] == ["שקשוקה"]
     assert len(state["done"]) == len(set(state["done"]))
 
-    # A run with nothing left in the pool still browses and acts.
-    rng = random.Random(99)  # noqa: S311
-    report = await Traffic(poster, POOL, state, rng, recipe_chance=1.0).run()
-    assert report.failed == []
-    assert len(state["posted"]) == 2
+
+async def test_traffic_posts_copies_once_the_pool_is_up_and_prunes_them(
+    client: AsyncClient,
+    db: AsyncSession,
+    run_jobs: RunJobs,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    await _two_accounts(client, db, monkeypatch)
+    (tmp_path / "cover.jpg").write_bytes(jpeg_bytes())
+    poster = await _poster(client, tmp_path, run_jobs)
+    state: dict[str, Any] = {}
+    gone: list[str] = []
+    for seed in range(5):
+        before = dict(state.get("posted", {}))
+        rng = random.Random(seed)  # noqa: S311
+        report = await Traffic(
+            poster, POOL, state, rng, recipes=(3, 3), actions=(0, 0), keep=4
+        ).run()
+        assert report.failed == []
+        gone += [rid for key, rid in before.items() if key not in state["posted"]]
+        # Never more than keep plus one run's recipes; the pool originals are never pruned.
+        assert len(state["posted"]) <= 4 + 3
+        assert {"shakshuka", "salad"} <= set(state["posted"])
+
+    copies = {key: rid for key, rid in state["posted"].items() if "~" in key}
+    assert copies
+    assert gone
+    for rid in gone:
+        assert (await client.get(f"/v1/recipes/{rid}")).status_code == 404
+    titles, forks = set(), 0
+    for rid in copies.values():
+        doc = (await client.get(f"/v1/recipes/{rid}")).json()
+        assert doc["status"] == "published"
+        known = state["recipes"][rid]
+        # A copy is always by the other member, never the pool recipe's own author.
+        assert known["author"] != state["recipes"][state["posted"][known["key"]]]["author"]
+        if doc.get("forked_from_id"):
+            forks += 1
+        else:
+            titles.add(doc["title"])
+    marked = [rid for rid in copies.values() if state["recipes"][rid]["copy"].endswith(":fork")]
+    assert forks == len(marked)
+    assert forks > 0
+    assert titles
+    assert titles <= {
+        v.format(t=t) for v in daily_traffic.VARIANTS["he"] for t in ("שקשוקה", "סלט")
+    }
+    assert len({m for m in state["done"] if m.startswith("copy:")}) == len(copies)
+
+
+def test_parse_range() -> None:
+    assert daily_traffic.parse_range("6-7") == (6, 7)
+    assert daily_traffic.parse_range("5") == (5, 5)
+    for bad in ("7-6", "x", "-1"):
+        with pytest.raises(argparse.ArgumentTypeError):
+            daily_traffic.parse_range(bad)
 
 
 async def test_clear_removes_recipe_content_and_keeps_accounts(
