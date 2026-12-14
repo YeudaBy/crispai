@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { renderWithProviders } from "@/test/render";
 
-import { CategoryCircles, FeaturedRecipe, RecipeRow } from "./home-blocks";
+import { CategoryCircles, FeaturedRecipe, MoodLinks, RecipeRow } from "./home-blocks";
 import type { RecipeSummary } from "./recipe-card";
 
 function summary(overrides: Partial<RecipeSummary> = {}): RecipeSummary {
@@ -57,5 +57,17 @@ describe("home blocks", () => {
     expect(screen.getByRole("heading", { name: "שקשוקה" })).toBeInTheDocument();
     expect(screen.getByText("דנה כהן")).toBeInTheDocument();
     expect(screen.getByText("· שעה ו-30 דק׳")).toBeInTheDocument();
+  });
+
+  it("links each mood to the search it stands for, like the app's home", () => {
+    renderWithProviders(<MoodLinks label="מה מתחשק" />);
+    const nav = screen.getByRole("navigation", { name: "מה מתחשק" });
+    const links = within(nav).getAllByRole("link");
+    expect(links.map((l) => [l.textContent, l.getAttribute("href")])).toEqual([
+      ["חצי שעה וזהו", "/search?max_minutes=30"],
+      ["קל להכנה", "/search?difficulty=easy"],
+      ["צמחוני", "/search?diet=vegetarian"],
+      ["בלי גלוטן", "/search?diet=gluten_free"],
+    ]);
   });
 });

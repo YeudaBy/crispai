@@ -65,6 +65,13 @@
     "following": "ממי שבמעקב",
     "followingEmpty": "עוד אין כאן מתכונים. עקבו אחרי בשלנים ואופים, והמתכונים החדשים שלהם יופיעו כאן.",
     "searchPlaceholder": "מתכון, מצרך או שף",
+    "moodsLabel": "מה מתחשק",
+    "moods": {
+      "quick": "חצי שעה וזהו",
+      "easy": "קל להכנה",
+      "vegetarian": "צמחוני",
+      "glutenFree": "בלי גלוטן"
+    },
     "browseCategories": "קטגוריות",
     "more": "עוד מתכונים",
     "loadMore": "טעינת עוד",
