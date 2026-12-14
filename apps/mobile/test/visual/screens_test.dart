@@ -221,6 +221,13 @@ void main() {
                   sampleCollection(itemCount: 3),
                   sampleCollection(id: 'c2', name: 'אפייה של חג', isPublic: true, itemCount: 12),
                   sampleCollection(id: 'c3', name: 'מרקים לחורף'),
+                  sampleCollection(
+                    id: 'd1',
+                    name: 'מאפים של שישי',
+                    isPublic: true,
+                    itemCount: 7,
+                    ownerId: 'u2',
+                  ),
                 ],
                 recipes: {'c1': FakeRecipeRepository().sampleCards},
               ),

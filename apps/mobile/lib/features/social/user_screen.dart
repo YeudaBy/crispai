@@ -12,6 +12,8 @@ import '../../app/palette.dart';
 import '../../app/toasts.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
+import '../collections/collections_repository.dart';
+import '../collections/collections_screen.dart';
 import '../recipes/recipe_grid.dart';
 import '../recipes/recipe_repository.dart';
 import 'profile_header.dart';
@@ -28,13 +30,37 @@ final _relationshipProvider = FutureProvider.autoDispose.family<Relationship, St
   (ref, userId) => ref.watch(socialRepositoryProvider).relationship(userId),
 );
 
-/// Someone's public profile: who they are, a follow button and their recipes.
-class UserScreen extends ConsumerWidget {
+/// Someone's public collections, by user id. Empty when they have none, or on error, so the
+/// profile simply shows no collections tab.
+final _publicCollectionsProvider = FutureProvider.autoDispose.family<List<CollectionInfo>, String>((
+  ref,
+  userId,
+) async {
+  try {
+    return await ref.watch(collectionsRepositoryProvider).publicOf(userId);
+  } catch (_) {
+    return const [];
+  }
+});
+
+enum _ProfileTab { recipes, collections }
+
+/// Someone's public profile: who they are, a follow button, their recipes and, like the
+/// website, a tab with their public collections when they have any.
+class UserScreen extends ConsumerStatefulWidget {
   const UserScreen({super.key, required this.handle});
   final String handle;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<UserScreen> createState() => _UserScreenState();
+}
+
+class _UserScreenState extends ConsumerState<UserScreen> {
+  var _tab = _ProfileTab.recipes;
+
+  @override
+  Widget build(BuildContext context) {
+    final handle = widget.handle;
     final t = AppLocalizations.of(context);
     final async = ref.watch(profileProvider(handle));
     final profile = async.value;
@@ -93,36 +119,87 @@ class UserScreen extends ConsumerWidget {
         onChanged: () => ref.invalidate(profileProvider(handle)),
       );
     }
+    final header = ProfileHeader(
+      author: author,
+      recipeCount: profile.recipeCount,
+      followerCount: profile.followerCount,
+      followingCount: profile.followingCount,
+      verified: profile.verifiedCreator,
+      followsYou: relationship?.followedBy ?? false,
+      bio: profile.bio,
+      links: profile.links,
+      joined: profile.joined,
+      bannerUrl: profile.bannerUrl,
+      actions: Row(
+        children: [
+          Expanded(child: main),
+          const SizedBox(width: 8),
+          share,
+          if (other) ...[
+            const SizedBox(width: 8),
+            _UserMenu(userId: author.id, blocked: blocked, onBlockChanged: refresh),
+          ],
+        ],
+      ),
+    );
+    final collections = ref.watch(_publicCollectionsProvider(author.id)).value ?? const [];
+    final tab = collections.isEmpty ? _ProfileTab.recipes : _tab;
+    final top = collections.isEmpty
+        ? header
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              header,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: AppSegmented<_ProfileTab>(
+                  value: tab,
+                  options: [
+                    (
+                      _ProfileTab.recipes,
+                      t.statRecipes,
+                      const AppIcon(TablerIcon.allCategories, size: 18),
+                    ),
+                    (
+                      _ProfileTab.collections,
+                      t.collectionsTab,
+                      const AppIcon(TablerIcon.folders, size: 18),
+                    ),
+                  ],
+                  onChanged: (value) => setState(() => _tab = value),
+                ),
+              ),
+            ],
+          );
     return Scaffold(
       appBar: AppBar(),
-      body: PagedRecipeGrid(
-        load: (cursor) => ref.read(recipeRepositoryProvider).byAuthor(handle, cursor: cursor),
-        empty: t.emptyRecipes,
-        emptyBody: me ? t.emptyRecipesOwnBody : null,
-        header: ProfileHeader(
-          author: author,
-          recipeCount: profile.recipeCount,
-          followerCount: profile.followerCount,
-          followingCount: profile.followingCount,
-          verified: profile.verifiedCreator,
-          followsYou: relationship?.followedBy ?? false,
-          bio: profile.bio,
-          links: profile.links,
-          joined: profile.joined,
-          bannerUrl: profile.bannerUrl,
-          actions: Row(
-            children: [
-              Expanded(child: main),
-              const SizedBox(width: 8),
-              share,
-              if (other) ...[
-                const SizedBox(width: 8),
-                _UserMenu(userId: author.id, blocked: blocked, onBlockChanged: refresh),
-              ],
-            ],
-          ),
+      body: switch (tab) {
+        _ProfileTab.recipes => PagedRecipeGrid(
+          load: (cursor) => ref.read(recipeRepositoryProvider).byAuthor(handle, cursor: cursor),
+          empty: t.emptyRecipes,
+          emptyBody: me ? t.emptyRecipesOwnBody : null,
+          header: top,
         ),
-      ),
+        _ProfileTab.collections => CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(child: top),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+              sliver: SliverGrid.builder(
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 240,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 0.88,
+                ),
+                itemCount: collections.length,
+                itemBuilder: (_, i) =>
+                    CollectionCard(collection: collections[i], showVisibility: false),
+              ),
+            ),
+          ],
+        ),
+      },
     );
   }
 }
