@@ -26,7 +26,7 @@ from typing import Any
 
 import httpx
 
-USER_AGENT = "crispai-post-content/1.0"
+USER_AGENT = "crispai-post-content/1.1 (https://github.com/YeudaBy/crispai)"
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 ACTIONS = {"recipe", "fork", "follow", "like", "save", "rate", "comment", "cooked", "report"}
 REPORT_TARGETS = {"recipe", "comment", "user", "cooked_post"}
