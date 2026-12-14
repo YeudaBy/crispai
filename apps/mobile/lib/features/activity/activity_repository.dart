@@ -74,7 +74,7 @@ final activityRepositoryProvider = Provider<ActivityRepository>(
 );
 
 abstract class ActivityRepository {
-  Future<Paged<ActivityItem>> feed(ActivityScope scope, {String? cursor});
+  Future<Paged<ActivityItem>> feed(ActivityScope scope, {String? cursor, int? limit});
 
   /// Saves who sees the viewer's activity, and returns the account as it now stands.
   Future<Viewer> setVisibility(ActivityVisibility visibility);
@@ -85,10 +85,11 @@ class ApiActivityRepository implements ActivityRepository {
   final api.CrispaiApi _api;
 
   @override
-  Future<Paged<ActivityItem>> feed(ActivityScope scope, {String? cursor}) async {
+  Future<Paged<ActivityItem>> feed(ActivityScope scope, {String? cursor, int? limit}) async {
     final page = (await _api.getFeedApi().feedActivity(
       scope: api.ActivityScope.valueOf(scope.name),
       cursor: cursor,
+      limit: limit ?? 20,
     )).data!;
     return Paged(page.items.map(_item).toList(), page.nextCursor);
   }

@@ -2,12 +2,15 @@
 // Heebo font. Skipped unless SCREENSHOTS=1:
 //   SCREENSHOTS=1 flutter test test/visual/screens_test.dart
 // The files land in build/screens/.
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:crispai/app/app.dart';
 import 'package:crispai/app/router.dart';
 import 'package:crispai/app/toasts.dart';
+import 'package:crispai/features/activity/activity_repository.dart';
+import 'package:crispai/features/recipes/domain.dart' show Author;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,6 +55,129 @@ Future<void> _save(WidgetTester tester, String name) async {
 }
 
 final _shotKey = GlobalKey();
+
+/// Decodes the chat photos into the image cache before the screen builds. A photo that
+/// starts loading inside the test's fake clock never finishes.
+Future<void> _loadChatPhotos() async {
+  final photos = Platform.environment['SCREEN_PHOTOS'];
+  if (photos == null) return;
+  for (final name in ['challah', 'shakshuka', 'banana']) {
+    final done = Completer<void>();
+    final stream = FileImage(File.fromUri(Uri.parse('file://$photos/$name.jpg')))
+        .resolve(ImageConfiguration.empty);
+    final listener = ImageStreamListener(
+      (_, _) => done.complete(),
+      onError: (e, _) => done.completeError(e),
+    );
+    stream.addListener(listener);
+    await done.future;
+    // Keep a listener, or the cache drops the decoded photo.
+  }
+}
+
+/// A lively "what's cooking" chat for the screenshots. SCREEN_PHOTOS names a folder with
+/// challah.jpg, shakshuka.jpg and banana.jpg; without it the photos stay blank.
+FakeActivityRepository _chat() {
+  final photos = Platform.environment['SCREEN_PHOTOS'];
+  String? photo(String name) => photos == null ? null : 'file://$photos/$name.jpg';
+  const dana = Author(id: 'u-dana', handle: 'dana', displayName: 'דנה לוי', defaultAvatar: 'bread');
+  const yossi = Author(
+    id: 'u-yossi',
+    handle: 'yossi',
+    displayName: 'יוסי אברהם',
+    defaultAvatar: 'pan',
+  );
+  const maya = Author(id: 'u-maya2', handle: 'maya', displayName: 'מאיה', defaultAvatar: 'cupcake');
+  final me = Author(id: sampleViewer.id, handle: sampleViewer.handle, displayName: 'נועה כהן');
+  final challah = ActivityRecipe(
+    id: 'r1',
+    title: 'חלה מתוקה',
+    language: 'he',
+    author: yossi,
+    coverUrl: photo('challah'),
+  );
+  final shakshuka = ActivityRecipe(
+    id: 'r1',
+    title: 'שקשוקה עם פטה',
+    language: 'he',
+    author: yossi,
+    coverUrl: photo('shakshuka'),
+  );
+  final banana = ActivityRecipe(
+    id: 'r1',
+    title: 'Banana Bread',
+    language: 'en',
+    author: dana,
+    coverUrl: photo('banana'),
+  );
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day, 9);
+  final yesterday = today.subtract(const Duration(days: 1));
+  ActivityItem item(
+    String id,
+    ActivityKind kind,
+    Author? actor,
+    ActivityRecipe recipe,
+    DateTime at, {
+    String? text,
+    String? photoUrl,
+  }) => ActivityItem(
+    id: id,
+    kind: kind,
+    actor: actor,
+    recipe: recipe,
+    createdAt: at,
+    text: text,
+    photoUrl: photoUrl,
+  );
+  final items = [
+    item(
+      'c6',
+      ActivityKind.commented,
+      maya,
+      shakshuka,
+      today.add(const Duration(hours: 2, minutes: 41)),
+      text: 'כמה זמן היא צריכה על האש עד שהביצים מוכנות?',
+    ),
+    item(
+      'c5',
+      ActivityKind.cooked,
+      me,
+      shakshuka,
+      today.add(const Duration(hours: 2, minutes: 12)),
+      text: 'הכנתי לארוחת בוקר, כולם ביקשו עוד',
+    ),
+    item('c4', ActivityKind.published, yossi, shakshuka, today.add(const Duration(minutes: 18))),
+    item(
+      'c3',
+      ActivityKind.cooked,
+      null,
+      banana,
+      yesterday.add(const Duration(hours: 11)),
+      text: 'נגמרה תוך שעה',
+    ),
+    item(
+      'c2',
+      ActivityKind.commented,
+      dana,
+      challah,
+      yesterday.add(const Duration(hours: 8, minutes: 6)),
+      text: 'מישהו ניסה עם קמח כוסמין?',
+    ),
+    item(
+      'c1',
+      ActivityKind.cooked,
+      dana,
+      challah,
+      yesterday.add(const Duration(hours: 8, minutes: 2)),
+      text: 'יצאה רכה בטירוף. שמתי קצת יותר דבש',
+      photoUrl: photo('challah'),
+    ),
+  ];
+  return FakeActivityRepository(
+    items: {ActivityScope.following: items, ActivityScope.everyone: items},
+  );
+}
 
 void main() {
   final enabled = Platform.environment['SCREENSHOTS'] == '1';
@@ -101,6 +227,40 @@ void main() {
           await _save(tester, label);
         });
       }
+    }
+    for (final (name, location) in [('chat', '/activity'), ('home-chat', '/')]) {
+      testWidgets('${brightness.name}-$name', skip: !enabled, (tester) async {
+        // The chat shot is tall, to show a good stretch of the conversation.
+        tester.view.physicalSize = Size(390, location == '/' ? 844 : 1500);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        addTearDown(tester.view.reset);
+        final container = ProviderContainer(
+          overrides: fakeOverrides(FakeRecipeRepository(), viewer: sampleViewer, activity: _chat()),
+        );
+        addTearDown(container.dispose);
+        await tester.runAsync(_loadChatPhotos);
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: _shotKey,
+            child: UncontrolledProviderScope(container: container, child: const CrispApp()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        if (location == '/') {
+          final open = find.text('לכל השיחה');
+          await tester.scrollUntilVisible(open, 300, scrollable: find.byType(Scrollable).first);
+          await Scrollable.ensureVisible(tester.element(open), alignment: 0.85);
+        } else {
+          container.read(routerProvider).go(location);
+        }
+        await tester.pumpAndSettle();
+        // SVG icons decode asynchronously.
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await tester.pumpAndSettle();
+        await _save(tester, '${brightness.name}-$name');
+      });
     }
     testWidgets('${brightness.name}-home-scrolled', skip: !enabled, (tester) async {
       tester.view.physicalSize = const Size(390, 844);

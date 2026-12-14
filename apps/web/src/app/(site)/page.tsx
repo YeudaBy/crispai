@@ -9,6 +9,7 @@ import {
   HomeSection,
   RecipeRow,
 } from "@/features/discover/home-blocks";
+import { ActivityPreview } from "@/features/activity/activity-preview";
 import { RecipeList } from "@/features/discover/recipe-list";
 import { SearchBox } from "@/features/discover/search-box";
 import { TypedHeading } from "@/features/discover/typed-heading";
@@ -53,14 +54,15 @@ function partOfDay(now: Date): Part {
 }
 
 export default async function HomePage() {
-  const [t, viewer, api, taxonomy] = await Promise.all([
+  const [t, ta, viewer, api, taxonomy] = await Promise.all([
     getTranslations("home"),
+    getTranslations("activity"),
     getViewer(),
     serverApi(),
     getTaxonomy().catch(() => null),
   ]);
   const limit = 6;
-  const [trending, newest, quick, following] = await Promise.all([
+  const [trending, newest, quick, following, chat] = await Promise.all([
     // One more than a row: the first one is the recipe of the week.
     api.GET("/v1/feed/trending", { params: { query: { limit: limit + 1 } } }).then(unwrap),
     api.GET("/v1/feed/discover", { params: { query: { limit } } }).then(unwrap),
@@ -71,6 +73,11 @@ export default async function HomePage() {
     viewer
       ? api.GET("/v1/feed/following", { params: { query: { limit } } }).then(unwrap)
       : Promise.resolve(null),
+    // The end of the "what's cooking" chat; the home page does fine without it.
+    api
+      .GET("/v1/feed/activity", { params: { query: { scope: "everyone", limit: 4 } } })
+      .then(unwrap)
+      .catch(() => null),
   ]);
   const [weekPick, ...rest] = trending.items;
 
@@ -126,6 +133,11 @@ export default async function HomePage() {
       {weekPick && (
         <HomeSection title={t("weekPick")}>
           <FeaturedRecipe recipe={weekPick} />
+        </HomeSection>
+      )}
+      {chat && chat.items.length > 0 && (
+        <HomeSection title={ta("title")}>
+          <ActivityPreview items={chat.items} viewerId={viewer?.id ?? null} />
         </HomeSection>
       )}
       {following && (

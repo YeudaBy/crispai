@@ -18,6 +18,9 @@ import '../../app/user_avatar.dart';
 import '../../core/image_files.dart';
 import '../../core/snapshot_store.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../activity/activity_repository.dart';
+import '../activity/activity_screen.dart' show ChatBubble, ChatDayDivider, chatBubble, chatWall;
+import '../activity/chat.dart';
 import '../auth/session.dart';
 import '../library/offline_library.dart' show isOffline;
 import '../recipes/domain.dart';
@@ -109,6 +112,7 @@ class HomeScreen extends ConsumerWidget {
       for (final row in HomeRow.values) {
         ref.invalidate(_rowProvider(row));
       }
+      ref.invalidate(_chatPreviewProvider);
       await ref.read(_rowProvider(HomeRow.trending).future).catchError((_) => <RecipeCardData>[]);
     }
 
@@ -146,6 +150,7 @@ class HomeScreen extends ConsumerWidget {
                   allLink: _quickFilters.link,
                 ),
                 if (week != null) SliverToBoxAdapter(child: _RecipeOfTheWeek(recipe: week)),
+                const SliverToBoxAdapter(child: _ChatPreview()),
                 if (viewer != null)
                   _RowSection(
                     title: t.homeFollowing,
@@ -377,6 +382,91 @@ class _Moods extends StatelessWidget {
 
 /// A titled row of recipe cards that scrolls sideways, with an "all" link. Hidden when the row
 /// has nothing in it.
+/// The end of the "what's cooking" chat, for the home page.
+final _chatPreviewProvider = FutureProvider<List<ActivityItem>>((ref) async {
+  ref.watch(sessionProvider.select((s) => s.value?.id));
+  final page = await ref.watch(activityRepositoryProvider).feed(ActivityScope.everyone, limit: 4);
+  return page.items;
+});
+
+/// The last few messages of "what's cooking", the way a chat app shows the end of a conversation,
+/// with the whole chat one tap away. Nothing at all while it loads, fails or is empty.
+class _ChatPreview extends ConsumerWidget {
+  const _ChatPreview();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final items = ref.watch(_chatPreviewProvider).value;
+    if (items == null || items.isEmpty) return const SizedBox.shrink();
+    final rows = chatRows(items, ref.watch(sessionProvider).value?.id);
+    void open() => context.push('/activity?tab=everyone');
+    return FadeInOnce(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 8),
+            child: Semantics(
+              header: true,
+              child: Text(
+                t.activityTitle,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w600, color: p.ink),
+              ),
+            ),
+          ),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: chatWall(p),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: p.line),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 4, 12, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final row in rows)
+                        switch (row) {
+                          ChatDay(:final day) => ChatDayDivider(day: day),
+                          ChatMessage() => ChatBubble(message: row, compact: true),
+                        },
+                    ],
+                  ),
+                ),
+                Material(
+                  color: chatBubble(p),
+                  child: InkWell(
+                    onTap: open,
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: kControlHeight),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        border: Border(top: BorderSide(color: p.line)),
+                      ),
+                      child: Text(
+                        t.activityOpenChat,
+                        style: TextStyle(color: p.accent, fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _RowSection extends StatelessWidget {
   const _RowSection({required this.title, required this.recipes, required this.allLink});
 

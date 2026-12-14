@@ -3,28 +3,48 @@
 import { type Schemas, unwrap } from "@crispai/api-client";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { browserApi } from "@/lib/api/browser";
 
-import { ActivityCard, type ActivityItem } from "./activity-card";
+import { ChatRows } from "./activity-message";
+import { type ActivityItem, chatRows } from "./chat";
 
 type Scope = Schemas["ActivityScope"];
 type Page = { items: ActivityItem[]; next_cursor: string | null };
 
-/** The activity list with "load more". The first page comes from the server. */
-export function ActivityFeed({ scope, initial }: { scope: Scope; initial: Page }) {
+/**
+ * "What's cooking" as a group chat: the newest message at the bottom, earlier ones load as you
+ * scroll up. The first page comes from the server.
+ *
+ * The scroll box runs bottom to top (column-reverse), so it opens on the newest message and keeps
+ * its place when earlier messages are added above, while the list inside stays in reading order.
+ */
+export function ActivityFeed({
+  scope,
+  initial,
+  viewerId = null,
+}: {
+  scope: Scope;
+  initial: Page;
+  viewerId?: string | null;
+}) {
   const t = useTranslations("activity");
-  const th = useTranslations("home");
   const [items, setItems] = useState(initial.items);
   const [cursor, setCursor] = useState(initial.next_cursor);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const busy = useRef(false);
 
-  async function more() {
-    if (!cursor || loading) return;
+  async function earlier() {
+    if (!cursor || busy.current) return;
+    busy.current = true;
     setLoading(true);
+    setFailed(false);
     try {
       const page = unwrap(
         await browserApi.GET("/v1/feed/activity", { params: { query: { scope, cursor } } }),
@@ -35,10 +55,28 @@ export function ActivityFeed({ scope, initial }: { scope: Scope; initial: Page }
         return [...prev, ...page.items.filter((i) => !seen.has(i.id))];
       });
       setCursor(page.next_cursor);
+    } catch {
+      setFailed(true);
     } finally {
+      busy.current = false;
       setLoading(false);
     }
   }
+
+  // Scrolling near the top loads the messages before the first one shown.
+  useEffect(() => {
+    const target = top.current;
+    if (!target || !cursor || failed || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) void earlier();
+      },
+      { root: box.current, rootMargin: "240px 0px 0px 0px" },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- earlier() reads the latest cursor
+  }, [cursor, failed]);
 
   if (!items.length) {
     const following = scope === "following";
@@ -58,25 +96,39 @@ export function ActivityFeed({ scope, initial }: { scope: Scope; initial: Page }
     );
   }
   return (
-    <div className="flex flex-col gap-4">
-      <ul className="flex flex-col divide-y divide-line">
-        {items.map((item) => (
-          <li key={item.id}>
-            <ActivityCard item={item} />
-          </li>
-        ))}
-      </ul>
-      {cursor && (
-        <Button
-          type="button"
-          onClick={more}
-          disabled={loading}
-          variant="outline"
-          className="self-center px-6"
-        >
-          {th("loadMore")}
-        </Button>
-      )}
+    <div className="flex flex-col overflow-hidden rounded-card border border-line bg-chat-wall">
+      <div
+        ref={box}
+        className="flex h-[calc(100dvh-20rem)] min-h-[26rem] flex-col-reverse overflow-y-auto overscroll-contain lg:h-[calc(100dvh-17rem)]"
+      >
+        <div className="flex flex-col px-2 pt-2 sm:px-4">
+          <div ref={top} className="flex min-h-11 items-center justify-center">
+            {cursor ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={earlier}
+                disabled={loading}
+                aria-busy={loading}
+                className="rounded-full bg-chat-bubble/80 px-4 text-ink-muted"
+              >
+                {loading ? t("loadingEarlier") : failed ? t("retryEarlier") : t("earlier")}
+              </Button>
+            ) : (
+              <p className="rounded-full bg-chat-bubble/80 px-4 py-1 text-xs text-ink-muted">
+                {t("chatStart")}
+              </p>
+            )}
+          </div>
+          <ol aria-label={t("chatLabel")} className="flex flex-col">
+            <ChatRows rows={chatRows(items, viewerId)} />
+          </ol>
+        </div>
+      </div>
+      <p className="border-t border-line bg-chat-bubble px-4 py-2.5 text-center text-sm text-ink-muted">
+        {t("howToPost")}
+      </p>
     </div>
   );
 }

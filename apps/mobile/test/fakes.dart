@@ -589,9 +589,10 @@ class FakeActivityRepository implements ActivityRepository {
   final saved = <ActivityVisibility>[];
 
   @override
-  Future<Paged<ActivityItem>> feed(ActivityScope scope, {String? cursor}) async {
+  Future<Paged<ActivityItem>> feed(ActivityScope scope, {String? cursor, int? limit}) async {
     asked.add(scope);
-    return Paged(items[scope] ?? const [], null);
+    final all = items[scope] ?? const <ActivityItem>[];
+    return Paged(limit == null ? all : all.take(limit).toList(), null);
   }
 
   @override
