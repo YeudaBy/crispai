@@ -73,15 +73,18 @@ animation (`components/steam-loader.tsx`, `app/(site)/loading.tsx` for page chan
 
 ## Recipe actions
 
-The row under a recipe's title has one labelled action, and the rest is quiet or in a menu. The
-page's one filled button is "Start cooking" further down, so this row stays outlined.
+The row under a recipe's author is a row of equal tiles with a soft fill. The page's one filled
+button is "Start cooking" further down. A tile that is on (liked, saved) takes the accent soft
+fill.
 
-| Who    | Row, from the start edge                                                                                     | Menu (⋯, at the end edge)                                                                        |
-| ------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| Reader | **Save** (outlined pill with label and save count; soft fill when saved) · like (heart and count, no border) | Add to a collection · My own version (with a one-line hint) · Share · Print · _(divider)_ Report |
-| Author | **Edit** (outlined pill with label) · like (heart and count) · save (bookmark and count)                     | Add to a collection · My own version · Share · Print                                             |
-| Draft  | **Edit**                                                                                                     | Share · Print                                                                                    |
+| Who    | Tiles, from the start edge                      | Menu (⋯, the last tile)                                                                          |
+| ------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Reader | Like (heart and count) · Save (bookmark, count) | Add to a collection · My own version (with a one-line hint) · Share · Print · _(divider)_ Report |
+| Author | Like · Save · **Edit**                          | Add to a collection · My own version · Share · Print                                             |
+| Draft  | **Edit**                                        | Share · Print                                                                                    |
 
+- Rating moved out of this row to a card at the end of the recipe; a chip by the author's name
+  jumps to it.
 - Like and save pop once when they turn on, with a light vibration. Turning them off does not.
 - Each menu item has an icon and a label, 44 px tall (48 dp on Android). Report is last, after a
   divider, in the danger colour.

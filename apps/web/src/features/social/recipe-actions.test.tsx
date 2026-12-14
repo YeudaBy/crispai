@@ -22,7 +22,7 @@ beforeEach(() => {
   Object.defineProperty(navigator, "vibrate", { value: vi.fn(), configurable: true });
 });
 
-it("gives readers save as the one labelled action, like with its count, and a menu", async () => {
+it("gives readers like, save and a menu as a row of tiles", async () => {
   const recipe = recipeFixture();
   renderWithProviders(<RecipeActions recipe={recipe} signedIn />);
 
@@ -41,7 +41,7 @@ it("gives readers save as the one labelled action, like with its count, and a me
   ]);
 });
 
-it("gives the author edit as the main action and no report", async () => {
+it("gives the author an edit tile and no report", async () => {
   const recipe = recipeFixture({
     viewer: { can_edit: true, liked: false, saved: false, rating: null },
   });

@@ -85,6 +85,7 @@ import {
   IconArrowNarrowRight,
   IconClockBolt,
   IconUsers,
+  IconChartBar,
   IconTrendingUp,
   IconSparkles,
   IconAward,
@@ -104,6 +105,8 @@ export const ArrowNarrowIcon = thin(IconArrowNarrowRight);
 // Home section titles.
 export const QuickIcon = thin(IconClockBolt);
 export const FollowingIcon = thin(IconUsers);
+export const PeopleIcon = thin(IconUsers);
+export const DifficultyIcon = thin(IconChartBar);
 export const TrendingIcon = thin(IconTrendingUp);
 export const NewestIcon = thin(IconSparkles);
 export const WeekPickIcon = thin(IconAward);

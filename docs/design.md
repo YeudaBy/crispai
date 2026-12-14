@@ -218,9 +218,22 @@ The home page is sectioned, the same order on the web and on Android:
 
 ## Recipe page
 
-- Under the title and the author, the numbers in one row of equal columns between two hairlines:
-  prep, cook, total, difficulty and servings, each only when the recipe has it. The value is
-  large (17 px) with what it is under it (12 px, muted), and a hairline between columns.
+- A recipe with a cover photo shows it full width behind the recipe. The recipe sits on a sheet
+  that starts 40 px over the bottom of the photo with round top corners (28 px). As the page
+  scrolls, the sheet slides up over the photo; the photo drifts up at a third of the speed and
+  fades out, and the corners straighten with it. Android shows a bar with the title once the
+  photo is gone, and keeps the round back button over the photo. With reduced motion the photo
+  only fades. On paper the photo sits above the recipe as a plain picture.
+- From the top: categories and cuisine, the title, the description, then the author row (avatar,
+  name, and "מתכון מקורי · N גרסאות" when others forked it). A rating chip ("★ 4.6 (12)") sits at
+  the end of that row and jumps to the rating card.
+- Under the author, the actions as one row of equal tiles (52 px, soft fill): like and save with
+  their counts, edit for the author, and ⋯ for the rest.
+- Then the facts card: total time, difficulty and servings in equal columns with an icon, a
+  thin bar that splits the total into prep, waiting (striped) and cooking when at least two of
+  them are known, and two pills that lead to the comments and to "הכינו את זה".
+- At the end of a published recipe that is not yours, a soft card asks "הכנתם? איך יצא?" with the
+  stars in the middle.
 - Phones show one column at a time: a segmented pill switches between "מצרכים" and
   "שלבים · N". Wide screens and print show both side by side.
 - Above the title, the recipe's categories and cuisine as small pills; dietary flags and tags as
@@ -233,10 +246,8 @@ The home page is sectioned, the same order on the web and on Android:
 - Phones get a fixed bar at the bottom in place of the main navigation: "מתחילים להכין" filling
   the width, and a round button that adds the missing ingredients to the shopping list. Wide
   screens keep the start button above the ingredients.
-- Under the photo, the author's avatar (photo or kitchen drawing) sits before their name.
-- Android has the same row of numbers, the same segmented pill and the fixed "מתחילים להכין" bar.
-  It has no shopping list yet, so the bar holds only the start button. Over a photo the back
-  button is a round chip so it reads on any picture.
+- Android has the same layout, the same segmented pill and the fixed "מתחילים להכין" bar. It has
+  no shopping list yet, so the bar holds only the start button.
 - The ingredient count ("2 מתוך 8 מוכנים") turns the fresh green once something is checked, with
   "ניקוי סימונים" beside it. Suggested for the web too.
 - Tips sit on a soft card with a small kitchen drawing (the spoon) at the start. Suggested for
