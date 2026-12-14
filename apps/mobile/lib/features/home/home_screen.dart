@@ -536,12 +536,12 @@ class _SectionTitle extends StatelessWidget {
           ),
           if (link != null)
             IconButton(
+              tooltip: t.homeSeeAllLabel(title),
               onPressed: () => link.startsWith('/search') ? context.go(link) : context.push(link),
               icon: AppIcon(
                 rtl ? TablerIcon.arrowNarrowLeft : TablerIcon.arrowNarrowRight,
                 size: 26,
                 color: p.inkSoft,
-                semanticLabel: t.homeSeeAllLabel(title),
               ),
             ),
         ],

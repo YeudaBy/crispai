@@ -131,8 +131,8 @@ void main() {
 
   testWidgets('a row\'s "all" link opens the whole feed', (tester) async {
     final container = await _pump(tester, FakeRecipeRepository());
-    await _scrollTo(tester, find.bySemanticsLabel('כל המתכונים: חם עכשיו'));
-    await tester.tap(find.bySemanticsLabel('כל המתכונים: חם עכשיו'));
+    await _scrollTo(tester, find.byTooltip('כל המתכונים: חם עכשיו'));
+    await tester.tap(find.byTooltip('כל המתכונים: חם עכשיו'));
     await tester.pumpAndSettle();
     expect(container.read(routerProvider).state.uri.path, '/feed/trending');
     expect(find.text('מתכון 0'), findsOneWidget);
