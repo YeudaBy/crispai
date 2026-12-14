@@ -86,6 +86,25 @@ Set<String> problemFieldCodes(Object error) {
   return const {};
 }
 
+/// The code of each field error, keyed by the field's name (the last part of its `loc`), like
+/// `{'password': 'password_breached'}`.
+Map<String, String> problemFieldErrors(Object error) {
+  final fields = <String, String>{};
+  if (error is DioException) {
+    final data = error.response?.data;
+    final errors = data is Map ? data['errors'] : null;
+    if (errors is List) {
+      for (final e in errors) {
+        if (e is! Map) continue;
+        final loc = e['loc'];
+        final code = e['code'];
+        if (loc is List && loc.isNotEmpty && code is String) fields['${loc.last}'] = code;
+      }
+    }
+  }
+  return fields;
+}
+
 String? problemCode(Object error) {
   if (error is DioException) {
     final data = error.response?.data;

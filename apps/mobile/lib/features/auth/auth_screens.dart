@@ -65,14 +65,16 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
       }
       if (mounted) context.go('/');
     } catch (error) {
-      toaster.error(switch (problemCode(error)) {
-        'invalid_credentials' => t.invalidCredentials,
-        'email_taken' => t.emailTaken,
-        _ => t.errorGeneric,
-      });
+      toaster.error(authErrorMessage(error, t));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Sign-up wants the API's minimum length; sign-in only needs something typed.
+  String? _checkPassword(String? v, AppLocalizations t) {
+    if (!widget.register) return (v == null || v.isEmpty) ? '' : null;
+    return (v == null || v.length < 10) ? t.passwordTooShort : null;
   }
 
   Future<void> _continueWithGoogle() async {
@@ -174,8 +176,7 @@ class _AuthFormState extends ConsumerState<_AuthForm> {
                       autofillHints: [
                         widget.register ? AutofillHints.newPassword : AutofillHints.password,
                       ],
-                      validator: (v) =>
-                          (v == null || v.length < (widget.register ? 10 : 1)) ? '' : null,
+                      validator: (v) => _checkPassword(v, t),
                       onFieldSubmitted: (_) => _submit(),
                     ),
                     const SizedBox(height: 24),
@@ -289,4 +290,24 @@ class _OrDivider extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The message for a failed email sign-in or sign-up: the API's problem code first, then the
+/// field that failed validation, so a rejected password or email says what to fix.
+String authErrorMessage(Object error, AppLocalizations t) {
+  switch (problemCode(error)) {
+    case 'invalid_credentials':
+      return t.invalidCredentials;
+    case 'email_taken':
+      return t.emailTaken;
+    case 'rate_limited':
+      return t.tooManyAttempts;
+  }
+  final fields = problemFieldErrors(error);
+  final password = fields['password'];
+  if (password == 'password_breached') return t.passwordBreached;
+  if (password == 'string_too_short') return t.passwordTooShort;
+  if (fields.containsKey('email')) return t.invalidEmail;
+  if (fields.containsKey('display_name')) return t.invalidDisplayName;
+  return t.errorGeneric;
 }
