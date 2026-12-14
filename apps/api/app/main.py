@@ -28,6 +28,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.health.metrics import StorageMetrics
 from app.modules.health.metrics import router as metrics_router
 from app.modules.health.router import router as health_router
+from app.modules.ingredients.router import router as ingredients_router
 from app.modules.media.public import MediaFiles, build_media_redirect_router
 from app.modules.media.router import router as media_router
 from app.modules.media.storage import LocalStorage, S3Storage, build_storage
@@ -56,6 +57,7 @@ def _build_v1_router() -> APIRouter:
     v1.include_router(recipes_router)
     v1.include_router(parse_router)
     v1.include_router(taxonomy_router)
+    v1.include_router(ingredients_router)
     v1.include_router(media_router)
     v1.include_router(feed_router)
     v1.include_router(activity_router)

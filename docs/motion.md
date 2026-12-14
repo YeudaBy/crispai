@@ -83,10 +83,12 @@ fill.
 | Author | Like · Save · **Edit**                          | Add to a collection · My own version · Share · Print                                             |
 | Draft  | **Edit**                                        | Share · Print                                                                                    |
 
+- Android has no ⋯ tile: its menu is the round ⋮ button floating at the top of the screen.
 - Rating moved out of this row to a card at the end of the recipe; a chip by the author's name
   jumps to it.
 - Like and save pop once when they turn on, with a light vibration. Turning them off does not.
 - Each menu item has an icon and a label, 44 px tall (48 dp on Android). Report is last, after a
   divider, in the danger colour.
 - Errors show as a toast; a copied link shows "הקישור הועתק" as a toast.
-- Android: the same order, with a `PopupMenu` / `DropdownMenu` anchored to a ⋯ icon button.
+- Android: the same items, in a `PopupMenu` on the floating round ⋮ button at the top of the
+  screen, level with the floating back button (see design.md, "Floating top buttons").

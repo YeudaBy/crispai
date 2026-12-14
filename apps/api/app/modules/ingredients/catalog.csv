@@ -1,0 +1,307 @@
+slug,parent,category,he,he_plural,en,en_plural,he_aliases,en_aliases,unit,density,allergens,off_id
+onion,,vegetables,בצל,בצלים,onion,onions,בצל יבש|בצל לבן|בצל צהוב,yellow onion|white onion|brown onion,piece,,,en:onion
+red_onion,onion,vegetables,בצל סגול,בצלים סגולים,red onion,red onions,בצל אדום,purple onion,piece,,,en:red-onion
+green_onion,onion,vegetables,בצל ירוק,בצלים ירוקים,green onion,green onions,בצלצל|בצל ירוק קצוץ,scallion|scallions|spring onion|spring onions,bunch,,,en:spring-onion
+shallot,onion,vegetables,שאלוט,שאלוטים,shallot,shallots,בצל שאלוט,,piece,,,en:shallot
+leek,,vegetables,כרישה,כרישות,leek,leeks,,,piece,,,en:leek
+garlic,,vegetables,שום,שיני שום,garlic,garlic cloves,שן שום|ראש שום|שום כתוש|שום קצוץ,garlic clove|clove of garlic|minced garlic,clove,,,en:garlic
+tomato,,vegetables,עגבנייה,עגבניות,tomato,tomatoes,עגבניה|עגבניות בשלות,,piece,,,en:tomato
+cherry_tomato,tomato,vegetables,עגבניית שרי,עגבניות שרי,cherry tomato,cherry tomatoes,שרי|עגבניות שרי צבעוניות,grape tomatoes,piece,,,en:cherry-tomato
+cucumber,,vegetables,מלפפון,מלפפונים,cucumber,cucumbers,,,piece,,,en:cucumber
+bell_pepper,,vegetables,פלפל,פלפלים,bell pepper,bell peppers,פלפל מתוק|גמבה,sweet pepper|capsicum,piece,,,en:bell-pepper
+red_pepper,bell_pepper,vegetables,פלפל אדום,פלפלים אדומים,red bell pepper,red bell peppers,גמבה אדומה|פלפל אדום מתוק,red pepper,piece,,,en:red-bell-pepper
+green_pepper,bell_pepper,vegetables,פלפל ירוק,פלפלים ירוקים,green bell pepper,green bell peppers,,green pepper,piece,,,en:green-bell-pepper
+yellow_pepper,bell_pepper,vegetables,פלפל צהוב,פלפלים צהובים,yellow bell pepper,yellow bell peppers,גמבה צהובה,yellow pepper,piece,,,en:yellow-bell-pepper
+chili_pepper,,vegetables,פלפל חריף,פלפלים חריפים,chili pepper,chili peppers,צ'ילי|פלפל צ'ילי|חריף ירוק|פלפל חריף אדום,chili|chilli|chile|jalapeno|jalapeño,piece,,,en:chili-pepper
+potato,,vegetables,תפוח אדמה,תפוחי אדמה,potato,potatoes,"תפו""א|תפ""א|תפוחי אדמה קטנים",,piece,,,en:potato
+sweet_potato,,vegetables,בטטה,בטטות,sweet potato,sweet potatoes,,yam,piece,,,en:sweet-potato
+carrot,,vegetables,גזר,גזרים,carrot,carrots,,,piece,,,en:carrot
+zucchini,,vegetables,קישוא,קישואים,zucchini,zucchinis,זוקיני,courgette|courgettes,piece,,,en:courgette
+eggplant,,vegetables,חציל,חצילים,eggplant,eggplants,,aubergine|aubergines,piece,,,en:aubergine
+pumpkin,,vegetables,דלעת,דלעות,pumpkin,pumpkins,דלעת כתומה|דלורית,butternut squash|squash,g,,,en:pumpkin
+cabbage,,vegetables,כרוב,כרובים,cabbage,cabbages,כרוב לבן,white cabbage,piece,,,en:cabbage
+red_cabbage,cabbage,vegetables,כרוב סגול,כרובים סגולים,red cabbage,,כרוב אדום,purple cabbage,piece,,,en:red-cabbage
+cauliflower,,vegetables,כרובית,כרוביות,cauliflower,,,,piece,,,en:cauliflower
+broccoli,,vegetables,ברוקולי,,broccoli,,,,piece,,,en:broccoli
+lettuce,,vegetables,חסה,חסות,lettuce,,חסה ערבית|חסה רומית|לבבות חסה,romaine|romaine lettuce|iceberg,piece,,,en:lettuce
+spinach,,vegetables,תרד,,spinach,,עלי תרד|בייבי תרד,baby spinach,g,,,en:spinach
+mushroom,,vegetables,פטרייה,פטריות,mushroom,mushrooms,פטריה|שמפיניון|פטריות שמפיניון|פורטובלו,champignon|champignons|button mushrooms|portobello,g,,,en:mushroom
+celery,,vegetables,סלרי,,celery,,סלרי אמריקאי|גבעול סלרי|קלח סלרי,celery stalk|celery stalks,piece,,celery,en:celery
+celery_root,,vegetables,שורש סלרי,שורשי סלרי,celery root,,סלרי שורש,celeriac,piece,,celery,en:celeriac
+beet,,vegetables,סלק,,beet,beets,סלק אדום,beetroot|beetroots,piece,,,en:beetroot
+kohlrabi,,vegetables,קולרבי,,kohlrabi,,,,piece,,,en:kohlrabi
+radish,,vegetables,צנון,צנונים,radish,radishes,צנונית|צנוניות,,piece,,,en:radish
+corn,,vegetables,תירס,,corn,,קלח תירס|גרגרי תירס,sweet corn|corn kernels|corn on the cob,piece,,,en:corn
+green_beans,,vegetables,שעועית ירוקה,,green beans,,שעועית ירוקה טרייה,string beans,g,,,en:green-bean
+peas,,vegetables,אפונה,,peas,,אפונה ירוקה|אפונה קפואה,green peas,g,,,en:pea
+artichoke,,vegetables,ארטישוק,ארטישוקים,artichoke,artichokes,לבבות ארטישוק,artichoke hearts,piece,,,en:artichoke
+asparagus,,vegetables,אספרגוס,,asparagus,,,,bunch,,,en:asparagus
+fennel,,vegetables,שומר,,fennel,,פקעת שומר,fennel bulb,piece,,,en:fennel
+okra,,vegetables,במיה,,okra,,,,g,,,en:okra
+avocado,,vegetables,אבוקדו,,avocado,avocados,,,piece,,,en:avocado
+ginger,,vegetables,ג'ינג'ר,,ginger,,ג'ינג'ר טרי|זנגביל,fresh ginger|ginger root,g,,,en:ginger
+lemon,,fruits,לימון,לימונים,lemon,lemons,,,piece,,,en:lemon
+lime,,fruits,ליים,,lime,limes,לימון ירוק,,piece,,,en:lime
+orange,,fruits,תפוז,תפוזים,orange,oranges,,,piece,,,en:orange
+grapefruit,,fruits,אשכולית,אשכוליות,grapefruit,grapefruits,,,piece,,,en:grapefruit
+apple,,fruits,תפוח,תפוחים,apple,apples,תפוח עץ|תפוחי עץ,,piece,,,en:apple
+pear,,fruits,אגס,אגסים,pear,pears,,,piece,,,en:pear
+banana,,fruits,בננה,בננות,banana,bananas,,,piece,,,en:banana
+strawberry,,fruits,תות,תותים,strawberry,strawberries,תות שדה|תותי שדה,,g,,,en:strawberry
+blueberry,,fruits,אוכמנית,אוכמניות,blueberry,blueberries,,,g,,,en:blueberry
+raspberry,,fruits,פטל,,raspberry,raspberries,,,g,,,en:raspberry
+berries,,fruits,פירות יער,,mixed berries,,פירות יער קפואים,berries|frozen berries,g,,,en:berries
+mango,,fruits,מנגו,,mango,mangoes,,,piece,,,en:mango
+pineapple,,fruits,אננס,,pineapple,,,,piece,,,en:pineapple
+grapes,,fruits,ענבים,,grapes,,ענב,grape,g,,,en:grape
+watermelon,,fruits,אבטיח,אבטיחים,watermelon,,,,g,,,en:watermelon
+melon,,fruits,מלון,מלונים,melon,melons,,cantaloupe,piece,,,en:melon
+peach,,fruits,אפרסק,אפרסקים,peach,peaches,,,piece,,,en:peach
+plum,,fruits,שזיף,שזיפים,plum,plums,,,piece,,,en:plum
+apricot,,fruits,משמש,משמשים,apricot,apricots,,,piece,,,en:apricot
+cherry,,fruits,דובדבן,דובדבנים,cherry,cherries,,,g,,,en:cherry
+pomegranate,,fruits,רימון,רימונים,pomegranate,pomegranates,גרגרי רימון|פרי רימון,pomegranate seeds,piece,,,en:pomegranate
+fig,,fruits,תאנה,תאנים,fig,figs,,,piece,,,en:fig
+date,,fruits,תמר,תמרים,date,dates,תמרי מג'הול|תמר מג'הול,medjool dates,piece,,,en:date
+kiwi,,fruits,קיווי,,kiwi,kiwis,,kiwifruit,piece,,,en:kiwifruit
+persimmon,,fruits,אפרסמון,אפרסמונים,persimmon,persimmons,,,piece,,,en:persimmon
+passion_fruit,,fruits,פסיפלורה,,passion fruit,,,,piece,,,en:passionfruit
+coconut,,fruits,קוקוס,,coconut,,,,g,,,en:coconut
+raisins,,fruits,צימוקים,,raisins,,צימוק,raisin,g,0.65,,en:raisin
+dried_apricots,,fruits,משמש מיובש,,dried apricots,,משמשים מיובשים,,g,,,en:dried-apricots
+dried_cranberries,,fruits,חמוציות,,dried cranberries,,חמוציות מיובשות,cranberries|craisins,g,,,en:cranberry
+parsley,,herbs,פטרוזיליה,,parsley,,פטרוזיליה קצוצה|צרור פטרוזיליה|פטרוזליה,flat-leaf parsley|italian parsley,bunch,,,en:parsley
+cilantro,,herbs,כוסברה,,cilantro,,כוסברה קצוצה|צרור כוסברה,coriander leaves|fresh coriander,bunch,,,en:coriander-leaf
+dill,,herbs,שמיר,,dill,,,,bunch,,,en:dill
+mint,,herbs,נענע,,mint,,עלי נענע|נענע טרייה|מנטה,fresh mint|mint leaves,bunch,,,en:mint
+basil,,herbs,בזיליקום,,basil,,עלי בזיליקום|ריחן,fresh basil|basil leaves,bunch,,,en:basil
+rosemary,,herbs,רוזמרין,,rosemary,,ענף רוזמרין|ענפי רוזמרין,,piece,,,en:rosemary
+thyme,,herbs,טימין,,thyme,,ענפי טימין|קורנית|טימין טרי,fresh thyme,piece,,,en:thyme
+oregano,,herbs,אורגנו,,oregano,,אורגנו יבש|זעתר אורגנו,dried oregano,tsp,,,en:oregano
+sage,,herbs,מרווה,,sage,,,,piece,,,en:sage
+bay_leaf,,herbs,עלה דפנה,עלי דפנה,bay leaf,bay leaves,דפנה,,piece,,,en:bay-leaf
+za_atar,,spices,זעתר,,za'atar,,זעתר יבש,zaatar|za atar,tbsp,,sesame,en:za-atar
+salt,,spices,מלח,,salt,,מלח שולחן|מלח דק,table salt|fine salt,tsp,1.2,,en:salt
+coarse_salt,salt,spices,מלח גס,,coarse salt,,מלח ים|מלח אטלנטי|מלח כשר,sea salt|kosher salt|flaky salt,tsp,,,en:coarse-salt
+black_pepper,,spices,פלפל שחור,,black pepper,,פלפל שחור גרוס|פלפל גרוס|פלפל שחור טחון,ground black pepper|pepper,pinch,,,en:black-pepper
+paprika,,spices,פפריקה,,paprika,,פפריקה מתוקה|פפריקה אדומה,sweet paprika,tsp,,,en:paprika
+smoked_paprika,paprika,spices,פפריקה מעושנת,,smoked paprika,,,pimenton,tsp,,,en:smoked-paprika
+hot_paprika,paprika,spices,פפריקה חריפה,,hot paprika,,,,tsp,,,en:hot-paprika
+cumin,,spices,כמון,,cumin,,כמון טחון,ground cumin,tsp,,,en:cumin
+turmeric,,spices,כורכום,,turmeric,,,ground turmeric,tsp,,,en:turmeric
+cinnamon,,spices,קינמון,,cinnamon,,קינמון טחון|מקל קינמון,ground cinnamon|cinnamon stick,tsp,,,en:cinnamon
+nutmeg,,spices,אגוז מוסקט,,nutmeg,,מוסקט,ground nutmeg,pinch,,,en:nutmeg
+cardamom,,spices,הל,,cardamom,,הל טחון|תרמילי הל,ground cardamom|cardamom pods,tsp,,,en:cardamom
+cloves,,spices,ציפורן,,cloves,,ציפורן טחון,ground cloves,pinch,,,
+allspice,,spices,פלפל אנגלי,,allspice,,,,tsp,,,en:allspice
+ground_coriander,,spices,כוסברה טחונה,,ground coriander,,זרעי כוסברה,coriander seeds|coriander,tsp,,,en:coriander
+chili_flakes,,spices,פלפל צ'ילי גרוס,,chili flakes,,צ'ילי גרוס|פתיתי צ'ילי,red pepper flakes|crushed red pepper,tsp,,,
+cayenne,,spices,פלפל קאיין,,cayenne pepper,,קאיין|פלפל אדום חריף טחון,cayenne,pinch,,,en:cayenne-pepper
+sumac,,spices,סומק,,sumac,,,,tsp,,,en:sumac
+baharat,,spices,בהרט,,baharat,,תבלין בהרט,,tsp,,,
+hawaij,,spices,חוויג',,hawaij,,חוויג' למרק|חוויג' לקפה|חוואיג',hawayej,tsp,,,
+ras_el_hanout,,spices,ראס אל חנות,,ras el hanout,,,,tsp,,,en:ras-el-hanout
+curry_powder,,spices,קארי,,curry powder,,אבקת קארי,curry,tsp,,,en:curry-powder
+garlic_powder,,spices,אבקת שום,,garlic powder,,שום גבישי|שום יבש,granulated garlic,tsp,,,en:garlic-powder
+onion_powder,,spices,אבקת בצל,,onion powder,,בצל גבישי,,tsp,,,en:onion-powder
+dried_mint,,spices,נענע יבשה,,dried mint,,,,tsp,,,
+nigella,,spices,קצח,,nigella seeds,,זרעי קצח,black seeds|kalonji,tsp,,,
+fennel_seeds,,spices,זרעי שומר,,fennel seeds,,,,tsp,,,
+saffron,,spices,זעפרן,,saffron,,חוטי זעפרן,saffron threads,pinch,,,
+vanilla_extract,,baking,תמצית וניל,,vanilla extract,,וניל|תמצית וניל טבעית,vanilla,tsp,,,en:vanilla-extract
+vanilla_sugar,,baking,סוכר וניל,,vanilla sugar,,שקית סוכר וניל|סוכר וניל טבעי,,package,,,en:vanilla-sugar
+vanilla_bean,,baking,מקל וניל,מקלות וניל,vanilla bean,vanilla beans,תרמיל וניל,vanilla pod,piece,,,en:vanilla-pod
+chicken_soup_powder,,condiments,אבקת מרק עוף,,chicken stock powder,,אבקת מרק|אבקת מרק עוף בטעם,bouillon powder|stock powder,tbsp,,,
+flour,,grains,קמח,,flour,,קמח רגיל|קמח לבן|קמח 70%|קמח לבן רגיל,all-purpose flour|plain flour|ap flour|white flour,cup,0.53,gluten,en:flour
+wheat_flour,flour,grains,קמח חיטה,,wheat flour,,קמח חיטה לבן|קמח חיטה 70%|קמח חיטה רגיל,white wheat flour,cup,0.53,gluten,en:wheat-flour
+bread_flour,flour,grains,קמח לחם,,bread flour,,קמח חיטה לאפייה|קמח 80%|קמח מנופה לחם|קמח 00,strong flour|00 flour,cup,0.55,gluten,
+self_raising_flour,flour,grains,קמח תופח,,self-raising flour,,קמח תופח לבן,self-rising flour,cup,0.53,gluten,
+whole_wheat_flour,flour,grains,קמח מלא,,whole wheat flour,,קמח חיטה מלא|קמח מלא 100%,wholemeal flour|whole-wheat flour,cup,0.55,gluten,en:whole-wheat-flour
+spelt_flour,flour,grains,קמח כוסמין,,spelt flour,,קמח כוסמין לבן|קמח כוסמין מלא,,cup,0.5,gluten,en:spelt-flour
+rye_flour,flour,grains,קמח שיפון,,rye flour,,,,cup,0.48,gluten,en:rye-flour
+cornstarch,,baking,קורנפלור,,cornstarch,,עמילן תירס|קורן פלור,corn starch|cornflour,tbsp,0.54,,en:corn-starch
+potato_starch,,baking,קמח תפוחי אדמה,,potato starch,,עמילן תפוחי אדמה,potato flour,tbsp,0.65,,en:potato-starch
+almond_flour,,nuts_seeds,קמח שקדים,,almond flour,,שקדים טחונים,ground almonds|almond meal,cup,0.4,tree_nuts,en:almond-flour
+semolina,,grains,סולת,,semolina,,סולת חיטה|סולת דקה,,cup,0.68,gluten,en:semolina
+cornmeal,,grains,קמח תירס,,cornmeal,,פולנטה,polenta|corn meal,cup,0.6,,en:cornmeal
+breadcrumbs,,grains,פירורי לחם,,breadcrumbs,,פירורי לחם מתובלים|פנקו,bread crumbs|panko,cup,0.45,gluten,en:breadcrumbs
+matzo_meal,,grains,קמח מצה,,matzo meal,,מצה טחונה,matzah meal,cup,0.45,gluten,
+rice,,grains,אורז,,rice,,אורז לבן|אורז פרסי|אורז ארוך,white rice|long-grain rice,cup,0.85,,en:rice
+basmati_rice,rice,grains,אורז בסמטי,,basmati rice,,בסמטי,basmati,cup,0.85,,en:basmati-rice
+jasmine_rice,rice,grains,אורז יסמין,,jasmine rice,,,,cup,0.85,,en:thai-rice
+brown_rice,rice,grains,אורז מלא,,brown rice,,,,cup,0.85,,en:brown-rice
+arborio_rice,rice,grains,אורז לריזוטו,,risotto rice,,אורז ארבוריו|ארבוריו,arborio rice|arborio|carnaroli,cup,0.85,,en:risotto-rice
+sushi_rice,rice,grains,אורז לסושי,,sushi rice,,אורז עגול,short-grain rice,cup,0.85,,en:sushi-rice
+pasta,,grains,פסטה,,pasta,,פסטה יבשה,dried pasta,g,,gluten,en:pasta
+spaghetti,pasta,grains,ספגטי,,spaghetti,,,,g,,gluten,en:spaghetti
+penne,pasta,grains,פנה,,penne,,,,g,,gluten,en:penne
+fusilli,pasta,grains,פוזילי,,fusilli,,,,g,,gluten,
+linguine,pasta,grains,לינגוויני,,linguine,,,,g,,gluten,en:linguine
+lasagna_sheets,pasta,grains,דפי לזניה,,lasagna sheets,,לזניה,lasagne sheets|lasagna noodles,package,,gluten,en:lasagne
+noodles,pasta,grains,אטריות,,noodles,,אטריות ביצים|נודלס|אטריות אורז,egg noodles|rice noodles,g,,gluten,en:noodle
+ptitim,,grains,פתיתים,,israeli couscous,,פתיתים אפויים,ptitim|pearl couscous,cup,,gluten,
+couscous,,grains,קוסקוס,,couscous,,,,cup,0.7,gluten,en:couscous
+bulgur,,grains,בורגול,,bulgur,,בורגול דק|בורגול גס,bulgur wheat,cup,0.75,gluten,en:bulgur
+quinoa,,grains,קינואה,,quinoa,,,,cup,0.8,,en:quinoa
+oats,,grains,שיבולת שועל,,rolled oats,,קוואקר|פתיתי שיבולת שועל|שיבולת שועל דקה,oats|oatmeal,cup,0.41,gluten,en:oat-flakes
+buckwheat,,grains,כוסמת,,buckwheat,,,kasha,cup,0.7,,en:buckwheat
+barley,,grains,גריסים,,pearl barley,,גריסי פנינה|שעורה,barley,cup,0.8,gluten,en:pearl-barley
+freekeh,,grains,פריקה,,freekeh,,,,cup,,gluten,en:freekeh
+bread,,grains,לחם,,bread,,פרוסת לחם|לחם לבן,sliced bread|bread slices,slice,,gluten,en:bread
+pita,bread,grains,פיתה,פיתות,pita,pitas,פיתה ערבית,pita bread,piece,,gluten,en:pita
+challah,bread,grains,חלה,חלות,challah,,,,piece,,gluten|egg,
+tortilla,bread,grains,טורטייה,טורטיות,tortilla,tortillas,טורטיה|לאפה,wraps|wrap,piece,,gluten,en:tortilla
+puff_pastry,,grains,בצק עלים,,puff pastry,,,,package,,gluten,en:puff-pastry
+phyllo,,grains,בצק פילו,,phyllo dough,,דפי פילו|דפי בצק פילו,filo|filo pastry|phyllo,package,,gluten,en:phyllo-dough
+matzo,,grains,מצה,מצות,matzo,matzos,,matzah,piece,,gluten,
+lentils,,legumes,עדשים,,lentils,,,,cup,0.85,,en:lentils
+red_lentils,lentils,legumes,עדשים כתומות,,red lentils,,עדשים אדומות,,cup,0.85,,en:red-lentils
+green_lentils,lentils,legumes,עדשים ירוקות,,green lentils,,עדשים חומות|עדשים שחורות|עדשי בלוגה,brown lentils|black lentils|beluga lentils,cup,0.85,,en:green-lentils
+chickpeas,,legumes,חומוס,,chickpeas,,גרגרי חומוס|חומוס יבש|חמצה|גרגירי חומוס,chickpea|garbanzo beans|garbanzos,cup,0.8,,en:chickpea
+beans,,legumes,שעועית,,beans,,שעועית יבשה,dried beans,cup,0.8,,en:beans
+white_beans,beans,legumes,שעועית לבנה,,white beans,,,cannellini beans|navy beans,cup,0.8,,en:white-beans
+kidney_beans,beans,legumes,שעועית אדומה,,kidney beans,,,red kidney beans,cup,0.8,,en:red-bean
+black_beans,beans,legumes,שעועית שחורה,,black beans,,,,cup,0.8,,en:black-bean
+fava_beans,beans,legumes,פול,,fava beans,,פול מצרי|פול ירוק,broad beans|ful,cup,0.8,,
+split_peas,,legumes,אפונה יבשה,,split peas,,אפונה גרוסה|אפונה צהובה,yellow split peas,cup,0.85,,en:split-pea
+mung_beans,,legumes,מש,,mung beans,,,,cup,,,
+tofu,,legumes,טופו,,tofu,,טופו מוצק|טופו משי,firm tofu|silken tofu,g,,soy,en:tofu
+tempeh,,legumes,טמפה,,tempeh,,,,g,,soy,en:tempeh
+almonds,,nuts_seeds,שקדים,,almonds,,שקד|שקדים קלופים|פרוסות שקדים|שקדים פרוסים,almond|sliced almonds|slivered almonds,cup,0.6,tree_nuts,en:almond
+walnuts,,nuts_seeds,אגוזי מלך,,walnuts,,אגוז מלך|אגוזים,walnut,cup,0.47,tree_nuts,en:walnut
+pecans,,nuts_seeds,פקאן,,pecans,,אגוזי פקאן,pecan,cup,0.45,tree_nuts,en:pecan-nut
+hazelnuts,,nuts_seeds,אגוזי לוז,,hazelnuts,,לוז,hazelnut|filberts,cup,0.55,tree_nuts,en:hazelnut
+cashews,,nuts_seeds,קשיו,,cashews,,אגוזי קשיו,cashew|cashew nuts,cup,0.55,tree_nuts,en:cashew-nuts
+pistachios,,nuts_seeds,פיסטוקים,,pistachios,,פיסטוק|פיסטוקים קלופים,pistachio,cup,0.55,tree_nuts,en:pistachio-nuts
+pine_nuts,,nuts_seeds,צנוברים,,pine nuts,,צנובר,pignoli,cup,0.6,tree_nuts,en:pine-nuts
+peanuts,,nuts_seeds,בוטנים,,peanuts,,בוטן,peanut,cup,0.6,peanuts,en:peanut
+peanut_butter,,nuts_seeds,חמאת בוטנים,,peanut butter,,,,tbsp,1.05,peanuts,en:peanut-butter
+sesame_seeds,,nuts_seeds,שומשום,,sesame seeds,,שומשום מלא|שומשום לבן|שומשום שחור,sesame|black sesame,tbsp,0.6,sesame,en:sesame-seeds
+tahini,,nuts_seeds,טחינה,,tahini,,טחינה גולמית|טחינה משומשום מלא|טחינה גולמית מלאה,tahini paste|sesame paste,cup,0.96,sesame,en:tahini
+sunflower_seeds,,nuts_seeds,גרעיני חמנייה,,sunflower seeds,,גרעינים|גרעיני חמניה קלופים,,cup,0.55,,en:sunflower-seed
+pumpkin_seeds,,nuts_seeds,גרעיני דלעת,,pumpkin seeds,,פפיטס,pepitas,cup,0.55,,en:pumpkin-seed
+chia_seeds,,nuts_seeds,זרעי צ'יה,,chia seeds,,צ'יה,chia,tbsp,0.65,,en:chia-seed
+flax_seeds,,nuts_seeds,זרעי פשתן,,flaxseed,,פשתן|פשתן טחון,flax seeds|ground flaxseed|linseed,tbsp,0.55,,en:flax-seed
+poppy_seeds,,nuts_seeds,פרג,,poppy seeds,,פרג טחון|מילוי פרג,,tbsp,0.55,,en:poppyseed
+coconut_flakes,coconut,nuts_seeds,קוקוס טחון,,shredded coconut,,שבבי קוקוס|קוקוס קלוי,desiccated coconut|coconut flakes,cup,0.35,,en:desiccated-coconut
+egg,,eggs,ביצה,ביצים,egg,eggs,ביצה גדולה|ביצים גדולות|ביצה L|ביצים L|ביצים M,large egg|large eggs|whole egg,piece,,egg,en:egg
+egg_yolk,egg,eggs,חלמון,חלמונים,egg yolk,egg yolks,חלמון ביצה,yolk|yolks,piece,,egg,en:egg-yolk
+egg_white,egg,eggs,חלבון,חלבונים,egg white,egg whites,חלבון ביצה,,piece,,egg,en:egg-white
+milk,,dairy,חלב,,milk,,חלב 3%|חלב 1%|חלב מלא|חלב טרי,whole milk|low-fat milk,cup,1.03,dairy,en:milk
+butter,,dairy,חמאה,,butter,,חמאה רכה|חמאה קרה|חמאה מומסת|חמאה ללא מלח|חמאה מלוחה,unsalted butter|salted butter|melted butter,g,0.96,dairy,en:butter
+cream,,dairy,שמנת מתוקה,,heavy cream,,שמנת להקצפה|שמנת מתוקה 38%|שמנת מתוקה 32%|שמנת לבישול,whipping cream|double cream|cream|cooking cream,cup,1.0,dairy,en:heavy-cream
+sour_cream,,dairy,שמנת חמוצה,,sour cream,,שמנת חמוצה 15%|שמנת חמוצה 27%|שמנת 15%,,cup,1.03,dairy,en:sour-cream
+yogurt,,dairy,יוגורט,,yogurt,,יוגורט טבעי|יוגורט 3%|יוגורט יווני|יוגורט עיזים,plain yogurt|greek yogurt|yoghurt,cup,1.03,dairy,en:yogurt
+leben,yogurt,dairy,לבן,,leben,,אשל|לבן 3%|ביו,laban|buttermilk,cup,1.03,dairy,en:buttermilk
+labneh,,dairy,לאבנה,,labneh,,לבנה,labne,cup,1.1,dairy,
+cheese,,dairy,גבינה,גבינות,cheese,cheeses,,,g,,dairy,en:cheese
+white_cheese,cheese,dairy,גבינה לבנה,,quark,,גבינה לבנה 5%|גבינה לבנה 9%|גבינה רכה,quark cheese|fromage blanc,g,1.05,dairy,en:quark
+cottage_cheese,cheese,dairy,קוטג',,cottage cheese,,קוטג' 5%|גבינת קוטג',cottage,g,1.0,dairy,en:cottage-cheese
+cream_cheese,cheese,dairy,גבינת שמנת,,cream cheese,,גבינת שמנת 30%|פילדלפיה|גבינה למריחה,philadelphia,g,1.0,dairy,en:cream-cheese
+ricotta,cheese,dairy,ריקוטה,,ricotta,,גבינת ריקוטה,ricotta cheese,g,1.0,dairy,en:ricotta
+mascarpone,cheese,dairy,מסקרפונה,,mascarpone,,,,g,1.0,dairy,en:mascarpone
+feta,cheese,dairy,פטה,,feta,,גבינה בולגרית|גבינת פטה|בולגרית|צפתית|גבינה מלוחה,feta cheese|bulgarian cheese,g,,dairy,en:feta
+yellow_cheese,cheese,dairy,גבינה צהובה,,yellow cheese,,גבינה צהובה מגורדת|עמק|גאודה|אדם|גבינה מגורדת,gouda|edam|shredded cheese|grated cheese,g,,dairy,en:gouda
+mozzarella,cheese,dairy,מוצרלה,,mozzarella,,גבינת מוצרלה|מוצרלה מגורדת|מוצרלה טרייה|בופלו,fresh mozzarella|buffalo mozzarella,g,,dairy,en:mozzarella
+parmesan,cheese,dairy,פרמזן,,parmesan,,פרמג'אנו|פרמז'ן|פרמזן מגורד|פקורינו|גראנה פדנו,parmigiano reggiano|pecorino|grana padano,g,,dairy,en:parmigiano-reggiano
+cheddar,cheese,dairy,צ'דר,,cheddar,,גבינת צ'דר,cheddar cheese,g,,dairy,en:cheddar
+halloumi,cheese,dairy,חלומי,,halloumi,,גבינת חלומי,halloumi cheese,g,,dairy,en:halloumi
+goat_cheese,cheese,dairy,גבינת עיזים,,goat cheese,,גבינת עזים|שבר עיזים,chevre,g,,dairy,en:goat-cheese
+blue_cheese,cheese,dairy,גבינה כחולה,,blue cheese,,רוקפור|גורגונזולה,gorgonzola|roquefort,g,,dairy,en:blue-cheese
+chicken,,poultry,עוף,,chicken,,עוף שלם|עוף טרי,whole chicken,g,,,en:chicken
+chicken_breast,chicken,poultry,חזה עוף,,chicken breast,chicken breasts,פילה עוף|חזה עוף פרוס|שניצל,chicken fillet|chicken breasts,g,,,en:chicken-breast
+chicken_thighs,chicken,poultry,פרגיות,,chicken thighs,,ירכי עוף|פרגית|שוקיים עוף|שוקיים,boneless chicken thighs|chicken thigh|chicken legs|drumsticks,g,,,en:chicken-thigh
+chicken_wings,chicken,poultry,כנפיים,,chicken wings,,כנפי עוף|כנף עוף,wings,g,,,
+ground_chicken,chicken,poultry,עוף טחון,,ground chicken,,בשר עוף טחון|הודו טחון,ground turkey|minced chicken,g,,,
+turkey,,poultry,הודו,,turkey,,חזה הודו|שניצל הודו|כרעיים הודו,turkey breast,g,,,en:turkey
+duck,,poultry,ברווז,,duck,,חזה ברווז,duck breast,g,,,en:duck
+beef,,meat,בקר,,beef,,בשר בקר,,g,,,en:beef
+ground_beef,beef,meat,בשר טחון,,ground beef,,בקר טחון|בשר בקר טחון|טחון,minced beef|mince|ground meat,g,,,en:minced-beef
+beef_stew,beef,meat,בשר לבישול,,stewing beef,,כתף|צלי כתף|שפונדרה|בשר לגולאש|בשר לצלי,beef chuck|stew meat|beef shoulder,g,,,
+beef_steak,beef,meat,סטייק,סטייקים,steak,steaks,אנטריקוט|סינטה|פילה בקר|סטייק בקר,ribeye|sirloin|entrecote|beef fillet,g,,,
+brisket,beef,meat,חזה בקר,,brisket,,,beef brisket,g,,,
+short_ribs,beef,meat,אסאדו,,short ribs,,שפונדרה עם עצם|צלעות בקר,beef short ribs,g,,,
+lamb,,meat,כבש,,lamb,,בשר כבש|טלה|צלעות טלה|כתף טלה|כבש טחון,lamb chops|ground lamb,g,,,en:lamb
+veal,,meat,עגל,,veal,,בשר עגל|שניצל עגל,,g,,,en:veal
+liver,,meat,כבד,,liver,,כבד עוף|כבדי עוף,chicken livers|chicken liver,g,,,en:liver
+sausages,,meat,נקניקיות,,sausages,,נקניקייה|מרגז|נקניק,sausage|merguez|hot dogs,piece,,,en:sausage
+pastrami,,meat,פסטרמה,,pastrami,,נקניק פרוס|קורנביף,cold cuts|corned beef,g,,,
+salmon,,fish,סלמון,,salmon,,פילה סלמון|סלמון נורווגי|סלמון מעושן,salmon fillet|smoked salmon,g,,fish,en:salmon
+tuna,,fish,טונה,,tuna,,טונה בשמן|טונה במים|קופסת טונה|טונה טרייה,canned tuna|tuna steak,can,,fish,en:tuna
+white_fish,,fish,דג לבן,דגים לבנים,white fish,,פילה דג|מושט|אמנון|דניס|לברק|בורי|הייק|דג נסיכה|פילה אמנון|פילה מושט,tilapia|sea bream|sea bass|cod|hake|fish fillet,g,,fish,en:white-fish
+sardines,,fish,סרדינים,,sardines,,,,can,,fish,en:sardine
+anchovies,,fish,אנשובי,,anchovies,,פילה אנשובי,anchovy,piece,,fish,en:anchovy
+shrimp,,fish,שרימפס,,shrimp,,חסילונים,prawns,g,,shellfish,en:shrimp
+olive_oil,oil,oils,שמן זית,,olive oil,,שמן זית כתית מעולה|שמן זית כתית,extra virgin olive oil|evoo,tbsp,0.92,,en:olive-oil
+oil,,oils,שמן,,oil,,שמן צמחי|שמן קנולה|שמן חמניות|שמן לטיגון|שמן סויה|שמן תירס,vegetable oil|canola oil|sunflower oil|neutral oil,tbsp,0.92,,en:oil
+coconut_oil,oil,oils,שמן קוקוס,,coconut oil,,,,tbsp,0.92,,en:coconut-oil
+sesame_oil,oil,oils,שמן שומשום,,sesame oil,,שמן שומשום קלוי,toasted sesame oil,tsp,0.92,sesame,en:sesame-oil
+margarine,,oils,מרגרינה,,margarine,,,,g,0.96,,en:margarine
+cooking_spray,oil,oils,תרסיס שמן,,cooking spray,,ספריי שמן,oil spray,,,,
+sugar,,sweeteners,סוכר,,sugar,,סוכר לבן|סוכר רגיל|סוכר גבישי,white sugar|granulated sugar|caster sugar,cup,0.85,,en:sugar
+brown_sugar,sugar,sweeteners,סוכר חום,,brown sugar,,סוכר חום כהה|סוכר דמררה|סוכר קנים,light brown sugar|dark brown sugar|demerara,cup,0.83,,en:brown-sugar
+powdered_sugar,sugar,sweeteners,אבקת סוכר,,powdered sugar,,,icing sugar|confectioners' sugar|confectioners sugar,cup,0.5,,en:icing-sugar
+honey,,sweeteners,דבש,,honey,,דבש דבורים,,tbsp,1.42,,en:honey
+silan,,sweeteners,סילאן,,date syrup,,דבש תמרים,silan,tbsp,1.35,,
+maple_syrup,,sweeteners,סירופ מייפל,,maple syrup,,מייפל,,tbsp,1.32,,en:maple-syrup
+corn_syrup,,sweeteners,סירופ תירס,,corn syrup,,סירופ גלוקוזה|גלוקוזה,glucose syrup,tbsp,1.38,,en:corn-syrup
+molasses,,sweeteners,מולסה,,molasses,,,treacle,tbsp,1.4,,en:molasses
+sweetener,,sweeteners,ממתיק,,sweetener,,סוכרזית|סטיביה|אריתריטול,stevia|erythritol|artificial sweetener,tsp,,,
+baking_powder,,baking,אבקת אפייה,,baking powder,,שקית אבקת אפייה,,tsp,0.9,,en:baking-powder
+baking_soda,,baking,סודה לשתייה,,baking soda,,סודה לשתיה|ביקרבונט,bicarbonate of soda|bicarb,tsp,0.95,,
+yeast,,baking,שמרים,,yeast,,שמרים יבשים|שמרים טריים|שמרים יבשים מהירים|שקית שמרים,dry yeast|instant yeast|fresh yeast|active dry yeast,tsp,,,en:yeast
+cocoa,,baking,קקאו,,cocoa powder,,אבקת קקאו|קקאו מריר|קקאו הולנדי,cocoa|unsweetened cocoa,tbsp,0.42,,en:cocoa-powder
+chocolate,,baking,שוקולד,,chocolate,,שוקולד מריר|טבלת שוקולד|שוקולד חלב|שוקולד לבן|שוקולד 60%|שוקולד 70%,dark chocolate|milk chocolate|white chocolate|bittersweet chocolate,g,,dairy,en:chocolate
+chocolate_chips,chocolate,baking,שוקולד צ'יפס,,chocolate chips,,צ'יפס שוקולד|שבבי שוקולד,choc chips,cup,0.6,dairy,en:chocolate-chunk
+gelatin,,baking,ג'לטין,,gelatin,,אבקת ג'לטין|דפי ג'לטין,gelatine|gelatin sheets,tsp,,,en:gelatin
+instant_pudding,,baking,אבקת פודינג,,instant pudding,,פודינג וניל|אינסטנט פודינג|רויאל,pudding mix,package,,,
+sprinkles,,baking,סוכריות צבעוניות,,sprinkles,,סוכריות|נונפרל,nonpareils,tbsp,,,en:nonpareils
+food_coloring,,baking,צבע מאכל,,food coloring,,,food colouring,,,,
+condensed_milk,,dairy,חלב מרוכז,,sweetened condensed milk,,חלב מרוכז ממותק,condensed milk,can,1.3,dairy,en:sweetened-condensed-milk
+coconut_milk,,canned,חלב קוקוס,,coconut milk,,קרם קוקוס|שמנת קוקוס,coconut cream,can,1.0,,en:coconut-milk
+plant_milk,,drinks,חלב צמחי,,plant milk,,חלב סויה|חלב שקדים|חלב שיבולת שועל|משקה סויה|משקה שקדים,soy milk|almond milk|oat milk,cup,1.03,,en:soy-milk
+vinegar,,condiments,חומץ,,vinegar,,חומץ לבן|חומץ 5%|חומץ שולחן,white vinegar,tbsp,1.01,,en:vinegar
+wine_vinegar,vinegar,condiments,חומץ יין,,wine vinegar,,חומץ יין אדום|חומץ יין לבן,red wine vinegar|white wine vinegar,tbsp,1.01,,en:wine-vinegar
+apple_cider_vinegar,vinegar,condiments,חומץ תפוחים,,apple cider vinegar,,,cider vinegar,tbsp,1.01,,en:apple-cider-vinegar
+balsamic_vinegar,vinegar,condiments,חומץ בלסמי,,balsamic vinegar,,בלסמי|רדוקציית בלסמי|ציר בלסמי,balsamic|balsamic glaze,tbsp,1.05,,en:balsamic-vinegar
+rice_vinegar,vinegar,condiments,חומץ אורז,,rice vinegar,,,rice wine vinegar,tbsp,1.01,,en:rice-vinegar
+lemon_juice,lemon,condiments,מיץ לימון,,lemon juice,,מיץ לימון סחוט|מיץ מלימון,fresh lemon juice,tbsp,1.03,,en:lemon-juice
+lemon_zest,lemon,condiments,גרידת לימון,,lemon zest,,קליפת לימון מגורדת|גרידה מלימון,grated lemon peel,tsp,,,en:lemon-zest
+orange_juice,orange,drinks,מיץ תפוזים,,orange juice,,מיץ תפוזים סחוט|מיץ תפוז,,cup,1.04,,en:orange-juice
+soy_sauce,,condiments,רוטב סויה,,soy sauce,,סויה|רוטב סויה מופחת נתרן|טמרי,tamari|shoyu,tbsp,1.15,soy|gluten,en:soy-sauce
+teriyaki,,condiments,רוטב טריאקי,,teriyaki sauce,,טריאקי,teriyaki,tbsp,1.15,soy|gluten,en:teriyaki-sauce
+mustard,,condiments,חרדל,,mustard,,חרדל דיז'ון|דיז'ון|חרדל גרגרים,dijon mustard|dijon|whole grain mustard,tsp,1.05,mustard,en:mustard
+mayonnaise,,condiments,מיונז,,mayonnaise,,מיונז אמיתי,mayo,tbsp,0.91,egg,en:mayonnaise
+ketchup,,condiments,קטשופ,,ketchup,,,catsup,tbsp,1.15,,en:ketchup
+tomato_paste,tomato,canned,רסק עגבניות,,tomato paste,,רסק|רסק עגבניות 22%|קופסת רסק,tomato puree,tbsp,1.1,,en:tomato-concentrate
+crushed_tomatoes,tomato,canned,עגבניות מרוסקות,,crushed tomatoes,,עגבניות קצוצות|קופסת עגבניות|עגבניות משומרות|פסאטה|רוטב עגבניות,canned tomatoes|chopped tomatoes|diced tomatoes|passata|tomato sauce,can,1.03,,en:chopped-tomato
+sun_dried_tomatoes,tomato,canned,עגבניות מיובשות,,sun-dried tomatoes,,עגבניות שמש,sundried tomatoes,g,,,en:sundried-tomatoes
+harissa,,condiments,הריסה,,harissa,,,,tsp,1.05,,en:harissa
+schug,,condiments,סחוג,,zhug,,סחוג ירוק|סחוג אדום|סחוג תימני,skhug|schug,tsp,1.0,,
+amba,,condiments,עמבה,,amba,,,,tbsp,1.05,,
+hot_sauce,,condiments,רוטב חריף,,hot sauce,,סרירצ'ה|טבסקו|צ'ילי מתוק|רוטב צ'ילי,sriracha|tabasco|sweet chili sauce|chili sauce,tsp,1.05,,en:hot-sauce
+pesto,,condiments,פסטו,,pesto,,פסטו בזיליקום,basil pesto,tbsp,1.0,tree_nuts|dairy,en:pesto
+hummus,,condiments,ממרח חומוס,,hummus,,חומוס מוכן|סלט חומוס|ממרח חומוס מוכן,hummus dip,cup,1.05,sesame,en:hummus
+olives,,canned,זיתים,,olives,,זית|זיתי קלמטה|זיתים ירוקים|זיתים שחורים|זיתים מגולענים,kalamata olives|green olives|black olives,g,,,en:olive
+capers,,canned,צלפים,,capers,,,,tbsp,,,en:capers
+pickles,,canned,מלפפונים חמוצים,,pickles,,חמוצים|מלפפון חמוץ,pickled cucumbers|gherkins|dill pickles,piece,,,en:pickled-gherkin
+corn_canned,corn,canned,תירס משומר,,canned corn,,קופסת תירס|תירס גמדי|תירס מתוק משומר,sweetcorn,can,,,en:canned-corn
+chickpeas_canned,chickpeas,canned,חומוס משומר,,canned chickpeas,,קופסת חומוס|גרגרי חומוס משומרים|חומוס מבושל,cooked chickpeas,can,,,en:cooked-chickpeas
+beans_canned,beans,canned,שעועית משומרת,,canned beans,,קופסת שעועית,,can,,,
+chicken_stock,,condiments,ציר עוף,,chicken stock,,מרק עוף|ציר עוף ביתי,chicken broth,cup,1.0,,en:chicken-broth
+vegetable_stock,,condiments,ציר ירקות,,vegetable stock,,מרק ירקות|ציר,vegetable broth|stock|broth,cup,1.0,,en:vegetable-broth
+beef_stock,,condiments,ציר בקר,,beef stock,,ציר בשר,beef broth,cup,1.0,,en:beef-broth
+water,,drinks,מים,,water,,מים פושרים|מים חמים|מים קרים|מים רותחים|מי ברז,warm water|cold water|boiling water|lukewarm water,cup,1.0,,en:water
+sparkling_water,water,drinks,סודה,,sparkling water,,מים מוגזים|סודה קרה,soda water|club soda,cup,1.0,,en:carbonated-water
+wine,,drinks,יין,,wine,,יין אדום|יין לבן|יין יבש,red wine|white wine|dry white wine,cup,0.99,,en:wine
+beer,,drinks,בירה,,beer,,,,cup,1.01,gluten,en:beer
+brandy,,drinks,ברנדי,,brandy,,קוניאק|רום|ליקר,cognac|rum|liqueur,tbsp,0.95,,en:brandy
+coffee,,drinks,קפה,,coffee,,קפה שחור|אספרסו|קפה נמס|קפה טורקי,espresso|instant coffee|brewed coffee,cup,1.0,,en:coffee
+tea,,drinks,תה,,tea,,שקיק תה|תה שחור,tea bag|black tea,piece,,,en:tea
+jam,,sweeteners,ריבה,ריבות,jam,,ריבת תות|ריבת חלב|ממרח,jelly|preserves|dulce de leche,tbsp,1.3,,en:jam
+nutella,,sweeteners,ממרח שוקולד,,chocolate spread,,נוטלה|ממרח שוקולד ואגוזי לוז,nutella|hazelnut spread,tbsp,1.2,tree_nuts|dairy,en:hazelnut-spread
+halva,,sweeteners,חלבה,,halva,,חלווה,halvah|halawa,g,,sesame,
+biscuits,,baking,ביסקוויטים,,biscuits,,ביסקוויט|ביסקוויטים פתי בר|פתי בר|עוגיות לוטוס,tea biscuits|digestive biscuits|graham crackers,piece,,gluten,en:biscuit
+ladyfingers,,baking,בישקוטים,,ladyfingers,,בישקוט,savoiardi,piece,,gluten|egg,en:ladyfinger
+cornflakes,,grains,קורנפלקס,,cornflakes,,,corn flakes,cup,,,en:corn-flakes
+granola,,grains,גרנולה,,granola,,,muesli,cup,,gluten,en:muesli

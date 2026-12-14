@@ -10,6 +10,7 @@ from app.core.errors import PreconditionRequiredError, problem_responses
 from app.core.pagination import DEFAULT_LIMIT, MAX_LIMIT, Page
 from app.core.rate_limit import Limit, rate_limit
 from app.db.session import SessionDep
+from app.modules.ingredients.service import AUTO_LINK_MIN, catalog_snapshot, text_locale, to_ref
 from app.modules.recipes.domain.ingredient_parser import parse_ingredient_sections
 from app.modules.recipes.domain.timer_parser import detect_timers
 from app.modules.recipes.domain.units import MeasurementSystem
@@ -383,21 +384,39 @@ async def list_my_recipes(
     responses=problem_responses(401, 422, 429),
     dependencies=[Depends(rate_limit(PARSE))],
 )
-async def parse_ingredients(body: ParseIngredientsIn, user: AuthUser) -> list[ParsedIngredient]:
-    return [
-        ParsedIngredient(
-            section=section.title,
-            raw_text=p.raw_text,
-            quantity=Quantity(min=p.quantity.min, max=p.quantity.max) if p.quantity else None,
-            unit_code=p.unit_code,
-            name=p.name,
-            note=p.note,
-            optional=p.optional,
-            confidence=p.confidence,
-        )
-        for section in parse_ingredient_sections(body.text)
-        for p in section.items
-    ][:200]
+async def parse_ingredients(
+    body: ParseIngredientsIn, request: Request, session: SessionDep, user: AuthUser
+) -> list[ParsedIngredient]:
+    settings = request.app.state.settings
+    catalog = await catalog_snapshot(session)
+    locale = text_locale(body.text)
+    out: list[ParsedIngredient] = []
+    for section in parse_ingredient_sections(body.text):
+        for p in section.items:
+            found = catalog.match(p.name)
+            ingredient = (
+                to_ref(settings, found[0], catalog, locale)
+                if found and found[1].confidence >= AUTO_LINK_MIN
+                else None
+            )
+            out.append(
+                ParsedIngredient(
+                    section=section.title,
+                    raw_text=p.raw_text,
+                    quantity=Quantity(min=p.quantity.min, max=p.quantity.max)
+                    if p.quantity
+                    else None,
+                    unit_code=p.unit_code,
+                    name=p.name,
+                    note=p.note,
+                    optional=p.optional,
+                    confidence=p.confidence,
+                    ingredient=ingredient,
+                )
+            )
+            if len(out) == 200:
+                return out
+    return out
 
 
 @parse_router.post(

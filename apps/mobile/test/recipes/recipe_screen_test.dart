@@ -78,6 +78,7 @@ void main() {
     );
     expect(region.value, SystemUiOverlayStyle.light);
     expect(find.byType(BackButton), findsOneWidget);
+    expect(find.byTooltip('עוד פעולות'), findsOneWidget);
 
     double photoOpacity() => tester
         .widget<Opacity>(

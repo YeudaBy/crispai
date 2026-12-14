@@ -216,6 +216,10 @@ class RecipeIngredient(UUIDPrimaryKeyMixin, Base):
             "quantity_max IS NULL OR quantity_max > quantity_min", name="quantity_range"
         ),
         CheckConstraint("quantity_min IS NULL OR quantity_min > 0", name="quantity_positive"),
+        CheckConstraint(
+            "match_source IS NULL OR match_source IN ('author', 'auto', 'none')",
+            name="match_source_values",
+        ),
     )
 
     section_id: Mapped[uuid.UUID] = mapped_column(
@@ -229,8 +233,11 @@ class RecipeIngredient(UUIDPrimaryKeyMixin, Base):
     )
     unit_text: Mapped[str | None] = mapped_column(String(40))
     ingredient_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("ingredients.id", ondelete="SET NULL")
+        ForeignKey("ingredients.id", ondelete="SET NULL"), index=True
     )
+    # How `ingredient_id` was set: the author picked it, the server matched the name, or
+    # the author said "not this" (never match again). NULL: not looked at yet, or no match.
+    match_source: Mapped[str | None] = mapped_column(String(8))
     name: Mapped[str] = mapped_column(Text)
     note: Mapped[str | None] = mapped_column(Text)
     is_optional: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")

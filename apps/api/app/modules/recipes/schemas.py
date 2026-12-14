@@ -19,6 +19,7 @@ from pydantic import (
     model_validator,
 )
 
+from app.modules.ingredients.schemas import IngredientRef
 from app.modules.media.models import MediaKind
 from app.modules.recipes.domain.units import MeasurementSystem
 from app.modules.recipes.models import Difficulty, RecipeStatus, SourceType, Visibility
@@ -70,7 +71,15 @@ class IngredientLineIn(_In):
     raw_text: Annotated[Text, StringConstraints(max_length=300)] | None = Field(
         default=None, description="The line as typed. Composed from the fields if omitted."
     )
-    ingredient_id: uuid.UUID | None = Field(default=None, description="Catalog link (optional).")
+    ingredient_id: uuid.UUID | None = Field(
+        default=None,
+        description="Catalog link the author picked. Omit it and the server links the line "
+        "by its name when it can. Clear it when the name changes.",
+    )
+    unlinked: bool = Field(
+        default=False,
+        description="The author removed the catalog link: leave this line without one.",
+    )
     parse_confidence: Annotated[float, Field(ge=0, le=1)] | None = None
 
 
@@ -212,6 +221,11 @@ class IngredientLine(_Out):
     optional: bool
     raw_text: str
     ingredient_id: uuid.UUID | None
+    ingredient: IngredientRef | None = Field(description="The catalog item, with its picture.")
+    match_source: Literal["author", "auto", "none"] | None = Field(
+        description="`author`: picked by the author. `auto`: matched by name. `none`: the "
+        "author removed the link. Null: no catalog item matched."
+    )
     parse_confidence: float | None
     display: str = Field(description='Ready-to-show line, e.g. "1½ cups flour, sifted".')
 
@@ -414,6 +428,9 @@ class ParsedIngredient(_Out):
     note: str | None
     optional: bool
     confidence: float
+    ingredient: IngredientRef | None = Field(
+        default=None, description="The catalog item this line names, when it is clear."
+    )
 
 
 class ParseTimersIn(_In):

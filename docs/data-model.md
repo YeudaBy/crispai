@@ -150,7 +150,8 @@ Push notification targets (`push_devices`): `id, user_id, platform ('web','andro
 | quantity_max | numeric(10,3) NULL | Set only for ranges ("2–3") |
 | unit_code | text FK → units.code NULL | A canonical unit, which allows conversion. The code is stable and readable, and is what the API exposes |
 | unit_text | text NULL | Free-text unit used when there is no canonical unit ("handful") |
-| ingredient_id | uuid FK → ingredients NULL | Link to the catalog, used for search, nutrition and shopping lists |
+| ingredient_id | uuid FK → ingredients NULL | Link to the catalog, used for pictures, search, nutrition and shopping lists. Indexed |
+| match_source | varchar(8) NULL | `author` (picked in the editor), `auto` (matched by name on save or by the backfill in `sync-reference-data`), `none` (the author removed the link; never matched again). NULL: no match yet |
 | name | text NOT NULL | The display name as the author wrote it |
 | note | text NULL | "finely chopped", "room temperature" |
 | is_optional | bool DEFAULT false | |
@@ -209,7 +210,7 @@ Join tables `(recipe_id, tag_id)` and `(recipe_id, category_id)`. Limits: at mos
 | `tags` | id, slug UNIQUE, name, usage_count, is_blocked, merged_into_id | Users can create tags. Staff merge or block them |
 | `dietary_flags` | code PK, names jsonb, position | |
 | `units` | id, code UNIQUE (`g`, `kg`, `ml`, `cup_us`, `tbsp`, `tsp`, `piece`…), names jsonb (singular and plural per locale), aliases text[] (for example `"כוס"`, `"cups"`, `"c."`), dimension CHECK IN ('mass','volume','count','length','temperature','other'), system CHECK IN ('metric','imperial','both'), to_base_factor numeric | Drives the parser and conversion |
-| `ingredients` | id, slug, names jsonb, aliases text[], density_g_per_ml numeric NULL (allows volume↔mass conversion), aisle, nutrition jsonb NULL | The catalog. Grows over time |
+| `ingredients` | id, slug, names jsonb, plural_names jsonb, aliases text[] (any language), parent_id FK self NULL (family: bread flour → flour), category, default_unit_code FK units NULL, allergens text[], external_refs jsonb (`{"off": "en:flour"}`: ids in outside datasets), status (`active`/`pending`/`rejected`), created_by_id FK users NULL, density_g_per_ml numeric NULL (allows volume↔mass conversion), aisle, nutrition jsonb NULL | The catalog. The shipped list is `apps/api/app/modules/ingredients/catalog.csv`, synced on deploy (the CSV wins for its own slugs). Matching rules: `ingredients/domain/matcher.py`. Drawings: `ingredients/images/*.svg` |
 | `equipment` | id, slug, names jsonb, icon_media_id | |
 
 ---

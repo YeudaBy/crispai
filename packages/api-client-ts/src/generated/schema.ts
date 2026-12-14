@@ -701,6 +701,97 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/ingredients": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Search the ingredient catalog
+     * @description With `q`: the best matches for a name or the start of one, in any language. Without `q`: the whole catalog, ordered by category, for a picker.
+     */
+    get: operations["ingredients_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/ingredients/categories": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Ingredient categories */
+    get: operations["ingredients_categories"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/ingredients/match": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Find the catalog ingredient for each name
+     * @description For an editor that links lines as the author types. Names come back in the same order. A name that matches nothing, or nothing clearly, has `ingredient: null`.
+     */
+    post: operations["ingredients_match"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/ingredients/images/{name}.svg": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** An ingredient or category drawing */
+    get: operations["ingredients_image"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/ingredients/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One catalog ingredient */
+    get: operations["ingredients_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/media/uploads": {
     parameters: {
       query?: never;
@@ -1690,6 +1781,13 @@ export interface components {
       /** Page Size */
       page_size: number;
     };
+    /** AllergenOut */
+    AllergenOut: {
+      /** Code */
+      code: string;
+      /** Name */
+      name: string;
+    };
     /**
      * AnnouncementAudience
      * @description How many users each channel would reach right now.
@@ -2290,6 +2388,61 @@ export interface components {
        */
       cooked: boolean;
     };
+    /** IngredientCategoryOut */
+    IngredientCategoryOut: {
+      /** Code */
+      code: string;
+      /** Name */
+      name: string;
+      /** Image Url */
+      image_url: string | null;
+    };
+    /** IngredientDetail */
+    IngredientDetail: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Slug */
+      slug: string;
+      /** Name */
+      name: string;
+      /**
+       * Name Plural
+       * @description Plural name, when the language has one.
+       */
+      name_plural: string | null;
+      /**
+       * Category
+       * @description Category code, e.g. `vegetables`.
+       */
+      category: string | null;
+      /**
+       * Image Url
+       * @description Drawing of the ingredient, or of its family or category. Null: none yet.
+       */
+      image_url: string | null;
+      /** @description The family, e.g. "flour" for bread flour. */
+      parent: components["schemas"]["IngredientRef"] | null;
+      /**
+       * Children
+       * @description Kinds of this ingredient.
+       */
+      children: components["schemas"]["IngredientRef"][];
+      /**
+       * Aliases
+       * @description Other names people write, in any language.
+       */
+      aliases: string[];
+      /** Allergens */
+      allergens: components["schemas"]["AllergenOut"][];
+      /**
+       * Default Unit Code
+       * @description The unit recipes usually use.
+       */
+      default_unit_code: string | null;
+    };
     /** IngredientLine */
     IngredientLine: {
       /**
@@ -2311,6 +2464,13 @@ export interface components {
       raw_text: string;
       /** Ingredient Id */
       ingredient_id: string | null;
+      /** @description The catalog item, with its picture. */
+      ingredient: components["schemas"]["IngredientRef"] | null;
+      /**
+       * Match Source
+       * @description `author`: picked by the author. `auto`: matched by name. `none`: the author removed the link. Null: no catalog item matched.
+       */
+      match_source: ("author" | "auto" | "none") | null;
       /** Parse Confidence */
       parse_confidence: number | null;
       /**
@@ -2344,9 +2504,15 @@ export interface components {
       raw_text?: string | null;
       /**
        * Ingredient Id
-       * @description Catalog link (optional).
+       * @description Catalog link the author picked. Omit it and the server links the line by its name when it can. Clear it when the name changes.
        */
       ingredient_id?: string | null;
+      /**
+       * Unlinked
+       * @description The author removed the catalog link: leave this line without one.
+       * @default false
+       */
+      unlinked: boolean;
       /** Parse Confidence */
       parse_confidence?: number | null;
     };
@@ -2368,6 +2534,55 @@ export interface components {
        * @description Required ingredient lines in the recipe.
        */
       total_count: number;
+    };
+    /** IngredientMatchIn */
+    IngredientMatchIn: {
+      /**
+       * Names
+       * @description Ingredient names, one per line.
+       */
+      names: string[];
+    };
+    /** IngredientMatchOut */
+    IngredientMatchOut: {
+      /** Text */
+      text: string;
+      ingredient: components["schemas"]["IngredientRef"] | null;
+      /**
+       * Confidence
+       * @description 0–1. Null when nothing matched.
+       */
+      confidence: number | null;
+    };
+    /**
+     * IngredientRef
+     * @description A catalog ingredient, as shown next to a recipe line or in a picker.
+     */
+    IngredientRef: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Slug */
+      slug: string;
+      /** Name */
+      name: string;
+      /**
+       * Name Plural
+       * @description Plural name, when the language has one.
+       */
+      name_plural: string | null;
+      /**
+       * Category
+       * @description Category code, e.g. `vegetables`.
+       */
+      category: string | null;
+      /**
+       * Image Url
+       * @description Drawing of the ingredient, or of its family or category. Null: none yet.
+       */
+      image_url: string | null;
     };
     /** IngredientSection */
     IngredientSection: {
@@ -2807,6 +3022,8 @@ export interface components {
       optional: boolean;
       /** Confidence */
       confidence: number;
+      /** @description The catalog item this line names, when it is clear. */
+      ingredient?: components["schemas"]["IngredientRef"] | null;
     };
     /**
      * Problem
@@ -6151,6 +6368,211 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["TagOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  ingredients_list: {
+    parameters: {
+      query?: {
+        q?: string | null;
+        /** @description Language for names. */
+        locale?: "en" | "he";
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientRef"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  ingredients_categories: {
+    parameters: {
+      query?: {
+        /** @description Language for names. */
+        locale?: "en" | "he";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientCategoryOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  ingredients_match: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IngredientMatchIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientMatchOut"][];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  ingredients_image: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/svg+xml": unknown;
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  ingredients_get: {
+    parameters: {
+      query?: {
+        /** @description Language for names. */
+        locale?: "en" | "he";
+      };
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IngredientDetail"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
         };
       };
       /** @description Validation Error */
