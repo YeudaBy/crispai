@@ -16,6 +16,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../recipes/domain.dart' show Author;
 import '../social/comments_screen.dart' show textDirectionOf;
+import '../social/reactions.dart';
 import 'activity_repository.dart';
 import 'chat.dart';
 import 'chat_group.dart';
@@ -484,6 +485,14 @@ class ChatBubble extends StatelessWidget {
                           words,
                           textDirection: textDirectionOf(words),
                           style: text.bodyLarge?.copyWith(color: p.ink),
+                        ),
+                      ),
+                    if (!compact && item.targetId != null)
+                      inset(
+                        ReactionsBar(
+                          target: item.reactionTarget,
+                          id: item.targetId!,
+                          initial: item.reactions,
                         ),
                       ),
                     inset(
