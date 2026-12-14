@@ -117,6 +117,27 @@ services:
     networks: [monitoring, crispai]
     logging: *logging
 
+  # Google Play numbers (Android vitals, installs, ratings) as metrics; see play_stats.py.
+  # Runs on the app's API image, which has pyjwt and httpx; install.sh sets API_IMAGE_TAG from
+  # infra/deploy/.env.prod. Without a key in secrets/play-stats.json it only reports
+  # crispai_play_stats_configured 0.
+  play-stats:
+    image: crispai-api:${API_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    command: ["python", "/opt/play_stats.py", "serve"]
+    environment:
+      PLAY_KEY_FILE: /run/secrets/play_stats
+      PLAY_REPORTS_BUCKET: ${PLAY_REPORTS_BUCKET:-}
+    volumes:
+      - ./play_stats.py:/opt/play_stats.py:ro
+    secrets: [play_stats]
+    # The image's own health check probes the API on :8000, which this container does not run.
+    healthcheck: { disable: true }
+    read_only: true
+    mem_limit: 96m
+    networks: [monitoring]
+    logging: *logging
+
   grafana:
     image: grafana/grafana:13.3.3
     restart: unless-stopped
@@ -150,6 +171,10 @@ services:
     # On the app network only so Caddy can reach it (see caddy/monitor.caddy).
     networks: [monitoring, crispai]
     logging: *logging
+
+secrets:
+  play_stats:
+    file: ./secrets/play-stats.json
 
 volumes:
   prometheus:

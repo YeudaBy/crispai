@@ -63,6 +63,11 @@ transforms:
       .route = to_string(.json.route) ?? "unmatched"
       .method = to_string(.json.method) ?? "OTHER"
       .duration_seconds = (to_float(.json.duration_ms) ?? 0.0) / 1000.0
+      # Which app sent it (the X-Crispi-Client header, already validated by the API).
+      client = to_string(.json.client) ?? "other"
+      .client = if includes(["android", "ios", "web"], client) { client } else { "other" }
+      version = to_string(.json.app_version) ?? ""
+      .app_version = if match(version, r'^(\d{1,3}\.\d{1,3}\.\d{1,4}|dev)$') { version } else { "none" }
       # Health checks would swamp the request rate; keep them out of the request metrics.
       .health = includes(["/healthz", "/readyz"], .route)
 
@@ -70,6 +75,35 @@ transforms:
     type: filter
     inputs: [api_requests_shaped]
     condition: .health == false
+
+  # Push notifications the worker sent ("push_sent": devices reached, dead tokens removed).
+  push_sent:
+    type: filter
+    inputs: [classify]
+    condition: |
+      .project == "crispai" && .json.event == "push_sent"
+
+  push_sent_shaped:
+    type: remap
+    inputs: [push_sent]
+    source: |
+      .push_devices = to_float(.json.devices) ?? 0.0
+      .push_removed = to_float(.json.removed) ?? 0.0
+
+  push_metrics:
+    type: log_to_metric
+    inputs: [push_sent_shaped]
+    metrics:
+      - type: counter
+        field: push_devices
+        increment_by_value: true
+        name: push_devices_total
+        namespace: crispai
+      - type: counter
+        field: push_removed
+        increment_by_value: true
+        name: push_tokens_removed_total
+        namespace: crispai
 
   log_metrics:
     type: log_to_metric
@@ -95,6 +129,15 @@ transforms:
         tags:
           route: "{{ route }}"
           method: "{{ method }}"
+          status_class: "{{ status_class }}"
+      # Requests by app and version, for the Android dashboard: which versions are in use.
+      - type: counter
+        field: route
+        name: app_requests_total
+        namespace: crispai
+        tags:
+          client: "{{ client }}"
+          app_version: "{{ app_version }}"
           status_class: "{{ status_class }}"
       - type: histogram
         field: duration_seconds
@@ -130,7 +173,7 @@ sinks:
 
   prometheus:
     type: prometheus_exporter
-    inputs: [log_metrics, request_metrics]
+    inputs: [log_metrics, request_metrics, push_metrics]
     address: 0.0.0.0:9598
     # Latency buckets in seconds.
     buckets: [0.01, 0.025, 0.05, 0.1, 0.2, 0.3, 0.5, 1, 2, 5, 10]

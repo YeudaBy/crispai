@@ -11,6 +11,9 @@ class AppConfig {
   /// The public web origin, used for share links.
   static const webBaseUrl = String.fromEnvironment('WEB_BASE_URL', defaultValue: apiBaseUrl);
 
+  /// The app's version name, such as `0.1.52`, set by the release build. `dev` elsewhere.
+  static const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: 'dev');
+
   /// The Google OAuth *web* client ID. On Android, Google issues ID tokens for this audience
   /// (the Android client is matched by package name and signing certificate).
   static const googleServerClientId = String.fromEnvironment(

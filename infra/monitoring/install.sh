@@ -108,8 +108,20 @@ if [[ -n "$caddy" ]]; then
   docker exec "$caddy" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
 fi
 
+# ── Google Play stats (play-stats service) ────────────────────────
+# The exporter runs on the API image the app runs now. Its key file stays empty until a key is
+# copied in (README "Google Play stats"); compose needs the file to exist either way.
+API_IMAGE_TAG=$(grep -E '^IMAGE_TAG=' ../deploy/.env.prod 2>/dev/null | tail -n1 | cut -d= -f2- || true)
+[[ -n "$API_IMAGE_TAG" ]] || { echo "IMAGE_TAG is not set in infra/deploy/.env.prod: deploy the app first" >&2; exit 1; }
+export API_IMAGE_TAG
+mkdir -p secrets && chmod 700 secrets
+[[ -f secrets/play-stats.json ]] || : > secrets/play-stats.json
+# Readable by the container's user (the bind mount keeps host permissions); the directory stays 700.
+chmod 644 secrets/play-stats.json
+
 # ── Up ────────────────────────────────────────────────────────────
 compose up -d --remove-orphans
+
 echo -n "Waiting for Grafana and Prometheus"
 for _ in $(seq 1 60); do
   if curl -fsS -o /dev/null http://127.0.0.1:3001/api/health && curl -fsS -o /dev/null http://127.0.0.1:9090/-/ready; then
@@ -119,5 +131,23 @@ for _ in $(seq 1 60); do
 done
 echo
 [[ "${ok:-}" == true ]] || { compose ps; compose logs --tail 30 grafana prometheus; exit 1; }
+
+# Config files are mounted, so `up` does not notice when they change: restart Vector and reload
+# Prometheus when their config differs from what was last applied.
+config_hash() { cat "$@" | sha256sum | cut -c1-16; }
+applied=secrets/applied-config
+touch "$applied"
+vector_hash=$(config_hash vector/vector.yaml)
+if ! grep -qx "vector=$vector_hash" "$applied"; then
+  echo "Vector config changed: restarting Vector"
+  compose restart vector
+fi
+prom_hash=$(config_hash prometheus/prometheus.yml prometheus/rules/*.yml)
+if ! grep -qx "prometheus=$prom_hash" "$applied"; then
+  echo "Prometheus config changed: reloading it"
+  curl -fsS -X POST -o /dev/null http://127.0.0.1:9090/-/reload ||
+    { echo "Prometheus did not reload its config" >&2; exit 1; }
+fi
+printf 'vector=%s\nprometheus=%s\n' "$vector_hash" "$prom_hash" > "$applied"
 compose ps
 echo "Monitoring is up. Check it with: python3 $(pwd)/check.py"

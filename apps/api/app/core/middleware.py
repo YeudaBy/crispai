@@ -20,6 +20,10 @@ from app.core.request_context import reset_request_id, set_request_id
 
 REQUEST_ID_HEADER: Final = "x-request-id"
 _VALID_REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{8,128}$")
+# Which app made the request, e.g. "android/0.1.14+14", for usage stats by platform and version.
+# Anything that does not match is logged as "other", so the metrics stay low-cardinality.
+CLIENT_HEADER: Final = "x-crispi-client"
+_VALID_CLIENT = re.compile(r"(android|ios|web)/(\d{1,3}\.\d{1,3}\.\d{1,4}(?:\+\d{1,6})?|dev)")
 
 access_log = get_logger("crispai.access")
 
@@ -35,6 +39,7 @@ class RequestContextMiddleware:
             await self.app(scope, receive, send)
             return
 
+        client, app_version = parse_client(_header(scope, CLIENT_HEADER))
         incoming = _header(scope, REQUEST_ID_HEADER)
         request_id = incoming if incoming and _VALID_REQUEST_ID.match(incoming) else new_id().hex
         token = set_request_id(request_id)
@@ -70,9 +75,22 @@ class RequestContextMiddleware:
                 route=getattr(route, "path", None),
                 status=status_code,
                 duration_ms=round((time.perf_counter() - start) * 1000, 2),
+                client=client,
+                app_version=app_version,
             )
             structlog.contextvars.unbind_contextvars("request_id")
             reset_request_id(token)
+
+
+def parse_client(value: str | None) -> tuple[str, str]:
+    """`("android", "0.1.14")` from `"android/0.1.14+14"`; `("other", "")` for anything else.
+
+    The build number after "+" is dropped: the version name already identifies a release.
+    """
+    match = _VALID_CLIENT.fullmatch(value or "")
+    if not match:
+        return "other", ""
+    return match.group(1), match.group(2).split("+", 1)[0]
 
 
 _SECURITY_HEADERS: Final = {
