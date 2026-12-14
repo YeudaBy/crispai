@@ -219,11 +219,12 @@ class SessionController extends AsyncNotifier<Viewer?> {
     await _remember(response.data);
   }
 
-  /// Signs in (or signs up) with Google's account picker. Returns false when the person backs
-  /// out of the picker. Throws [GoogleAuthUnavailable], or an API error for `problemCode`.
-  Future<bool> signInWithGoogle() async {
+  /// Signs in (or signs up) with Google's account picker. Returns null when the person backs
+  /// out of the picker, and otherwise whether the account is new. Throws
+  /// [GoogleAuthUnavailable], or an API error for `problemCode`.
+  Future<bool?> signInWithGoogle() async {
     final token = await ref.read(googleAuthProvider).signIn();
-    if (token == null) return false;
+    if (token == null) return null;
     final response = await ref
         .read(apiProvider)
         .getAuthApi()
@@ -238,7 +239,7 @@ class SessionController extends AsyncNotifier<Viewer?> {
           ),
         );
     await _remember(response.data);
-    return true;
+    return response.data?.isNewUser ?? false;
   }
 
   Future<void> signOut() async {

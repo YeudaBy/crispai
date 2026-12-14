@@ -6,6 +6,7 @@ import 'package:crispai/core/api.dart';
 import 'package:crispai/core/token_store.dart';
 import 'package:crispai/features/auth/google_auth.dart';
 import 'package:crispai/features/auth/session.dart';
+import 'package:crispai/features/auth/welcome_screen.dart';
 import 'package:crispai_api/crispai_api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,7 +103,9 @@ Future<(ProviderContainer, MemoryTokenStore)> _pumpLogin(
 }
 
 void main() {
-  testWidgets('continue with Google signs in and goes home', (tester) async {
+  testWidgets('continue with Google signs in, and a new account gets the welcome step', (
+    tester,
+  ) async {
     final api = _Api(200, _authResult);
     final (container, store) = await _pumpLogin(
       tester,
@@ -123,6 +126,7 @@ void main() {
     expect((await store.read())?.access, 'access-1');
     expect(container.read(sessionProvider).value?.handle, 'yael');
     expect(find.text('המשך עם Google'), findsNothing); // left the sign-in screen
+    expect(find.byType(WelcomeScreen), findsOneWidget);
   });
 
   testWidgets('a sign-in that closes without a token says so', (tester) async {
