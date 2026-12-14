@@ -7,6 +7,7 @@ import {
   CategoryCircles,
   FeaturedRecipe,
   HomeSection,
+  MoodLinks,
   RecipeRow,
 } from "@/features/discover/home-blocks";
 import { RecipeList } from "@/features/discover/recipe-list";
@@ -106,6 +107,7 @@ export default async function HomePage() {
             categories={taxonomy.categories}
           />
         )}
+        <MoodLinks label={t("moodsLabel")} />
         <div className="flex flex-wrap gap-2">
           {!viewer && (
             <Link href={aboutHref()} className={pill}>

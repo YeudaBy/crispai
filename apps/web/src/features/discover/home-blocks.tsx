@@ -173,3 +173,31 @@ export function FeaturedRecipe({ recipe }: { recipe: RecipeSummary }) {
     </article>
   );
 }
+
+/** The moods people search by, as plain search links (the app's home has the same row). */
+export const MOODS = [
+  { key: "quick", query: "max_minutes=30" },
+  { key: "easy", query: "difficulty=easy" },
+  { key: "vegetarian", query: "diet=vegetarian" },
+  { key: "glutenFree", query: "diet=gluten_free" },
+] as const;
+
+export function MoodLinks({ label }: { label: string }) {
+  const t = useTranslations("home.moods");
+  return (
+    <nav aria-label={label} className="-mx-3 sm:mx-0">
+      <ul className="flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+        {MOODS.map(({ key, query }) => (
+          <li key={key} className="shrink-0">
+            <Link
+              href={`/search?${query}`}
+              className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm text-ink transition-colors duration-(--duration-fast) outline-none hover:border-ink-muted focus-visible:ring-2 focus-visible:ring-focus"
+            >
+              {t(key)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
