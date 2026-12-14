@@ -37,7 +37,7 @@ async def summaries(
         own = await session.execute(
             select(Reaction.target_id, Reaction.emoji).where(*where, Reaction.user_id == viewer_id)
         )
-        mine = dict(own)
+        mine = dict(own.all())
     return {
         target_id: ReactionSummary(
             counts=sorted(items, key=lambda c: (-c.count, _ORDER.index(c.emoji))),

@@ -8,11 +8,19 @@ import type { ReactNode } from "react";
 import { ChefHatIcon, SoupIcon } from "@/components/icons";
 import { UserAvatar } from "@/components/user-avatar";
 import { recipePath } from "@/features/recipe/params";
+import { Reactions } from "@/features/social/reactions";
 import { textDirection } from "@/lib/direction";
 import { imageSrc } from "@/lib/media";
 import { cn } from "@/lib/utils";
 
 import { type ActivityItem, CHAT_TIME_ZONE, type ChatRow, dayKey, nameColor } from "./chat";
+
+/** What a reaction on each kind of message is about: the cooked post, the comment, the recipe. */
+const REACTION_TARGET = {
+  cooked: "cooked_post",
+  commented: "comment",
+  published: "recipe",
+} as const satisfies Record<ActivityItem["kind"], string>;
 
 /**
  * One post in the group chat, as a message bubble. Other people's sit on the start side under
@@ -26,6 +34,7 @@ export function ChatMessage({
   first = true,
   last = true,
   compact = false,
+  reactions,
 }: {
   item: ActivityItem;
   own?: boolean;
@@ -33,6 +42,8 @@ export function ChatMessage({
   last?: boolean;
   /** A shorter, wide photo, for the preview on the home page. */
   compact?: boolean;
+  /** Show the emoji reactions under the message; `signedIn` says whether one can react. */
+  reactions?: { signedIn: boolean } | undefined;
 }) {
   const t = useTranslations("activity");
   const format = useFormatter();
@@ -137,6 +148,16 @@ export function ChatMessage({
           <p dir="auto" className="text-ink whitespace-pre-line [overflow-wrap:anywhere]">
             {words}
           </p>
+        )}
+
+        {reactions && (
+          <Reactions
+            targetType={REACTION_TARGET[item.kind]}
+            targetId={item.target_id}
+            initial={item.reactions}
+            signedIn={reactions.signedIn}
+            className="-mx-1"
+          />
         )}
 
         <time
@@ -263,7 +284,15 @@ export function DayDivider({ at }: { at: Date }) {
 }
 
 /** Rows from `chatRows`, rendered in order. */
-export function ChatRows({ rows, compact = false }: { rows: ChatRow[]; compact?: boolean }) {
+export function ChatRows({
+  rows,
+  compact = false,
+  reactions,
+}: {
+  rows: ChatRow[];
+  compact?: boolean;
+  reactions?: { signedIn: boolean } | undefined;
+}) {
   return rows.map((row) =>
     row.type === "day" ? (
       <li key={`day:${row.key}`}>
@@ -277,6 +306,7 @@ export function ChatRows({ rows, compact = false }: { rows: ChatRow[]; compact?:
           first={row.first}
           last={row.last}
           compact={compact}
+          reactions={reactions}
         />
       </li>
     ),

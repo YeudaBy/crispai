@@ -7628,6 +7628,194 @@
         ]
       }
     },
+    "/v1/reactions/{target_type}/{target_id}": {
+      "put": {
+        "tags": [
+          "social"
+        ],
+        "summary": "React with an emoji",
+        "description": "One reaction per person per item: a new emoji replaces your old one.",
+        "operationId": "reactions_set",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "target_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReactionTarget"
+            }
+          },
+          {
+            "name": "target_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Target Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReactionSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "social"
+        ],
+        "summary": "Remove your reaction",
+        "operationId": "reactions_remove",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "target_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReactionTarget"
+            }
+          },
+          {
+            "name": "target_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Target Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReactionSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/reports": {
       "get": {
         "tags": [
@@ -9154,6 +9342,18 @@
             "title": "Text",
             "description": "The cooked note or the comment, cut to 280 characters. Null when empty."
           },
+          "target_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Target Id",
+            "description": "What to react to: the cooked post, the comment or the published recipe. Its reaction target type follows `kind`: cooked_post, comment or recipe."
+          },
+          "reactions": {
+            "$ref": "#/components/schemas/ReactionSummary",
+            "default": {
+              "counts": []
+            }
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -9168,6 +9368,7 @@
           "recipe",
           "photo",
           "text",
+          "target_id",
           "created_at"
         ],
         "title": "ActivityItem"
@@ -10129,6 +10330,12 @@
             "format": "date-time",
             "title": "Created At"
           },
+          "reactions": {
+            "$ref": "#/components/schemas/ReactionSummary",
+            "default": {
+              "counts": []
+            }
+          },
           "replies": {
             "items": {
               "$ref": "#/components/schemas/CommentOut"
@@ -10256,6 +10463,12 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "reactions": {
+            "$ref": "#/components/schemas/ReactionSummary",
+            "default": {
+              "counts": []
+            }
           }
         },
         "type": "object",
@@ -13085,6 +13298,85 @@
         ],
         "title": "RatingState"
       },
+      "ReactionCount": {
+        "properties": {
+          "emoji": {
+            "$ref": "#/components/schemas/ReactionEmoji"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "emoji",
+          "count"
+        ],
+        "title": "ReactionCount"
+      },
+      "ReactionEmoji": {
+        "type": "string",
+        "enum": [
+          "heart",
+          "yum",
+          "fire",
+          "clap",
+          "laugh",
+          "wow"
+        ],
+        "title": "ReactionEmoji",
+        "description": "A fixed set, stored by name; clients draw the emoji."
+      },
+      "ReactionIn": {
+        "properties": {
+          "emoji": {
+            "$ref": "#/components/schemas/ReactionEmoji"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "emoji"
+        ],
+        "title": "ReactionIn"
+      },
+      "ReactionSummary": {
+        "properties": {
+          "counts": {
+            "items": {
+              "$ref": "#/components/schemas/ReactionCount"
+            },
+            "type": "array",
+            "title": "Counts",
+            "description": "Only emoji someone chose, the most chosen first.",
+            "default": []
+          },
+          "mine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReactionEmoji"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your reaction, if any."
+          }
+        },
+        "type": "object",
+        "title": "ReactionSummary",
+        "description": "Who reacted how. `heart` ❤️, `yum` 😋, `fire` 🔥, `clap` 👏, `laugh` 😂, `wow` 😮."
+      },
+      "ReactionTarget": {
+        "type": "string",
+        "enum": [
+          "recipe",
+          "comment",
+          "cooked_post"
+        ],
+        "title": "ReactionTarget"
+      },
       "Readiness": {
         "properties": {
           "status": {
@@ -15850,6 +16142,13 @@
               }
             ],
             "title": "Rating"
+          },
+          "reactions": {
+            "$ref": "#/components/schemas/ReactionSummary",
+            "description": "Emoji reactions on the recipe, and yours.",
+            "default": {
+              "counts": []
+            }
           }
         },
         "type": "object",

@@ -14,6 +14,7 @@ import { RecipeLinks } from "@/features/recipe/recipe-links";
 import { hasShareImages, SHARE_IMAGES, shareImagePath } from "@/features/recipe/share-image";
 import { Comments } from "@/features/social/comments";
 import { Cooked } from "@/features/social/cooked";
+import { Reactions } from "@/features/social/reactions";
 import { RecipeActions } from "@/features/social/recipe-actions";
 import { RateCard } from "@/features/social/star-rating";
 import Link from "next/link";
@@ -194,6 +195,14 @@ export default async function RecipePage({ params }: Props) {
           </p>
         )}
         <RecipeActions recipe={recipe} signedIn={signedIn} />
+        {isPublished && (
+          <Reactions
+            targetType="recipe"
+            targetId={recipe.id}
+            initial={recipe.viewer.reactions}
+            signedIn={signedIn}
+          />
+        )}
         <FactsCard recipe={recipe} />
         <DietBadges flags={recipe.dietary_flags} tags={recipe.tags} />
         {isPublished && (

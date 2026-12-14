@@ -130,7 +130,10 @@ export function ActivityFeed({
             )}
           </div>
           <ol aria-label={t("chatLabel")} className="flex flex-col">
-            <ChatRows rows={chatRows(items, viewerId)} />
+            <ChatRows
+              rows={chatRows(items, viewerId)}
+              reactions={{ signedIn: viewerId !== null }}
+            />
           </ol>
         </div>
       </div>
