@@ -88,7 +88,7 @@ Optional **variables** (Settings → Secrets and variables → Actions → Varia
 | Variable | Default when unset |
 |---|---|
 | `MOBILE_API_BASE_URL` | The default in `apps/mobile/lib/core/config.dart` |
-| `MOBILE_WEB_BASE_URL` | Same as the API URL |
+| `MOBILE_WEB_BASE_URL` | `https://app.crispai.yeudaby.com`, the host share links use. Leave it unset, or set it to the app host, never the bare landing host |
 
 ### 3. Create the app and upload the first build by hand
 
