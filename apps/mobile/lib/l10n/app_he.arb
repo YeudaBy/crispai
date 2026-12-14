@@ -806,5 +806,65 @@
   "inboxUnread": "לא נקרא",
   "inboxEmptyTitle": "שקט במטבח",
   "inboxEmptyBody": "כשיגיבו, ישמרו או יבשלו מתכון שלכם, תראו את זה כאן.",
-  "inboxSignedOut": "התחברו כדי לראות מי הגיב, עקב או בישל מתכון שלכם."
+  "inboxSignedOut": "התחברו כדי לראות מי הגיב, עקב או בישל מתכון שלכם.",
+  "shoppingTitle": "רשימת קניות",
+  "shoppingOpen": "רשימת קניות",
+  "shoppingAdd": "הוספה לרשימת הקניות",
+  "shoppingAddOne": "הוספת {item} לרשימת הקניות",
+  "@shoppingAddOne": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingAddMissing": "הוספת מה שחסר לרשימה",
+  "shoppingAdded": "נוסף לרשימת הקניות",
+  "shoppingAddedMany": "{count, plural, =1{פריט אחד נוסף לרשימת הקניות} other{{count} פריטים נוספו לרשימת הקניות}}",
+  "@shoppingAddedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingAlreadyThere": "כבר ברשימה",
+  "shoppingNewItem": "מה עוד צריך לקנות?",
+  "shoppingAddItem": "הוספה",
+  "shoppingClearChecked": "הסרת מה שנקנה",
+  "shoppingClearAll": "ניקוי הרשימה",
+  "shoppingClearAllConfirm": "לנקות את כל רשימת הקניות?",
+  "shoppingRemoveItem": "הסרה: {item}",
+  "@shoppingRemoveItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingView": "לרשימת הקניות",
+  "shoppingAddFailed": "לא הצלחנו להוסיף לרשימה. נסו שוב.",
+  "shoppingNothingMissing": "כל המצרכים כבר מסומנים אצלכם, אין מה להוסיף.",
+  "shoppingAddedState": "נוסף",
+  "shoppingFromRecipe": "מהמתכון",
+  "shoppingAddedOn": "נוסף לרשימה {date}",
+  "@shoppingAddedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingOpenRecipe": "למתכון",
+  "shoppingAboutItem": "מאיזה מתכון הגיע {item}",
+  "@shoppingAboutItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingSignIn": "צריך להתחבר כדי לשמור רשימת קניות",
+  "shoppingEmptyTitle": "הסל עוד ריק",
+  "shoppingEmptyBody": "כתבו למעלה מה צריך לקנות, או הוסיפו מצרכים מתוך מתכון."
 }

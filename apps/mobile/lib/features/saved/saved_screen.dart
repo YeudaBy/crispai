@@ -51,7 +51,17 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
     final viewer = ref.watch(sessionProvider).value;
     final repo = ref.watch(recipeRepositoryProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(t.tabSaved)),
+      appBar: AppBar(
+        title: Text(t.tabSaved),
+        actions: [
+          IconButton(
+            tooltip: t.shoppingOpen,
+            onPressed: () => context.push('/shopping'),
+            icon: const AppIcon(TablerIcon.cart),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
       floatingActionButton: _view == SavedView.book ? const NewBookRecipeButton() : null,
       body: Column(
         children: [

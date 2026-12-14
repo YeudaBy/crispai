@@ -1456,4 +1456,95 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get inboxSignedOut => 'התחברו כדי לראות מי הגיב, עקב או בישל מתכון שלכם.';
+
+  @override
+  String get shoppingTitle => 'רשימת קניות';
+
+  @override
+  String get shoppingOpen => 'רשימת קניות';
+
+  @override
+  String get shoppingAdd => 'הוספה לרשימת הקניות';
+
+  @override
+  String shoppingAddOne(String item) {
+    return 'הוספת $item לרשימת הקניות';
+  }
+
+  @override
+  String get shoppingAddMissing => 'הוספת מה שחסר לרשימה';
+
+  @override
+  String get shoppingAdded => 'נוסף לרשימת הקניות';
+
+  @override
+  String shoppingAddedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים נוספו לרשימת הקניות',
+      one: 'פריט אחד נוסף לרשימת הקניות',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingAlreadyThere => 'כבר ברשימה';
+
+  @override
+  String get shoppingNewItem => 'מה עוד צריך לקנות?';
+
+  @override
+  String get shoppingAddItem => 'הוספה';
+
+  @override
+  String get shoppingClearChecked => 'הסרת מה שנקנה';
+
+  @override
+  String get shoppingClearAll => 'ניקוי הרשימה';
+
+  @override
+  String get shoppingClearAllConfirm => 'לנקות את כל רשימת הקניות?';
+
+  @override
+  String shoppingRemoveItem(String item) {
+    return 'הסרה: $item';
+  }
+
+  @override
+  String get shoppingView => 'לרשימת הקניות';
+
+  @override
+  String get shoppingAddFailed => 'לא הצלחנו להוסיף לרשימה. נסו שוב.';
+
+  @override
+  String get shoppingNothingMissing => 'כל המצרכים כבר מסומנים אצלכם, אין מה להוסיף.';
+
+  @override
+  String get shoppingAddedState => 'נוסף';
+
+  @override
+  String get shoppingFromRecipe => 'מהמתכון';
+
+  @override
+  String shoppingAddedOn(String date) {
+    return 'נוסף לרשימה $date';
+  }
+
+  @override
+  String get shoppingOpenRecipe => 'למתכון';
+
+  @override
+  String shoppingAboutItem(String item) {
+    return 'מאיזה מתכון הגיע $item';
+  }
+
+  @override
+  String get shoppingSignIn => 'צריך להתחבר כדי לשמור רשימת קניות';
+
+  @override
+  String get shoppingEmptyTitle => 'הסל עוד ריק';
+
+  @override
+  String get shoppingEmptyBody => 'כתבו למעלה מה צריך לקנות, או הוסיפו מצרכים מתוך מתכון.';
 }

@@ -29,6 +29,7 @@ import 'package:crispai/features/editor/recipe_remote.dart';
 import 'package:crispai/features/notifications/notifications_repository.dart';
 import 'package:crispai/features/notifications/push.dart';
 import 'package:crispai/features/recipes/domain.dart';
+import 'package:crispai/features/shopping/shopping_repository.dart';
 import 'package:crispai/features/recipes/recipe_repository.dart';
 import 'package:crispai/features/search/search_filters.dart';
 import 'package:crispai/features/social/social_repository.dart';
@@ -204,6 +205,7 @@ List<Override> fakeOverrides(
   ShareSource? shares,
   PushSource? push,
   NotificationsRepository? inbox,
+  ShoppingRepository? shopping,
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Never let tests open the on-disk database (sign-in sync, cooking progress…).
@@ -236,6 +238,7 @@ List<Override> fakeOverrides(
     pushSourceProvider.overrideWithValue(push ?? FakePushSource(available: false)),
     pushPreferenceStoreProvider.overrideWithValue(MemoryPushPreferenceStore()),
     notificationsRepositoryProvider.overrideWithValue(inbox ?? FakeNotificationsRepository()),
+    shoppingRepositoryProvider.overrideWithValue(shopping ?? FakeShoppingRepository()),
   ];
 }
 
@@ -680,3 +683,66 @@ List<InboxItem> sampleInbox() {
     ),
   ];
 }
+
+/// The shopping list in memory. Like the server, adding a line that is already there (same text,
+/// not yet bought) adds nothing.
+class FakeShoppingRepository implements ShoppingRepository {
+  FakeShoppingRepository({List<ShoppingItem>? items, this.failAdd = false}) : items = [...?items];
+
+  final List<ShoppingItem> items;
+  final bool failAdd;
+  final added = <(List<String>, String?)>[];
+  final cleared = <bool>[];
+  var _next = 0;
+
+  @override
+  Future<List<ShoppingItem>> list() async => List.of(items);
+
+  @override
+  Future<List<ShoppingItem>> add(List<String> texts, {String? recipeId}) async {
+    if (failAdd) throw StateError('offline');
+    added.add((texts, recipeId));
+    final rows = [
+      for (final text in texts)
+        if (!items.any((i) => i.text == text && !i.checked))
+          ShoppingItem(
+            id: 'new${_next++}',
+            text: text,
+            checked: false,
+            createdAt: DateTime.now(),
+            recipeId: recipeId,
+          ),
+    ];
+    items.addAll(rows);
+    return rows;
+  }
+
+  @override
+  Future<void> setChecked(String id, bool checked) async {
+    final i = items.indexWhere((i) => i.id == id);
+    items[i] = items[i].copyWith(checked: checked);
+  }
+
+  @override
+  Future<void> remove(String id) async => items.removeWhere((i) => i.id == id);
+
+  @override
+  Future<void> clear({required bool checkedOnly}) async {
+    cleared.add(checkedOnly);
+    items.removeWhere((i) => !checkedOnly || i.checked);
+  }
+}
+
+/// A short shopping list, one line from a recipe and one already bought, for screenshots.
+List<ShoppingItem> sampleShopping() => [
+  ShoppingItem(id: 'g1', text: 'עגבניות שרי', checked: false, createdAt: DateTime(2026, 12, 3)),
+  ShoppingItem(
+    id: 'g2',
+    text: '6 ביצים',
+    checked: false,
+    createdAt: DateTime(2026, 12, 3),
+    recipeId: 'r1',
+    recipeTitle: 'שקשוקה',
+  ),
+  ShoppingItem(id: 'g3', text: 'חלב', checked: true, createdAt: DateTime(2026, 12, 2)),
+];
