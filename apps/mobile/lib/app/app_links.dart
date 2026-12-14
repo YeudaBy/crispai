@@ -61,6 +61,8 @@ String? webLinkLocation(Uri uri) {
       return '/new';
     case ['notifications']:
       return '/notifications';
+    case ['shopping']:
+      return '/shopping';
     case ['settings']:
       return '/settings';
     case ['settings', 'profile']:

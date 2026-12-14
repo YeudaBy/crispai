@@ -60,6 +60,8 @@ enum TablerIcon {
   arrowLeft('arrow-left'),
   flame('flame'),
   bell('bell'),
+  cart('shopping-cart'),
+  cartPlus('shopping-cart-plus'),
   // Recipe categories, matching the website's category row.
   breakfast('egg-fried'),
   meat('meat'),

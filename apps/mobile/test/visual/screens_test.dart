@@ -29,6 +29,7 @@ const screens = {
   'user': '/u/dana',
   'drafts': '/drafts',
   'notifications': '/notifications',
+  'shopping': '/shopping',
   'login': '/login',
   'register': '/register',
 };
@@ -83,6 +84,7 @@ void main() {
               FakeRecipeRepository(),
               viewer: signedIn ? sampleViewer : null,
               inbox: FakeNotificationsRepository(items: sampleInbox()),
+              shopping: FakeShoppingRepository(items: sampleShopping()),
             ),
           );
           addTearDown(container.dispose);
