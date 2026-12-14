@@ -33,7 +33,7 @@ const container = "mx-auto w-full max-w-6xl px-4 sm:px-6";
 const display = "text-balance font-medium tracking-tight";
 
 /**
- * The project's front door (the landing host's root, or /about when there is none): what CrispAI is, with small working pieces of the real
+ * The project's front door (the landing host's root, or /about when there is none): what Crispi is, with small working pieces of the real
  * app instead of screenshots, and the ways in (the site and the Android beta). It has its own
  * slim header and footer, so it reads as a page about the product rather than a page in it.
  */
@@ -57,7 +57,7 @@ export function AboutPage({
             className="-ms-1 flex min-h-11 items-center gap-2 rounded-card px-1"
           >
             <BrandMark className="size-8" />
-            <span className="text-lg font-semibold tracking-tight">CrispAI</span>
+            <span className="text-lg font-semibold tracking-tight">Crispi</span>
           </Link>
           <nav aria-label={t("nav.label")} className="ms-auto flex items-center gap-1">
             <Link

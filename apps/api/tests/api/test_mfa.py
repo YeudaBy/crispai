@@ -59,7 +59,7 @@ async def test_staff_enroll_and_reach_staff_routes(
 
     setup = await client.post("/v1/auth/mfa/totp/setup", headers=headers)
     body = setup.json()
-    assert body["otpauth_uri"].startswith("otpauth://totp/CrispAI:mod@example.com?")
+    assert body["otpauth_uri"].startswith("otpauth://totp/Crispi:mod@example.com?")
     stored = await db.scalar(
         select(User.mfa_totp_secret_enc).where(User.email == "mod@example.com")
     )

@@ -11,7 +11,7 @@ def test_export_openapi_writes_schema(tmp_path: Path) -> None:
     result = CliRunner().invoke(cli, ["export-openapi", "--out", str(out)])
     assert result.exit_code == 0, result.output
     schema = json.loads(out.read_text())
-    assert schema["info"]["title"] == "CrispAI API"
+    assert schema["info"]["title"] == "Crispi API"
     assert "/healthz" in schema["paths"]
 
 

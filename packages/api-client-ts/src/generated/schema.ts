@@ -1798,7 +1798,7 @@ export interface components {
     };
     /**
      * AnnouncementSettings
-     * @description News from the CrispAI team. Push and email are opt-in.
+     * @description News from the Crispi team. Push and email are opt-in.
      */
     AnnouncementSettings: {
       /**

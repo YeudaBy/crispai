@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck source-path=SCRIPTDIR
-# Back up CrispAI on its server. Run by the crispai-backup systemd timer (install.sh), and by the
+# Back up Crispi on its server. Run by the crispai-backup systemd timer (install.sh), and by the
 # deploy workflow before each deploy.
 #
 #   infra/backup/backup.sh                    database dump, off-server copy, retention

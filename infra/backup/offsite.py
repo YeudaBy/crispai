@@ -1,4 +1,4 @@
-"""Off-server copies of CrispAI backups in an S3-compatible bucket (Cloudflare R2).
+"""Off-server copies of Crispi backups in an S3-compatible bucket (Cloudflare R2).
 
 Runs inside the crispai-api image, which already ships boto3, so the host needs nothing new:
 

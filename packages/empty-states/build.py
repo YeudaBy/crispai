@@ -1,4 +1,4 @@
-"""Empty-state illustrations for Crispai, in the same fine line as the default avatars.
+"""Empty-state illustrations for Crispi, in the same fine line as the default avatars.
 
 Run from the repo root: python3 packages/empty-states/build.py
 

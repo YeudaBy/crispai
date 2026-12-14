@@ -155,7 +155,7 @@ A cook's public page (`/@handle`) reads like a profile on a social network:
 - Header: the avatar (80 px on a phone, 144 px wide) beside the name, a verified mark, `@handle` and
   a "follows you" chip; under the name, three counts in a row (recipes, followers, following), the
   number large and the word under it.
-- Then the bio, the social links as quiet round icons, and "on CrispAI since" the month joined.
+- Then the bio, the social links as quiet round icons, and "on Crispi since" the month joined.
 - One row of actions: Follow (filled; outlined with a check once following), a round Share, and a
   round ⋯ menu with Block (asks first) and Report. On your own page: Edit profile and Share profile.
   Following pops and vibrates like a like.
@@ -185,7 +185,7 @@ The home page is sectioned, the same order on the web and on Android:
   in), then a question as the heading, picked at random from a short list ("מה מבשלים או אופים
   היום?" and friends). It types itself in letter by letter, about 45 ms a letter; screen readers
   get the whole question at once, and with reduced motion it simply appears. Signed-out visitors
-  also get one line on what CrispAI does.
+  also get one line on what Crispi does.
 - Search (placeholder "מתכון, מצרך או שף") with a round icon button, no "חיפוש" word, then the categories as round icons with the name under
   each: "הכל" first, scrolling sideways on a phone and wrapping on wider screens.
 - "מהיר לאמצע השבוע": a sideways row of small tiles (photo, title, time · difficulty), popular
@@ -218,7 +218,7 @@ The home page is sectioned, the same order on the web and on Android:
 - A fork says whose recipe it came from ("גרסה של שקשוקה מאת דנה", a link to it), or that the
   original is no longer available. A recipe that others forked shows how many versions it has.
 - On paper: no menus, popovers or dialogs, and a line at the end with the recipe's address on
-  CrispAI.
+  Crispi.
 - Phones get a fixed bar at the bottom in place of the main navigation: "מתחילים להכין" filling
   the width, and a round button that adds the missing ingredients to the shopping list. Wide
   screens keep the start button above the ingredients.

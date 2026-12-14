@@ -64,7 +64,7 @@ def for_notification(
 ) -> Message:
     name = actor_name or "מישהו"
     title = str(data.get("recipe_title") or "")
-    body = _LINES.get(type_, "הודעה חדשה ב-CrispAI").format(name=name, title=_clip(title, 60))
+    body = _LINES.get(type_, "הודעה חדשה בקריספי").format(name=name, title=_clip(title, 60))
     excerpt = data.get("comment_excerpt")
     if (
         isinstance(excerpt, str)
@@ -86,7 +86,7 @@ def for_notification(
     else:
         path = "/notifications"
     tag = f"{type_.value}:{recipe_id or entity_id or actor_handle or ''}"
-    return Message(title=_TITLES.get(type_, "CrispAI"), body=body, path=path, tag=tag[:64])
+    return Message(title=_TITLES.get(type_, "Crispi"), body=body, path=path, tag=tag[:64])
 
 
 def for_announcement(*, title: str, body: str, url: str | None, announcement_id: str) -> Message:
@@ -98,6 +98,6 @@ def for_announcement(*, title: str, body: str, url: str | None, announcement_id:
     )
 
 
-EMAIL_FOOTER = "קיבלת את המייל כי ביקשת התראות במייל מ-CrispAI. אפשר לשנות את זה בהגדרות."
+EMAIL_FOOTER = "קיבלת את המייל כי ביקשת התראות במייל מקריספי. אפשר לשנות את זה בהגדרות."
 EMAIL_UNSUBSCRIBE = "הפסקת המיילים האלה"
-EMAIL_BUTTON = "פתיחה ב-CrispAI"
+EMAIL_BUTTON = "פתיחה בקריספי"

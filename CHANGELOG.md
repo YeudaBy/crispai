@@ -12,4 +12,5 @@ All notable changes to this project are documented here. Entries are generated f
 - Web app (`apps/web`): Next.js 16, Hebrew-only UI (RTL; recipes keep their own language), design tokens with dark mode, public profiles, the recipe viewer (scaling, sections, checklist, timers, JSON-LD, print; units from user settings) and **cooking mode** (wake lock, large type, tap/swipe/keyboard navigation, concurrent timers with alarms, resume, high-contrast theme).
 - `@crispai/api-client`: TypeScript client generated from the OpenAPI contract.
 ### Changed
+- The product is now called Crispi (קריספי in Hebrew text): app name, site, emails, push texts, legal pages, Play listing and graphics, and the link preview image. The Android package name, domains and internal identifiers stay as they were.
 - The original Next.js prototype moved to `legacy/nextjs/` until it is migrated.

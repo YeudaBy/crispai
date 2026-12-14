@@ -42,6 +42,6 @@ void main() {
     await tester.ensureVisible(find.widgetWithText(AppLink, 'תנאי השימוש'));
     await tester.tap(find.widgetWithText(AppLink, 'תנאי השימוש'));
     await tester.pump();
-    expect(find.text('לא הצלחנו לפתוח את הדף. אפשר לקרוא אותו באתר של CrispAI.'), findsOneWidget);
+    expect(find.text('לא הצלחנו לפתוח את הדף. אפשר לקרוא אותו באתר של קריספי.'), findsOneWidget);
   });
 }

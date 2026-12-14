@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Health report for the CrispAI server, from Prometheus and Loki. Standard library only.
+"""Health report for the Crispi server, from Prometheus and Loki. Standard library only.
 
 On the server (no arguments needed):
     python3 infra/monitoring/check.py
@@ -184,7 +184,7 @@ def report(src: Source, hours: float) -> dict[str, Any]:
 def render(out: dict[str, Any]) -> str:
     h = out["host"]
     rows = [
-        "CrispAI health: " + ("OK" if not out["problems"] else f"{len(out['problems'])} problem(s)"),
+        "Crispi health: " + ("OK" if not out["problems"] else f"{len(out['problems'])} problem(s)"),
         f"Window: last {out['window_hours']:g} h",
     ]
     rows += [f"  ! {p}" for p in out["problems"]]
@@ -220,7 +220,7 @@ def main() -> int:
     try:
         out = report(Source(), args.hours)
     except (urllib.error.URLError, RuntimeError, KeyError, TimeoutError) as exc:
-        print(f"CrispAI health: monitoring could not be read ({exc})", file=sys.stderr)
+        print(f"Crispi health: monitoring could not be read ({exc})", file=sys.stderr)
         return 2
     print(json.dumps(out, indent=2) if args.json else render(out))
     # Error lines alone (without a firing alert) are worth reading but are not a failure.

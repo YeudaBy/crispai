@@ -81,7 +81,7 @@ void main() {
     expect(find.textContaining(RegExp(r'^(10:00|9:5\d)$')), findsOneWidget);
     // The same timer goes to the phone's Clock app so it rings even if the app is closed.
     expect(clock.started.single.$1, const Duration(minutes: 10));
-    expect(clock.started.single.$2, 'CrispAI: שלב 1');
+    expect(clock.started.single.$2, 'Crispi: שלב 1');
     expect(find.textContaining('הטיימר נוסף גם לשעון'), findsOneWidget);
     await tester.tap(find.text('הבא'));
     await tester.pumpAndSettle();

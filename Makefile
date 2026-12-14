@@ -1,4 +1,4 @@
-# CrispAI task runner. `make help` lists targets.
+# Crispi task runner. `make help` lists targets.
 # Targets skip apps that have not been scaffolded yet, so this works from day one.
 
 SHELL := /bin/bash

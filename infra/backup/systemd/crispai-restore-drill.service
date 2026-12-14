@@ -1,5 +1,5 @@
 [Unit]
-Description=CrispAI restore drill (scratch database, live data untouched)
+Description=Crispi restore drill (scratch database, live data untouched)
 Wants=network-online.target docker.service
 After=network-online.target docker.service crispai-backup.service
 

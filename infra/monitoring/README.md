@@ -16,7 +16,7 @@ node-exporter (host) · cAdvisor (containers) · postgres-exporter · blackbox (
 | Prometheus | Scrapes every 30 s, keeps 30 days (capped at 4 GB), evaluates `prometheus/rules/` | 320 MB |
 | Loki | Stores log lines, 14 days | 256 MB |
 | Vector | Reads container logs from the Docker socket, ships them to Loki, counts them for Prometheus | 128 MB |
-| Grafana | Dashboards *CrispAI overview* (home) and *CrispAI logs*, Explore, the alert list | 640 MB |
+| Grafana | Dashboards *Crispi overview* (home) and *Crispi logs*, Explore, the alert list | 640 MB |
 | cAdvisor | CPU, memory, restarts and OOM kills per container | 160 MB |
 | node-exporter | Host CPU, memory, disk | 64 MB |
 | postgres-exporter | Connections, transactions, size, deadlocks (read-only role `crispai_monitor`) | 64 MB |

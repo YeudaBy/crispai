@@ -15,7 +15,7 @@ type Page = { items: Notification[]; next_cursor: string | null };
 
 const str = (value: unknown) => (typeof value === "string" ? value : "");
 
-/** A message from the CrispAI team (sent from the admin console). */
+/** A message from the Crispi team (sent from the admin console). */
 const isAnnouncement = (n: Notification) => n.type === "system" && n.entity_type === "announcement";
 
 function href(n: Notification): string {

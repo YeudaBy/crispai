@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install or update scheduled backups on the CrispAI server. Run as the user that runs the app
+# Install or update scheduled backups on the Crispi server. Run as the user that runs the app
 # (in the docker group); it asks for sudo only to install the systemd timers.
 #
 #   infra/backup/install.sh          create settings and the passphrase, install the timers,

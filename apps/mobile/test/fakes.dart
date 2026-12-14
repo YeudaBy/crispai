@@ -227,7 +227,7 @@ List<Override> fakeOverrides(
   ];
 }
 
-/// Android's share sheet: [send] hands the app an item, as when someone shares to Crispai.
+/// Android's share sheet: [send] hands the app an item, as when someone shares to Crispi.
 class FakeShareSource implements ShareSource {
   FakeShareSource([Iterable<SharedItem> waiting = const []]) : _waiting = [...waiting];
 

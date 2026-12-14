@@ -1,4 +1,4 @@
-# CrispAI Admin
+# Crispi Admin
 
 The internal console for moderation, user management, taxonomy, feature flags and the audit log. **Not scaffolded yet.** See [PLAN.md](../../PLAN.md), Phase 0, step 0.6, and Phase 5.
 

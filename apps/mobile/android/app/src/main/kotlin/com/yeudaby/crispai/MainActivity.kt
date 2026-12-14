@@ -11,7 +11,7 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * Cooking timers are also handed to Android's own Clock app, so they ring with the phone's
- * alarm sound even when CrispAI is closed or the screen is locked. The links channel opens
+ * alarm sound even when Crispi is closed or the screen is locked. The links channel opens
  * https pages (the website's terms, a profile's own links) in the phone's browser, and hands a
  * link to Android's share sheet.
  *
@@ -98,7 +98,7 @@ class MainActivity : FlutterActivity() {
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
-    /** True when the Clock app accepted the timer. Never leaves CrispAI (EXTRA_SKIP_UI). */
+    /** True when the Clock app accepted the timer. Never leaves Crispi (EXTRA_SKIP_UI). */
     private fun setTimer(seconds: Int, label: String): Boolean {
         if (seconds !in 1..86_400) return false
         val intent = Intent(AlarmClock.ACTION_SET_TIMER).apply {

@@ -35,7 +35,7 @@ Never commit the keystore (`*.jks` and `key.properties` are git-ignored).
 
 #### Lost upload key (reset)
 
-The first CrispAI build (Dec 2026) was uploaded with a key that is no longer available, so the
+The first Crispi build (Dec 2026) was uploaded with a key that is no longer available, so the
 upload key has to be reset before CI can publish. This works only because Play App Signing holds
 the real app-signing key. Check that first: Play Console → **Test and release → App integrity →
 Play app signing** should say releases are signed by Google Play.
@@ -93,7 +93,7 @@ Optional **variables** (Settings → Secrets and variables → Actions → Varia
 
 The Play API cannot create an app or accept its very first bundle.
 
-1. Play Console → **Create app**: name *CrispAI*, default language Hebrew, App, Free.
+1. Play Console → **Create app**: name *Crispi*, default language Hebrew, App, Free.
 2. Run the workflow with **upload off**. Download the `crispai-android-<n>` artifact from the run.
 3. Play Console → **Testing → Internal testing → Create new release**, accept Play App
    Signing, upload the `.aab`, add yourself as a tester, roll out.
@@ -110,7 +110,7 @@ The Play API cannot create an app or accept its very first bundle.
    Open it → **Keys → Add key → JSON**. Paste the whole file into `PLAY_SERVICE_ACCOUNT_JSON`
    and delete the local copy.
 3. Play Console → **Users and permissions → Invite new users** → the service account's email.
-   Under **App permissions** add CrispAI (`com.yeudaby.crispai`) with *Release to testing tracks* (and *Release to
+   Under **App permissions** add Crispi (`com.yeudaby.crispai`) with *Release to testing tracks* (and *Release to
    production* if you want to publish to production from CI).
 
 Permissions can take up to a day to apply. After that, every run with **upload on** goes straight to the track you choose.
@@ -142,7 +142,7 @@ foreground (Play In-App Updates; `apps/mobile/lib/features/updates/`,
 `android/app/src/main/kotlin/com/yeudaby/crispai/InAppUpdates.kt`).
 
 - **Ordinary releases** (priority 0–3) are offered as a *flexible* update: Play asks once, the
-  download runs in the background, and when it finishes the app shows "גרסה חדשה של CrispAI
+  download runs in the background, and when it finishes the app shows "גרסה חדשה של קריספי
   מחכה להתקנה" with an install button (Android restarts the app to install). "Not now" is
   respected for three days per version, and we ask at most once per launch.
 - **Priority 4–5** releases use the *immediate* flow: a full-screen Play screen until the
@@ -157,4 +157,4 @@ never see an update. To try it:
    phone from the Play Store link.
 2. Upload build N+1 (higher `versionCode`) to the same track.
 3. Open the Play Store page for the app once so it notices the new version (for internal
-   app sharing, open the N+1 link but don't tap Update), then open CrispAI.
+   app sharing, open the N+1 link but don't tap Update), then open Crispi.

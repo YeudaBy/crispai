@@ -29,7 +29,7 @@ def test_english_email_is_ltr() -> None:
     )
     assert 'dir="ltr"' in email.html
     assert 'dir="rtl"' not in email.html
-    assert email.subject == "Reset your CrispAI password"
+    assert email.subject == "Reset your Crispi password"
 
 
 def test_unknown_locale_falls_back_to_hebrew() -> None:

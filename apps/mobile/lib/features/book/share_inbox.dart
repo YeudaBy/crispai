@@ -13,7 +13,7 @@ import 'book_screen.dart' show bookAuthor;
 import 'book_store.dart';
 import 'shared_text.dart';
 
-/// Text or a photo another app shared with Crispai from Android's share sheet.
+/// Text or a photo another app shared with Crispi from Android's share sheet.
 @immutable
 class SharedItem {
   const SharedItem({this.subject, this.text, this.photo});

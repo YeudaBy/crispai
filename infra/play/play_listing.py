@@ -1,4 +1,4 @@
-"""Push the Google Play store listing for CrispAI through the Play Developer API.
+"""Push the Google Play store listing for Crispi through the Play Developer API.
 
 Reads the text of every language folder in apps/mobile/android/play/listing/ (iw-IL is the
 default language, en-US a translation) and, when present, the graphics from each folder's

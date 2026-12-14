@@ -1,4 +1,4 @@
-"""Builds every CrispAI logo file from one set of shapes.
+"""Builds every Crispi logo file from one set of shapes.
 
 Writes to docs/brand/out/: the web icon (icon.svg, apple-icon.png), the Android launcher
 icons (legacy PNGs, the adaptive foreground vector and the one-colour monochrome vector for

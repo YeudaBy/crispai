@@ -7,7 +7,7 @@ import 'config.dart';
 /// Opens pages in the phone's browser (the website's terms, a profile's own links) and hands
 /// links to Android's share sheet.
 abstract class WebLinks {
-  /// Opens a page of the CrispAI website. [path] starts with `/`. True when a browser took it.
+  /// Opens a page of the Crispi website. [path] starts with `/`. True when a browser took it.
   Future<bool> open(String path) => openUrl('${AppConfig.webBaseUrl}$path');
 
   /// Opens any https address. True when a browser took it.

@@ -8,7 +8,7 @@ import { renderWithProviders } from "@/test/render";
 import type { SetupState } from "./actions";
 import { groupKey, SetupForm } from "./setup-form";
 
-const URI = "otpauth://totp/CrispAI:staff%40example.com?secret=ABCD&issuer=CrispAI";
+const URI = "otpauth://totp/Crispi:staff%40example.com?secret=ABCD&issuer=Crispi";
 
 describe("SetupForm", () => {
   it("shows the key in groups, a link for the app, then takes the first code", async () => {

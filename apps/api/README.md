@@ -1,6 +1,6 @@
-# CrispAI API
+# Crispi API
 
-The REST API (FastAPI + Pydantic v2) behind every CrispAI client, plus its background worker.
+The REST API (FastAPI + Pydantic v2) behind every Crispi client, plus its background worker.
 
 ## Run locally
 ```bash
