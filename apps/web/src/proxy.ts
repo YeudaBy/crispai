@@ -52,8 +52,9 @@ async function keepSessionAlive(request: NextRequest): Promise<NextResponse> {
 }
 
 export const config = {
-  // Everything except build assets and static files.
+  // Everything except build assets, static files and /.well-known (assetlinks.json must answer
+  // the same on every host, with no redirect).
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:png|jpg|jpeg|svg|webp|ico|txt|xml)$).*)",
+    "/((?!_next/static|_next/image|\\.well-known/|favicon\\.ico|.*\\.(?:png|jpg|jpeg|svg|webp|ico|txt|xml)$).*)",
   ],
 };

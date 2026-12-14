@@ -24,31 +24,42 @@ enum _Mode { recipes, pantry }
 /// Search with the same filters as the web (category, diet, difficulty, time), plus a
 /// "what can I make with what I have" mode.
 class SearchScreen extends ConsumerStatefulWidget {
-  const SearchScreen({super.key, this.initial});
+  const SearchScreen({super.key, this.initial, this.query});
 
   /// Filters from the link that opened the page (a category or a quick filter on home).
   final SearchFilters? initial;
+
+  /// Words from a website search link (/search?q=…).
+  final String? query;
 
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
 }
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController(text: _initialQuery(widget.query));
   _Mode _mode = _Mode.recipes;
-  String _query = '';
+  late String _query = _initialQuery(widget.query);
   late SearchFilters _filters = widget.initial ?? const SearchFilters();
+
+  static String _initialQuery(String? query) {
+    final words = query?.trim() ?? '';
+    return words.length > 100 ? words.substring(0, 100) : words;
+  }
 
   // The search tab stays alive in the background, so a new link from home arrives here.
   @override
   void didUpdateWidget(SearchScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     final initial = widget.initial;
-    if (initial != null && initial != oldWidget.initial) {
+    final query = widget.query;
+    final newFilters = initial != null && initial != oldWidget.initial;
+    final newQuery = query != null && query != oldWidget.query;
+    if (newFilters || newQuery) {
       _mode = _Mode.recipes;
-      _query = '';
-      _controller.clear();
-      _filters = initial;
+      _query = _initialQuery(query);
+      _controller.text = _query;
+      _filters = initial ?? const SearchFilters();
     }
   }
 

@@ -89,10 +89,12 @@ class FakeRecipeRepository implements RecipeRepository {
     SearchFilters filters = const SearchFilters(),
     String? cursor,
   }) async {
+    lastQuery = query;
     lastFilters = filters;
     return _page;
   }
 
+  String? lastQuery;
   SearchFilters? lastFilters;
 
   @override
