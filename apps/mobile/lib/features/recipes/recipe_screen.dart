@@ -40,6 +40,15 @@ final _recipeProvider = FutureProvider.autoDispose.family<RecipeDetail, (String,
   (ref, key) => ref.watch(recipeRepositoryProvider).recipe(key.$1, servings: key.$2),
 );
 
+/// The recipe a fork came from. Null when it is gone or private now.
+final _originalProvider = FutureProvider.autoDispose.family<RecipeDetail?, String>((ref, id) async {
+  try {
+    return await ref.watch(recipeRepositoryProvider).recipe(id);
+  } catch (_) {
+    return null;
+  }
+});
+
 /// Which half of the recipe a phone shows.
 enum _View { ingredients, steps }
 
@@ -170,6 +179,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                     onLike: () => _toggleLike(recipe),
                     onSave: () => _toggleSave(recipe),
                     onEdit: () => _edit(recipe),
+                    onFork: () => _fork(recipe),
                   ),
                 ),
                 SliverToBoxAdapter(child: _MetaRow(recipe: recipe)),
@@ -283,6 +293,24 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
     }
   }
 
+  /// Makes the viewer's own private version of the recipe and opens it in the editor.
+  Future<void> _fork(RecipeDetail recipe) async {
+    if (!_requireSignIn()) return;
+    final viewer = ref.read(sessionProvider).value!;
+    final toaster = AppToaster.of(context);
+    final t = AppLocalizations.of(context);
+    toaster.message(t.recipeForking);
+    try {
+      final copyId = await ref.read(recipeRepositoryProvider).fork(recipe.id);
+      final draft = await ref.read(draftActionsProvider).openServerRecipe(viewer.id, copyId);
+      if (mounted) await context.push('/drafts/${draft.localId}');
+    } on SyncFailure {
+      toaster.error(t.editorOffline);
+    } catch (_) {
+      toaster.error(t.errorGeneric);
+    }
+  }
+
   Future<void> _toggleLike(RecipeDetail recipe) async {
     if (!_requireSignIn()) return;
     final want = !recipe.liked;
@@ -349,7 +377,7 @@ class _RoundBack extends StatelessWidget {
   }
 }
 
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   const _Header({required this.recipe, this.bookCopy = false});
   final RecipeDetail recipe;
 
@@ -357,11 +385,13 @@ class _Header extends StatelessWidget {
   final bool bookCopy;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final p = AppPalette.of(theme.brightness);
     final inBook = isBookRecipeId(recipe.id);
+    final showForks =
+        !inBook && !recipe.fromDevice && (recipe.forkedFromId != null || recipe.forks > 0);
     // A recipe written in the book while signed out has no author to show.
     final hasAuthor = recipe.author.handle.isNotEmpty;
     return Padding(
@@ -432,6 +462,7 @@ class _Header extends StatelessWidget {
               ),
             ),
           ],
+          if (showForks) _ForkLine(recipe: recipe),
           if (recipe.description != null) ...[
             const SizedBox(height: 8),
             Text(
@@ -445,6 +476,54 @@ class _Header extends StatelessWidget {
   }
 }
 
+/// Where a version came from, and how many versions others made: as on the website.
+class _ForkLine extends ConsumerWidget {
+  const _ForkLine({required this.recipe});
+  final RecipeDetail recipe;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final p = AppPalette.of(theme.brightness);
+    final style = theme.textTheme.bodyMedium?.copyWith(color: p.inkMuted);
+    final fromId = recipe.forkedFromId;
+    final original = fromId == null ? null : ref.watch(_originalProvider(fromId));
+    Widget item(String text, {bool icon = true}) => ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon) ...[
+            AppIcon(TablerIcon.fork, size: 16, color: p.inkMuted),
+            const SizedBox(width: 6),
+          ],
+          Flexible(child: Text(text, style: style)),
+        ],
+      ),
+    );
+    final source = original?.value;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Wrap(
+        spacing: 12,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (fromId != null && original!.hasValue)
+            source == null
+                ? item(t.recipeForkOfGone)
+                : InkWell(
+                    onTap: () => context.push('/r/${source.id}'),
+                    borderRadius: BorderRadius.circular(8),
+                    child: item(t.recipeForkOf(source.title, source.author.displayName)),
+                  ),
+          if (recipe.forks > 0) item(t.recipeForksCount(recipe.forks), icon: fromId == null),
+        ],
+      ),
+    );
+  }
+}
+
 /// One labelled action and the rest quiet or in the ⋯ menu (docs/motion.md, "Recipe actions").
 class _ActionsRow extends ConsumerWidget {
   const _ActionsRow({
@@ -452,12 +531,14 @@ class _ActionsRow extends ConsumerWidget {
     required this.onLike,
     required this.onSave,
     required this.onEdit,
+    required this.onFork,
   });
 
   final RecipeDetail recipe;
   final VoidCallback onLike;
   final VoidCallback onSave;
   final VoidCallback onEdit;
+  final VoidCallback onFork;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -530,6 +611,8 @@ class _ActionsRow extends ConsumerWidget {
                       t.addToCollection,
                       () => showCollectionsSheet(context, recipe.id),
                     ),
+                  if (!recipe.fromDevice && !isBookRecipeId(recipe.id))
+                    _menuItem(TablerIcon.fork, t.recipeFork, onFork, hint: t.recipeForkHint),
                   if (!recipe.fromDevice)
                     _menuItem(TablerIcon.link, t.copyLink, () => _copyLink(context)),
                   if (!recipe.canEdit && !recipe.fromDevice) ...[
@@ -554,6 +637,7 @@ class _ActionsRow extends ConsumerWidget {
     String label,
     VoidCallback onTap, {
     bool danger = false,
+    String? hint,
   }) => PopupMenuItem(
     onTap: onTap,
     child: Builder(
@@ -565,7 +649,16 @@ class _ActionsRow extends ConsumerWidget {
             AppIcon(icon, size: 20, color: color),
             const SizedBox(width: 12),
             Flexible(
-              child: Text(label, style: TextStyle(color: color)),
+              child: hint == null
+                  ? Text(label, style: TextStyle(color: color))
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(label, style: TextStyle(color: color)),
+                        Text(hint, style: TextStyle(color: p.inkMuted, fontSize: 12)),
+                      ],
+                    ),
             ),
           ],
         );

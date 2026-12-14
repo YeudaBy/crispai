@@ -119,10 +119,28 @@ class FakeRecipeRepository implements RecipeRepository {
   @override
   Future<Paged<RecipeCardData>> byAuthor(String handle, {String? cursor}) async => _page;
   @override
-  Future<RecipeDetail> recipe(String id, {double? servings}) async => detail;
+  Future<RecipeDetail> recipe(String id, {double? servings}) async {
+    if (gone.contains(id)) throw StateError('not found');
+    return others[id] ?? detail;
+  }
 
   /// What [recipe] returns.
   RecipeDetail detail = sampleRecipe;
+
+  /// Other recipes by id (the original of a fork), and ids that are no longer there.
+  final others = <String, RecipeDetail>{};
+  final gone = <String>{};
+
+  /// Recipes forked, and the id each copy gets.
+  final forked = <String>[];
+  String forkId = 'copy1';
+
+  @override
+  Future<String> fork(String id) async {
+    forked.add(id);
+    return forkId;
+  }
+
   @override
   Future<({bool liked, int likes})> setLiked(String id, bool liked) async {
     likeCalls++;

@@ -226,6 +226,34 @@ class AppLocalizationsHe extends AppLocalizations {
   String get copyLink => 'העתקת קישור';
 
   @override
+  String get recipeFork => 'גרסה משלי';
+
+  @override
+  String get recipeForkHint => 'יוצר טיוטה פרטית שלך מהמתכון הזה';
+
+  @override
+  String get recipeForking => 'יוצר עותק…';
+
+  @override
+  String recipeForkOf(String title, String name) {
+    return 'גרסה של $title מאת $name';
+  }
+
+  @override
+  String get recipeForkOfGone => 'גרסה של מתכון שכבר לא זמין';
+
+  @override
+  String recipeForksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count גרסאות',
+      one: 'גרסה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get linkCopied => 'הקישור הועתק';
 
   @override

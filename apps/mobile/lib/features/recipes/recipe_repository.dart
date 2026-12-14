@@ -44,6 +44,9 @@ abstract class RecipeRepository {
   Future<RecipeDetail> recipe(String id, {double? servings});
   Future<({bool liked, int likes})> setLiked(String id, bool liked);
   Future<({bool saved, int saves})> setSaved(String id, bool saved);
+
+  /// Makes a private draft copy of a published recipe for the viewer; returns the copy's id.
+  Future<String> fork(String id);
 }
 
 class ApiRecipeRepository implements RecipeRepository {
@@ -155,6 +158,10 @@ class ApiRecipeRepository implements RecipeRepository {
         : (await s.recipesUnlike(recipeId: id)).data!;
     return (liked: state.liked, likes: state.likeCount);
   }
+
+  @override
+  Future<String> fork(String id) async =>
+      (await _api.getRecipesApi().recipesFork(recipeId: id)).data!.id;
 
   @override
   Future<({bool saved, int saves})> setSaved(String id, bool saved) async {

@@ -58,4 +58,7 @@ class BookFirstRecipeRepository implements RecipeRepository {
 
   @override
   Future<({bool saved, int saves})> setSaved(String id, bool saved) => _inner.setSaved(id, saved);
+
+  @override
+  Future<String> fork(String id) => _inner.fork(id);
 }

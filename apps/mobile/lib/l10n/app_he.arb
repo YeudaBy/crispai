@@ -157,6 +157,23 @@
   },
   "clearChecks": "ניקוי סימונים",
   "copyLink": "העתקת קישור",
+  "recipeFork": "גרסה משלי",
+  "recipeForkHint": "יוצר טיוטה פרטית שלך מהמתכון הזה",
+  "recipeForking": "יוצר עותק…",
+  "recipeForkOf": "גרסה של {title} מאת {name}",
+  "@recipeForkOf": {
+    "placeholders": {
+      "title": {"type": "String"},
+      "name": {"type": "String"}
+    }
+  },
+  "recipeForkOfGone": "גרסה של מתכון שכבר לא זמין",
+  "recipeForksCount": "{count, plural, =1{גרסה אחת} other{{count} גרסאות}}",
+  "@recipeForksCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "linkCopied": "הקישור הועתק",
   "like": "לייק",
   "liked": "אהבתי",

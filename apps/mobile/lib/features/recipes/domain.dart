@@ -210,6 +210,8 @@ class RecipeDetail {
     this.ratingAverage,
     this.ratingCount = 0,
     this.myRating,
+    this.forkedFromId,
+    this.forks = 0,
   });
 
   final String id;
@@ -243,6 +245,12 @@ class RecipeDetail {
 
   /// The viewer's own stars (1–5), if they rated it.
   final int? myRating;
+
+  /// The recipe this one is a version of (a fork), if any.
+  final String? forkedFromId;
+
+  /// How many versions others made of this recipe.
+  final int forks;
 
   bool get isRtl => language == 'he' || language == 'ar';
 
@@ -288,6 +296,8 @@ class RecipeDetail {
     ratingAverage: rating == null ? ratingAverage : rating.average,
     ratingCount: rating?.count ?? ratingCount,
     myRating: rating == null ? myRating : rating.mine,
+    forkedFromId: forkedFromId,
+    forks: forks,
   );
 
   /// The on-device storage format of the offline library (not an API shape).
@@ -322,6 +332,8 @@ class RecipeDetail {
     'rating_average': ratingAverage,
     'rating_count': ratingCount,
     'my_rating': myRating,
+    'forked_from_id': forkedFromId,
+    'forks': forks,
     'ingredients': [
       for (final g in ingredients)
         {
@@ -385,6 +397,8 @@ class RecipeDetail {
       ratingAverage: (json['rating_average'] as num?)?.toDouble(),
       ratingCount: json['rating_count'] as int? ?? 0,
       myRating: json['my_rating'] as int?,
+      forkedFromId: json['forked_from_id'] as String?,
+      forks: json['forks'] as int? ?? 0,
       ingredients: [
         for (final g in list(json['ingredients']))
           IngredientGroup(
@@ -559,6 +573,8 @@ RecipeDetail detailFrom(api.RecipeDocument d) {
     ratingAverage: d.stats.ratingAvg == null ? null : double.tryParse(d.stats.ratingAvg!),
     ratingCount: d.stats.ratingCount,
     myRating: d.viewer.rating,
+    forkedFromId: d.forkedFromId,
+    forks: d.stats.forks,
   );
 }
 
