@@ -197,8 +197,9 @@ void main() {
   for (final brightness in Brightness.values) {
     for (final signedIn in [true, false]) {
       for (final MapEntry(key: name, value: location) in screens.entries) {
-        if (!signedIn && !{'profile', 'login', 'register', 'forgot', 'settings'}.contains(name)) continue;
-        if (signedIn && {'login', 'register', 'forgot'}.contains(name)) continue;
+        const signedOutOnly = {'login', 'register', 'forgot'};
+        if (!signedIn && !{...signedOutOnly, 'profile', 'settings'}.contains(name)) continue;
+        if (signedIn && signedOutOnly.contains(name)) continue;
         final label = '${brightness.name}-${signedIn ? '' : 'out-'}$name';
         testWidgets(label, skip: !enabled, (tester) async {
           tester.view.physicalSize = const Size(390, 844);
