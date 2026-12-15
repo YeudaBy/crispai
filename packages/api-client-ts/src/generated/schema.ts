@@ -924,6 +924,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/users/{user_id}/activity": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One member's activity, for their profile page, newest first
+     * @description The member's `activity_visibility` decides who may read it. `public`: everyone. `followers`: people who follow them, otherwise 403 `activity_followers_only`. `anonymous`: only the member, otherwise 403 `activity_anonymous`. You always see your own. Blocked either way reads as 404.
+     */
+    get: operations["users_activity"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/shopping-list": {
     parameters: {
       query?: never;
@@ -2852,6 +2872,8 @@ export interface components {
       follower_count: number;
       /** Following Count */
       following_count: number;
+      /** @description Who sees what this user cooks, publishes and comments in the activity feed: `public` (everyone, with their name), `followers` (only people who follow them) or `anonymous` (everyone, as "someone"). Followers only until they change it. Clients use it to show the profile's activity tab, a locked card, or no tab at all. */
+      activity_visibility: components["schemas"]["ActivityVisibility"];
       /**
        * Created At
        * Format: date-time
@@ -2865,8 +2887,6 @@ export interface components {
       /** Locale */
       locale: string;
       measurement_system: components["schemas"]["MeasurementSystem"];
-      /** @description Who sees what you cook, publish and comment in the activity feed: `public` (everyone, with your name), `followers` (only people who follow you) or `anonymous` (everyone, as "someone"). Followers only until you change it. */
-      activity_visibility: components["schemas"]["ActivityVisibility"];
       /**
        * Sign In Methods
        * @description How this account can sign in. Without `password` there is no password to change, so clients hide that form.
@@ -4388,6 +4408,8 @@ export interface components {
       follower_count: number;
       /** Following Count */
       following_count: number;
+      /** @description Who sees what this user cooks, publishes and comments in the activity feed: `public` (everyone, with their name), `followers` (only people who follow them) or `anonymous` (everyone, as "someone"). Followers only until they change it. Clients use it to show the profile's activity tab, a locked card, or no tab at all. */
+      activity_visibility: components["schemas"]["ActivityVisibility"];
       /**
        * Created At
        * Format: date-time
@@ -7250,6 +7272,70 @@ export interface operations {
       };
       /** @description Unauthorized */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  users_activity: {
+    parameters: {
+      query?: {
+        cursor?: string | null;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_ActivityItem_"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
         headers: {
           [name: string]: unknown;
         };

@@ -132,6 +132,7 @@ describe("profile and site JSON-LD", () => {
       links: [{ label: "instagram", url: "https://instagram.com/noa" }],
       recipe_count: 3,
       follower_count: 10,
+      activity_visibility: "followers" as const,
       following_count: 1,
       created_at: "2026-11-01T00:00:00Z",
     });

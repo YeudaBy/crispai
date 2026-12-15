@@ -16,12 +16,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import and_, literal, or_, select, union_all
+from sqlalchemy import and_, exists, literal, or_, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth_deps import CurrentUser
 from app.core.config import Settings
-from app.core.errors import BadRequestError, UnauthorizedError
+from app.core.errors import BadRequestError, ForbiddenError, NotFoundError, UnauthorizedError
 from app.core.pagination import Page, decode_cursor, encode_cursor
 from app.modules.activity.schemas import (
     ActivityItem,
@@ -36,7 +36,7 @@ from app.modules.recipes.serializers import media_ref
 from app.modules.social import reactions
 from app.modules.social.models import Comment, CookedPost, Follow, ReactionTarget
 from app.modules.social.reaction_types import ReactionSummary
-from app.modules.social.service import blocked_ids
+from app.modules.social.service import blocked_ids, is_blocked_between
 from app.modules.users.models import ActivityVisibility, User, UserStatus
 from app.modules.users.schemas import UserSummary
 from app.modules.users.service import avatar_urls, to_summary
@@ -77,6 +77,31 @@ def _events() -> Any:
     return union_all(cooked, published, commented).subquery("events")
 
 
+def _base_query() -> tuple[Any, Any, Any]:
+    """Events by active members on recipes anyone may see, before audience rules."""
+    ev = _events()
+    actor = User.__table__.alias("actor")
+    query = (
+        select(ev.c.kind, ev.c.id, ev.c.actor_id, ev.c.recipe_id, ev.c.at)
+        .join(actor, actor.c.id == ev.c.actor_id)
+        .join(Recipe, Recipe.id == ev.c.recipe_id)
+        .where(
+            Recipe.status == RecipeStatus.PUBLISHED,
+            Recipe.visibility == Visibility.PUBLIC,
+            Recipe.moderation_state == ModerationState.OK,
+            Recipe.deleted_at.is_(None),
+            actor.c.deleted_at.is_(None),
+            actor.c.status == UserStatus.ACTIVE,
+            # An author answering on their own recipe is conversation, not news.
+            or_(
+                ev.c.kind != ActivityKind.COMMENTED.value,
+                ev.c.actor_id != Recipe.author_id,
+            ),
+        )
+    )
+    return query, ev, actor.c.activity_visibility
+
+
 def _shorten(text: str | None) -> str | None:
     if not text or not text.strip():
         return None
@@ -98,33 +123,13 @@ class ActivityService:
         limit: int,
     ) -> Page[ActivityItem]:
         async with self.session.begin():
-            ev = _events()
-            actor = User.__table__.alias("actor")
-            query = (
-                select(ev.c.kind, ev.c.id, ev.c.actor_id, ev.c.recipe_id, ev.c.at)
-                .join(actor, actor.c.id == ev.c.actor_id)
-                .join(Recipe, Recipe.id == ev.c.recipe_id)
-                .where(
-                    Recipe.status == RecipeStatus.PUBLISHED,
-                    Recipe.visibility == Visibility.PUBLIC,
-                    Recipe.moderation_state == ModerationState.OK,
-                    Recipe.deleted_at.is_(None),
-                    actor.c.deleted_at.is_(None),
-                    actor.c.status == UserStatus.ACTIVE,
-                    # An author answering on their own recipe is conversation, not news.
-                    or_(
-                        ev.c.kind != ActivityKind.COMMENTED.value,
-                        ev.c.actor_id != Recipe.author_id,
-                    ),
-                )
-            )
+            query, ev, vis = _base_query()
             followed = (
                 select(Follow.followee_id).where(Follow.follower_id == viewer.id)
                 if viewer is not None
                 else None
             )
             is_me = ev.c.actor_id == viewer.id if viewer is not None else literal(False)
-            vis = actor.c.activity_visibility
             if scope is ActivityScope.FOLLOWING:
                 if followed is None:
                     raise UnauthorizedError("Sign in to see people you follow.")
@@ -156,27 +161,105 @@ class ActivityService:
                         ),
                     ]
                 query = query.where(or_(*allowed))
-            if viewer is not None and (hidden := await blocked_ids(self.session, viewer.id)):
-                query = query.where(ev.c.actor_id.not_in(hidden), Recipe.author_id.not_in(hidden))
-            if cursor:
-                at, eid = _decode(cursor)
-                query = query.where(or_(ev.c.at < at, and_(ev.c.at == at, ev.c.id < eid)))
-            rows = list(
-                (
-                    await self.session.execute(
-                        query.add_columns(vis.label("visibility"))
-                        .order_by(ev.c.at.desc(), ev.c.id.desc())
-                        .limit(limit + 1)
+            return await self._page(viewer, query, ev, vis, cursor=cursor, limit=limit)
+
+    async def user_feed(
+        self,
+        viewer: CurrentUser | None,
+        user_id: uuid.UUID,
+        *,
+        cursor: str | None,
+        limit: int,
+    ) -> Page[ActivityItem]:
+        """One member's activity, for their profile page.
+
+        Their own `activity_visibility` decides who may read it: `public` is open to everyone,
+        `followers` to people who follow them. `anonymous` activity is never listed under a
+        name, so only the member themselves sees this list.
+        """
+        async with self.session.begin():
+            user = await self.session.scalar(
+                select(User).where(
+                    User.id == user_id,
+                    User.deleted_at.is_(None),
+                    User.status == UserStatus.ACTIVE,
+                )
+            )
+            if user is None:
+                raise NotFoundError("User not found.")
+            is_me = viewer is not None and viewer.id == user_id
+            if not is_me:
+                if viewer is not None and await is_blocked_between(
+                    self.session, viewer.id, user_id
+                ):
+                    raise NotFoundError("User not found.")
+                if user.activity_visibility == ActivityVisibility.ANONYMOUS:
+                    raise ForbiddenError(
+                        "This member keeps their activity anonymous.", code="activity_anonymous"
                     )
-                ).all()
+                if user.activity_visibility == ActivityVisibility.FOLLOWERS:
+                    follows = viewer is not None and bool(
+                        await self.session.scalar(
+                            select(
+                                exists().where(
+                                    Follow.follower_id == viewer.id,
+                                    Follow.followee_id == user_id,
+                                )
+                            )
+                        )
+                    )
+                    if not follows:
+                        raise ForbiddenError(
+                            "This member shares their activity with followers only.",
+                            code="activity_followers_only",
+                        )
+            query, ev, _ = _base_query()
+            query = query.where(ev.c.actor_id == user_id)
+            if viewer is not None and (hidden := await blocked_ids(self.session, viewer.id)):
+                query = query.where(Recipe.author_id.not_in(hidden))
+            # Everyone who gets this far may see the name, so list it as public.
+            return await self._page(
+                viewer,
+                query,
+                ev,
+                literal(ActivityVisibility.PUBLIC.value),
+                cursor=cursor,
+                limit=limit,
+                blocks=False,
             )
-            more = len(rows) > limit
-            rows = rows[:limit]
-            items = await self._hydrate(viewer, rows)
-            next_cursor = (
-                encode_cursor({"at": rows[-1].at, "id": rows[-1].id}) if more and rows else None
-            )
-            return Page[ActivityItem](items=items, next_cursor=next_cursor)
+
+    async def _page(
+        self,
+        viewer: CurrentUser | None,
+        query: Any,
+        ev: Any,
+        vis: Any,
+        *,
+        cursor: str | None,
+        limit: int,
+        blocks: bool = True,
+    ) -> Page[ActivityItem]:
+        if blocks and viewer is not None and (hidden := await blocked_ids(self.session, viewer.id)):
+            query = query.where(ev.c.actor_id.not_in(hidden), Recipe.author_id.not_in(hidden))
+        if cursor:
+            at, eid = _decode(cursor)
+            query = query.where(or_(ev.c.at < at, and_(ev.c.at == at, ev.c.id < eid)))
+        rows = list(
+            (
+                await self.session.execute(
+                    query.add_columns(vis.label("visibility"))
+                    .order_by(ev.c.at.desc(), ev.c.id.desc())
+                    .limit(limit + 1)
+                )
+            ).all()
+        )
+        more = len(rows) > limit
+        rows = rows[:limit]
+        items = await self._hydrate(viewer, rows)
+        next_cursor = (
+            encode_cursor({"at": rows[-1].at, "id": rows[-1].id}) if more and rows else None
+        )
+        return Page[ActivityItem](items=items, next_cursor=next_cursor)
 
     async def _hydrate(self, viewer: CurrentUser | None, rows: list[Any]) -> list[ActivityItem]:
         if not rows:

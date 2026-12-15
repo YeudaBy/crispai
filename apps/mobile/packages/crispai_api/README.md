@@ -105,6 +105,7 @@ Class | Method | HTTP request | Description
 [*FeedApi*](doc/FeedApi.md) | [**feedDiscover**](doc/FeedApi.md#feeddiscover) | **GET** /v1/feed/discover | Newest public recipes
 [*FeedApi*](doc/FeedApi.md) | [**feedFollowing**](doc/FeedApi.md#feedfollowing) | **GET** /v1/feed/following | New recipes from people you follow
 [*FeedApi*](doc/FeedApi.md) | [**feedTrending**](doc/FeedApi.md#feedtrending) | **GET** /v1/feed/trending | Recipes people are cooking, saving and liking right now
+[*FeedApi*](doc/FeedApi.md) | [**usersActivity**](doc/FeedApi.md#usersactivity) | **GET** /v1/users/{user_id}/activity | One member&#39;s activity, for their profile page, newest first
 [*IngredientsApi*](doc/IngredientsApi.md) | [**ingredientsCategories**](doc/IngredientsApi.md#ingredientscategories) | **GET** /v1/ingredients/categories | Ingredient categories
 [*IngredientsApi*](doc/IngredientsApi.md) | [**ingredientsGet**](doc/IngredientsApi.md#ingredientsget) | **GET** /v1/ingredients/{slug} | One catalog ingredient
 [*IngredientsApi*](doc/IngredientsApi.md) | [**ingredientsImage**](doc/IngredientsApi.md#ingredientsimage) | **GET** /v1/ingredients/images/{name}.svg | An ingredient or category drawing

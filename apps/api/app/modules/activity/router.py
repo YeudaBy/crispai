@@ -1,3 +1,4 @@
+import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request
@@ -17,6 +18,7 @@ def get_service(request: Request, session: SessionDep) -> ActivityService:
 Service = Annotated[ActivityService, Depends(get_service)]
 
 activity_router = APIRouter(prefix="/feed", tags=["feed"])
+user_activity_router = APIRouter(prefix="/users", tags=["feed"])
 
 
 @activity_router.get(
@@ -41,3 +43,26 @@ async def feed_activity(
     if scope is ActivityScope.FOLLOWING and viewer is None:
         raise UnauthorizedError("Sign in to see people you follow.")
     return await service.feed(viewer, scope, cursor=cursor, limit=limit)
+
+
+@user_activity_router.get(
+    "/{user_id}/activity",
+    operation_id="users_activity",
+    summary="One member's activity, for their profile page, newest first",
+    description=(
+        "The member's `activity_visibility` decides who may read it. `public`: everyone. "
+        "`followers`: people who follow them, otherwise 403 `activity_followers_only`. "
+        "`anonymous`: only the member, otherwise 403 `activity_anonymous`. You always see "
+        "your own. Blocked either way reads as 404."
+    ),
+    response_model=Page[ActivityItem],
+    responses=problem_responses(400, 403, 404),
+)
+async def user_activity(
+    user_id: uuid.UUID,
+    viewer: OptionalUser,
+    service: Service,
+    cursor: str | None = None,
+    limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = DEFAULT_LIMIT,
+) -> Page[ActivityItem]:
+    return await service.user_feed(viewer, user_id, cursor=cursor, limit=limit)

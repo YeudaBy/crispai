@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+import { type CSSProperties, type ReactNode, type RefObject, useEffect, useRef } from "react";
 
 /** How far the recipe sheet starts up over the bottom of the photo, in px (Tailwind -mt-10). */
 const SHEET_RADIUS = 28;
@@ -28,7 +28,47 @@ export function RecipeHero({
 }) {
   const root = useRef<HTMLDivElement>(null);
   const photo = useRef<HTMLDivElement>(null);
+  useSheetScroll(root, photo);
 
+  return (
+    <div
+      ref={root}
+      className="-mx-3 -mt-4 sm:-mx-4 sm:-mt-8 print:mx-0 print:mt-0"
+      style={SHEET_START}
+    >
+      <div
+        ref={photo}
+        data-testid="recipe-photo"
+        className="sticky top-(--header-h,0px) z-0 h-[min(87vw,27.5rem)] overflow-hidden print:static print:h-auto"
+      >
+        <div className="size-full translate-y-(--photo-shift) opacity-(--photo-opacity) print:translate-y-0 print:opacity-100">
+          <Image
+            src={src}
+            alt={alt}
+            width={width}
+            height={height}
+            sizes="(min-width: 1152px) 1152px, 100vw"
+            priority
+            className="size-full object-cover print:max-h-[28rem] print:rounded-card"
+          />
+        </div>
+      </div>
+      <div className="relative z-10 -mt-10 rounded-t-(--sheet-radius) bg-bg px-3 pt-6 shadow-[0_-6px_20px_rgb(0_0_0/var(--sheet-shadow))] sm:px-4 print:mt-4 print:px-0 print:shadow-none">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Drives the photo-behind-a-sheet scroll: sets `--photo-opacity`, `--photo-shift`,
+ * `--sheet-radius` and `--sheet-shadow` on `root` as the page scrolls past `photo`. The recipe
+ * page and the profile page share it (docs/design.md, "Recipe page").
+ */
+export function useSheetScroll(
+  root: RefObject<HTMLElement | null>,
+  photo: RefObject<HTMLElement | null>,
+) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -59,41 +99,13 @@ export function RecipeHero({
       window.removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, []);
-
-  return (
-    <div
-      ref={root}
-      className="-mx-3 -mt-4 sm:-mx-4 sm:-mt-8 print:mx-0 print:mt-0"
-      style={
-        {
-          "--photo-opacity": 1,
-          "--photo-shift": "0px",
-          "--sheet-radius": `${SHEET_RADIUS}px`,
-          "--sheet-shadow": 0.12,
-        } as CSSProperties
-      }
-    >
-      <div
-        ref={photo}
-        data-testid="recipe-photo"
-        className="sticky top-(--header-h,0px) z-0 h-[min(87vw,27.5rem)] overflow-hidden print:static print:h-auto"
-      >
-        <div className="size-full translate-y-(--photo-shift) opacity-(--photo-opacity) print:translate-y-0 print:opacity-100">
-          <Image
-            src={src}
-            alt={alt}
-            width={width}
-            height={height}
-            sizes="(min-width: 1152px) 1152px, 100vw"
-            priority
-            className="size-full object-cover print:max-h-[28rem] print:rounded-card"
-          />
-        </div>
-      </div>
-      <div className="relative z-10 -mt-10 rounded-t-(--sheet-radius) bg-bg px-3 pt-6 shadow-[0_-6px_20px_rgb(0_0_0/var(--sheet-shadow))] sm:px-4 print:mt-4 print:px-0 print:shadow-none">
-        {children}
-      </div>
-    </div>
-  );
+  }, [root, photo]);
 }
+
+/** Starting values for the custom properties `useSheetScroll` moves. */
+export const SHEET_START = {
+  "--photo-opacity": 1,
+  "--photo-shift": "0px",
+  "--sheet-radius": `${SHEET_RADIUS}px`,
+  "--sheet-shadow": 0.12,
+} as CSSProperties;

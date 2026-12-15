@@ -55,6 +55,12 @@ class UserProfile(UserSummary):
     recipe_count: int
     follower_count: int
     following_count: int
+    activity_visibility: ActivityVisibility = Field(
+        description="Who sees what this user cooks, publishes and comments in the activity feed: "
+        "`public` (everyone, with their name), `followers` (only people who follow them) or "
+        '`anonymous` (everyone, as "someone"). Followers only until they change it. Clients use '
+        "it to show the profile's activity tab, a locked card, or no tab at all."
+    )
     created_at: datetime
 
 
@@ -67,11 +73,6 @@ class Me(UserProfile):
     role: Role
     locale: str
     measurement_system: MeasurementSystem
-    activity_visibility: ActivityVisibility = Field(
-        description="Who sees what you cook, publish and comment in the activity feed: "
-        "`public` (everyone, with your name), `followers` (only people who follow you) or "
-        '`anonymous` (everyone, as "someone"). Followers only until you change it.'
-    )
     sign_in_methods: list[SignInMethod] = Field(
         description=(
             "How this account can sign in. Without `password` there is no password to change, "

@@ -28,6 +28,7 @@ import {
   IconConfetti,
   IconDeviceDesktop,
   IconEye,
+  IconLock,
   IconEyeOff,
   IconFlag,
   IconFolder,
@@ -86,6 +87,7 @@ import {
   IconArrowNarrowRight,
   IconClockBolt,
   IconUsers,
+  IconUserCheck,
   IconChartBar,
   IconTrendingUp,
   IconSparkles,
@@ -173,6 +175,7 @@ export const UserIcon = thin(IconUser);
 export const UserFilledIcon = thin(IconUserFilled);
 export const VideoIcon = thin(IconVideo);
 export const UserPlusIcon = thin(IconUserPlus);
+export const UserCheckIcon = thin(IconUserCheck);
 export const WebsiteIcon = thin(IconWorld);
 export const InstagramIcon = thin(IconBrandInstagram);
 export const TiktokIcon = thin(IconBrandTiktok);
@@ -180,6 +183,7 @@ export const YoutubeIcon = thin(IconBrandYoutube);
 export const FacebookIcon = thin(IconBrandFacebook);
 export const XBrandIcon = thin(IconBrandX);
 export const EyeIcon = thin(IconEye);
+export const LockIcon = thin(IconLock);
 export const EyeOffIcon = thin(IconEyeOff);
 
 export const AllCategoriesIcon = thin(IconLayoutGrid);
