@@ -15,6 +15,8 @@ class _$ReportIn extends ReportIn {
   final ReportReason reason;
   @override
   final String? details;
+  @override
+  final bool? urgent;
 
   factory _$ReportIn([void Function(ReportInBuilder)? updates]) =>
       (ReportInBuilder()..update(updates))._build();
@@ -23,7 +25,8 @@ class _$ReportIn extends ReportIn {
       {required this.targetType,
       required this.targetId,
       required this.reason,
-      this.details})
+      this.details,
+      this.urgent})
       : super._();
   @override
   ReportIn rebuild(void Function(ReportInBuilder) updates) =>
@@ -39,7 +42,8 @@ class _$ReportIn extends ReportIn {
         targetType == other.targetType &&
         targetId == other.targetId &&
         reason == other.reason &&
-        details == other.details;
+        details == other.details &&
+        urgent == other.urgent;
   }
 
   @override
@@ -49,6 +53,7 @@ class _$ReportIn extends ReportIn {
     _$hash = $jc(_$hash, targetId.hashCode);
     _$hash = $jc(_$hash, reason.hashCode);
     _$hash = $jc(_$hash, details.hashCode);
+    _$hash = $jc(_$hash, urgent.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -59,7 +64,8 @@ class _$ReportIn extends ReportIn {
           ..add('targetType', targetType)
           ..add('targetId', targetId)
           ..add('reason', reason)
-          ..add('details', details))
+          ..add('details', details)
+          ..add('urgent', urgent))
         .toString();
   }
 }
@@ -83,6 +89,10 @@ class ReportInBuilder implements Builder<ReportIn, ReportInBuilder> {
   String? get details => _$this._details;
   set details(String? details) => _$this._details = details;
 
+  bool? _urgent;
+  bool? get urgent => _$this._urgent;
+  set urgent(bool? urgent) => _$this._urgent = urgent;
+
   ReportInBuilder() {
     ReportIn._defaults(this);
   }
@@ -94,6 +104,7 @@ class ReportInBuilder implements Builder<ReportIn, ReportInBuilder> {
       _targetId = $v.targetId;
       _reason = $v.reason;
       _details = $v.details;
+      _urgent = $v.urgent;
       _$v = null;
     }
     return this;
@@ -122,6 +133,7 @@ class ReportInBuilder implements Builder<ReportIn, ReportInBuilder> {
           reason: BuiltValueNullFieldError.checkNotNull(
               reason, r'ReportIn', 'reason'),
           details: details,
+          urgent: urgent,
         );
     replace(_$result);
     return _$result;

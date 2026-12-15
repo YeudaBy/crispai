@@ -17,6 +17,7 @@ import '../auth/session.dart';
 import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
 import 'report_sheet.dart';
+import 'reactions.dart';
 import 'social_repository.dart';
 
 /// Comments and "I cooked this" posts of one recipe, in two tabs.
@@ -308,6 +309,8 @@ class _CommentsTabState extends ConsumerState<_CommentsTab> {
             )
           else
             Text(c.body, textDirection: textDirectionOf(c.body)),
+          const SizedBox(height: 4),
+          ReactionsBar(target: ReactionTarget.comment, id: c.id, initial: c.reactions),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
@@ -535,6 +538,12 @@ class _CookedTabState extends ConsumerState<_CookedTab> {
                           const SizedBox(height: 8),
                           Text(p.note!, textDirection: textDirectionOf(p.note!)),
                         ],
+                        const SizedBox(height: 6),
+                        ReactionsBar(
+                          target: ReactionTarget.cookedPost,
+                          id: p.id,
+                          initial: p.reactions,
+                        ),
                       ],
                     );
                   },

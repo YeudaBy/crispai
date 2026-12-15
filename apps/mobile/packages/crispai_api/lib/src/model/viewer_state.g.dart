@@ -15,11 +15,18 @@ class _$ViewerState extends ViewerState {
   final bool? saved;
   @override
   final int? rating;
+  @override
+  final ReactionSummary? reactions;
 
   factory _$ViewerState([void Function(ViewerStateBuilder)? updates]) =>
       (ViewerStateBuilder()..update(updates))._build();
 
-  _$ViewerState._({required this.canEdit, this.liked, this.saved, this.rating})
+  _$ViewerState._(
+      {required this.canEdit,
+      this.liked,
+      this.saved,
+      this.rating,
+      this.reactions})
       : super._();
   @override
   ViewerState rebuild(void Function(ViewerStateBuilder) updates) =>
@@ -35,7 +42,8 @@ class _$ViewerState extends ViewerState {
         canEdit == other.canEdit &&
         liked == other.liked &&
         saved == other.saved &&
-        rating == other.rating;
+        rating == other.rating &&
+        reactions == other.reactions;
   }
 
   @override
@@ -45,6 +53,7 @@ class _$ViewerState extends ViewerState {
     _$hash = $jc(_$hash, liked.hashCode);
     _$hash = $jc(_$hash, saved.hashCode);
     _$hash = $jc(_$hash, rating.hashCode);
+    _$hash = $jc(_$hash, reactions.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -55,7 +64,8 @@ class _$ViewerState extends ViewerState {
           ..add('canEdit', canEdit)
           ..add('liked', liked)
           ..add('saved', saved)
-          ..add('rating', rating))
+          ..add('rating', rating)
+          ..add('reactions', reactions))
         .toString();
   }
 }
@@ -79,6 +89,12 @@ class ViewerStateBuilder implements Builder<ViewerState, ViewerStateBuilder> {
   int? get rating => _$this._rating;
   set rating(int? rating) => _$this._rating = rating;
 
+  ReactionSummaryBuilder? _reactions;
+  ReactionSummaryBuilder get reactions =>
+      _$this._reactions ??= ReactionSummaryBuilder();
+  set reactions(ReactionSummaryBuilder? reactions) =>
+      _$this._reactions = reactions;
+
   ViewerStateBuilder() {
     ViewerState._defaults(this);
   }
@@ -90,6 +106,7 @@ class ViewerStateBuilder implements Builder<ViewerState, ViewerStateBuilder> {
       _liked = $v.liked;
       _saved = $v.saved;
       _rating = $v.rating;
+      _reactions = $v.reactions?.toBuilder();
       _$v = null;
     }
     return this;
@@ -109,14 +126,28 @@ class ViewerStateBuilder implements Builder<ViewerState, ViewerStateBuilder> {
   ViewerState build() => _build();
 
   _$ViewerState _build() {
-    final _$result = _$v ??
-        _$ViewerState._(
-          canEdit: BuiltValueNullFieldError.checkNotNull(
-              canEdit, r'ViewerState', 'canEdit'),
-          liked: liked,
-          saved: saved,
-          rating: rating,
-        );
+    _$ViewerState _$result;
+    try {
+      _$result = _$v ??
+          _$ViewerState._(
+            canEdit: BuiltValueNullFieldError.checkNotNull(
+                canEdit, r'ViewerState', 'canEdit'),
+            liked: liked,
+            saved: saved,
+            rating: rating,
+            reactions: _reactions?.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'reactions';
+        _reactions?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'ViewerState', _$failedField, e.toString());
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

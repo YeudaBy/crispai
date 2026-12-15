@@ -7,6 +7,7 @@ import 'package:crispai/features/activity/chat_group.dart';
 import 'package:crispai/features/auth/session.dart';
 import 'package:crispai/features/recipes/domain.dart';
 import 'package:crispai/features/recipes/recipe_screen.dart';
+import 'package:crispai/features/social/reaction_model.dart';
 import 'package:crispai/l10n/generated/app_localizations_he.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -105,6 +106,44 @@ void main() {
     await tester.tap(find.text('פרסמתי מתכון חדש'));
     await tester.pumpAndSettle();
     expect(find.byType(RecipeScreen), findsOneWidget);
+  });
+
+  testWidgets('a cooked post in the feed takes an emoji reaction', (tester) async {
+    final social = FakeSocialRepository();
+    final activity = FakeActivityRepository(
+      items: {
+        ActivityScope.following: [
+          ActivityItem(
+            id: 'cooked:1',
+            kind: ActivityKind.cooked,
+            actor: _sarah,
+            recipe: _cake,
+            createdAt: _at,
+            targetId: 'p1',
+            reactions: const Reactions(counts: [(emoji: Reaction.fire, count: 2)]),
+          ),
+        ],
+      },
+    );
+    final container = ProviderContainer(
+      overrides: fakeOverrides(
+        FakeRecipeRepository(),
+        viewer: sampleViewer,
+        activity: activity,
+        social: social,
+      ),
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const CrispApp()),
+    );
+    await tester.pumpAndSettle();
+    container.read(routerProvider).go('/activity');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('אש: 2'));
+    await tester.pumpAndSettle();
+    expect(social.reactions.single, (ReactionTarget.cookedPost, 'p1', Reaction.fire));
   });
 
   testWidgets('signed out, it shows everyone and offers to sign in', (tester) async {

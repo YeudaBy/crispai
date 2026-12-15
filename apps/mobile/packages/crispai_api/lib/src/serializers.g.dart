@@ -120,6 +120,11 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(QuietHours.serializer)
       ..add(RatingIn.serializer)
       ..add(RatingState.serializer)
+      ..add(ReactionCount.serializer)
+      ..add(ReactionEmoji.serializer)
+      ..add(ReactionIn.serializer)
+      ..add(ReactionSummary.serializer)
+      ..add(ReactionTarget.serializer)
       ..add(Readiness.serializer)
       ..add(RecipeDocument.serializer)
       ..add(RecipeIn.serializer)
@@ -316,6 +321,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(PushDeviceOut)]),
           () => ListBuilder<PushDeviceOut>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ReactionCount)]),
+          () => ListBuilder<ReactionCount>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(RecipeSummary)]),
           () => ListBuilder<RecipeSummary>())

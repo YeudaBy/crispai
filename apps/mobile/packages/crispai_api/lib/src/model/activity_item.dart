@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:crispai_api/src/model/activity_kind.dart';
+import 'package:crispai_api/src/model/reaction_summary.dart';
 import 'package:crispai_api/src/model/user_summary.dart';
 import 'package:crispai_api/src/model/media_ref.dart';
 import 'package:crispai_api/src/model/activity_recipe.dart';
@@ -21,6 +22,8 @@ part 'activity_item.g.dart';
 /// * [recipe] 
 /// * [photo] 
 /// * [text] 
+/// * [targetId] - What to react to: the cooked post, the comment or the published recipe. Its reaction target type follows `kind`: cooked_post, comment or recipe.
+/// * [reactions] 
 /// * [createdAt] 
 @BuiltValue()
 abstract class ActivityItem implements Built<ActivityItem, ActivityItemBuilder> {
@@ -43,6 +46,13 @@ abstract class ActivityItem implements Built<ActivityItem, ActivityItemBuilder> 
 
   @BuiltValueField(wireName: r'text')
   String? get text;
+
+  /// What to react to: the cooked post, the comment or the published recipe. Its reaction target type follows `kind`: cooked_post, comment or recipe.
+  @BuiltValueField(wireName: r'target_id')
+  String get targetId;
+
+  @BuiltValueField(wireName: r'reactions')
+  ReactionSummary? get reactions;
 
   @BuiltValueField(wireName: r'created_at')
   DateTime get createdAt;
@@ -100,6 +110,18 @@ class _$ActivityItemSerializer implements PrimitiveSerializer<ActivityItem> {
       object.text,
       specifiedType: const FullType.nullable(String),
     );
+    yield r'target_id';
+    yield serializers.serialize(
+      object.targetId,
+      specifiedType: const FullType(String),
+    );
+    if (object.reactions != null) {
+      yield r'reactions';
+      yield serializers.serialize(
+        object.reactions,
+        specifiedType: const FullType(ReactionSummary),
+      );
+    }
     yield r'created_at';
     yield serializers.serialize(
       object.createdAt,
@@ -172,6 +194,20 @@ class _$ActivityItemSerializer implements PrimitiveSerializer<ActivityItem> {
           ) as String?;
           if (valueDes == null) continue;
           result.text = valueDes;
+          break;
+        case r'target_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.targetId = valueDes;
+          break;
+        case r'reactions':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(ReactionSummary),
+          ) as ReactionSummary;
+          result.reactions.replace(valueDes);
           break;
         case r'created_at':
           final valueDes = serializers.deserialize(

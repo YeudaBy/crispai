@@ -16,6 +16,8 @@ class _$AdminReport extends AdminReport {
   @override
   final String? details;
   @override
+  final bool urgent;
+  @override
   final ReportStatus status;
   @override
   final UserSummary? reporter;
@@ -38,6 +40,7 @@ class _$AdminReport extends AdminReport {
       required this.target,
       required this.reason,
       this.details,
+      required this.urgent,
       required this.status,
       this.reporter,
       this.assignee,
@@ -61,6 +64,7 @@ class _$AdminReport extends AdminReport {
         target == other.target &&
         reason == other.reason &&
         details == other.details &&
+        urgent == other.urgent &&
         status == other.status &&
         reporter == other.reporter &&
         assignee == other.assignee &&
@@ -77,6 +81,7 @@ class _$AdminReport extends AdminReport {
     _$hash = $jc(_$hash, target.hashCode);
     _$hash = $jc(_$hash, reason.hashCode);
     _$hash = $jc(_$hash, details.hashCode);
+    _$hash = $jc(_$hash, urgent.hashCode);
     _$hash = $jc(_$hash, status.hashCode);
     _$hash = $jc(_$hash, reporter.hashCode);
     _$hash = $jc(_$hash, assignee.hashCode);
@@ -95,6 +100,7 @@ class _$AdminReport extends AdminReport {
           ..add('target', target)
           ..add('reason', reason)
           ..add('details', details)
+          ..add('urgent', urgent)
           ..add('status', status)
           ..add('reporter', reporter)
           ..add('assignee', assignee)
@@ -125,6 +131,10 @@ class AdminReportBuilder implements Builder<AdminReport, AdminReportBuilder> {
   String? _details;
   String? get details => _$this._details;
   set details(String? details) => _$this._details = details;
+
+  bool? _urgent;
+  bool? get urgent => _$this._urgent;
+  set urgent(bool? urgent) => _$this._urgent = urgent;
 
   ReportStatus? _status;
   ReportStatus? get status => _$this._status;
@@ -167,6 +177,7 @@ class AdminReportBuilder implements Builder<AdminReport, AdminReportBuilder> {
       _target = $v.target.toBuilder();
       _reason = $v.reason;
       _details = $v.details;
+      _urgent = $v.urgent;
       _status = $v.status;
       _reporter = $v.reporter?.toBuilder();
       _assignee = $v.assignee?.toBuilder();
@@ -202,6 +213,8 @@ class AdminReportBuilder implements Builder<AdminReport, AdminReportBuilder> {
             reason: BuiltValueNullFieldError.checkNotNull(
                 reason, r'AdminReport', 'reason'),
             details: details,
+            urgent: BuiltValueNullFieldError.checkNotNull(
+                urgent, r'AdminReport', 'urgent'),
             status: BuiltValueNullFieldError.checkNotNull(
                 status, r'AdminReport', 'status'),
             reporter: _reporter?.build(),

@@ -120,6 +120,8 @@ void main() {
       final shopping = FakeShoppingRepository();
       await _pump(tester, shopping, at: '/r/r1', push: true);
 
+      await tester.ensureVisible(find.byTooltip('הוספת 6 ביצים לרשימת הקניות'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('הוספת 6 ביצים לרשימת הקניות'));
       await tester.pump();
       expect(shopping.added.single.$1, ['6 ביצים']);
@@ -152,6 +154,8 @@ void main() {
       final shopping = FakeShoppingRepository();
       await _pump(tester, shopping, viewer: null, at: '/r/r1', push: true);
 
+      await tester.ensureVisible(find.byTooltip('הוספת 6 ביצים לרשימת הקניות'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('הוספת 6 ביצים לרשימת הקניות'));
       await tester.pump();
       expect(shopping.added, isEmpty);

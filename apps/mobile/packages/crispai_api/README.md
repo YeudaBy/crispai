@@ -162,6 +162,8 @@ Class | Method | HTTP request | Description
 [*SocialApi*](doc/SocialApi.md) | [**cookedCreate**](doc/SocialApi.md#cookedcreate) | **POST** /v1/recipes/{recipe_id}/cooked | Post \&quot;I cooked this\&quot;
 [*SocialApi*](doc/SocialApi.md) | [**cookedDelete**](doc/SocialApi.md#cookeddelete) | **DELETE** /v1/cooked/{post_id} | Delete your \&quot;I cooked this\&quot; post
 [*SocialApi*](doc/SocialApi.md) | [**cookedList**](doc/SocialApi.md#cookedlist) | **GET** /v1/recipes/{recipe_id}/cooked | \&quot;I cooked this\&quot; posts for a recipe
+[*SocialApi*](doc/SocialApi.md) | [**reactionsRemove**](doc/SocialApi.md#reactionsremove) | **DELETE** /v1/reactions/{target_type}/{target_id} | Remove your reaction
+[*SocialApi*](doc/SocialApi.md) | [**reactionsSet**](doc/SocialApi.md#reactionsset) | **PUT** /v1/reactions/{target_type}/{target_id} | React with an emoji
 [*SocialApi*](doc/SocialApi.md) | [**recipesLike**](doc/SocialApi.md#recipeslike) | **POST** /v1/recipes/{recipe_id}/like | Like a recipe
 [*SocialApi*](doc/SocialApi.md) | [**recipesRate**](doc/SocialApi.md#recipesrate) | **PUT** /v1/recipes/{recipe_id}/rating | Rate a recipe (1–5 stars)
 [*SocialApi*](doc/SocialApi.md) | [**recipesSave**](doc/SocialApi.md#recipessave) | **POST** /v1/recipes/{recipe_id}/save | Save a recipe to your default collection
@@ -295,6 +297,11 @@ Class | Method | HTTP request | Description
  - [QuietHours](doc/QuietHours.md)
  - [RatingIn](doc/RatingIn.md)
  - [RatingState](doc/RatingState.md)
+ - [ReactionCount](doc/ReactionCount.md)
+ - [ReactionEmoji](doc/ReactionEmoji.md)
+ - [ReactionIn](doc/ReactionIn.md)
+ - [ReactionSummary](doc/ReactionSummary.md)
+ - [ReactionTarget](doc/ReactionTarget.md)
  - [Readiness](doc/Readiness.md)
  - [RecipeDocument](doc/RecipeDocument.md)
  - [RecipeIn](doc/RecipeIn.md)

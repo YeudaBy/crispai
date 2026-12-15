@@ -19,6 +19,7 @@ part 'admin_report.g.dart';
 /// * [target] 
 /// * [reason] 
 /// * [details] 
+/// * [urgent] - The reporter marked it urgent. Listed first.
 /// * [status] 
 /// * [reporter] 
 /// * [assignee] 
@@ -40,6 +41,10 @@ abstract class AdminReport implements Built<AdminReport, AdminReportBuilder> {
 
   @BuiltValueField(wireName: r'details')
   String? get details;
+
+  /// The reporter marked it urgent. Listed first.
+  @BuiltValueField(wireName: r'urgent')
+  bool get urgent;
 
   @BuiltValueField(wireName: r'status')
   ReportStatus get status;
@@ -106,6 +111,11 @@ class _$AdminReportSerializer implements PrimitiveSerializer<AdminReport> {
     yield object.details == null ? null : serializers.serialize(
       object.details,
       specifiedType: const FullType.nullable(String),
+    );
+    yield r'urgent';
+    yield serializers.serialize(
+      object.urgent,
+      specifiedType: const FullType(bool),
     );
     yield r'status';
     yield serializers.serialize(
@@ -193,6 +203,13 @@ class _$AdminReportSerializer implements PrimitiveSerializer<AdminReport> {
           ) as String?;
           if (valueDes == null) continue;
           result.details = valueDes;
+          break;
+        case r'urgent':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.urgent = valueDes;
           break;
         case r'status':
           final valueDes = serializers.deserialize(

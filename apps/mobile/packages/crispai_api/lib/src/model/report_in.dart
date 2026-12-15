@@ -17,6 +17,7 @@ part 'report_in.g.dart';
 /// * [targetId] 
 /// * [reason] 
 /// * [details] 
+/// * [urgent] - Someone may get hurt, or it can't wait. Staff get an email about it.
 @BuiltValue()
 abstract class ReportIn implements Built<ReportIn, ReportInBuilder> {
   @BuiltValueField(wireName: r'target_type')
@@ -33,12 +34,17 @@ abstract class ReportIn implements Built<ReportIn, ReportInBuilder> {
   @BuiltValueField(wireName: r'details')
   String? get details;
 
+  /// Someone may get hurt, or it can't wait. Staff get an email about it.
+  @BuiltValueField(wireName: r'urgent')
+  bool? get urgent;
+
   ReportIn._();
 
   factory ReportIn([void updates(ReportInBuilder b)]) = _$ReportIn;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(ReportInBuilder b) => b;
+  static void _defaults(ReportInBuilder b) => b
+      ..urgent = false;
 
   @BuiltValueSerializer(custom: true)
   static Serializer<ReportIn> get serializer => _$ReportInSerializer();
@@ -76,6 +82,13 @@ class _$ReportInSerializer implements PrimitiveSerializer<ReportIn> {
       yield serializers.serialize(
         object.details,
         specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.urgent != null) {
+      yield r'urgent';
+      yield serializers.serialize(
+        object.urgent,
+        specifiedType: const FullType(bool),
       );
     }
   }
@@ -129,6 +142,13 @@ class _$ReportInSerializer implements PrimitiveSerializer<ReportIn> {
           ) as String?;
           if (valueDes == null) continue;
           result.details = valueDes;
+          break;
+        case r'urgent':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.urgent = valueDes;
           break;
         default:
           unhandled.add(key);

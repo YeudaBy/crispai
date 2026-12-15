@@ -138,6 +138,11 @@ lib/src/model/quantity_in.dart
 lib/src/model/quiet_hours.dart
 lib/src/model/rating_in.dart
 lib/src/model/rating_state.dart
+lib/src/model/reaction_count.dart
+lib/src/model/reaction_emoji.dart
+lib/src/model/reaction_in.dart
+lib/src/model/reaction_summary.dart
+lib/src/model/reaction_target.dart
 lib/src/model/readiness.dart
 lib/src/model/recipe_document.dart
 lib/src/model/recipe_in.dart

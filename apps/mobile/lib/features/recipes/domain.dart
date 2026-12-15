@@ -1,6 +1,8 @@
 import 'package:crispai_api/crispai_api.dart' as api;
 
 import '../search/search_filters.dart';
+import '../social/reaction_api.dart';
+import '../social/reaction_model.dart';
 
 /// App-side recipe entities. Widgets depend on these, never on generated API models, so API
 /// changes stay inside the data layer.
@@ -217,6 +219,7 @@ class RecipeDetail {
     this.forks = 0,
     this.categories = const [],
     this.cuisine,
+    this.reactions = Reactions.none,
   });
 
   final String id;
@@ -260,6 +263,9 @@ class RecipeDetail {
   /// Its categories and cuisine (value is the slug), shown as links to browse similar recipes.
   final List<TaxonomyOption> categories;
   final TaxonomyOption? cuisine;
+
+  /// The emoji people reacted with, and the viewer's own. Not kept in the offline copy.
+  final Reactions reactions;
 
   bool get isRtl => language == 'he' || language == 'ar';
 
@@ -309,6 +315,7 @@ class RecipeDetail {
     forks: forks,
     categories: categories,
     cuisine: cuisine,
+    reactions: reactions,
   );
 
   /// The on-device storage format of the offline library (not an API shape).
@@ -607,6 +614,7 @@ RecipeDetail detailFrom(api.RecipeDocument d) {
     forks: d.stats.forks,
     categories: [for (final c in d.categories) TaxonomyOption(c.slug, c.name)],
     cuisine: d.cuisine == null ? null : TaxonomyOption(d.cuisine!.slug, d.cuisine!.name),
+    reactions: reactionsFrom(d.viewer.reactions),
   );
 }
 

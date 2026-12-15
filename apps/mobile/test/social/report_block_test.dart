@@ -60,6 +60,21 @@ void main() {
     await tester.tap(find.text('שליחת דיווח'));
     await tester.pumpAndSettle();
     expect(social.reports.single, (ReportTarget.comment, 'c1', ReportReason.abuse, ''));
+    expect(social.urgentReports.single, isFalse);
+  });
+
+  testWidgets('a report can be marked urgent', (tester) async {
+    final social = FakeSocialRepository();
+    await pumpAt(tester, '/r/r1/comments', social: social);
+    await tester.tap(find.byTooltip('דיווח'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('מסוכן'));
+    await tester.tap(find.text('דחוף: מישהו עלול להיפגע'));
+    await tester.pump();
+    await tester.tap(find.text('שליחת דיווח'));
+    await tester.pumpAndSettle();
+    expect(social.reports.single.$3, ReportReason.dangerous);
+    expect(social.urgentReports.single, isTrue);
   });
 
   testWidgets('blocking someone asks first, then hides the follow button', (tester) async {

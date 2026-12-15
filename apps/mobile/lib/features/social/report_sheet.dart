@@ -44,6 +44,7 @@ class ReportSheet extends ConsumerStatefulWidget {
 
 class _ReportSheetState extends ConsumerState<ReportSheet> {
   ReportReason? _reason;
+  bool _urgent = false;
   final _details = TextEditingController();
   bool _sending = false;
 
@@ -60,7 +61,7 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
     try {
       await ref
           .read(socialRepositoryProvider)
-          .report(widget.target, widget.id, reason, details: _details.text);
+          .report(widget.target, widget.id, reason, details: _details.text, urgent: _urgent);
       if (mounted) Navigator.of(context).pop(true);
     } catch (_) {
       if (mounted) {
@@ -115,6 +116,45 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
                 maxLines: 5,
                 maxLength: 2000,
                 decoration: InputDecoration(labelText: t.reportDetails),
+              ),
+              MergeSemantics(
+                child: InkWell(
+                  onTap: () => setState(() => _urgent = !_urgent),
+                  borderRadius: BorderRadius.circular(12),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: AppCheckBox(
+                              value: _urgent,
+                              onChanged: (on) => setState(() => _urgent = on),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(t.reportUrgent, style: theme.textTheme.bodyLarge),
+                                Text(
+                                  t.reportUrgentHint,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
               ShadButton(

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api.dart';
 import '../auth/session.dart';
 import '../recipes/domain.dart';
+import '../social/reaction_api.dart';
+import '../social/reaction_model.dart';
 
 /// The activity feed ("what's cooking"): who made, published or commented on which recipe.
 /// Widgets use the entities below, never the generated API models.
@@ -52,6 +54,8 @@ class ActivityItem {
     this.actor,
     this.photoUrl,
     this.text,
+    this.targetId,
+    this.reactions = Reactions.none,
   });
 
   final String id;
@@ -67,6 +71,16 @@ class ActivityItem {
   /// The note from their "I made this", or the start of their comment.
   final String? text;
   final DateTime createdAt;
+
+  /// What a reaction on this item lands on: the cooked post, the comment or the recipe.
+  final String? targetId;
+  final Reactions reactions;
+
+  ReactionTarget get reactionTarget => switch (kind) {
+    ActivityKind.cooked => ReactionTarget.cookedPost,
+    ActivityKind.commented => ReactionTarget.comment,
+    ActivityKind.published => ReactionTarget.recipe,
+  };
 }
 
 final activityRepositoryProvider = Provider<ActivityRepository>(
@@ -118,6 +132,8 @@ class ApiActivityRepository implements ActivityRepository {
     photoUrl: a.photo?.url,
     text: a.text,
     createdAt: a.createdAt,
+    targetId: a.targetId,
+    reactions: reactionsFrom(a.reactions),
   );
 }
 

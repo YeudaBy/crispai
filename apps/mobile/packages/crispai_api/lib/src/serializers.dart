@@ -123,6 +123,11 @@ import 'package:crispai_api/src/model/quantity_in.dart';
 import 'package:crispai_api/src/model/quiet_hours.dart';
 import 'package:crispai_api/src/model/rating_in.dart';
 import 'package:crispai_api/src/model/rating_state.dart';
+import 'package:crispai_api/src/model/reaction_count.dart';
+import 'package:crispai_api/src/model/reaction_emoji.dart';
+import 'package:crispai_api/src/model/reaction_in.dart';
+import 'package:crispai_api/src/model/reaction_summary.dart';
+import 'package:crispai_api/src/model/reaction_target.dart';
 import 'package:crispai_api/src/model/readiness.dart';
 import 'package:crispai_api/src/model/recipe_document.dart';
 import 'package:crispai_api/src/model/recipe_in.dart';
@@ -307,6 +312,11 @@ part 'serializers.g.dart';
   QuietHours,
   RatingIn,
   RatingState,
+  ReactionCount,
+  ReactionEmoji,
+  ReactionIn,
+  ReactionSummary,
+  ReactionTarget,
   Readiness,
   RecipeDocument,
   RecipeIn,

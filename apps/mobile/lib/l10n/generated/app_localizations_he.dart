@@ -1934,4 +1934,39 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get ingredientAddFailed => 'לא הצלחנו להוסיף את הרכיב. נסו שוב.';
+
+  @override
+  String get reactionsLabel => 'תגובות באימוג׳י';
+
+  @override
+  String get reactionsAdd => 'להגיב באימוג׳י';
+
+  @override
+  String reactionChip(String name, int count) {
+    return '$name: $count';
+  }
+
+  @override
+  String get reactionHeart => 'לב';
+
+  @override
+  String get reactionYum => 'טעים';
+
+  @override
+  String get reactionFire => 'אש';
+
+  @override
+  String get reactionClap => 'מחיאות כפיים';
+
+  @override
+  String get reactionLaugh => 'צחוק';
+
+  @override
+  String get reactionWow => 'וואו';
+
+  @override
+  String get reportUrgent => 'דחוף: מישהו עלול להיפגע';
+
+  @override
+  String get reportUrgentHint => 'הצוות יקבל מייל מיד. כדאי לסמן רק כשבאמת אי אפשר לחכות.';
 }
