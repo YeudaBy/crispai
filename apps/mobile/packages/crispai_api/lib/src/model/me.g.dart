@@ -92,6 +92,8 @@ class _$Me extends Me {
   @override
   final int followingCount;
   @override
+  final ActivityVisibility activityVisibility;
+  @override
   final DateTime createdAt;
   @override
   final String email;
@@ -103,8 +105,6 @@ class _$Me extends Me {
   final String locale;
   @override
   final MeasurementSystem measurementSystem;
-  @override
-  final ActivityVisibility activityVisibility;
   @override
   final BuiltList<MeSignInMethodsEnum> signInMethods;
 
@@ -124,13 +124,13 @@ class _$Me extends Me {
       required this.recipeCount,
       required this.followerCount,
       required this.followingCount,
+      required this.activityVisibility,
       required this.createdAt,
       required this.email,
       required this.emailVerified,
       required this.role,
       required this.locale,
       required this.measurementSystem,
-      required this.activityVisibility,
       required this.signInMethods})
       : super._();
   @override
@@ -156,13 +156,13 @@ class _$Me extends Me {
         recipeCount == other.recipeCount &&
         followerCount == other.followerCount &&
         followingCount == other.followingCount &&
+        activityVisibility == other.activityVisibility &&
         createdAt == other.createdAt &&
         email == other.email &&
         emailVerified == other.emailVerified &&
         role == other.role &&
         locale == other.locale &&
         measurementSystem == other.measurementSystem &&
-        activityVisibility == other.activityVisibility &&
         signInMethods == other.signInMethods;
   }
 
@@ -181,13 +181,13 @@ class _$Me extends Me {
     _$hash = $jc(_$hash, recipeCount.hashCode);
     _$hash = $jc(_$hash, followerCount.hashCode);
     _$hash = $jc(_$hash, followingCount.hashCode);
+    _$hash = $jc(_$hash, activityVisibility.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, email.hashCode);
     _$hash = $jc(_$hash, emailVerified.hashCode);
     _$hash = $jc(_$hash, role.hashCode);
     _$hash = $jc(_$hash, locale.hashCode);
     _$hash = $jc(_$hash, measurementSystem.hashCode);
-    _$hash = $jc(_$hash, activityVisibility.hashCode);
     _$hash = $jc(_$hash, signInMethods.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -208,13 +208,13 @@ class _$Me extends Me {
           ..add('recipeCount', recipeCount)
           ..add('followerCount', followerCount)
           ..add('followingCount', followingCount)
+          ..add('activityVisibility', activityVisibility)
           ..add('createdAt', createdAt)
           ..add('email', email)
           ..add('emailVerified', emailVerified)
           ..add('role', role)
           ..add('locale', locale)
           ..add('measurementSystem', measurementSystem)
-          ..add('activityVisibility', activityVisibility)
           ..add('signInMethods', signInMethods))
         .toString();
   }
@@ -276,6 +276,11 @@ class MeBuilder implements Builder<Me, MeBuilder> {
   set followingCount(int? followingCount) =>
       _$this._followingCount = followingCount;
 
+  ActivityVisibility? _activityVisibility;
+  ActivityVisibility? get activityVisibility => _$this._activityVisibility;
+  set activityVisibility(ActivityVisibility? activityVisibility) =>
+      _$this._activityVisibility = activityVisibility;
+
   DateTime? _createdAt;
   DateTime? get createdAt => _$this._createdAt;
   set createdAt(DateTime? createdAt) => _$this._createdAt = createdAt;
@@ -302,11 +307,6 @@ class MeBuilder implements Builder<Me, MeBuilder> {
   set measurementSystem(MeasurementSystem? measurementSystem) =>
       _$this._measurementSystem = measurementSystem;
 
-  ActivityVisibility? _activityVisibility;
-  ActivityVisibility? get activityVisibility => _$this._activityVisibility;
-  set activityVisibility(ActivityVisibility? activityVisibility) =>
-      _$this._activityVisibility = activityVisibility;
-
   ListBuilder<MeSignInMethodsEnum>? _signInMethods;
   ListBuilder<MeSignInMethodsEnum> get signInMethods =>
       _$this._signInMethods ??= ListBuilder<MeSignInMethodsEnum>();
@@ -332,13 +332,13 @@ class MeBuilder implements Builder<Me, MeBuilder> {
       _recipeCount = $v.recipeCount;
       _followerCount = $v.followerCount;
       _followingCount = $v.followingCount;
+      _activityVisibility = $v.activityVisibility;
       _createdAt = $v.createdAt;
       _email = $v.email;
       _emailVerified = $v.emailVerified;
       _role = $v.role;
       _locale = $v.locale;
       _measurementSystem = $v.measurementSystem;
-      _activityVisibility = $v.activityVisibility;
       _signInMethods = $v.signInMethods.toBuilder();
       _$v = null;
     }
@@ -382,6 +382,8 @@ class MeBuilder implements Builder<Me, MeBuilder> {
                 followerCount, r'Me', 'followerCount'),
             followingCount: BuiltValueNullFieldError.checkNotNull(
                 followingCount, r'Me', 'followingCount'),
+            activityVisibility: BuiltValueNullFieldError.checkNotNull(
+                activityVisibility, r'Me', 'activityVisibility'),
             createdAt: BuiltValueNullFieldError.checkNotNull(
                 createdAt, r'Me', 'createdAt'),
             email: BuiltValueNullFieldError.checkNotNull(email, r'Me', 'email'),
@@ -392,8 +394,6 @@ class MeBuilder implements Builder<Me, MeBuilder> {
                 BuiltValueNullFieldError.checkNotNull(locale, r'Me', 'locale'),
             measurementSystem: BuiltValueNullFieldError.checkNotNull(
                 measurementSystem, r'Me', 'measurementSystem'),
-            activityVisibility: BuiltValueNullFieldError.checkNotNull(
-                activityVisibility, r'Me', 'activityVisibility'),
             signInMethods: signInMethods.build(),
           );
     } catch (_) {

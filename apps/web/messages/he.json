@@ -731,7 +731,20 @@
     "noRecipesMine": "עוד אין לך מתכונים שפורסמו. המתכון הראשון מחכה.",
     "newRecipe": "מתכון חדש",
     "noRecipes": "עוד אין כאן מתכונים.",
-    "followsYou": "עוקב/ת אחריך"
+    "followsYou": "עוקב/ת אחריך",
+    "recipesTab": "מתכונים · {count}",
+    "collectionsTab": "אוספים · {count}",
+    "activity": "פעילות",
+    "mostLoved": "הכי אהוב",
+    "cookedCount": "{count, plural, one {הכינו פעם אחת} other {הכינו # פעמים}}",
+    "activityWho": "{visibility, select, public {כולם רואים את זה} followers {רק מי שעוקב אחריך רואה את זה} other {כאן רק לך זה מופיע, ובצ׳אט זה מופיע בלי שם}}",
+    "activityChange": "שינוי",
+    "noActivity": "עוד אין כאן פעילות.",
+    "noActivityMine": "מה שמבשלים, מפרסמים ומגיבים יופיע כאן.",
+    "activityMore": "עוד",
+    "activityRetry": "לא נטען, לנסות שוב",
+    "activityLockedTitle": "הפעילות של {name}",
+    "activityLockedBody": "רק מי שעוקב אחרי {name} רואה מה מתבשל כאן."
   },
   "shopping": {
     "title": "רשימת קניות",

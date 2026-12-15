@@ -2,6 +2,7 @@ import 'package:crispai_api/crispai_api.dart' as api;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
+import '../activity/activity_repository.dart' show ActivityVisibility, activityVisibilityFrom;
 import '../recipes/domain.dart';
 import 'reaction_api.dart';
 import 'reaction_model.dart';
@@ -85,6 +86,7 @@ class Profile {
     this.links = const [],
     this.joined,
     this.bannerUrl,
+    this.activityVisibility = ActivityVisibility.followers,
   });
 
   final Author author;
@@ -102,6 +104,10 @@ class Profile {
 
   /// The wide photo across the top of their profile.
   final String? bannerUrl;
+
+  /// Who may read their activity: it decides whether the profile shows an activity tab, a
+  /// locked card in its place, or no tab at all.
+  final ActivityVisibility activityVisibility;
 }
 
 class ProfileLink {
@@ -297,6 +303,7 @@ class ApiSocialRepository implements SocialRepository {
       links: [for (final l in p.links) ProfileLink(label: l.label, url: l.url)],
       joined: p.createdAt,
       bannerUrl: p.bannerUrl,
+      activityVisibility: activityVisibilityFrom(p.activityVisibility),
     );
   }
 

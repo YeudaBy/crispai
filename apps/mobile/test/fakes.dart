@@ -125,8 +125,13 @@ class FakeRecipeRepository implements RecipeRepository {
   );
   @override
   Future<Paged<RecipeCardData>> saved({String? cursor}) async => _page;
+
+  /// What a profile lists, when a test sets it; the sample cards otherwise.
+  List<RecipeCardData>? authored;
+
   @override
-  Future<Paged<RecipeCardData>> byAuthor(String handle, {String? cursor}) async => _page;
+  Future<Paged<RecipeCardData>> byAuthor(String handle, {String? cursor}) async =>
+      authored == null ? _page : Paged(authored!, null);
   @override
   Future<RecipeDetail> recipe(String id, {double? servings}) async {
     if (gone.contains(id)) throw StateError('not found');
@@ -456,6 +461,9 @@ class FakeImageFiles implements ImageFiles {
 
 /// In-memory comments, cooked posts, ratings, follows and collections.
 class FakeSocialRepository implements SocialRepository {
+  /// Who may read the profile's activity.
+  ActivityVisibility profileVisibility = ActivityVisibility.followers;
+
   final comments_ = <Comment>[
     Comment(
       id: 'c1',
@@ -583,6 +591,7 @@ class FakeSocialRepository implements SocialRepository {
     followingCount: 2,
     links: [ProfileLink(label: 'instagram', url: 'https://instagram.com/dana')],
     joined: DateTime(2026, 3, 4),
+    activityVisibility: profileVisibility,
   );
 
   @override
@@ -713,10 +722,17 @@ class FakeUnitsRepository implements UnitsRepository {
 }
 
 class FakeActivityRepository implements ActivityRepository {
-  FakeActivityRepository({Map<ActivityScope, List<ActivityItem>>? items, this.failSave = false})
-    : items = items ?? {};
+  FakeActivityRepository({
+    Map<ActivityScope, List<ActivityItem>>? items,
+    Map<String, List<ActivityItem>>? byUser,
+    this.failSave = false,
+  }) : items = items ?? {},
+       byUser = byUser ?? {};
 
   final Map<ActivityScope, List<ActivityItem>> items;
+
+  /// Each member's own activity, newest first, by user id.
+  final Map<String, List<ActivityItem>> byUser;
   final bool failSave;
   final asked = <ActivityScope>[];
   final saved = <ActivityVisibility>[];
@@ -725,6 +741,12 @@ class FakeActivityRepository implements ActivityRepository {
   Future<Paged<ActivityItem>> feed(ActivityScope scope, {String? cursor, int? limit}) async {
     asked.add(scope);
     final all = items[scope] ?? const <ActivityItem>[];
+    return Paged(limit == null ? all : all.take(limit).toList(), null);
+  }
+
+  @override
+  Future<Paged<ActivityItem>> ofUser(String userId, {String? cursor, int? limit}) async {
+    final all = byUser[userId] ?? const <ActivityItem>[];
     return Paged(limit == null ? all : all.take(limit).toList(), null);
   }
 

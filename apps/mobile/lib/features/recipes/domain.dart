@@ -34,6 +34,7 @@ class RecipeCardData {
     this.likes = 0,
     this.rating,
     this.difficulty,
+    this.cooked = 0,
   });
 
   final String id;
@@ -44,6 +45,9 @@ class RecipeCardData {
   final Difficulty? difficulty;
   final int likes;
   final double? rating;
+
+  /// How many times people marked it "I made this".
+  final int cooked;
 
   /// For the copy of the home rows kept on the device (see `SnapshotStore`).
   Map<String, Object?> toJson() => {
@@ -61,6 +65,7 @@ class RecipeCardData {
     'difficulty': difficulty?.name,
     'likes': likes,
     'rating': rating,
+    'cooked': cooked,
   };
 
   factory RecipeCardData.fromJson(Map<String, Object?> json) {
@@ -81,6 +86,7 @@ class RecipeCardData {
       difficulty: Difficulty.values.where((d) => d.name == difficulty).firstOrNull,
       likes: json['likes'] as int? ?? 0,
       rating: (json['rating'] as num?)?.toDouble(),
+      cooked: json['cooked'] as int? ?? 0,
     );
   }
 }
@@ -529,6 +535,7 @@ RecipeCardData cardFrom(api.RecipeSummary r) => RecipeCardData(
   difficulty: Difficulty.values.asNameMap()[r.difficulty?.name],
   likes: r.stats.likes,
   rating: r.stats.ratingAvg == null ? null : double.tryParse(r.stats.ratingAvg!),
+  cooked: r.stats.cooked,
 );
 
 /// A step's photo or video; null when it has none or it isn't ready yet. A video needs both its

@@ -4082,6 +4082,116 @@
         }
       }
     },
+    "/v1/users/{user_id}/activity": {
+      "get": {
+        "tags": [
+          "feed"
+        ],
+        "summary": "One member's activity, for their profile page, newest first",
+        "description": "The member's `activity_visibility` decides who may read it. `public`: everyone. `followers`: people who follow them, otherwise 403 `activity_followers_only`. `anonymous`: only the member, otherwise 403 `activity_anonymous`. You always see your own. Blocked either way reads as 404.",
+        "operationId": "users_activity",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ActivityItem_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/shopping-list": {
       "get": {
         "tags": [
@@ -11857,6 +11967,10 @@
             "type": "integer",
             "title": "Following Count"
           },
+          "activity_visibility": {
+            "$ref": "#/components/schemas/ActivityVisibility",
+            "description": "Who sees what this user cooks, publishes and comments in the activity feed: `public` (everyone, with their name), `followers` (only people who follow them) or `anonymous` (everyone, as \"someone\"). Followers only until they change it. Clients use it to show the profile's activity tab, a locked card, or no tab at all."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -11879,10 +11993,6 @@
           },
           "measurement_system": {
             "$ref": "#/components/schemas/MeasurementSystem"
-          },
-          "activity_visibility": {
-            "$ref": "#/components/schemas/ActivityVisibility",
-            "description": "Who sees what you cook, publish and comment in the activity feed: `public` (everyone, with your name), `followers` (only people who follow you) or `anonymous` (everyone, as \"someone\"). Followers only until you change it."
           },
           "sign_in_methods": {
             "items": {
@@ -11910,13 +12020,13 @@
           "recipe_count",
           "follower_count",
           "following_count",
+          "activity_visibility",
           "created_at",
           "email",
           "email_verified",
           "role",
           "locale",
           "measurement_system",
-          "activity_visibility",
           "sign_in_methods"
         ],
         "title": "Me"
@@ -15983,6 +16093,10 @@
             "type": "integer",
             "title": "Following Count"
           },
+          "activity_visibility": {
+            "$ref": "#/components/schemas/ActivityVisibility",
+            "description": "Who sees what this user cooks, publishes and comments in the activity feed: `public` (everyone, with their name), `followers` (only people who follow them) or `anonymous` (everyone, as \"someone\"). Followers only until they change it. Clients use it to show the profile's activity tab, a locked card, or no tab at all."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -16001,6 +16115,7 @@
           "recipe_count",
           "follower_count",
           "following_count",
+          "activity_visibility",
           "created_at"
         ],
         "title": "UserProfile"

@@ -22,7 +22,7 @@ from app.core.middleware import (
 from app.core.security.secretbox import SecretBox
 from app.core.security.tokens import TokenSigner
 from app.db.session import create_engine, create_sessionmaker
-from app.modules.activity.router import activity_router
+from app.modules.activity.router import activity_router, user_activity_router
 from app.modules.auth.oauth import build_verifiers
 from app.modules.auth.router import me_router as auth_me_router
 from app.modules.auth.router import router as auth_router
@@ -63,6 +63,7 @@ def _build_v1_router() -> APIRouter:
     v1.include_router(media_router)
     v1.include_router(feed_router)
     v1.include_router(activity_router)
+    v1.include_router(user_activity_router)
     v1.include_router(shopping_router)
     for social_router in social_routers:
         v1.include_router(social_router)

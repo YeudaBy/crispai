@@ -34,6 +34,7 @@ export function ChatMessage({
   first = true,
   last = true,
   compact = false,
+  showAuthor = true,
   reactions,
 }: {
   item: ActivityItem;
@@ -42,6 +43,8 @@ export function ChatMessage({
   last?: boolean;
   /** A shorter, wide photo, for the preview on the home page. */
   compact?: boolean;
+  /** Show the avatar and name; a profile's own activity leaves them out. */
+  showAuthor?: boolean;
   /** Show the emoji reactions under the message; `signedIn` says whether one can react. */
   reactions?: { signedIn: boolean } | undefined;
 }) {
@@ -69,7 +72,7 @@ export function ChatMessage({
   // recipe with a cover is the exception: the cover and its title say it.
   const quote = item.kind !== "published" || !photo;
   const words = item.kind === "cooked" ? (item.text ?? t("madeItNow")) : item.text;
-  const showName = first && !own;
+  const showName = first && !own && showAuthor;
 
   return (
     <article
@@ -80,7 +83,7 @@ export function ChatMessage({
         last ? "pb-3" : "pb-0.5",
       )}
     >
-      {own ? null : first ? (
+      {own || !showAuthor ? null : first ? (
         <Avatar actor={actor} />
       ) : (
         <span aria-hidden className="w-8 shrink-0" />
@@ -287,10 +290,12 @@ export function DayDivider({ at }: { at: Date }) {
 export function ChatRows({
   rows,
   compact = false,
+  showAuthor = true,
   reactions,
 }: {
   rows: ChatRow[];
   compact?: boolean;
+  showAuthor?: boolean;
   reactions?: { signedIn: boolean } | undefined;
 }) {
   return rows.map((row) =>
@@ -306,6 +311,7 @@ export function ChatRows({
           first={row.first}
           last={row.last}
           compact={compact}
+          showAuthor={showAuthor}
           reactions={reactions}
         />
       </li>

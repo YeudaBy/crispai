@@ -29,13 +29,13 @@ part 'me.g.dart';
 /// * [recipeCount] 
 /// * [followerCount] 
 /// * [followingCount] 
+/// * [activityVisibility] - Who sees what this user cooks, publishes and comments in the activity feed: `public` (everyone, with their name), `followers` (only people who follow them) or `anonymous` (everyone, as \"someone\"). Followers only until they change it. Clients use it to show the profile's activity tab, a locked card, or no tab at all.
 /// * [createdAt] 
 /// * [email] 
 /// * [emailVerified] 
 /// * [role] 
 /// * [locale] 
 /// * [measurementSystem] 
-/// * [activityVisibility] - Who sees what you cook, publish and comment in the activity feed: `public` (everyone, with your name), `followers` (only people who follow you) or `anonymous` (everyone, as \"someone\"). Followers only until you change it.
 /// * [signInMethods] - How this account can sign in. Without `password` there is no password to change, so clients hide that form.
 @BuiltValue()
 abstract class Me implements Built<Me, MeBuilder> {
@@ -77,6 +77,11 @@ abstract class Me implements Built<Me, MeBuilder> {
   @BuiltValueField(wireName: r'following_count')
   int get followingCount;
 
+  /// Who sees what this user cooks, publishes and comments in the activity feed: `public` (everyone, with their name), `followers` (only people who follow them) or `anonymous` (everyone, as \"someone\"). Followers only until they change it. Clients use it to show the profile's activity tab, a locked card, or no tab at all.
+  @BuiltValueField(wireName: r'activity_visibility')
+  ActivityVisibility get activityVisibility;
+  // enum activityVisibilityEnum {  public,  followers,  anonymous,  };
+
   @BuiltValueField(wireName: r'created_at')
   DateTime get createdAt;
 
@@ -96,11 +101,6 @@ abstract class Me implements Built<Me, MeBuilder> {
   @BuiltValueField(wireName: r'measurement_system')
   MeasurementSystem get measurementSystem;
   // enum measurementSystemEnum {  metric,  imperial,  };
-
-  /// Who sees what you cook, publish and comment in the activity feed: `public` (everyone, with your name), `followers` (only people who follow you) or `anonymous` (everyone, as \"someone\"). Followers only until you change it.
-  @BuiltValueField(wireName: r'activity_visibility')
-  ActivityVisibility get activityVisibility;
-  // enum activityVisibilityEnum {  public,  followers,  anonymous,  };
 
   /// How this account can sign in. Without `password` there is no password to change, so clients hide that form.
   @BuiltValueField(wireName: r'sign_in_methods')
@@ -194,6 +194,11 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
       object.followingCount,
       specifiedType: const FullType(int),
     );
+    yield r'activity_visibility';
+    yield serializers.serialize(
+      object.activityVisibility,
+      specifiedType: const FullType(ActivityVisibility),
+    );
     yield r'created_at';
     yield serializers.serialize(
       object.createdAt,
@@ -223,11 +228,6 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
     yield serializers.serialize(
       object.measurementSystem,
       specifiedType: const FullType(MeasurementSystem),
-    );
-    yield r'activity_visibility';
-    yield serializers.serialize(
-      object.activityVisibility,
-      specifiedType: const FullType(ActivityVisibility),
     );
     yield r'sign_in_methods';
     yield serializers.serialize(
@@ -344,6 +344,13 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
           ) as int;
           result.followingCount = valueDes;
           break;
+        case r'activity_visibility':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(ActivityVisibility),
+          ) as ActivityVisibility;
+          result.activityVisibility = valueDes;
+          break;
         case r'created_at':
           final valueDes = serializers.deserialize(
             value,
@@ -385,13 +392,6 @@ class _$MeSerializer implements PrimitiveSerializer<Me> {
             specifiedType: const FullType(MeasurementSystem),
           ) as MeasurementSystem;
           result.measurementSystem = valueDes;
-          break;
-        case r'activity_visibility':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(ActivityVisibility),
-          ) as ActivityVisibility;
-          result.activityVisibility = valueDes;
           break;
         case r'sign_in_methods':
           final valueDes = serializers.deserialize(

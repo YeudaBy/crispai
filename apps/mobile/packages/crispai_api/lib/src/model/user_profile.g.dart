@@ -32,6 +32,8 @@ class _$UserProfile extends UserProfile {
   @override
   final int followingCount;
   @override
+  final ActivityVisibility activityVisibility;
+  @override
   final DateTime createdAt;
 
   factory _$UserProfile([void Function(UserProfileBuilder)? updates]) =>
@@ -50,6 +52,7 @@ class _$UserProfile extends UserProfile {
       required this.recipeCount,
       required this.followerCount,
       required this.followingCount,
+      required this.activityVisibility,
       required this.createdAt})
       : super._();
   @override
@@ -75,6 +78,7 @@ class _$UserProfile extends UserProfile {
         recipeCount == other.recipeCount &&
         followerCount == other.followerCount &&
         followingCount == other.followingCount &&
+        activityVisibility == other.activityVisibility &&
         createdAt == other.createdAt;
   }
 
@@ -93,6 +97,7 @@ class _$UserProfile extends UserProfile {
     _$hash = $jc(_$hash, recipeCount.hashCode);
     _$hash = $jc(_$hash, followerCount.hashCode);
     _$hash = $jc(_$hash, followingCount.hashCode);
+    _$hash = $jc(_$hash, activityVisibility.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -113,6 +118,7 @@ class _$UserProfile extends UserProfile {
           ..add('recipeCount', recipeCount)
           ..add('followerCount', followerCount)
           ..add('followingCount', followingCount)
+          ..add('activityVisibility', activityVisibility)
           ..add('createdAt', createdAt))
         .toString();
   }
@@ -174,6 +180,11 @@ class UserProfileBuilder implements Builder<UserProfile, UserProfileBuilder> {
   set followingCount(int? followingCount) =>
       _$this._followingCount = followingCount;
 
+  ActivityVisibility? _activityVisibility;
+  ActivityVisibility? get activityVisibility => _$this._activityVisibility;
+  set activityVisibility(ActivityVisibility? activityVisibility) =>
+      _$this._activityVisibility = activityVisibility;
+
   DateTime? _createdAt;
   DateTime? get createdAt => _$this._createdAt;
   set createdAt(DateTime? createdAt) => _$this._createdAt = createdAt;
@@ -197,6 +208,7 @@ class UserProfileBuilder implements Builder<UserProfile, UserProfileBuilder> {
       _recipeCount = $v.recipeCount;
       _followerCount = $v.followerCount;
       _followingCount = $v.followingCount;
+      _activityVisibility = $v.activityVisibility;
       _createdAt = $v.createdAt;
       _$v = null;
     }
@@ -240,6 +252,8 @@ class UserProfileBuilder implements Builder<UserProfile, UserProfileBuilder> {
                 followerCount, r'UserProfile', 'followerCount'),
             followingCount: BuiltValueNullFieldError.checkNotNull(
                 followingCount, r'UserProfile', 'followingCount'),
+            activityVisibility: BuiltValueNullFieldError.checkNotNull(
+                activityVisibility, r'UserProfile', 'activityVisibility'),
             createdAt: BuiltValueNullFieldError.checkNotNull(
                 createdAt, r'UserProfile', 'createdAt'),
           );

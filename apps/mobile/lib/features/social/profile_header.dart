@@ -8,16 +8,16 @@ import '../../app/palette.dart';
 import '../../app/toasts.dart';
 import '../../app/user_avatar.dart';
 import '../../core/config.dart';
-import '../../core/image_files.dart';
 import '../../core/web_links.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../recipes/domain.dart';
 import 'comments_screen.dart' show textDirectionOf;
 import 'social_repository.dart';
 
-/// The top of a profile, the same on someone else's page and on your own: the avatar beside
-/// the name, the three counts, the bio, their links and when they joined, then a row of
-/// [actions]. Mirrors the website's profile header (docs/design.md, "Profile").
+/// The top of a profile's sheet, the same on someone else's page and on your own: the avatar
+/// riding the sheet's edge, the name, the bio, their links and when they joined, a row of
+/// [actions], then the three counts in a card. Mirrors the website's profile header
+/// (docs/design.md, "Profile").
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
     super.key,
@@ -30,7 +30,6 @@ class ProfileHeader extends StatelessWidget {
     this.bio,
     this.links = const [],
     this.joined,
-    this.bannerUrl,
     required this.actions,
   });
 
@@ -45,155 +44,90 @@ class ProfileHeader extends StatelessWidget {
   final String? bio;
   final List<ProfileLink> links;
   final DateTime? joined;
-
-  /// The wide photo across the top, when they have one. The avatar then sits on its edge.
-  final String? bannerUrl;
   final Widget actions;
+
+  /// How big the avatar is, and how much of it rises above the sheet.
+  static const avatarSize = 92.0;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final p = AppPalette.of(theme.brightness);
-    final count = NumberFormat.compact(locale: 'he');
-    Widget stat(int value, String label, String spoken) => Semantics(
-      label: spoken,
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            count.format(value),
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: p.ink,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-          Text(label, style: TextStyle(fontSize: 13, color: p.inkMuted)),
-        ],
-      ),
-    );
     final hasBio = bio != null && bio!.trim().isNotEmpty;
-    final hasBanner = bannerUrl != null && bannerUrl!.isNotEmpty;
-    Widget avatar(double size) => UserAvatar(
-      name: author.displayName,
-      url: author.avatarUrl,
-      defaultAvatar: author.defaultAvatar,
-      size: size,
-    );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (hasBanner)
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 48),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: AspectRatio(
-                      aspectRatio: 3,
-                      child: ColoredBox(
-                        color: p.surface2,
-                        child: RecipeImage(bannerUrl!, semanticLabel: t.bannerAlt),
-                      ),
-                    ),
-                  ),
-                ),
-                PositionedDirectional(
-                  start: 12,
-                  bottom: 0,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: theme.scaffoldBackgroundColor, width: 4),
-                    ),
-                    child: avatar(88),
-                  ),
-                ),
-              ],
+          // Half the avatar sits above the sheet's top edge, over the photo.
+          Align(
+            alignment: AlignmentDirectional.bottomStart,
+            heightFactor: 0.52,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: p.bg, width: 4),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x1F000000), blurRadius: 12, offset: Offset(0, 4)),
+                ],
+              ),
+              child: UserAvatar(
+                name: author.displayName,
+                url: author.avatarUrl,
+                defaultAvatar: author.defaultAvatar,
+                size: avatarSize,
+              ),
             ),
-          if (hasBanner) const SizedBox(height: 12),
+          ),
+          const SizedBox(height: 12),
           Row(
             children: [
-              if (!hasBanner) ...[avatar(80), const SizedBox(width: 20)],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            author.displayName,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        if (verified) ...[
-                          const SizedBox(width: 6),
-                          AppIcon(
-                            TablerIcon.verified,
-                            size: 22,
-                            color: p.accent,
-                            semanticLabel: t.verifiedCreator,
-                          ),
-                        ],
-                      ],
-                    ),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          '@${author.handle}',
-                          textDirection: TextDirection.ltr,
-                          style: TextStyle(color: p.inkMuted),
-                        ),
-                        if (followsYou)
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: p.surface2,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              child: Text(
-                                t.followsYou,
-                                style: TextStyle(fontSize: 12, color: p.inkSoft),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 24,
-                      runSpacing: 8,
-                      children: [
-                        stat(recipeCount, t.statRecipes, t.recipesCount(recipeCount)),
-                        stat(followerCount, t.statFollowers, t.followersCount(followerCount)),
-                        if (followingCount != null)
-                          stat(followingCount!, t.statFollowing, t.followingCount(followingCount!)),
-                      ],
-                    ),
-                  ],
+              Flexible(
+                child: Text(
+                  author.displayName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
+              if (verified) ...[
+                const SizedBox(width: 6),
+                AppIcon(
+                  TablerIcon.verified,
+                  size: 22,
+                  color: p.accent,
+                  semanticLabel: t.verifiedCreator,
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 2),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                '@${author.handle}',
+                textDirection: TextDirection.ltr,
+                style: TextStyle(color: p.inkMuted),
+              ),
+              if (followsYou)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: p.surface2,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    child: Text(t.followsYou, style: TextStyle(fontSize: 12, color: p.inkSoft)),
+                  ),
+                ),
             ],
           ),
           if (hasBio) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Text(
               bio!,
               textDirection: textDirectionOf(bio!),
@@ -201,7 +135,7 @@ class ProfileHeader extends StatelessWidget {
             ),
           ],
           if (links.isNotEmpty || joined != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 4,
@@ -210,7 +144,10 @@ class ProfileHeader extends StatelessWidget {
                 for (final link in links) _LinkButton(link: link),
                 if (joined != null)
                   Padding(
-                    padding: EdgeInsetsDirectional.only(start: links.isEmpty ? 0 : 8),
+                    padding: EdgeInsetsDirectional.only(
+                      start: links.isEmpty ? 0 : 8,
+                      top: links.isEmpty ? 8 : 0,
+                    ),
                     child: Text(
                       t.joinedSince(DateFormat.yMMMM('he').format(joined!.toLocal())),
                       style: TextStyle(fontSize: 13, color: p.inkMuted),
@@ -221,6 +158,77 @@ class ProfileHeader extends StatelessWidget {
           ],
           const SizedBox(height: 16),
           actions,
+          const SizedBox(height: 16),
+          _Stats(
+            recipeCount: recipeCount,
+            followerCount: followerCount,
+            followingCount: followingCount,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The three counts side by side in a quiet card, each with its icon, split by hairlines.
+class _Stats extends StatelessWidget {
+  const _Stats({required this.recipeCount, required this.followerCount, this.followingCount});
+  final int recipeCount;
+  final int followerCount;
+  final int? followingCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final count = NumberFormat.compact(locale: 'he');
+    Widget stat(TablerIcon icon, int value, String label, String spoken) => Expanded(
+      child: Semantics(
+        label: spoken,
+        excludeSemantics: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppIcon(icon, size: 18, color: p.accent),
+              const SizedBox(height: 4),
+              Text(
+                count.format(value),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: p.ink,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              Text(label, style: TextStyle(fontSize: 13, color: p.inkMuted)),
+            ],
+          ),
+        ),
+      ),
+    );
+    final divider = SizedBox(height: 48, child: VerticalDivider(width: 1, color: p.line));
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: p.line),
+      ),
+      child: Row(
+        children: [
+          stat(TablerIcon.soup, recipeCount, t.statRecipes, t.recipesCount(recipeCount)),
+          divider,
+          stat(TablerIcon.people, followerCount, t.statFollowers, t.followersCount(followerCount)),
+          if (followingCount != null) ...[
+            divider,
+            stat(
+              TablerIcon.user,
+              followingCount!,
+              t.statFollowing,
+              t.followingCount(followingCount!),
+            ),
+          ],
         ],
       ),
     );

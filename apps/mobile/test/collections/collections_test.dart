@@ -149,7 +149,7 @@ void main() {
     await _pump(tester, repo, '/u/dana');
 
     expect(find.byType(CollectionCard), findsNothing);
-    await tester.tap(find.text('אוספים'));
+    await tester.tap(find.text('אוספים · 1'));
     await tester.pumpAndSettle();
 
     expect(find.byType(CollectionCard), findsOneWidget);
@@ -157,6 +157,9 @@ void main() {
     expect(find.text('2 מתכונים'), findsOneWidget);
     expect(find.text('סודי'), findsNothing);
 
+    // The grid sits under the profile's photo and header.
+    await tester.ensureVisible(find.text('עוגות'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('עוגות'));
     await tester.pumpAndSettle();
     expect(find.byType(CollectionScreen), findsOneWidget);
@@ -167,6 +170,6 @@ void main() {
       collections: [sampleCollection(id: 'p2', name: 'סודי', ownerId: 'u2')],
     );
     await _pump(tester, repo, '/u/dana');
-    expect(find.text('אוספים'), findsNothing);
+    expect(find.textContaining('אוספים ·'), findsNothing);
   });
 }

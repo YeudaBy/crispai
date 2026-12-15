@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
+import 'package:crispai_api/src/model/activity_visibility.dart';
 import 'package:crispai_api/src/model/default_avatar.dart';
 import 'package:crispai_api/src/model/profile_link.dart';
 import 'package:built_value/built_value.dart';
@@ -26,6 +27,7 @@ part 'user_profile.g.dart';
 /// * [recipeCount] 
 /// * [followerCount] 
 /// * [followingCount] 
+/// * [activityVisibility] - Who sees what this user cooks, publishes and comments in the activity feed: `public` (everyone, with their name), `followers` (only people who follow them) or `anonymous` (everyone, as \"someone\"). Followers only until they change it. Clients use it to show the profile's activity tab, a locked card, or no tab at all.
 /// * [createdAt] 
 @BuiltValue()
 abstract class UserProfile implements Built<UserProfile, UserProfileBuilder> {
@@ -66,6 +68,11 @@ abstract class UserProfile implements Built<UserProfile, UserProfileBuilder> {
 
   @BuiltValueField(wireName: r'following_count')
   int get followingCount;
+
+  /// Who sees what this user cooks, publishes and comments in the activity feed: `public` (everyone, with their name), `followers` (only people who follow them) or `anonymous` (everyone, as \"someone\"). Followers only until they change it. Clients use it to show the profile's activity tab, a locked card, or no tab at all.
+  @BuiltValueField(wireName: r'activity_visibility')
+  ActivityVisibility get activityVisibility;
+  // enum activityVisibilityEnum {  public,  followers,  anonymous,  };
 
   @BuiltValueField(wireName: r'created_at')
   DateTime get createdAt;
@@ -156,6 +163,11 @@ class _$UserProfileSerializer implements PrimitiveSerializer<UserProfile> {
     yield serializers.serialize(
       object.followingCount,
       specifiedType: const FullType(int),
+    );
+    yield r'activity_visibility';
+    yield serializers.serialize(
+      object.activityVisibility,
+      specifiedType: const FullType(ActivityVisibility),
     );
     yield r'created_at';
     yield serializers.serialize(
@@ -271,6 +283,13 @@ class _$UserProfileSerializer implements PrimitiveSerializer<UserProfile> {
             specifiedType: const FullType(int),
           ) as int;
           result.followingCount = valueDes;
+          break;
+        case r'activity_visibility':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(ActivityVisibility),
+          ) as ActivityVisibility;
+          result.activityVisibility = valueDes;
           break;
         case r'created_at':
           final valueDes = serializers.deserialize(

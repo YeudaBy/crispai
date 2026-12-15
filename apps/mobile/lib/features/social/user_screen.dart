@@ -14,10 +14,8 @@ import '../../app/toasts.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../collections/collections_repository.dart';
-import '../collections/collections_screen.dart';
-import '../recipes/recipe_grid.dart';
-import '../recipes/recipe_repository.dart';
 import 'profile_header.dart';
+import 'profile_view.dart';
 import 'report_sheet.dart';
 import 'social_repository.dart';
 
@@ -33,7 +31,7 @@ final _relationshipProvider = FutureProvider.autoDispose.family<Relationship, St
 
 /// Someone's public collections, by user id. Empty when they have none, or on error, so the
 /// profile simply shows no collections tab.
-final _publicCollectionsProvider = FutureProvider.autoDispose.family<List<CollectionInfo>, String>((
+final publicCollectionsProvider = FutureProvider.autoDispose.family<List<CollectionInfo>, String>((
   ref,
   userId,
 ) async {
@@ -44,24 +42,14 @@ final _publicCollectionsProvider = FutureProvider.autoDispose.family<List<Collec
   }
 });
 
-enum _ProfileTab { recipes, collections }
-
-/// Someone's public profile: who they are, a follow button, their recipes and, like the
-/// website, a tab with their public collections when they have any.
-class UserScreen extends ConsumerStatefulWidget {
+/// Someone's public profile: who they are, a follow button, then their recipes, their public
+/// collections when they have any, and their activity as far as they let the viewer see it.
+class UserScreen extends ConsumerWidget {
   const UserScreen({super.key, required this.handle});
   final String handle;
 
   @override
-  ConsumerState<UserScreen> createState() => _UserScreenState();
-}
-
-class _UserScreenState extends ConsumerState<UserScreen> {
-  var _tab = _ProfileTab.recipes;
-
-  @override
-  Widget build(BuildContext context) {
-    final handle = widget.handle;
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final async = ref.watch(profileProvider(handle));
     final profile = async.value;
@@ -94,14 +82,23 @@ class _UserScreenState extends ConsumerState<UserScreen> {
       ref.invalidate(profileProvider(handle));
     }
 
+    Widget follow() => viewer == null
+        ? ShadButton(
+            width: double.infinity,
+            onPressed: () => context.push('/login'),
+            child: Text(t.follow),
+          )
+        : FollowButton(
+            // A new key once the relationship arrives, so the button starts from what the
+            // server says.
+            key: ValueKey(relationship?.following),
+            userId: author.id,
+            initial: relationship?.following,
+            onChanged: refresh,
+          );
+
     final Widget main;
-    if (viewer == null) {
-      main = ShadButton(
-        width: double.infinity,
-        onPressed: () => context.push('/login'),
-        child: Text(t.follow),
-      );
-    } else if (me) {
+    if (me) {
       main = ShadButton.outline(
         width: double.infinity,
         onPressed: () => context.push('/settings/profile'),
@@ -111,105 +108,48 @@ class _UserScreenState extends ConsumerState<UserScreen> {
     } else if (blocked) {
       main = Text(t.blockedNotice, style: theme.textTheme.bodySmall);
     } else {
-      main = FollowButton(
-        // A new key once the relationship arrives, so the button starts from what the server says.
-        key: ValueKey(relationship?.following),
-        userId: author.id,
-        initial: relationship?.following,
-        onChanged: () => ref.invalidate(profileProvider(handle)),
-      );
+      main = follow();
     }
-    final header = ProfileHeader(
-      author: author,
-      recipeCount: profile.recipeCount,
-      followerCount: profile.followerCount,
-      followingCount: profile.followingCount,
-      verified: profile.verifiedCreator,
-      followsYou: relationship?.followedBy ?? false,
-      bio: profile.bio,
-      links: profile.links,
-      joined: profile.joined,
-      bannerUrl: profile.bannerUrl,
-      actions: Row(children: [Expanded(child: main)]),
-    );
-    final collections = ref.watch(_publicCollectionsProvider(author.id)).value ?? const [];
-    final tab = collections.isEmpty ? _ProfileTab.recipes : _tab;
-    // The back and menu buttons float over the top: on the banner's corners when there is one,
-    // otherwise in a strip of their own above the avatar.
-    final hasBanner = profile.bannerUrl?.isNotEmpty ?? false;
-    final top = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          height: MediaQuery.paddingOf(context).top + (hasBanner ? 0 : floatingBarHeight - 8),
-        ),
-        header,
-        if (collections.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: AppSegmented<_ProfileTab>(
-              value: tab,
-              options: [
-                (
-                  _ProfileTab.recipes,
-                  t.statRecipes,
-                  const AppIcon(TablerIcon.allCategories, size: 18),
-                ),
-                (
-                  _ProfileTab.collections,
-                  t.collectionsTab,
-                  const AppIcon(TablerIcon.folders, size: 18),
-                ),
-              ],
-              onChanged: (value) => setState(() => _tab = value),
-            ),
-          ),
-      ],
-    );
-    final body = switch (tab) {
-      _ProfileTab.recipes => PagedRecipeGrid(
-        load: (cursor) => ref.read(recipeRepositoryProvider).byAuthor(handle, cursor: cursor),
-        empty: t.emptyRecipes,
-        emptyBody: me ? t.emptyRecipesOwnBody : null,
-        header: top,
-      ),
-      _ProfileTab.collections => CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(child: top),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-            sliver: SliverGrid.builder(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 240,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 0.88,
-              ),
-              itemCount: collections.length,
-              itemBuilder: (_, i) =>
-                  CollectionCard(collection: collections[i], showVisibility: false),
-            ),
-          ),
-        ],
-      ),
-    };
+    final access = blocked
+        ? ActivityAccess.hidden
+        : activityAccess(
+            me: me,
+            visibility: profile.activityVisibility,
+            following: relationship?.following ?? false,
+          );
     return Scaffold(
-      body: Stack(
-        children: [
-          body,
-          const StatusBarShade(),
-          FloatingTopBar(
-            inset: hasBanner ? 24 : 12,
-            top: hasBanner ? 16 : 8,
-            menu: _UserMenu(
-              userId: author.id,
-              other: other,
-              blocked: blocked,
-              onShare: () => shareProfile(context, ref, author),
-              onBlockChanged: refresh,
-            ),
+      body: ProfileView(
+        key: ValueKey(author.id),
+        handle: handle,
+        author: author,
+        recipeCount: profile.recipeCount,
+        bannerUrl: profile.bannerUrl,
+        collections: ref.watch(publicCollectionsProvider(author.id)).value ?? const [],
+        activity: access,
+        me: me,
+        lockedAction: follow(),
+        emptyRecipesBody: me ? t.emptyRecipesOwnBody : null,
+        header: ProfileHeader(
+          author: author,
+          recipeCount: profile.recipeCount,
+          followerCount: profile.followerCount,
+          followingCount: profile.followingCount,
+          verified: profile.verifiedCreator,
+          followsYou: relationship?.followedBy ?? false,
+          bio: profile.bio,
+          links: profile.links,
+          joined: profile.joined,
+          actions: Row(children: [Expanded(child: main)]),
+        ),
+        topBar: FloatingTopBar(
+          menu: _UserMenu(
+            userId: author.id,
+            other: other,
+            blocked: blocked,
+            onShare: () => shareProfile(context, ref, author),
+            onBlockChanged: refresh,
           ),
-        ],
+        ),
       ),
     );
   }

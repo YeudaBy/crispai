@@ -50,6 +50,7 @@ def to_profile(
         recipe_count=user.recipe_count,
         follower_count=user.follower_count,
         following_count=user.following_count,
+        activity_visibility=user.activity_visibility,
         created_at=user.created_at,
     )
 
@@ -67,7 +68,6 @@ def to_me(
         role=user.role,
         locale=user.locale,
         measurement_system=user.measurement_system,
-        activity_visibility=user.activity_visibility,
         sign_in_methods=cast("list[SignInMethod]", sorted(set(sign_in_methods))),
     )
 
