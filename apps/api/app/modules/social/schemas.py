@@ -115,7 +115,7 @@ class CommentOut(_Out):
     can_delete: bool
     edited_at: datetime | None
     created_at: datetime
-    reactions: ReactionSummary = ReactionSummary()
+    reactions: ReactionSummary = Field(default_factory=ReactionSummary)
     replies: list["CommentOut"] = []
 
 
@@ -144,7 +144,7 @@ class CookedOut(_Out):
     note: str | None
     photo: MediaRef | None
     created_at: datetime
-    reactions: ReactionSummary = ReactionSummary()
+    reactions: ReactionSummary = Field(default_factory=ReactionSummary)
 
 
 # ── Cooking sessions ───────────────────────────────────────────────────────

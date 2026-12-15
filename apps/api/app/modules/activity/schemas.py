@@ -53,5 +53,5 @@ class ActivityItem(_Out):
         description="What to react to: the cooked post, the comment or the published recipe. "
         "Its reaction target type follows `kind`: cooked_post, comment or recipe."
     )
-    reactions: ReactionSummary = Field(default=ReactionSummary())
+    reactions: ReactionSummary = Field(default_factory=ReactionSummary)
     created_at: datetime
