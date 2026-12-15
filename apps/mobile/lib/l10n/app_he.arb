@@ -1032,5 +1032,22 @@
   "reactionLaugh": "צחוק",
   "reactionWow": "וואו",
   "reportUrgent": "דחוף: מישהו עלול להיפגע",
-  "reportUrgentHint": "הצוות יקבל מייל מיד. כדאי לסמן רק כשבאמת אי אפשר לחכות."
+  "reportUrgentHint": "הצוות יקבל מייל מיד. כדאי לסמן רק כשבאמת אי אפשר לחכות.",
+  "profileRecipesTab": "מתכונים · {count}",
+  "@profileRecipesTab": {"placeholders": {"count": {"type": "int"}}},
+  "profileCollectionsTab": "אוספים · {count}",
+  "@profileCollectionsTab": {"placeholders": {"count": {"type": "int"}}},
+  "profileActivityTab": "פעילות",
+  "profileMostLoved": "הכי אהוב",
+  "profileCookedCount": "{count, plural, =1{הכינו פעם אחת} other{הכינו {count} פעמים}}",
+  "@profileCookedCount": {"placeholders": {"count": {"type": "int"}}},
+  "profileActivityWho": "{visibility, select, public{כולם רואים את זה} followers{רק מי שעוקב אחריך רואה את זה} other{כאן רק לך זה מופיע, ובצ׳אט זה מופיע בלי שם}}",
+  "@profileActivityWho": {"placeholders": {"visibility": {"type": "String"}}},
+  "profileActivityChange": "שינוי",
+  "profileNoActivity": "עוד אין כאן פעילות.",
+  "profileNoActivityMine": "מה שמבשלים, מפרסמים ומגיבים יופיע כאן.",
+  "profileActivityLockedTitle": "הפעילות של {name}",
+  "@profileActivityLockedTitle": {"placeholders": {"name": {"type": "String"}}},
+  "profileActivityLockedBody": "רק מי שעוקב אחרי {name} רואה מה מתבשל כאן.",
+  "@profileActivityLockedBody": {"placeholders": {"name": {"type": "String"}}}
 }

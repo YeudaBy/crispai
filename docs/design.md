@@ -150,23 +150,37 @@ them.
 
 ## Profile
 
-A cook's public page (`/@handle`) reads like a profile on a social network:
+A cook's page (`/@handle`, and the profile tab on Android) uses the recipe page's layout: a photo
+across the top that fades and drifts as you scroll, and the page on a round-cornered sheet that
+slides up over it.
 
-- Header: the avatar (80 px on a phone, 144 px wide) beside the name, a verified mark, `@handle` and
-  a "follows you" chip; under the name, three counts in a row (recipes, followers, following), the
-  number large and the word under it.
-- Then the bio, the social links as quiet round icons, and "on Crispi since" the month joined.
+- The photo is the cook's banner. Without one it is a mosaic of up to three of their recipe
+  covers, and with no covers either, a soft gradient with the chef's hat.
+- The avatar (92 dp, 132 px wide) sits half over the sheet's top edge, ringed in the page colour.
+  Under it: the name with the verified mark, `@handle` and a "follows you" chip, the bio, the
+  social links as quiet round icons, and "on Crispi since" the month joined.
 - One row of actions: Follow (filled; outlined with a check once following), a round Share, and a
   round ⋯ menu with Block (asks first) and Report. On your own page: Edit profile and Share profile.
-  Following pops and vibrates like a like. On Android the row holds only Follow (or Edit profile);
-  Share, Report and Block are in the floating ⋮ menu at the top.
-- Tabs under a hairline: Recipes (the recipe grid) and Collections (square covers in a grid), only
-  when there are public collections. Tabs are links (`?tab=collections`), so each has an address.
+  Following pops and vibrates like a like. On Android the row holds only Follow (or Edit profile
+  and Share); Report and Block are in the floating ⋮ menu at the top.
+- The counts (recipes, followers, following) sit in one card, each with its icon, the number large
+  and the word under it.
+- Once the photo has scrolled away, a bar with the cook's name fades in at the top.
+- Tabs as a segmented control: Recipes (with the count), Collections (only when there are public
+  ones) and Activity. On the web tabs are links (`?tab=collections`), so each has an address.
+- Recipes: with four or more recipes, the most liked one (with at least one like and a cover)
+  leads as a wide card marked "most loved". Then a grid of cards: a square cover with the total
+  time on it, the title, the star rating and how many times people cooked it.
+- Activity: the same bubbles as the cooking chat (cooked posts, published recipes, comments), only
+  this cook's, newest first, without the name on each bubble. Who sees it follows the cook's own
+  setting: everyone when public; followers only by default, so anyone else sees a locked card
+  that asks them to follow; and no tab at all when the cook posts anonymously, since listing it
+  under their name would give them away. Blocked either way, there is no tab. On your own page a
+  line says who sees your activity, with a link to change it.
 - No recipes yet: one line, and on your own page a button to start the first one.
 - Android mirrors this order and these sizes. Share opens the phone's share sheet, and a social
-  link opens in the browser (copied, with a toast, when no browser takes it). The profile tab uses
-  the same header, with the drafts and settings icons in its app bar. Android has no Collections
-  tab yet, because it has no page for one collection.
+  link opens in the browser (copied, with a toast, when no browser takes it). The profile tab has
+  the settings, drafts and cooking chat buttons floating over the photo.
 
 ## Floating top buttons
 

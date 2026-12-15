@@ -118,7 +118,8 @@ void main() {
   testWidgets('your own profile tab offers editing and sharing', (tester) async {
     final links = FakeWebLinks();
     await _pump(tester, '/profile', social: FakeSocialRepository(), links: links);
-    expect(find.text('נועה כהן'), findsOneWidget);
+    // On the sheet, and in the title bar that takes over once the photo scrolls away.
+    expect(find.text('נועה כהן'), findsWidgets);
     expect(find.text('עריכת פרופיל'), findsOneWidget);
     expect(find.text('מעקב'), findsNothing);
     await tester.tap(find.byTooltip('שיתוף הפרופיל'));

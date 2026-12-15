@@ -3601,6 +3601,72 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'הצוות יקבל מייל מיד. כדאי לסמן רק כשבאמת אי אפשר לחכות.'**
   String get reportUrgentHint;
+
+  /// No description provided for @profileRecipesTab.
+  ///
+  /// In he, this message translates to:
+  /// **'מתכונים · {count}'**
+  String profileRecipesTab(int count);
+
+  /// No description provided for @profileCollectionsTab.
+  ///
+  /// In he, this message translates to:
+  /// **'אוספים · {count}'**
+  String profileCollectionsTab(int count);
+
+  /// No description provided for @profileActivityTab.
+  ///
+  /// In he, this message translates to:
+  /// **'פעילות'**
+  String get profileActivityTab;
+
+  /// No description provided for @profileMostLoved.
+  ///
+  /// In he, this message translates to:
+  /// **'הכי אהוב'**
+  String get profileMostLoved;
+
+  /// No description provided for @profileCookedCount.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{הכינו פעם אחת} other{הכינו {count} פעמים}}'**
+  String profileCookedCount(int count);
+
+  /// No description provided for @profileActivityWho.
+  ///
+  /// In he, this message translates to:
+  /// **'{visibility, select, public{כולם רואים את זה} followers{רק מי שעוקב אחריך רואה את זה} other{כאן רק לך זה מופיע, ובצ׳אט זה מופיע בלי שם}}'**
+  String profileActivityWho(String visibility);
+
+  /// No description provided for @profileActivityChange.
+  ///
+  /// In he, this message translates to:
+  /// **'שינוי'**
+  String get profileActivityChange;
+
+  /// No description provided for @profileNoActivity.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד אין כאן פעילות.'**
+  String get profileNoActivity;
+
+  /// No description provided for @profileNoActivityMine.
+  ///
+  /// In he, this message translates to:
+  /// **'מה שמבשלים, מפרסמים ומגיבים יופיע כאן.'**
+  String get profileNoActivityMine;
+
+  /// No description provided for @profileActivityLockedTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'הפעילות של {name}'**
+  String profileActivityLockedTitle(String name);
+
+  /// No description provided for @profileActivityLockedBody.
+  ///
+  /// In he, this message translates to:
+  /// **'רק מי שעוקב אחרי {name} רואה מה מתבשל כאן.'**
+  String profileActivityLockedBody(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

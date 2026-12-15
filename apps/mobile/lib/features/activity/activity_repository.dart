@@ -90,6 +90,10 @@ final activityRepositoryProvider = Provider<ActivityRepository>(
 abstract class ActivityRepository {
   Future<Paged<ActivityItem>> feed(ActivityScope scope, {String? cursor, int? limit});
 
+  /// One member's activity, newest first, for their profile. The server answers 403 when the
+  /// viewer may not read it.
+  Future<Paged<ActivityItem>> ofUser(String userId, {String? cursor, int? limit});
+
   /// Saves who sees the viewer's activity, and returns the account as it now stands.
   Future<Viewer> setVisibility(ActivityVisibility visibility);
 }
@@ -102,6 +106,16 @@ class ApiActivityRepository implements ActivityRepository {
   Future<Paged<ActivityItem>> feed(ActivityScope scope, {String? cursor, int? limit}) async {
     final page = (await _api.getFeedApi().feedActivity(
       scope: api.ActivityScope.valueOf(scope.name),
+      cursor: cursor,
+      limit: limit ?? 20,
+    )).data!;
+    return Paged(page.items.map(_item).toList(), page.nextCursor);
+  }
+
+  @override
+  Future<Paged<ActivityItem>> ofUser(String userId, {String? cursor, int? limit}) async {
+    final page = (await _api.getFeedApi().usersActivity(
+      userId: userId,
       cursor: cursor,
       limit: limit ?? 20,
     )).data!;

@@ -1969,4 +1969,60 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get reportUrgentHint => 'הצוות יקבל מייל מיד. כדאי לסמן רק כשבאמת אי אפשר לחכות.';
+
+  @override
+  String profileRecipesTab(int count) {
+    return 'מתכונים · $count';
+  }
+
+  @override
+  String profileCollectionsTab(int count) {
+    return 'אוספים · $count';
+  }
+
+  @override
+  String get profileActivityTab => 'פעילות';
+
+  @override
+  String get profileMostLoved => 'הכי אהוב';
+
+  @override
+  String profileCookedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הכינו $count פעמים',
+      one: 'הכינו פעם אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileActivityWho(String visibility) {
+    String _temp0 = intl.Intl.selectLogic(visibility, {
+      'public': 'כולם רואים את זה',
+      'followers': 'רק מי שעוקב אחריך רואה את זה',
+      'other': 'כאן רק לך זה מופיע, ובצ׳אט זה מופיע בלי שם',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get profileActivityChange => 'שינוי';
+
+  @override
+  String get profileNoActivity => 'עוד אין כאן פעילות.';
+
+  @override
+  String get profileNoActivityMine => 'מה שמבשלים, מפרסמים ומגיבים יופיע כאן.';
+
+  @override
+  String profileActivityLockedTitle(String name) {
+    return 'הפעילות של $name';
+  }
+
+  @override
+  String profileActivityLockedBody(String name) {
+    return 'רק מי שעוקב אחרי $name רואה מה מתבשל כאן.';
+  }
 }

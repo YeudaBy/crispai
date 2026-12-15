@@ -7,12 +7,12 @@ import '../../app/app_icon.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../editor/drafts_screen.dart';
-import '../recipes/recipe_grid.dart';
-import '../recipes/recipe_repository.dart';
+import '../../app/floating_bar.dart';
 import '../saved/saved_screen.dart';
 import '../recipes/domain.dart';
 import '../social/profile_header.dart';
-import '../social/user_screen.dart' show profileProvider;
+import '../social/profile_view.dart';
+import '../social/user_screen.dart' show profileProvider, publicCollectionsProvider;
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -30,7 +30,6 @@ class ProfileScreen extends ConsumerWidget {
         body: SignedOutPrompt(message: t.profileSignedOut),
       );
     }
-    final repo = ref.watch(recipeRepositoryProvider);
     // Links, the join date and the following count come from the public profile; the rest
     // from the session, so an edit shows at once. Refetched whenever the session changes.
     ref.listen(sessionProvider, (_, _) => ref.invalidate(profileProvider(viewer.handle)));
@@ -44,20 +43,17 @@ class ProfileScreen extends ConsumerWidget {
       defaultAvatar: viewer.defaultAvatar,
     );
     return Scaffold(
-      appBar: AppBar(
-        actions: [
-          const _CookingChatButton(),
-          IconButton(
-            tooltip: t.myRecipes,
-            onPressed: () => context.push('/drafts'),
-            icon: AppIcon(TablerIcon.notes, semanticLabel: t.myRecipes),
-          ),
-          const _SettingsButton(),
-        ],
-      ),
       floatingActionButton: NewRecipeButton(ownerId: viewer.id),
-      body: PagedRecipeGrid(
+      body: ProfileView(
         key: ValueKey(viewer.id),
+        handle: viewer.handle,
+        author: author,
+        recipeCount: viewer.recipeCount,
+        bannerUrl: viewer.bannerUrl,
+        collections: ref.watch(publicCollectionsProvider(viewer.id)).value ?? const [],
+        activity: ActivityAccess.open,
+        me: true,
+        emptyRecipesBody: t.emptyRecipesOwnBody,
         header: ProfileHeader(
           author: author,
           recipeCount: viewer.recipeCount,
@@ -67,7 +63,6 @@ class ProfileScreen extends ConsumerWidget {
           bio: viewer.bio,
           links: mine?.links ?? const [],
           joined: mine?.joined,
-          bannerUrl: viewer.bannerUrl,
           actions: Row(
             children: [
               Expanded(
@@ -87,9 +82,24 @@ class ProfileScreen extends ConsumerWidget {
             ],
           ),
         ),
-        load: (cursor) => repo.byAuthor(viewer.handle, cursor: cursor),
-        empty: t.emptyRecipes,
-        emptyBody: t.emptyRecipesOwnBody,
+        // The tab's own buttons float over the photo, where the app bar used to be.
+        topBar: FloatingTopBar(
+          menu: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const _CookingChatButton(floating: true),
+              const SizedBox(width: 8),
+              IconButton(
+                tooltip: t.myRecipes,
+                style: floatingRoundStyle(context),
+                onPressed: () => context.push('/drafts'),
+                icon: AppIcon(TablerIcon.notes, size: 20, semanticLabel: t.myRecipes),
+              ),
+              const SizedBox(width: 8),
+              const _SettingsButton(floating: true),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -98,29 +108,35 @@ class ProfileScreen extends ConsumerWidget {
 /// "What's cooking", the chat of what people cook now. It sat in home's top row until that row
 /// went; home also shows a preview of it.
 class _CookingChatButton extends StatelessWidget {
-  const _CookingChatButton();
+  const _CookingChatButton({this.floating = false});
+
+  /// Round, over a photo, rather than in an app bar.
+  final bool floating;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return IconButton(
       tooltip: t.activityTitle,
+      style: floating ? floatingRoundStyle(context) : null,
       onPressed: () => context.push('/activity'),
-      icon: AppIcon(TablerIcon.flame, semanticLabel: t.activityTitle),
+      icon: AppIcon(TablerIcon.flame, size: floating ? 20 : null, semanticLabel: t.activityTitle),
     );
   }
 }
 
 class _SettingsButton extends StatelessWidget {
-  const _SettingsButton();
+  const _SettingsButton({this.floating = false});
+  final bool floating;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return IconButton(
       tooltip: t.settings,
+      style: floating ? floatingRoundStyle(context) : null,
       onPressed: () => context.push('/settings'),
-      icon: AppIcon(TablerIcon.settings, semanticLabel: t.settings),
+      icon: AppIcon(TablerIcon.settings, size: floating ? 20 : null, semanticLabel: t.settings),
     );
   }
 }

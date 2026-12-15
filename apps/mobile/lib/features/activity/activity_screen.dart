@@ -343,8 +343,17 @@ String activityWhen(AppLocalizations t, DateTime now, DateTime at) {
 /// their name and avatar, the viewer's own on the other side. The first bubble of a run from one
 /// person has a tail; the rest of the run hangs under it. Tapping the bubble opens the recipe.
 class ChatBubble extends StatelessWidget {
-  const ChatBubble({super.key, required this.message, this.compact = false});
+  const ChatBubble({
+    super.key,
+    required this.message,
+    this.compact = false,
+    this.showAuthor = true,
+  });
   final ChatMessage message;
+
+  /// Whether the bubble carries the poster's name and avatar. A profile's own activity tab
+  /// leaves them out, since every message there is theirs.
+  final bool showAuthor;
 
   /// A shorter, wide photo, for the preview on Home.
   final bool compact;
@@ -415,7 +424,7 @@ class ChatBubble extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const SizedBox(height: 3),
-                    if (first && !own) ...[
+                    if (first && !own && showAuthor) ...[
                       inset(
                         ExcludeSemantics(
                           child: Text(
@@ -547,7 +556,7 @@ class ChatBubble extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: own ? MainAxisAlignment.end : MainAxisAlignment.start,
           children: [
-            if (!own)
+            if (!own && showAuthor)
               SizedBox(
                 width: kControlHeight,
                 child: first ? _Avatar(actor: actor) : null,

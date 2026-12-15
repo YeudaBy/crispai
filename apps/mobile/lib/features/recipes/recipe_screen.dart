@@ -17,6 +17,7 @@ import '../../app/layout.dart';
 import '../../app/motion.dart';
 import '../../app/motion_widgets.dart';
 import '../../app/palette.dart';
+import '../../app/photo_sheet.dart';
 import '../../app/steam_loader.dart';
 import '../../app/theme.dart';
 import '../../app/toasts.dart';
@@ -104,7 +105,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
 
   void _onScroll() {
     if (_photoHeight == 0) return;
-    final collapsed = _offset(_scroll) > _photoHeight * 0.75;
+    final collapsed = scrollOffset(_scroll) > _photoHeight * 0.75;
     if (collapsed != _collapsed) setState(() => _collapsed = collapsed);
   }
 
@@ -298,11 +299,10 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                   left: 0,
                   right: 0,
                   height: height,
-                  child: _FadingPhoto(
+                  child: FadingPhoto(
                     scroll: _scroll,
                     height: height,
-                    url: recipe.coverUrl!,
-                    label: recipe.title,
+                    child: RecipeImage(recipe.coverUrl!, semanticLabel: recipe.title),
                   ),
                 ),
                 Directionality(
@@ -313,8 +313,8 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                       child: CustomScrollView(
                         controller: _scroll,
                         slivers: [
-                          SliverToBoxAdapter(child: SizedBox(height: height - _sheetOverlap)),
-                          _Sheet(scroll: _scroll, height: height, slivers: content),
+                          SliverToBoxAdapter(child: SizedBox(height: height - photoSheetOverlap)),
+                          PhotoSheet(scroll: _scroll, height: height, slivers: content),
                         ],
                       ),
                     ),
@@ -324,7 +324,7 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
                   top: 0,
                   left: 0,
                   right: 0,
-                  child: _CollapsedBar(
+                  child: PhotoSheetTitleBar(
                     scroll: _scroll,
                     height: height,
                     title: recipe.title,
@@ -464,191 +464,6 @@ class _RecipeScreenState extends ConsumerState<RecipeScreen> {
     } catch (_) {
       if (mounted) setState(() => _overlay = recipe);
     }
-  }
-}
-
-/// How far the recipe sheet starts up over the bottom of the photo.
-const _sheetOverlap = 40.0;
-
-/// The sheet's corner radius at the top of the page.
-const _sheetRadius = 28.0;
-
-/// How far the page has scrolled, from 0.
-double _offset(ScrollController scroll) => scroll.hasClients ? math.max(0, scroll.offset) : 0;
-
-/// The cover photo behind the recipe: it drifts up at a third of the scroll speed and fades out
-/// as the sheet covers it, with a soft shade at the top so the status bar reads on any picture.
-class _FadingPhoto extends StatelessWidget {
-  const _FadingPhoto({
-    required this.scroll,
-    required this.height,
-    required this.url,
-    required this.label,
-  });
-
-  final ScrollController scroll;
-  final double height;
-  final String url;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final photo = Stack(
-      fit: StackFit.expand,
-      children: [
-        RecipeImage(url, semanticLabel: label),
-        Align(
-          alignment: Alignment.topCenter,
-          child: SizedBox(
-            height: MediaQuery.paddingOf(context).top + 96,
-            width: double.infinity,
-            child: const _PhotoScrim(),
-          ),
-        ),
-      ],
-    );
-    return ListenableBuilder(
-      listenable: scroll,
-      child: photo,
-      builder: (context, child) {
-        final s = _offset(scroll);
-        final opacity = 1 - (s / (height * 0.82)).clamp(0.0, 1.0);
-        return Transform.translate(
-          offset: Offset(0, -s * 0.35),
-          child: Opacity(opacity: opacity, child: child),
-        );
-      },
-    );
-  }
-}
-
-/// The recipe sheet over the photo: round top corners and a soft shadow on the photo, both gone
-/// by the time the sheet reaches the top of the screen.
-class _Sheet extends StatelessWidget {
-  const _Sheet({required this.scroll, required this.height, required this.slivers});
-
-  final ScrollController scroll;
-  final double height;
-  final List<Widget> slivers;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AppPalette.of(Theme.of(context).brightness);
-    return ListenableBuilder(
-      listenable: scroll,
-      child: SliverMainAxisGroup(
-        slivers: [
-          const SliverToBoxAdapter(child: SizedBox(height: 22)),
-          ...slivers,
-        ],
-      ),
-      builder: (context, child) {
-        final left = 1 - (_offset(scroll) / (height * 0.76)).clamp(0.0, 1.0);
-        final radius = Radius.circular(_sheetRadius * left);
-        return DecoratedSliver(
-          decoration: BoxDecoration(
-            color: p.bg,
-            borderRadius: BorderRadius.only(topLeft: radius, topRight: radius),
-            boxShadow: [
-              if (left > 0)
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.12 * left),
-                  offset: const Offset(0, -6),
-                  blurRadius: 20,
-                ),
-            ],
-          ),
-          sliver: child!,
-        );
-      },
-    );
-  }
-}
-
-/// A plain bar with the recipe's title that fades in once the photo is gone.
-class _CollapsedBar extends StatelessWidget {
-  const _CollapsedBar({
-    required this.scroll,
-    required this.height,
-    required this.title,
-    required this.direction,
-    required this.backRoom,
-    required this.menuRoom,
-  });
-
-  final ScrollController scroll;
-  final double height;
-  final String title;
-  final TextDirection direction;
-
-  /// Leave room at the start for the back button and at the end for the ⋮ menu.
-  final bool backRoom;
-  final bool menuRoom;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final p = AppPalette.of(theme.brightness);
-    final top = MediaQuery.paddingOf(context).top;
-    final bar = Container(
-      height: top + floatingBarHeight + 4,
-      padding: EdgeInsetsDirectional.only(
-        top: top + 8,
-        bottom: 8,
-        start: backRoom ? 72 : 16,
-        end: menuRoom ? 72 : 16,
-      ),
-      decoration: BoxDecoration(
-        color: p.bg,
-        border: Border(bottom: BorderSide(color: p.line)),
-      ),
-      alignment: AlignmentDirectional.centerStart,
-      child: Directionality(
-        textDirection: direction,
-        child: Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-        ),
-      ),
-    );
-    return ListenableBuilder(
-      listenable: scroll,
-      child: bar,
-      builder: (context, child) {
-        final shown = ((_offset(scroll) - height * 0.68) / (height * 0.14)).clamp(0.0, 1.0);
-        return IgnorePointer(
-          ignoring: shown < 0.5,
-          child: ExcludeSemantics(
-            excluding: shown < 0.5,
-            child: Opacity(opacity: shown, child: child),
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// A soft shade from the top of the cover photo, so the status bar and back button read on any
-/// picture without a hard edge.
-class _PhotoScrim extends StatelessWidget {
-  const _PhotoScrim();
-
-  @override
-  Widget build(BuildContext context) {
-    return const IgnorePointer(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0x73000000), Color(0x00000000)],
-          ),
-        ),
-        child: SizedBox.expand(),
-      ),
-    );
   }
 }
 
