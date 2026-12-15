@@ -1791,12 +1791,7 @@ export interface components {
        * @description What to react to: the cooked post, the comment or the published recipe. Its reaction target type follows `kind`: cooked_post, comment or recipe.
        */
       target_id: string;
-      /**
-       * @default {
-       *       "counts": []
-       *     }
-       */
-      reactions: components["schemas"]["ReactionSummary"];
+      reactions?: components["schemas"]["ReactionSummary"];
       /**
        * Created At
        * Format: date-time
@@ -2246,12 +2241,7 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
-      /**
-       * @default {
-       *       "counts": []
-       *     }
-       */
-      reactions: components["schemas"]["ReactionSummary"];
+      reactions?: components["schemas"]["ReactionSummary"];
       /**
        * Replies
        * @default []
@@ -2299,12 +2289,7 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
-      /**
-       * @default {
-       *       "counts": []
-       *     }
-       */
-      reactions: components["schemas"]["ReactionSummary"];
+      reactions?: components["schemas"]["ReactionSummary"];
     };
     /** CookingSessionIn */
     CookingSessionIn: {
@@ -4464,13 +4449,8 @@ export interface components {
       saved: boolean;
       /** Rating */
       rating?: number | null;
-      /**
-       * @description Emoji reactions on the recipe, and yours.
-       * @default {
-       *       "counts": []
-       *     }
-       */
-      reactions: components["schemas"]["ReactionSummary"];
+      /** @description Emoji reactions on the recipe, and yours. */
+      reactions?: components["schemas"]["ReactionSummary"];
     };
     /**
      * Visibility

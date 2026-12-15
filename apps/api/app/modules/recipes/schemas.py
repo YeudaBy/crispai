@@ -325,7 +325,7 @@ class ViewerState(_Out):
     saved: bool = False
     rating: int | None = None
     reactions: ReactionSummary = Field(
-        default=ReactionSummary(), description="Emoji reactions on the recipe, and yours."
+        default_factory=ReactionSummary, description="Emoji reactions on the recipe, and yours."
     )
 
 

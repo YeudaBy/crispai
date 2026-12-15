@@ -9349,10 +9349,7 @@
             "description": "What to react to: the cooked post, the comment or the published recipe. Its reaction target type follows `kind`: cooked_post, comment or recipe."
           },
           "reactions": {
-            "$ref": "#/components/schemas/ReactionSummary",
-            "default": {
-              "counts": []
-            }
+            "$ref": "#/components/schemas/ReactionSummary"
           },
           "created_at": {
             "type": "string",
@@ -10331,10 +10328,7 @@
             "title": "Created At"
           },
           "reactions": {
-            "$ref": "#/components/schemas/ReactionSummary",
-            "default": {
-              "counts": []
-            }
+            "$ref": "#/components/schemas/ReactionSummary"
           },
           "replies": {
             "items": {
@@ -10465,10 +10459,7 @@
             "title": "Created At"
           },
           "reactions": {
-            "$ref": "#/components/schemas/ReactionSummary",
-            "default": {
-              "counts": []
-            }
+            "$ref": "#/components/schemas/ReactionSummary"
           }
         },
         "type": "object",
@@ -16145,10 +16136,7 @@
           },
           "reactions": {
             "$ref": "#/components/schemas/ReactionSummary",
-            "description": "Emoji reactions on the recipe, and yours.",
-            "default": {
-              "counts": []
-            }
+            "description": "Emoji reactions on the recipe, and yours."
           }
         },
         "type": "object",
