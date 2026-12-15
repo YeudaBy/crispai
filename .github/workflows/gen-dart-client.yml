@@ -1,0 +1,49 @@
+# Rebuilds the Dart API client (apps/mobile/packages/crispai_api) from the committed
+# apps/api/openapi.json and pushes it to a branch, ready to merge into a feature PR.
+# Run it by hand: Actions → "Regenerate Dart client" → Run workflow.
+name: Regenerate Dart client
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch to read openapi.json from and push the client to
+        required: true
+        default: main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gen-dart-client-${{ inputs.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: "${{ inputs.ref }}" }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version-file: apps/mobile/.fvmrc, cache: true }
+      - name: Generate
+        working-directory: apps/mobile
+        run: ./tool/generate_api_client.sh
+      - name: Push the new client
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          if git diff --quiet -- apps/mobile/packages/crispai_api && \
+             [ -z "$(git ls-files --others --exclude-standard apps/mobile/packages/crispai_api)" ]; then
+            echo "The Dart client is already up to date." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/mobile/packages/crispai_api
+          git commit -m "chore(mobile): regenerate the Dart API client"
+          branch="$REF"
+          if [ "$REF" = main ]; then branch="claude/regen-dart-client"; fi
+          git push origin "HEAD:refs/heads/$branch"
+          echo "Pushed the new client to \`$branch\`." >> "$GITHUB_STEP_SUMMARY"
