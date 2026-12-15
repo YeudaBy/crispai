@@ -487,14 +487,6 @@ class ChatBubble extends StatelessWidget {
                           style: text.bodyLarge?.copyWith(color: p.ink),
                         ),
                       ),
-                    if (!compact && item.targetId != null)
-                      inset(
-                        ReactionsBar(
-                          target: item.reactionTarget,
-                          id: item.targetId!,
-                          initial: item.reactions,
-                        ),
-                      ),
                     inset(
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
@@ -552,7 +544,17 @@ class ChatBubble extends StatelessWidget {
                 width: kControlHeight,
                 child: first ? _Avatar(actor: actor) : null,
               ),
-            Flexible(child: withTail),
+            Flexible(
+              child: !compact && item.targetId != null
+                  ? BubbleReactions(
+                      target: item.reactionTarget,
+                      id: item.targetId!,
+                      initial: item.reactions,
+                      ownBubble: own,
+                      child: withTail,
+                    )
+                  : withTail,
+            ),
           ],
         ),
       ),
