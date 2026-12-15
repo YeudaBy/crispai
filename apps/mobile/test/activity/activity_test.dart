@@ -141,6 +141,12 @@ void main() {
     container.read(routerProvider).go('/activity');
     await tester.pumpAndSettle();
 
+    // The add button sits beside the bubble, not inside it, so it never makes the bubble taller.
+    final add = find.byTooltip('להגיב באימוג׳י');
+    final bubble = find.ancestor(of: find.text('עוגת שמרים'), matching: find.byType(InkWell)).first;
+    expect(find.descendant(of: bubble, matching: add), findsNothing);
+    expect(tester.getRect(add).overlaps(tester.getRect(bubble)), isFalse);
+
     await tester.tap(find.bySemanticsLabel('אש: 2'));
     await tester.pumpAndSettle();
     expect(social.reactions.single, (ReactionTarget.cookedPost, 'p1', Reaction.fire));
