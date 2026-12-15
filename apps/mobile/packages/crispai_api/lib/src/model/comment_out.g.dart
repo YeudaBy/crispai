@@ -30,6 +30,8 @@ class _$CommentOut extends CommentOut {
   @override
   final DateTime createdAt;
   @override
+  final ReactionSummary? reactions;
+  @override
   final BuiltList<CommentOut>? replies;
 
   factory _$CommentOut([void Function(CommentOutBuilder)? updates]) =>
@@ -47,6 +49,7 @@ class _$CommentOut extends CommentOut {
       required this.canDelete,
       this.editedAt,
       required this.createdAt,
+      this.reactions,
       this.replies})
       : super._();
   @override
@@ -71,6 +74,7 @@ class _$CommentOut extends CommentOut {
         canDelete == other.canDelete &&
         editedAt == other.editedAt &&
         createdAt == other.createdAt &&
+        reactions == other.reactions &&
         replies == other.replies;
   }
 
@@ -88,6 +92,7 @@ class _$CommentOut extends CommentOut {
     _$hash = $jc(_$hash, canDelete.hashCode);
     _$hash = $jc(_$hash, editedAt.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
+    _$hash = $jc(_$hash, reactions.hashCode);
     _$hash = $jc(_$hash, replies.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -107,6 +112,7 @@ class _$CommentOut extends CommentOut {
           ..add('canDelete', canDelete)
           ..add('editedAt', editedAt)
           ..add('createdAt', createdAt)
+          ..add('reactions', reactions)
           ..add('replies', replies))
         .toString();
   }
@@ -160,6 +166,12 @@ class CommentOutBuilder implements Builder<CommentOut, CommentOutBuilder> {
   DateTime? get createdAt => _$this._createdAt;
   set createdAt(DateTime? createdAt) => _$this._createdAt = createdAt;
 
+  ReactionSummaryBuilder? _reactions;
+  ReactionSummaryBuilder get reactions =>
+      _$this._reactions ??= ReactionSummaryBuilder();
+  set reactions(ReactionSummaryBuilder? reactions) =>
+      _$this._reactions = reactions;
+
   ListBuilder<CommentOut>? _replies;
   ListBuilder<CommentOut> get replies =>
       _$this._replies ??= ListBuilder<CommentOut>();
@@ -183,6 +195,7 @@ class CommentOutBuilder implements Builder<CommentOut, CommentOutBuilder> {
       _canDelete = $v.canDelete;
       _editedAt = $v.editedAt;
       _createdAt = $v.createdAt;
+      _reactions = $v.reactions?.toBuilder();
       _replies = $v.replies?.toBuilder();
       _$v = null;
     }
@@ -225,6 +238,7 @@ class CommentOutBuilder implements Builder<CommentOut, CommentOutBuilder> {
             editedAt: editedAt,
             createdAt: BuiltValueNullFieldError.checkNotNull(
                 createdAt, r'CommentOut', 'createdAt'),
+            reactions: _reactions?.build(),
             replies: _replies?.build(),
           );
     } catch (_) {
@@ -233,6 +247,8 @@ class CommentOutBuilder implements Builder<CommentOut, CommentOutBuilder> {
         _$failedField = 'author';
         author.build();
 
+        _$failedField = 'reactions';
+        _reactions?.build();
         _$failedField = 'replies';
         _replies?.build();
       } catch (e) {

@@ -19,6 +19,8 @@ class _$CookedOut extends CookedOut {
   final MediaRef? photo;
   @override
   final DateTime createdAt;
+  @override
+  final ReactionSummary? reactions;
 
   factory _$CookedOut([void Function(CookedOutBuilder)? updates]) =>
       (CookedOutBuilder()..update(updates))._build();
@@ -29,7 +31,8 @@ class _$CookedOut extends CookedOut {
       required this.user,
       this.note,
       this.photo,
-      required this.createdAt})
+      required this.createdAt,
+      this.reactions})
       : super._();
   @override
   CookedOut rebuild(void Function(CookedOutBuilder) updates) =>
@@ -47,7 +50,8 @@ class _$CookedOut extends CookedOut {
         user == other.user &&
         note == other.note &&
         photo == other.photo &&
-        createdAt == other.createdAt;
+        createdAt == other.createdAt &&
+        reactions == other.reactions;
   }
 
   @override
@@ -59,6 +63,7 @@ class _$CookedOut extends CookedOut {
     _$hash = $jc(_$hash, note.hashCode);
     _$hash = $jc(_$hash, photo.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
+    _$hash = $jc(_$hash, reactions.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -71,7 +76,8 @@ class _$CookedOut extends CookedOut {
           ..add('user', user)
           ..add('note', note)
           ..add('photo', photo)
-          ..add('createdAt', createdAt))
+          ..add('createdAt', createdAt)
+          ..add('reactions', reactions))
         .toString();
   }
 }
@@ -103,6 +109,12 @@ class CookedOutBuilder implements Builder<CookedOut, CookedOutBuilder> {
   DateTime? get createdAt => _$this._createdAt;
   set createdAt(DateTime? createdAt) => _$this._createdAt = createdAt;
 
+  ReactionSummaryBuilder? _reactions;
+  ReactionSummaryBuilder get reactions =>
+      _$this._reactions ??= ReactionSummaryBuilder();
+  set reactions(ReactionSummaryBuilder? reactions) =>
+      _$this._reactions = reactions;
+
   CookedOutBuilder() {
     CookedOut._defaults(this);
   }
@@ -116,6 +128,7 @@ class CookedOutBuilder implements Builder<CookedOut, CookedOutBuilder> {
       _note = $v.note;
       _photo = $v.photo?.toBuilder();
       _createdAt = $v.createdAt;
+      _reactions = $v.reactions?.toBuilder();
       _$v = null;
     }
     return this;
@@ -147,6 +160,7 @@ class CookedOutBuilder implements Builder<CookedOut, CookedOutBuilder> {
             photo: _photo?.build(),
             createdAt: BuiltValueNullFieldError.checkNotNull(
                 createdAt, r'CookedOut', 'createdAt'),
+            reactions: _reactions?.build(),
           );
     } catch (_) {
       late String _$failedField;
@@ -156,6 +170,9 @@ class CookedOutBuilder implements Builder<CookedOut, CookedOutBuilder> {
 
         _$failedField = 'photo';
         _photo?.build();
+
+        _$failedField = 'reactions';
+        _reactions?.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
             r'CookedOut', _$failedField, e.toString());

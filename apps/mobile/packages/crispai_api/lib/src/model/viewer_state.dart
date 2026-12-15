@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:crispai_api/src/model/reaction_summary.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -15,6 +16,7 @@ part 'viewer_state.g.dart';
 /// * [liked] 
 /// * [saved] 
 /// * [rating] 
+/// * [reactions] - Emoji reactions on the recipe, and yours.
 @BuiltValue()
 abstract class ViewerState implements Built<ViewerState, ViewerStateBuilder> {
   @BuiltValueField(wireName: r'can_edit')
@@ -28,6 +30,10 @@ abstract class ViewerState implements Built<ViewerState, ViewerStateBuilder> {
 
   @BuiltValueField(wireName: r'rating')
   int? get rating;
+
+  /// Emoji reactions on the recipe, and yours.
+  @BuiltValueField(wireName: r'reactions')
+  ReactionSummary? get reactions;
 
   ViewerState._();
 
@@ -78,6 +84,13 @@ class _$ViewerStateSerializer implements PrimitiveSerializer<ViewerState> {
       yield serializers.serialize(
         object.rating,
         specifiedType: const FullType.nullable(int),
+      );
+    }
+    if (object.reactions != null) {
+      yield r'reactions';
+      yield serializers.serialize(
+        object.reactions,
+        specifiedType: const FullType(ReactionSummary),
       );
     }
   }
@@ -131,6 +144,13 @@ class _$ViewerStateSerializer implements PrimitiveSerializer<ViewerState> {
           ) as int?;
           if (valueDes == null) continue;
           result.rating = valueDes;
+          break;
+        case r'reactions':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(ReactionSummary),
+          ) as ReactionSummary;
+          result.reactions.replace(valueDes);
           break;
         default:
           unhandled.add(key);

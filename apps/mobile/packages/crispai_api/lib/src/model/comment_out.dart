@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
+import 'package:crispai_api/src/model/reaction_summary.dart';
 import 'package:crispai_api/src/model/user_summary.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -24,6 +25,7 @@ part 'comment_out.g.dart';
 /// * [canDelete] 
 /// * [editedAt] 
 /// * [createdAt] 
+/// * [reactions] 
 /// * [replies] 
 @BuiltValue()
 abstract class CommentOut implements Built<CommentOut, CommentOutBuilder> {
@@ -60,6 +62,9 @@ abstract class CommentOut implements Built<CommentOut, CommentOutBuilder> {
 
   @BuiltValueField(wireName: r'created_at')
   DateTime get createdAt;
+
+  @BuiltValueField(wireName: r'reactions')
+  ReactionSummary? get reactions;
 
   @BuiltValueField(wireName: r'replies')
   BuiltList<CommentOut>? get replies;
@@ -143,6 +148,13 @@ class _$CommentOutSerializer implements PrimitiveSerializer<CommentOut> {
       object.createdAt,
       specifiedType: const FullType(DateTime),
     );
+    if (object.reactions != null) {
+      yield r'reactions';
+      yield serializers.serialize(
+        object.reactions,
+        specifiedType: const FullType(ReactionSummary),
+      );
+    }
     if (object.replies != null) {
       yield r'replies';
       yield serializers.serialize(
@@ -251,6 +263,13 @@ class _$CommentOutSerializer implements PrimitiveSerializer<CommentOut> {
             specifiedType: const FullType(DateTime),
           ) as DateTime;
           result.createdAt = valueDes;
+          break;
+        case r'reactions':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(ReactionSummary),
+          ) as ReactionSummary;
+          result.reactions.replace(valueDes);
           break;
         case r'replies':
           final valueDes = serializers.deserialize(

@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:crispai_api/src/model/reaction_summary.dart';
 import 'package:crispai_api/src/model/user_summary.dart';
 import 'package:crispai_api/src/model/media_ref.dart';
 import 'package:built_value/built_value.dart';
@@ -19,6 +20,7 @@ part 'cooked_out.g.dart';
 /// * [note] 
 /// * [photo] 
 /// * [createdAt] 
+/// * [reactions] 
 @BuiltValue()
 abstract class CookedOut implements Built<CookedOut, CookedOutBuilder> {
   @BuiltValueField(wireName: r'id')
@@ -38,6 +40,9 @@ abstract class CookedOut implements Built<CookedOut, CookedOutBuilder> {
 
   @BuiltValueField(wireName: r'created_at')
   DateTime get createdAt;
+
+  @BuiltValueField(wireName: r'reactions')
+  ReactionSummary? get reactions;
 
   CookedOut._();
 
@@ -92,6 +97,13 @@ class _$CookedOutSerializer implements PrimitiveSerializer<CookedOut> {
       object.createdAt,
       specifiedType: const FullType(DateTime),
     );
+    if (object.reactions != null) {
+      yield r'reactions';
+      yield serializers.serialize(
+        object.reactions,
+        specifiedType: const FullType(ReactionSummary),
+      );
+    }
   }
 
   @override
@@ -158,6 +170,13 @@ class _$CookedOutSerializer implements PrimitiveSerializer<CookedOut> {
             specifiedType: const FullType(DateTime),
           ) as DateTime;
           result.createdAt = valueDes;
+          break;
+        case r'reactions':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(ReactionSummary),
+          ) as ReactionSummary;
+          result.reactions.replace(valueDes);
           break;
         default:
           unhandled.add(key);

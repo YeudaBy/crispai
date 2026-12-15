@@ -20,6 +20,10 @@ class _$ActivityItem extends ActivityItem {
   @override
   final String? text;
   @override
+  final String targetId;
+  @override
+  final ReactionSummary? reactions;
+  @override
   final DateTime createdAt;
 
   factory _$ActivityItem([void Function(ActivityItemBuilder)? updates]) =>
@@ -32,6 +36,8 @@ class _$ActivityItem extends ActivityItem {
       required this.recipe,
       this.photo,
       this.text,
+      required this.targetId,
+      this.reactions,
       required this.createdAt})
       : super._();
   @override
@@ -51,6 +57,8 @@ class _$ActivityItem extends ActivityItem {
         recipe == other.recipe &&
         photo == other.photo &&
         text == other.text &&
+        targetId == other.targetId &&
+        reactions == other.reactions &&
         createdAt == other.createdAt;
   }
 
@@ -63,6 +71,8 @@ class _$ActivityItem extends ActivityItem {
     _$hash = $jc(_$hash, recipe.hashCode);
     _$hash = $jc(_$hash, photo.hashCode);
     _$hash = $jc(_$hash, text.hashCode);
+    _$hash = $jc(_$hash, targetId.hashCode);
+    _$hash = $jc(_$hash, reactions.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -77,6 +87,8 @@ class _$ActivityItem extends ActivityItem {
           ..add('recipe', recipe)
           ..add('photo', photo)
           ..add('text', text)
+          ..add('targetId', targetId)
+          ..add('reactions', reactions)
           ..add('createdAt', createdAt))
         .toString();
   }
@@ -111,6 +123,16 @@ class ActivityItemBuilder
   String? get text => _$this._text;
   set text(String? text) => _$this._text = text;
 
+  String? _targetId;
+  String? get targetId => _$this._targetId;
+  set targetId(String? targetId) => _$this._targetId = targetId;
+
+  ReactionSummaryBuilder? _reactions;
+  ReactionSummaryBuilder get reactions =>
+      _$this._reactions ??= ReactionSummaryBuilder();
+  set reactions(ReactionSummaryBuilder? reactions) =>
+      _$this._reactions = reactions;
+
   DateTime? _createdAt;
   DateTime? get createdAt => _$this._createdAt;
   set createdAt(DateTime? createdAt) => _$this._createdAt = createdAt;
@@ -128,6 +150,8 @@ class ActivityItemBuilder
       _recipe = $v.recipe.toBuilder();
       _photo = $v.photo?.toBuilder();
       _text = $v.text;
+      _targetId = $v.targetId;
+      _reactions = $v.reactions?.toBuilder();
       _createdAt = $v.createdAt;
       _$v = null;
     }
@@ -160,6 +184,9 @@ class ActivityItemBuilder
             recipe: recipe.build(),
             photo: _photo?.build(),
             text: text,
+            targetId: BuiltValueNullFieldError.checkNotNull(
+                targetId, r'ActivityItem', 'targetId'),
+            reactions: _reactions?.build(),
             createdAt: BuiltValueNullFieldError.checkNotNull(
                 createdAt, r'ActivityItem', 'createdAt'),
           );
@@ -172,6 +199,9 @@ class ActivityItemBuilder
         recipe.build();
         _$failedField = 'photo';
         _photo?.build();
+
+        _$failedField = 'reactions';
+        _reactions?.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
             r'ActivityItem', _$failedField, e.toString());

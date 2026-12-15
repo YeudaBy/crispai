@@ -11,19 +11,19 @@ part 'report_queue.g.dart';
 
 class ReportQueue extends EnumClass {
 
-  /// Which reports to list. `active` is open and in-review reports, oldest first.
+  /// Which reports to list. `active` is open and in-review reports, urgent ones first, then oldest first.
   @BuiltValueEnumConst(wireName: r'active')
   static const ReportQueue active = _$active;
-  /// Which reports to list. `active` is open and in-review reports, oldest first.
+  /// Which reports to list. `active` is open and in-review reports, urgent ones first, then oldest first.
   @BuiltValueEnumConst(wireName: r'open')
   static const ReportQueue open = _$open;
-  /// Which reports to list. `active` is open and in-review reports, oldest first.
+  /// Which reports to list. `active` is open and in-review reports, urgent ones first, then oldest first.
   @BuiltValueEnumConst(wireName: r'in_review')
   static const ReportQueue inReview = _$inReview;
-  /// Which reports to list. `active` is open and in-review reports, oldest first.
+  /// Which reports to list. `active` is open and in-review reports, urgent ones first, then oldest first.
   @BuiltValueEnumConst(wireName: r'actioned')
   static const ReportQueue actioned = _$actioned;
-  /// Which reports to list. `active` is open and in-review reports, oldest first.
+  /// Which reports to list. `active` is open and in-review reports, urgent ones first, then oldest first.
   @BuiltValueEnumConst(wireName: r'dismissed')
   static const ReportQueue dismissed = _$dismissed;
 
