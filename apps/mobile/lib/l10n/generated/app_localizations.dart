@@ -3535,6 +3535,72 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'לא הצלחנו להוסיף את הרכיב. נסו שוב.'**
   String get ingredientAddFailed;
+
+  /// No description provided for @reactionsLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'תגובות באימוג׳י'**
+  String get reactionsLabel;
+
+  /// No description provided for @reactionsAdd.
+  ///
+  /// In he, this message translates to:
+  /// **'להגיב באימוג׳י'**
+  String get reactionsAdd;
+
+  /// No description provided for @reactionChip.
+  ///
+  /// In he, this message translates to:
+  /// **'{name}: {count}'**
+  String reactionChip(String name, int count);
+
+  /// No description provided for @reactionHeart.
+  ///
+  /// In he, this message translates to:
+  /// **'לב'**
+  String get reactionHeart;
+
+  /// No description provided for @reactionYum.
+  ///
+  /// In he, this message translates to:
+  /// **'טעים'**
+  String get reactionYum;
+
+  /// No description provided for @reactionFire.
+  ///
+  /// In he, this message translates to:
+  /// **'אש'**
+  String get reactionFire;
+
+  /// No description provided for @reactionClap.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיאות כפיים'**
+  String get reactionClap;
+
+  /// No description provided for @reactionLaugh.
+  ///
+  /// In he, this message translates to:
+  /// **'צחוק'**
+  String get reactionLaugh;
+
+  /// No description provided for @reactionWow.
+  ///
+  /// In he, this message translates to:
+  /// **'וואו'**
+  String get reactionWow;
+
+  /// No description provided for @reportUrgent.
+  ///
+  /// In he, this message translates to:
+  /// **'דחוף: מישהו עלול להיפגע'**
+  String get reportUrgent;
+
+  /// No description provided for @reportUrgentHint.
+  ///
+  /// In he, this message translates to:
+  /// **'הצוות יקבל מייל מיד. כדאי לסמן רק כשבאמת אי אפשר לחכות.'**
+  String get reportUrgentHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

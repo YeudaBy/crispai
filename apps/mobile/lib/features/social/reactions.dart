@@ -115,6 +115,7 @@ class _Chip extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final p = AppPalette.of(Theme.of(context).brightness);
     return Semantics(
+      container: true,
       button: true,
       selected: mine,
       label: t.reactionChip(reactionName(t, emoji), count),
@@ -172,6 +173,7 @@ class _ReactionPicker extends StatelessWidget {
           children: [
             for (final r in Reaction.values)
               Semantics(
+                container: true,
                 button: true,
                 selected: mine == r,
                 label: reactionName(t, r),

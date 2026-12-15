@@ -104,6 +104,9 @@ void main() {
   testWidgets('checking ingredients counts them, and the count clears', (tester) async {
     await _pump(tester);
     expect(find.text('0 מתוך 2 מוכנים'), findsOneWidget);
+    // The reactions row sits above the ingredients, so bring the line into view first.
+    await tester.ensureVisible(find.text('6 ביצים'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('6 ביצים'));
     await tester.pumpAndSettle();
     expect(find.text('1 מתוך 2 מוכנים'), findsOneWidget);
