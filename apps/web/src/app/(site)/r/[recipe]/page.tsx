@@ -231,7 +231,12 @@ export default async function RecipePage({ params }: Props) {
       )}
       {isPublished && (
         <div className="mt-12 flex flex-col gap-12 print:hidden">
-          <Cooked recipeId={recipe.id} signedIn={signedIn} viewerId={viewer?.id ?? null} />
+          <Cooked
+            recipeId={recipe.id}
+            signedIn={signedIn}
+            viewerId={viewer?.id ?? null}
+            canRate={!recipe.viewer.can_edit}
+          />
           <Comments
             recipeId={recipe.id}
             count={recipe.stats.comments}

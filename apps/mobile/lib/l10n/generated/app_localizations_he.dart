@@ -888,10 +888,57 @@ class AppLocalizationsHe extends AppLocalizations {
   String get noCommentsBody => 'אפשר לשאול כאן שאלה או לספר איך יצא לכם.';
 
   @override
-  String get cookedNoteHint => 'איך יצא? (לא חובה)';
+  String get cookedNotePlaceholder => 'ספרו מה יצא, מה שיניתם, טיפ למי שיכין אחריכם…';
 
   @override
-  String get cookedPost => 'הכנתי!';
+  String get cookedAddPhoto => 'הוספת תמונה';
+
+  @override
+  String get cookedMorePhoto => 'עוד תמונה';
+
+  @override
+  String cookedPhotoN(int n) {
+    return 'תמונה $n';
+  }
+
+  @override
+  String cookedRemovePhoto(int n) {
+    return 'הסרת תמונה $n';
+  }
+
+  @override
+  String cookedUploading(int n, int total) {
+    return 'מעלה תמונה $n מתוך $total…';
+  }
+
+  @override
+  String get cookedSharing => 'משתף…';
+
+  @override
+  String get cookedTags => 'תגיות מהירות';
+
+  @override
+  String get cookedTagChanged => 'שיניתי משהו';
+
+  @override
+  String get cookedTagEasy => 'יצא קל';
+
+  @override
+  String get cookedTagAgain => 'אכין שוב';
+
+  @override
+  String get cookedShare => 'שיתוף ההכנה';
+
+  @override
+  String get cookedThanks => 'איזה כיף! תודה ששיתפתם.';
+
+  @override
+  String cookedStars(int count) {
+    return '$count מתוך 5 כוכבים';
+  }
+
+  @override
+  String get cookedOpenComposer => 'בישלתי את זה!';
 
   @override
   String get noCooked => 'עוד אף אחד לא סיפר שהכין את המתכון.';

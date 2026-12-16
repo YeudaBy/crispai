@@ -473,8 +473,52 @@
   "deleteCookedConfirm": "למחוק את הפוסט \"בישלתי\"?",
   "noComments": "עוד אין תגובות",
   "noCommentsBody": "אפשר לשאול כאן שאלה או לספר איך יצא לכם.",
-  "cookedNoteHint": "איך יצא? (לא חובה)",
-  "cookedPost": "הכנתי!",
+  "cookedNotePlaceholder": "ספרו מה יצא, מה שיניתם, טיפ למי שיכין אחריכם…",
+  "cookedAddPhoto": "הוספת תמונה",
+  "cookedMorePhoto": "עוד תמונה",
+  "cookedPhotoN": "תמונה {n}",
+  "@cookedPhotoN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cookedRemovePhoto": "הסרת תמונה {n}",
+  "@cookedRemovePhoto": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cookedUploading": "מעלה תמונה {n} מתוך {total}…",
+  "@cookedUploading": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cookedSharing": "משתף…",
+  "cookedTags": "תגיות מהירות",
+  "cookedTagChanged": "שיניתי משהו",
+  "cookedTagEasy": "יצא קל",
+  "cookedTagAgain": "אכין שוב",
+  "cookedShare": "שיתוף ההכנה",
+  "cookedThanks": "איזה כיף! תודה ששיתפתם.",
+  "cookedStars": "{count} מתוך 5 כוכבים",
+  "@cookedStars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cookedOpenComposer": "בישלתי את זה!",
   "noCooked": "עוד אף אחד לא סיפר שהכין את המתכון.",
   "rating": "דירוג",
   "rateStars": "{stars} כוכבים",

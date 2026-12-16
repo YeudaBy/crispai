@@ -4,8 +4,8 @@ Expand only: a new table, a nullable column and one more allowed report reason, 
 app version keeps working. `users.is_verified_creator` stays and is kept in step with
 `users.verification_kind`; accounts that already had it become `creator`.
 
-Revision ID: 0017_creator_verification
-Revises: 0016_reactions
+Revision ID: 0018_creator_verification
+Revises: 0017_cooked_photos
 Create Date: 2026-12-16 04:15:13.755823+00:00
 """
 
@@ -15,8 +15,8 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision: str = "0017_creator_verification"
-down_revision: str | None = "0016_reactions"
+revision: str = "0018_creator_verification"
+down_revision: str | None = "0017_cooked_photos"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

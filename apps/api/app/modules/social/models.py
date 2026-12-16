@@ -188,6 +188,11 @@ class CookedPost(UUIDPrimaryKeyMixin, SoftDeleteMixin, Base):
     recipe_id: Mapped[uuid.UUID] = _recipe_fk()
     user_id: Mapped[uuid.UUID] = _user_fk()
     media_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media.id", ondelete="SET NULL"))
+    # Photos after the first, in order. No foreign key on an array: a photo that is gone is
+    # simply left out when the post is read.
+    extra_media_ids: Mapped[list[uuid.UUID]] = mapped_column(
+        ARRAY(Uuid), default=list, server_default="{}"
+    )
     note: Mapped[str | None] = mapped_column(Text)
     moderation_state: Mapped[ModerationState] = mapped_column(
         str_enum(ModerationState), default=ModerationState.OK, server_default="ok"

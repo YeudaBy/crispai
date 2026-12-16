@@ -2470,9 +2470,19 @@ export interface components {
       note?: string | null;
       /**
        * Media Id
-       * @description A processed image you uploaded.
+       * @description A processed image you uploaded. Older clients; prefer media_ids.
        */
       media_id?: string | null;
+      /**
+       * Media Ids
+       * @description Up to 4 processed images you uploaded, in order.
+       */
+      media_ids?: string[];
+      /**
+       * Stars
+       * @description How it turned out. Also sets your rating of the recipe.
+       */
+      stars?: number | null;
     };
     /** CookedOut */
     CookedOut: {
@@ -2489,7 +2499,18 @@ export interface components {
       user: components["schemas"]["UserSummary"];
       /** Note */
       note: string | null;
+      /** @description The first photo, if any. */
       photo: components["schemas"]["MediaRef"] | null;
+      /**
+       * Photos
+       * @description Every photo, in order.
+       */
+      photos?: components["schemas"]["MediaRef"][];
+      /**
+       * Stars
+       * @description The poster's current rating of the recipe, if any.
+       */
+      stars?: number | null;
       /**
        * Created At
        * Format: date-time

@@ -1,3 +1,4 @@
+import 'package:built_collection/built_collection.dart';
 import 'package:crispai_api/crispai_api.dart' as api;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -63,7 +64,8 @@ class CookedPost {
     required this.user,
     required this.createdAt,
     this.note,
-    this.photoUrl,
+    this.photoUrls = const [],
+    this.stars,
     this.reactions = Reactions.none,
   });
 
@@ -71,7 +73,12 @@ class CookedPost {
   final Author user;
   final DateTime createdAt;
   final String? note;
-  final String? photoUrl;
+
+  /// Up to four photos, in the order they were added.
+  final List<String> photoUrls;
+
+  /// How it turned out, when the person rated the recipe with the post.
+  final int? stars;
   final Reactions reactions;
 }
 
@@ -174,7 +181,15 @@ abstract class SocialRepository {
   Future<Comment> setPinned(String commentId, bool pinned);
 
   Future<Paged<CookedPost>> cooked(String recipeId, {String? cursor});
-  Future<CookedPost> addCooked(String recipeId, String note);
+
+  /// Shares an "I made this" post: a note, up to four uploaded photos and, from someone who
+  /// isn't the author, stars that also become their rating of the recipe.
+  Future<CookedPost> addCooked(
+    String recipeId, {
+    String note = '',
+    List<String> mediaIds = const [],
+    int? stars,
+  });
 
   /// Deletes one of the viewer's own "I cooked this" posts.
   Future<void> deleteCooked(String postId);
@@ -265,10 +280,20 @@ class ApiSocialRepository implements SocialRepository {
   }
 
   @override
-  Future<CookedPost> addCooked(String recipeId, String note) async {
+  Future<CookedPost> addCooked(
+    String recipeId, {
+    String note = '',
+    List<String> mediaIds = const [],
+    int? stars,
+  }) async {
     final response = await _social.cookedCreate(
       recipeId: recipeId,
-      cookedIn: api.CookedIn((b) => b.note = note.trim().isEmpty ? null : note.trim()),
+      cookedIn: api.CookedIn(
+        (b) => b
+          ..note = note.trim().isEmpty ? null : note.trim()
+          ..mediaIds = mediaIds.isEmpty ? null : ListBuilder(mediaIds)
+          ..stars = stars,
+      ),
     );
     return _cooked(response.data!);
   }
@@ -428,7 +453,11 @@ class ApiSocialRepository implements SocialRepository {
     user: authorFrom(c.user),
     createdAt: c.createdAt,
     note: c.note,
-    photoUrl: c.photo?.url,
+    photoUrls: [
+      for (final m in (c.photos?.isNotEmpty ?? false) ? c.photos! : [if (c.photo != null) c.photo!])
+        if (m.url != null) m.url!,
+    ],
+    stars: c.stars,
     reactions: reactionsFrom(c.reactions),
   );
 

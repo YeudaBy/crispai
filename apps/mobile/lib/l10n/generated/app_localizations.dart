@@ -1664,17 +1664,95 @@ abstract class AppLocalizations {
   /// **'אפשר לשאול כאן שאלה או לספר איך יצא לכם.'**
   String get noCommentsBody;
 
-  /// No description provided for @cookedNoteHint.
+  /// No description provided for @cookedNotePlaceholder.
   ///
   /// In he, this message translates to:
-  /// **'איך יצא? (לא חובה)'**
-  String get cookedNoteHint;
+  /// **'ספרו מה יצא, מה שיניתם, טיפ למי שיכין אחריכם…'**
+  String get cookedNotePlaceholder;
 
-  /// No description provided for @cookedPost.
+  /// No description provided for @cookedAddPhoto.
   ///
   /// In he, this message translates to:
-  /// **'הכנתי!'**
-  String get cookedPost;
+  /// **'הוספת תמונה'**
+  String get cookedAddPhoto;
+
+  /// No description provided for @cookedMorePhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד תמונה'**
+  String get cookedMorePhoto;
+
+  /// No description provided for @cookedPhotoN.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונה {n}'**
+  String cookedPhotoN(int n);
+
+  /// No description provided for @cookedRemovePhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרת תמונה {n}'**
+  String cookedRemovePhoto(int n);
+
+  /// No description provided for @cookedUploading.
+  ///
+  /// In he, this message translates to:
+  /// **'מעלה תמונה {n} מתוך {total}…'**
+  String cookedUploading(int n, int total);
+
+  /// No description provided for @cookedSharing.
+  ///
+  /// In he, this message translates to:
+  /// **'משתף…'**
+  String get cookedSharing;
+
+  /// No description provided for @cookedTags.
+  ///
+  /// In he, this message translates to:
+  /// **'תגיות מהירות'**
+  String get cookedTags;
+
+  /// No description provided for @cookedTagChanged.
+  ///
+  /// In he, this message translates to:
+  /// **'שיניתי משהו'**
+  String get cookedTagChanged;
+
+  /// No description provided for @cookedTagEasy.
+  ///
+  /// In he, this message translates to:
+  /// **'יצא קל'**
+  String get cookedTagEasy;
+
+  /// No description provided for @cookedTagAgain.
+  ///
+  /// In he, this message translates to:
+  /// **'אכין שוב'**
+  String get cookedTagAgain;
+
+  /// No description provided for @cookedShare.
+  ///
+  /// In he, this message translates to:
+  /// **'שיתוף ההכנה'**
+  String get cookedShare;
+
+  /// No description provided for @cookedThanks.
+  ///
+  /// In he, this message translates to:
+  /// **'איזה כיף! תודה ששיתפתם.'**
+  String get cookedThanks;
+
+  /// No description provided for @cookedStars.
+  ///
+  /// In he, this message translates to:
+  /// **'{count} מתוך 5 כוכבים'**
+  String cookedStars(int count);
+
+  /// No description provided for @cookedOpenComposer.
+  ///
+  /// In he, this message translates to:
+  /// **'בישלתי את זה!'**
+  String get cookedOpenComposer;
 
   /// No description provided for @noCooked.
   ///

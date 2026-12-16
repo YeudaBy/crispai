@@ -567,13 +567,24 @@ class FakeSocialRepository implements SocialRepository {
     cooked_.removeWhere((p) => p.id == postId);
   }
 
+  /// The stars sent with the last post.
+  int? cookedStars;
+
   @override
-  Future<CookedPost> addCooked(String recipeId, String note) async {
+  Future<CookedPost> addCooked(
+    String recipeId, {
+    String note = '',
+    List<String> mediaIds = const [],
+    int? stars,
+  }) async {
+    cookedStars = stars;
     final p = CookedPost(
       id: 'p${_ids++}',
       user: _author,
       createdAt: DateTime(2026, 12, 1),
-      note: note.isEmpty ? null : note,
+      note: note.trim().isEmpty ? null : note.trim(),
+      photoUrls: [for (final id in mediaIds) 'https://media.test/$id.webp'],
+      stars: stars,
     );
     cooked_.add(p);
     return p;

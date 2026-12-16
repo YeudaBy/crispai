@@ -7,36 +7,50 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { browserApi } from "@/lib/api/browser";
-import { ACCEPTED_IMAGES, uploadImage } from "@/lib/upload";
 
+import { COOKED_EVENT, CookedComposer } from "./cooked-composer";
 import { ReportButton } from "./report-dialog";
 import { Reactions } from "./reactions";
 import { useSignIn } from "./use-sign-in";
-import { ChefHatIcon } from "@/components/icons";
+import { ChefHatIcon, StarFilledIcon } from "@/components/icons";
 import { UserAvatar } from "@/components/user-avatar";
 import { imageSrc } from "@/lib/media";
-import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 type Post = Schemas["CookedOut"];
 
-/** "I cooked this" posts: a photo and a note from people who made the recipe. */
+/**
+ * "I cooked this" posts: photos, stars and a note from people who made the recipe. Anyone who
+ * can rate shares from the rate card above (the button jumps there); the author, who can't rate
+ * their own recipe, shares here without stars.
+ */
 export function Cooked({
   recipeId,
   signedIn,
   viewerId,
+  canRate = true,
 }: {
   recipeId: string;
   signedIn: boolean;
   viewerId: string | null;
+  canRate?: boolean;
 }) {
   const t = useTranslations("cooked");
-  const te = useTranslations("editor");
   const signIn = useSignIn();
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    function added(e: Event) {
+      const post = (e as CustomEvent<Post>).detail;
+      if (post.recipe_id !== recipeId) return;
+      setPosts((prev) => [post, ...(prev ?? []).filter((p) => p.id !== post.id)]);
+      setOpen(false);
+    }
+    window.addEventListener(COOKED_EVENT, added);
+    return () => window.removeEventListener(COOKED_EVENT, added);
+  }, [recipeId]);
 
   useEffect(() => {
     let alive = true;
@@ -49,36 +63,6 @@ export function Cooked({
       alive = false;
     };
   }, [recipeId]);
-
-  async function submit(form: FormData) {
-    const note = String(form.get("note") ?? "").trim();
-    const file = form.get("photo");
-    setMessage(null);
-    try {
-      let mediaId: string | undefined;
-      if (file instanceof File && file.size > 0) {
-        mediaId = (
-          await uploadImage(file, (phase) =>
-            setBusy(phase === "uploading" ? te("uploading") : te("processing")),
-          )
-        ).id;
-      }
-      setBusy("…");
-      const post = unwrap(
-        await browserApi.POST("/v1/recipes/{recipe_id}/cooked", {
-          params: { path: { recipe_id: recipeId } },
-          body: { ...(note ? { note } : {}), ...(mediaId ? { media_id: mediaId } : {}) },
-        }),
-      );
-      setPosts((prev) => [post, ...(prev ?? [])]);
-      setOpen(false);
-      setMessage(t("thanks"));
-    } catch {
-      setMessage(te("uploadFailed"));
-    } finally {
-      setBusy(null);
-    }
-  }
 
   async function remove(post: Post) {
     unwrap(
@@ -93,48 +77,36 @@ export function Cooked({
         <h2 id="cooked-title" className="text-2xl font-medium">
           {t("title")}
         </h2>
-        {!open && (
-          <Button
-            type="button"
-            onClick={() => (signedIn ? setOpen(true) : signIn())}
-            className="bg-fresh text-bg hover:bg-fresh/90"
-          >
-            <ChefHatIcon /> {t("cta")}
-          </Button>
-        )}
+        {!open &&
+          (canRate ? (
+            <Button asChild className="bg-fresh text-bg hover:bg-fresh/90">
+              <a href="#rate">
+                <ChefHatIcon /> {t("cta")}
+              </a>
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              onClick={() => (signedIn ? setOpen(true) : signIn())}
+              className="bg-fresh text-bg hover:bg-fresh/90"
+            >
+              <ChefHatIcon /> {t("cta")}
+            </Button>
+          ))}
       </div>
       {open && (
-        <form
-          action={submit}
-          className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4"
-        >
-          <label className="flex flex-col gap-1 font-medium">
-            {t("note")}
-            <Textarea
-              name="note"
-              maxLength={1000}
-              rows={3}
-              dir="auto"
-              className="p-3 text-base font-normal"
-            />
-          </label>
-          <label className="flex flex-col gap-1 font-medium">
-            {t("photo")}
-            <input name="photo" type="file" accept={ACCEPTED_IMAGES} className="font-normal" />
-          </label>
-          <div className="flex gap-2">
-            <Button type="submit" disabled={busy !== null}>
-              {busy ?? t("submit")}
-            </Button>
-            <Button type="button" onClick={() => setOpen(false)} variant="ghost">
-              {t("cancel")}
-            </Button>
-          </div>
-        </form>
+        <div className="rounded-card border border-line bg-surface-2 p-4">
+          <CookedComposer recipeId={recipeId} stars={null} signedIn={signedIn} />
+          <Button
+            type="button"
+            onClick={() => setOpen(false)}
+            variant="ghost"
+            className="mt-2 px-4"
+          >
+            {t("cancel")}
+          </Button>
+        </div>
       )}
-      <p role="status" aria-live="polite" className="text-sm text-ink-muted">
-        {message}
-      </p>
       {posts === null ? null : posts.length === 0 ? (
         <p className="text-ink-muted">{t("empty")}</p>
       ) : (
@@ -144,17 +116,7 @@ export function Cooked({
               key={p.id}
               className="flex flex-col overflow-hidden rounded-card border border-line bg-surface"
             >
-              {p.photo?.url && (
-                <div className="relative aspect-square">
-                  <Image
-                    src={imageSrc(p.photo, "md")!}
-                    alt=""
-                    fill
-                    sizes="33vw"
-                    className="object-cover"
-                  />
-                </div>
-              )}
+              <Photos photos={p.photos?.length ? p.photos : p.photo ? [p.photo] : []} />
               <div className="flex flex-col gap-1 p-3">
                 <Link
                   href={`/@${p.user.handle}`}
@@ -163,6 +125,16 @@ export function Cooked({
                   <UserAvatar user={p.user} face="small" className="size-7" />
                   {p.user.display_name}
                 </Link>
+                {p.stars ? (
+                  <p
+                    className="flex items-center gap-0.5 text-accent"
+                    aria-label={t("starsLabel", { count: p.stars })}
+                  >
+                    {Array.from({ length: p.stars }, (_, i) => (
+                      <StarFilledIcon key={i} size={16} aria-hidden />
+                    ))}
+                  </p>
+                ) : null}
                 {p.note && (
                   <p className="whitespace-pre-line" dir="auto">
                     {p.note}
@@ -199,5 +171,37 @@ export function Cooked({
         </ul>
       )}
     </section>
+  );
+}
+
+type Photo = NonNullable<Post["photo"]>;
+
+/** A post's photos: one fills the frame; two sit side by side; three or four make a grid. */
+function Photos({ photos }: { photos: Photo[] }) {
+  const shown = photos.filter((p) => p.url);
+  if (!shown.length) return null;
+  return (
+    <div
+      className={cn(
+        "grid aspect-square gap-0.5",
+        shown.length === 1 ? "grid-cols-1" : "grid-cols-2",
+        shown.length >= 3 && "grid-rows-2",
+      )}
+    >
+      {shown.map((photo, i) => (
+        <div
+          key={photo.media_id}
+          className={cn("relative", shown.length === 3 && i === 0 && "row-span-2")}
+        >
+          <Image
+            src={imageSrc(photo, shown.length === 1 ? "md" : "thumb")!}
+            alt=""
+            fill
+            sizes={shown.length === 1 ? "33vw" : "16vw"}
+            className="object-cover"
+          />
+        </div>
+      ))}
+    </div>
   );
 }
