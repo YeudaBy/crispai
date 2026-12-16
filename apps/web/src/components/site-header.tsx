@@ -11,10 +11,10 @@ import { cn } from "@/lib/utils";
 
 import { buttonVariants } from "./ui/button";
 
-import { BrandMark } from "./brand-mark";
 import { MobileMenu } from "./mobile-menu";
 import { ThemePicker } from "./theme-picker";
 import { UserAvatar } from "./user-avatar";
+import { Wordmark } from "./wordmark";
 import {
   ActivityIcon,
   BellIcon,
@@ -93,10 +93,9 @@ export async function SiteHeader() {
         <Link
           href="/"
           dir="ltr"
-          className="me-auto flex min-h-11 shrink-0 items-center gap-1.5 rounded-md font-display text-2xl font-semibold tracking-tight text-ink lg:me-4"
+          className="me-auto flex min-h-11 shrink-0 items-center rounded-md text-ink lg:me-4"
         >
-          <BrandMark className="size-8" />
-          {t("meta.siteName")}
+          <Wordmark title={t("meta.siteName")} className="w-24" />
         </Link>
 
         {/* Tablet and desktop */}

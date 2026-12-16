@@ -13,10 +13,16 @@ type Running = { step: number; startedAt: number; minutes: number };
 
 /**
  * A small working copy of cooking mode for the about page: one step at a time, the step's
- * ingredients under it, and a timer chip that really counts down. It uses cooking mode's light
- * theme, so it looks like the real screen in either site theme.
+ * ingredients under it, and a timer chip that really counts down. It uses one of cooking mode's
+ * own themes, so it looks like the real screen in either site theme.
  */
-export function CookDemo({ className }: { className?: string }) {
+export function CookDemo({
+  className,
+  theme = "light",
+}: {
+  className?: string;
+  theme?: "light" | "dark";
+}) {
   const t = useTranslations("about.cookDemo");
   const steps = t.raw("steps") as Step[];
   const [index, setIndex] = useState(0);
@@ -43,7 +49,7 @@ export function CookDemo({ className }: { className?: string }) {
   return (
     <section
       aria-label={t("label")}
-      data-cook-theme="light"
+      data-cook-theme={theme}
       className={cn(
         "flex aspect-[9/17] w-full max-w-[19rem] flex-col overflow-hidden rounded-[1.75rem] bg-bg text-ink",
         className,
