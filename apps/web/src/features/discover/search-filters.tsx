@@ -23,16 +23,19 @@ export interface SearchFilterValues {
 
 /**
  * The filters inside the search page's GET form. "Clear" resets every filter here and reloads
- * the results with only the search words kept. Results use the default order (popular). The page keys this component by its query, so
+ * the results with only the search words kept. The chosen order is kept. The page keys this component by its query, so
  * going back or forward shows the filters that match the results.
  */
 export function SearchFilters({
   q,
+  sort = "",
   initial,
   categories,
   diets,
 }: {
   q: string;
+  /** The current order when it isn't the default; "Clear" keeps it. */
+  sort?: string;
   initial: SearchFilterValues;
   categories: readonly { value: string; label: string }[];
   diets: readonly { value: string; label: string }[];
@@ -47,7 +50,11 @@ export function SearchFilters({
   function clear() {
     setResets((n) => n + 1);
     setDiet([]);
-    router.push(q ? `/search?${new URLSearchParams({ q })}` : "/search");
+    const kept = new URLSearchParams();
+    if (q) kept.set("q", q);
+    if (sort) kept.set("sort", sort);
+    const qs = kept.toString();
+    router.push(qs ? `/search?${qs}` : "/search");
   }
 
   return (

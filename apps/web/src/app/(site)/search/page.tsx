@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { RecipeList } from "@/features/discover/recipe-list";
-import { DIFFICULTIES } from "@/features/discover/filters";
+import { DEFAULT_SORT, DIFFICULTIES, parseSort } from "@/features/discover/filters";
 import { SearchFilters } from "@/features/discover/search-filters";
+import { SearchSort } from "@/features/discover/search-sort";
 import { getTaxonomy } from "@/features/discover/taxonomy";
 import { serverApi } from "@/lib/api/server";
 import { EmptyState } from "@/components/empty-state";
@@ -31,8 +32,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const category = one(params.category);
   const difficulty = one(params.difficulty);
   const maxMinutes = Number(one(params.max_minutes)) || 0;
-  // Sorting is hidden for now; results use the default order.
-  const sort = "popular";
+  const sort = parseSort(one(params.sort));
   const diet = ([] as string[])
     .concat(params.diet ?? [])
     .filter(Boolean)
@@ -76,6 +76,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             {t("submit")}
           </Button>
         </div>
+        {sort !== DEFAULT_SORT ? <input type="hidden" name="sort" value={sort} /> : null}
         <details open={activeFilters > 0} className="group">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
             <ChevronDownIcon size={18} className="transition-transform group-open:rotate-180" />
@@ -85,6 +86,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           <SearchFilters
             key={JSON.stringify(query)}
             q={q}
+            sort={sort === DEFAULT_SORT ? "" : sort}
             initial={{
               category,
               difficulty: typeof query.difficulty === "string" ? query.difficulty : "",
@@ -96,6 +98,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           />
         </details>
       </form>
+      <div className="flex justify-end">
+        <SearchSort value={sort} query={query} />
+      </div>
       <RecipeList
         key={JSON.stringify(query)}
         initial={results}

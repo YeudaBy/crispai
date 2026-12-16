@@ -5636,6 +5636,7 @@ export interface operations {
         difficulty?: components["schemas"]["Difficulty"] | null;
         /** @description Hands-on time at most this many minutes: prep time, or cook time when a recipe has no prep time. Waiting and resting time don't count. */
         max_minutes?: number | null;
+        /** @description popular (default), new, trending, rating (best rated first) or quick (shortest total time first). */
         sort?: string;
         cursor?: string | null;
         limit?: number;

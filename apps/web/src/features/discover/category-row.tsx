@@ -7,6 +7,8 @@ import { ChefHatIcon } from "@/components/icons";
 import { hasTaxonomyIcon, TaxonomyIcon } from "@/components/taxonomy-icon";
 import { cn } from "@/lib/utils";
 
+import { hueStyle } from "./category-hue";
+
 /** Radix does not allow an empty item value, so "any" stands for "no filter" inside the group. */
 const ANY = "__any";
 
@@ -57,7 +59,10 @@ export function CategoryRow({
               }
               className="group flex w-[4.75rem] shrink-0 snap-start cursor-pointer flex-col items-center gap-1.5 rounded-tile py-1 outline-none"
             >
-              <span className="grid size-14 place-items-center rounded-2xl bg-secondary text-ink-soft transition-colors group-hover:text-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring group-data-[state=checked]:bg-accent-soft group-data-[state=checked]:text-primary group-data-[state=checked]:ring-2 group-data-[state=checked]:ring-primary">
+              <span
+                style={hueStyle(icon)}
+                className="hue-tile grid size-14 place-items-center rounded-[1.25rem] transition-colors group-focus-visible:ring-2 group-focus-visible:ring-ring group-data-[state=checked]:hue-tile-on group-data-[state=checked]:shadow-md motion-reduce:transition-none"
+              >
                 {hasTaxonomyIcon(icon) ? (
                   <TaxonomyIcon name={icon} className="size-7" />
                 ) : (
