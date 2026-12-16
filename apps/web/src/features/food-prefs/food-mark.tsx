@@ -29,7 +29,7 @@ export function FoodMark({ food }: { food: FoodFacts | undefined }) {
   if (!first) return null;
   const text = label(first);
   return (
-    <p className="relative z-10 inline-flex w-fit items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">
+    <p className="inline-flex w-fit items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">
       <span aria-hidden="true">!</span>
       {found.length > 1 ? t("mark.more", { first: text, count: found.length - 1 }) : text}
     </p>
