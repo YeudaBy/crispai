@@ -546,7 +546,20 @@
     "submit": "שיתוף",
     "cancel": "ביטול",
     "delete": "מחיקה",
-    "thanks": "איזה כיף! תודה ששיתפתם."
+    "thanks": "איזה כיף! תודה ששיתפתם.",
+    "notePlaceholder": "ספרו מה יצא, מה שיניתם, טיפ למי שיכין אחריכם…",
+    "addPhoto": "הוספת תמונה",
+    "morePhoto": "עוד תמונה",
+    "photoN": "תמונה {n}",
+    "removePhoto": "הסרת תמונה {n}",
+    "uploadingPhoto": "מעלה תמונה {n} מתוך {total}…",
+    "tags": "תגיות מהירות",
+    "tagChanged": "שיניתי משהו",
+    "tagEasy": "יצא קל",
+    "tagAgain": "אכין שוב",
+    "share": "שיתוף ההכנה",
+    "starsLabel": "{count} מתוך 5 כוכבים",
+    "rateFirst": "דרגו קודם בכוכבים למעלה, ואז ספרו איך יצא"
   },
   "collections": {
     "title": "שמורים ואוספים",
