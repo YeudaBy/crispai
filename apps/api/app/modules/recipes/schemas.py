@@ -373,7 +373,7 @@ class RecipeDocument(_Out):
     categories: list[TaxonomyRef]
     tags: list[str]
     dietary_flags: list[str]
-    food: FoodFacts = FoodFacts()
+    food: FoodFacts = Field(default_factory=FoodFacts)
     ingredient_sections: list[IngredientSection]
     step_sections: list[StepSection]
     equipment: list[Equipment]
@@ -410,7 +410,7 @@ class RecipeSummary(_Out):
     visibility: Visibility
     author: UserSummary
     stats: Stats
-    food: FoodFacts = FoodFacts()
+    food: FoodFacts = Field(default_factory=FoodFacts)
     published_at: datetime | None
     updated_at: datetime
 

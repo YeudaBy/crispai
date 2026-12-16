@@ -3667,12 +3667,7 @@ export interface components {
       tags: string[];
       /** Dietary Flags */
       dietary_flags: string[];
-      /**
-       * @default {
-       *       "allergens": []
-       *     }
-       */
-      food: components["schemas"]["FoodFacts"];
+      food?: components["schemas"]["FoodFacts"];
       /** Ingredient Sections */
       ingredient_sections: components["schemas"]["IngredientSection"][];
       /** Step Sections */
@@ -3842,12 +3837,7 @@ export interface components {
       tags: string[];
       /** Dietary Flags */
       dietary_flags: string[];
-      /**
-       * @default {
-       *       "allergens": []
-       *     }
-       */
-      food: components["schemas"]["FoodFacts"];
+      food?: components["schemas"]["FoodFacts"];
       /** Ingredient Sections */
       ingredient_sections: components["schemas"]["IngredientSection"][];
       /** Step Sections */
@@ -3917,12 +3907,7 @@ export interface components {
       visibility: components["schemas"]["Visibility"];
       author: components["schemas"]["UserSummary"];
       stats: components["schemas"]["Stats"];
-      /**
-       * @default {
-       *       "allergens": []
-       *     }
-       */
-      food: components["schemas"]["FoodFacts"];
+      food?: components["schemas"]["FoodFacts"];
       /** Published At */
       published_at: string | null;
       /**

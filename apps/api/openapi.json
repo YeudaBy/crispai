@@ -14053,10 +14053,7 @@
             "title": "Dietary Flags"
           },
           "food": {
-            "$ref": "#/components/schemas/FoodFacts",
-            "default": {
-              "allergens": []
-            }
+            "$ref": "#/components/schemas/FoodFacts"
           },
           "ingredient_sections": {
             "items": {
@@ -14528,10 +14525,7 @@
             "title": "Dietary Flags"
           },
           "food": {
-            "$ref": "#/components/schemas/FoodFacts",
-            "default": {
-              "allergens": []
-            }
+            "$ref": "#/components/schemas/FoodFacts"
           },
           "ingredient_sections": {
             "items": {
@@ -14759,10 +14753,7 @@
             "$ref": "#/components/schemas/Stats"
           },
           "food": {
-            "$ref": "#/components/schemas/FoodFacts",
-            "default": {
-              "allergens": []
-            }
+            "$ref": "#/components/schemas/FoodFacts"
           },
           "published_at": {
             "anyOf": [
