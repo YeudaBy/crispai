@@ -400,7 +400,8 @@
     "private": "פרטי",
     "unlisted": "לא רשום",
     "archived": "בארכיון",
-    "by": "מאת {name}"
+    "by": "מאת {name}",
+    "cooked": "{count, plural, one {הכינו פעם אחת} other {הכינו # פעמים}}"
   },
   "search": {
     "title": "חיפוש מתכונים",

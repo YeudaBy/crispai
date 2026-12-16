@@ -63,7 +63,7 @@ export default async function PantryPage({
         ) : (
           <section className="flex flex-col gap-3">
             <h2 className="text-xl font-medium">{t("results")}</h2>
-            <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3">
               {results.items.map((m) => (
                 <li key={m.recipe.id} className="flex flex-col gap-1">
                   <RecipeCard recipe={m.recipe} />

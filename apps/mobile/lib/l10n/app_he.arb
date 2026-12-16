@@ -288,6 +288,20 @@
   "filterDiet": "תזונה",
   "filterDifficulty": "רמת קושי",
   "filterTime": "זמן הכנה",
+  "sortBy": "מיון",
+  "sortPill": "מיון: {order}",
+  "@sortPill": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "sortPopular": "הכי פופולרי",
+  "sortRating": "הדירוג הגבוה",
+  "sortQuick": "הכי מהיר",
+  "sortNewest": "הכי חדש",
+  "sortTrending": "חם עכשיו",
   "loading": "טוען…",
   "anyOption": "הכול",
   "anyCategory": "כל הקטגוריות",

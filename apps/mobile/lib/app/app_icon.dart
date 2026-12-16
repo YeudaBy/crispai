@@ -38,6 +38,7 @@ enum TablerIcon {
   verified('rosette-discount-check'),
   check('circle-check'),
   filter('adjustments-horizontal'),
+  sort('arrows-sort'),
   pantry('tools-kitchen-2'),
   pencil('pencil'),
   photo('photo'),
