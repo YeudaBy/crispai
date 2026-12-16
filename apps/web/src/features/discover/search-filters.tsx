@@ -32,6 +32,7 @@ export function SearchFilters({
   initial,
   categories,
   diets,
+  action = "/search",
 }: {
   q: string;
   /** The current order when it isn't the default; "Clear" keeps it. */
@@ -39,6 +40,8 @@ export function SearchFilters({
   initial: SearchFilterValues;
   categories: readonly { value: string; label: string }[];
   diets: readonly { value: string; label: string }[];
+  /** The page the form submits to, where "Clear" goes back to. */
+  action?: string;
 }) {
   const t = useTranslations("search");
   const duration = useDuration();
@@ -54,7 +57,7 @@ export function SearchFilters({
     if (q) kept.set("q", q);
     if (sort) kept.set("sort", sort);
     const qs = kept.toString();
-    router.push(qs ? `/search?${qs}` : "/search");
+    router.push(qs ? `${action}?${qs}` : action);
   }
 
   return (

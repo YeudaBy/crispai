@@ -92,6 +92,9 @@ import {
   IconTrendingUp,
   IconSparkles,
   IconAward,
+  IconCards,
+  IconArrowBackUp,
+  IconRotate2,
 } from "@tabler/icons-react";
 
 function thin(Base: Icon) {
@@ -193,3 +196,6 @@ export const AndroidIcon = thin(IconBrandAndroid);
 export const LanguageIcon = thin(IconLanguage);
 export const RulerIcon = thin(IconRuler2);
 export const WifiOffIcon = thin(IconWifiOff);
+export const SwipeIcon = thin(IconCards);
+export const UndoIcon = thin(IconArrowBackUp);
+export const FlipIcon = thin(IconRotate2);

@@ -27,6 +27,7 @@ import {
   PantryIcon,
   PlusIcon,
   SearchIcon,
+  SwipeIcon,
   SettingsIcon,
   UserPlusIcon,
 } from "@/components/icons";
@@ -57,6 +58,7 @@ export async function SiteHeader() {
     : 0;
   const sections = [
     { href: "/search", label: t("nav.search"), icon: SearchIcon },
+    { href: "/swipe", label: t("nav.swipe"), icon: SwipeIcon },
     { href: "/feed", label: t("nav.activity"), icon: ActivityIcon },
     { href: "/pantry", label: t("nav.pantry"), icon: PantryIcon },
     ...(viewer

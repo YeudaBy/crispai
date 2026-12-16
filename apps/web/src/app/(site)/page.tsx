@@ -12,6 +12,7 @@ import {
 } from "@/features/discover/home-blocks";
 import { ActivityPreview } from "@/features/activity/activity-preview";
 import { RecipeList } from "@/features/discover/recipe-list";
+import { SwipeEntry } from "@/features/swipe/swipe-entry";
 import { SearchBox } from "@/features/discover/search-box";
 import {
   ActivityIcon,
@@ -145,6 +146,7 @@ export default async function HomePage() {
           <RecipeRow recipes={quick.items} label={t("quick")} />
         </HomeSection>
       )}
+      <SwipeEntry />
       {weekPick && (
         <HomeSection title={t("weekPick")} icon={WeekPickIcon}>
           <FeaturedRecipe recipe={weekPick} />

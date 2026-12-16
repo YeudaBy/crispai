@@ -1,5 +1,6 @@
 import { unwrap } from "@crispai/api-client";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { RecipeList } from "@/features/discover/recipe-list";
@@ -9,7 +10,7 @@ import { SearchSort } from "@/features/discover/search-sort";
 import { getTaxonomy } from "@/features/discover/taxonomy";
 import { serverApi } from "@/lib/api/server";
 import { EmptyState } from "@/components/empty-state";
-import { ChevronDownIcon } from "@/components/icons";
+import { ChevronDownIcon, SwipeIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -17,6 +18,17 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 function one(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
+}
+
+/** The filters the swipe deck understands (it has no words or order). */
+function swipeQuery(query: Record<string, string | string[]>): string {
+  const params = new URLSearchParams();
+  for (const key of ["category", "difficulty", "max_minutes"]) {
+    const value = query[key];
+    if (typeof value === "string") params.set(key, value);
+  }
+  for (const diet of ([] as string[]).concat(query.diet ?? [])) params.append("diet", diet);
+  return params.toString();
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -98,7 +110,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           />
         </details>
       </form>
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link
+          href={`/swipe?${swipeQuery(query)}`}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-accent hover:bg-secondary hover:text-ink"
+        >
+          <SwipeIcon size={18} /> {t("swipeResults")}
+        </Link>
         <SearchSort value={sort} query={query} />
       </div>
       <RecipeList
