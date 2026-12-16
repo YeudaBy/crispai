@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:crispai_api/src/model/reaction_summary.dart';
 import 'package:crispai_api/src/model/user_summary.dart';
 import 'package:crispai_api/src/model/media_ref.dart';
@@ -19,6 +20,8 @@ part 'cooked_out.g.dart';
 /// * [user] 
 /// * [note] 
 /// * [photo] 
+/// * [photos] - Every photo, in order.
+/// * [stars] 
 /// * [createdAt] 
 /// * [reactions] 
 @BuiltValue()
@@ -37,6 +40,13 @@ abstract class CookedOut implements Built<CookedOut, CookedOutBuilder> {
 
   @BuiltValueField(wireName: r'photo')
   MediaRef? get photo;
+
+  /// Every photo, in order.
+  @BuiltValueField(wireName: r'photos')
+  BuiltList<MediaRef>? get photos;
+
+  @BuiltValueField(wireName: r'stars')
+  int? get stars;
 
   @BuiltValueField(wireName: r'created_at')
   DateTime get createdAt;
@@ -92,6 +102,20 @@ class _$CookedOutSerializer implements PrimitiveSerializer<CookedOut> {
       object.photo,
       specifiedType: const FullType.nullable(MediaRef),
     );
+    if (object.photos != null) {
+      yield r'photos';
+      yield serializers.serialize(
+        object.photos,
+        specifiedType: const FullType(BuiltList, [FullType(MediaRef)]),
+      );
+    }
+    if (object.stars != null) {
+      yield r'stars';
+      yield serializers.serialize(
+        object.stars,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
     yield r'created_at';
     yield serializers.serialize(
       object.createdAt,
@@ -163,6 +187,21 @@ class _$CookedOutSerializer implements PrimitiveSerializer<CookedOut> {
           ) as MediaRef?;
           if (valueDes == null) continue;
           result.photo.replace(valueDes);
+          break;
+        case r'photos':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(MediaRef)]),
+          ) as BuiltList<MediaRef>;
+          result.photos.replace(valueDes);
+          break;
+        case r'stars':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.stars = valueDes;
           break;
         case r'created_at':
           final valueDes = serializers.deserialize(

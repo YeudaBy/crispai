@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -13,6 +14,8 @@ part 'cooked_in.g.dart';
 /// Properties:
 /// * [note] 
 /// * [mediaId] 
+/// * [mediaIds] - Up to 4 processed images you uploaded, in order.
+/// * [stars] 
 @BuiltValue()
 abstract class CookedIn implements Built<CookedIn, CookedInBuilder> {
   @BuiltValueField(wireName: r'note')
@@ -20,6 +23,13 @@ abstract class CookedIn implements Built<CookedIn, CookedInBuilder> {
 
   @BuiltValueField(wireName: r'media_id')
   String? get mediaId;
+
+  /// Up to 4 processed images you uploaded, in order.
+  @BuiltValueField(wireName: r'media_ids')
+  BuiltList<String>? get mediaIds;
+
+  @BuiltValueField(wireName: r'stars')
+  int? get stars;
 
   CookedIn._();
 
@@ -56,6 +66,20 @@ class _$CookedInSerializer implements PrimitiveSerializer<CookedIn> {
       yield serializers.serialize(
         object.mediaId,
         specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.mediaIds != null) {
+      yield r'media_ids';
+      yield serializers.serialize(
+        object.mediaIds,
+        specifiedType: const FullType(BuiltList, [FullType(String)]),
+      );
+    }
+    if (object.stars != null) {
+      yield r'stars';
+      yield serializers.serialize(
+        object.stars,
+        specifiedType: const FullType.nullable(int),
       );
     }
   }
@@ -96,6 +120,21 @@ class _$CookedInSerializer implements PrimitiveSerializer<CookedIn> {
           ) as String?;
           if (valueDes == null) continue;
           result.mediaId = valueDes;
+          break;
+        case r'media_ids':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(String)]),
+          ) as BuiltList<String>;
+          result.mediaIds.replace(valueDes);
+          break;
+        case r'stars':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.stars = valueDes;
           break;
         default:
           unhandled.add(key);

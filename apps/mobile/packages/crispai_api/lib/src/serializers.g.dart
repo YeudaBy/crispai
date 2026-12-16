@@ -254,6 +254,9 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(MediaRef)]),
           () => ListBuilder<MediaRef>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(MediaRef)]),
+          () => ListBuilder<MediaRef>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(TaxonomyRef)]),
           () => ListBuilder<TaxonomyRef>())
       ..addBuilderFactory(
@@ -336,6 +339,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(StepIn)]),
           () => ListBuilder<StepIn>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())
