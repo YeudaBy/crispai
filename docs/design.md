@@ -96,6 +96,13 @@ icon always match:
   `mipmap-*/ic_launcher.png`.
 - Play Store: `docs/brand/play-icon-512.png`.
 
+The wordmark is "Crispi" in Shrikhand (SIL Open Font License), drawn as outlines so no font is
+loaded. The dot of the first i is the logo's chef's hat in `accent`, and the dot of the last i
+is a basil leaf in `leaf`; the letters take the text colour. It lives in
+`apps/web/src/components/wordmark.tsx` and is built from the font by
+`docs/brand/build_wordmark.py`. On a photo, set `--wordmark-hat` and `--wordmark-leaf` to the
+dark theme's accent and leaf.
+
 ## Default avatars
 
 People with no photo get one of ten kitchen things in a chef hat (pot, whisk, rolling pin…), picked

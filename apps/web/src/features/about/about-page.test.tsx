@@ -16,7 +16,8 @@ describe("AboutPage", () => {
   it("leads with the product and links to the site and the Android beta", () => {
     renderWithProviders(<AboutPage categories={categories} signedIn={false} />);
     expect(screen.getByRole("heading", { level: 1, name: t.hero.title })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: t.hero.ctaSite })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: t.nav.home })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: t.hero.ctaStart })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: t.hero.ctaAndroid })).toHaveAttribute("href", "/beta");
     expect(screen.getByRole("link", { name: t.android.cta })).toHaveAttribute("href", "/beta");
     expect(screen.getByRole("link", { name: t.closing.ctaSignUp })).toHaveAttribute(
@@ -41,6 +42,26 @@ describe("AboutPage", () => {
       "href",
       "/recipes/gluten-free-soon",
     );
+  });
+
+  it("shows at most eight categories", () => {
+    const many = Array.from({ length: 11 }, (_, i) => ({
+      id: String(i),
+      slug: `cat_${i}`,
+      name: `קטגוריה ${i}`,
+    }));
+    renderWithProviders(<AboutPage categories={many} signedIn={false} />);
+    const list = screen.getByRole("list", { name: t.browse.label });
+    expect(within(list).getAllByRole("link")).toHaveLength(8);
+  });
+
+  it("shows a cooked post with its reactions in the feed example", () => {
+    renderWithProviders(<AboutPage categories={[]} signedIn={false} />);
+    const feed = screen.getByRole("figure", { name: t.share.demoLabel });
+    expect(within(feed).getByRole("img", { name: t.share.cookedPhotoAlt })).toBeInTheDocument();
+    const reactions = within(feed).getByRole("list", { name: t.share.reactionsLabel });
+    expect(within(reactions).getByText("❤️ 9")).toBeInTheDocument();
+    expect(within(feed).getByText(t.share.forkTitle)).toBeInTheDocument();
   });
 
   it("leaves out the category strip when the taxonomy could not load", () => {

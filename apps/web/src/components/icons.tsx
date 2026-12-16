@@ -33,6 +33,7 @@ import {
   IconFlag,
   IconFolder,
   IconGripVertical,
+  IconHandFinger,
   IconGitFork,
   IconHeart,
   IconHeartFilled,
@@ -134,6 +135,7 @@ export const DotsIcon = thin(IconDots);
 export const PrinterIcon = thin(IconPrinter);
 export const FolderIcon = thin(IconFolder);
 export const GripIcon = thin(IconGripVertical);
+export const HandIcon = thin(IconHandFinger);
 export const ForkIcon = thin(IconGitFork);
 export const FullscreenIcon = thin(IconMaximize);
 export const ExitFullscreenIcon = thin(IconMinimize);
