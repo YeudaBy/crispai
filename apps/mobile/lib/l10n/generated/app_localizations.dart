@@ -3668,6 +3668,12 @@ abstract class AppLocalizations {
   /// **'להגיב באימוג׳י'**
   String get reactionsAdd;
 
+  /// No description provided for @reactionsSummary.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{תגובה אחת באימוג׳י} other{{count} תגובות באימוג׳י}}, להגיב'**
+  String reactionsSummary(int count);
+
   /// No description provided for @reactionChip.
   ///
   /// In he, this message translates to:

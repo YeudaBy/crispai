@@ -1081,6 +1081,14 @@
   "ingredientAddFailed": "לא הצלחנו להוסיף את הרכיב. נסו שוב.",
   "reactionsLabel": "תגובות באימוג׳י",
   "reactionsAdd": "להגיב באימוג׳י",
+  "reactionsSummary": "{count, plural, =1{תגובה אחת באימוג׳י} other{{count} תגובות באימוג׳י}}, להגיב",
+  "@reactionsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "reactionChip": "{name}: {count}",
   "@reactionChip": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
   "reactionHeart": "לב",

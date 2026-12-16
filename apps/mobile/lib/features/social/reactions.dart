@@ -78,11 +78,11 @@ mixin _Reacting<W extends ConsumerStatefulWidget> on ConsumerState<W> {
     }
   }
 
-  Future<void> _openPicker() async {
+  Future<void> _openPicker({bool counts = false}) async {
     final picked = await showModalBottomSheet<Reaction>(
       context: context,
       showDragHandle: true,
-      builder: (_) => _ReactionPicker(mine: _shown.mine),
+      builder: (_) => _ReactionPicker(mine: _shown.mine, counts: counts ? _shown : null),
     );
     if (picked != null && mounted) await _choose(picked);
   }
@@ -114,6 +114,73 @@ class _ReactionsBarState extends ConsumerState<ReactionsBar> with _Reacting<Reac
             icon: AppIcon(TablerIcon.moodPlus, size: 20, color: p.inkSoft),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The reactions folded into one round pill, for a row with no room for chips: the top emojis
+/// and the total, or the add icon while nobody has reacted. Tapping opens the six choices with
+/// their counts.
+class ReactionsPill extends ConsumerStatefulWidget implements _Reactable {
+  const ReactionsPill({super.key, required this.target, required this.id, required this.initial});
+
+  @override
+  final ReactionTarget target;
+  @override
+  final String id;
+  @override
+  final Reactions initial;
+
+  @override
+  ConsumerState<ReactionsPill> createState() => _ReactionsPillState();
+}
+
+class _ReactionsPillState extends ConsumerState<ReactionsPill> with _Reacting<ReactionsPill> {
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    final total = _shown.counts.fold(0, (n, c) => n + c.count);
+    final top = [..._shown.counts]..sort((a, b) => b.count.compareTo(a.count));
+    final mine = _shown.mine != null;
+    return Semantics(
+      container: true,
+      button: true,
+      label: total == 0 ? t.reactionsAdd : t.reactionsSummary(total),
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: _busy ? null : () => _openPicker(counts: true),
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          height: 48,
+          constraints: const BoxConstraints(minWidth: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            color: mine ? p.accentSoft : null,
+            border: Border.all(color: mine ? p.accent : p.line),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: total == 0
+                ? [AppIcon(TablerIcon.moodPlus, size: 20, color: p.inkSoft)]
+                : [
+                    for (final c in top.take(3))
+                      Text(c.emoji.emoji, style: const TextStyle(fontSize: 15, height: 1)),
+                    const SizedBox(width: 4),
+                    Text(
+                      '$total',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: p.ink,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+          ),
+        ),
       ),
     );
   }
@@ -289,8 +356,11 @@ class _Chip extends StatelessWidget {
 
 /// The six emoji in a row of large targets. Returns the one tapped.
 class _ReactionPicker extends StatelessWidget {
-  const _ReactionPicker({this.mine});
+  const _ReactionPicker({this.mine, this.counts});
   final Reaction? mine;
+
+  /// When given, each choice shows how many chose it.
+  final Reactions? counts;
 
   @override
   Widget build(BuildContext context) {
@@ -305,26 +375,63 @@ class _ReactionPicker extends StatelessWidget {
           runSpacing: 8,
           children: [
             for (final r in Reaction.values)
-              Semantics(
-                container: true,
-                button: true,
-                selected: mine == r,
-                label: reactionName(t, r),
-                excludeSemantics: true,
-                child: InkResponse(
-                  onTap: () => Navigator.of(context).pop(r),
-                  radius: 30,
-                  child: Container(
-                    width: 52,
-                    height: 52,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: mine == r ? p.accent.withValues(alpha: 0.12) : null,
+              Builder(
+                builder: (context) {
+                  final n = [
+                    for (final c in counts?.counts ?? const <({Reaction emoji, int count})>[])
+                      if (c.emoji == r) c.count,
+                  ].fold(0, (a, b) => a + b);
+                  return Semantics(
+                    container: true,
+                    button: true,
+                    selected: mine == r,
+                    label: n > 0 ? t.reactionChip(reactionName(t, r), n) : reactionName(t, r),
+                    excludeSemantics: true,
+                    child: InkResponse(
+                      onTap: () => Navigator.of(context).pop(r),
+                      radius: 30,
+                      child: Container(
+                        width: 52,
+                        height: 52,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: mine == r ? p.accent.withValues(alpha: 0.12) : null,
+                        ),
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.center,
+                          children: [
+                            Text(r.emoji, style: const TextStyle(fontSize: 28)),
+                            if (n > 0)
+                              PositionedDirectional(
+                                bottom: -4,
+                                end: -6,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                                  constraints: const BoxConstraints(minWidth: 16),
+                                  decoration: BoxDecoration(
+                                    color: p.surface2,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    '$n',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      height: 1.6,
+                                      fontWeight: FontWeight.w600,
+                                      color: p.inkSoft,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
-                    child: Text(r.emoji, style: const TextStyle(fontSize: 28)),
-                  ),
-                ),
+                  );
+                },
               ),
           ],
         ),
