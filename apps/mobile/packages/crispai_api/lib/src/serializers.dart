@@ -173,6 +173,11 @@ import 'package:crispai_api/src/model/step_in_ingredient_ids_inner.dart';
 import 'package:crispai_api/src/model/step_section.dart';
 import 'package:crispai_api/src/model/step_section_in.dart';
 import 'package:crispai_api/src/model/suggestion_status.dart';
+import 'package:crispai_api/src/model/swipe_action.dart';
+import 'package:crispai_api/src/model/swipe_card.dart';
+import 'package:crispai_api/src/model/swipe_decision.dart';
+import 'package:crispai_api/src/model/swipe_decision_in.dart';
+import 'package:crispai_api/src/model/swipe_deck.dart';
 import 'package:crispai_api/src/model/tag_out.dart';
 import 'package:crispai_api/src/model/taxonomy_ref.dart';
 import 'package:crispai_api/src/model/temperature_c.dart';
@@ -362,6 +367,11 @@ part 'serializers.g.dart';
   StepSection,
   StepSectionIn,
   SuggestionStatus,
+  SwipeAction,
+  SwipeCard,
+  SwipeDecision,
+  SwipeDecisionIn,
+  SwipeDeck,
   TagOut,
   TaxonomyRef,
   TemperatureC,
@@ -445,6 +455,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(IngredientCategoryOut)]),
         () => ListBuilder<IngredientCategoryOut>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(String)]),
+        () => ListBuilder<String>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ParsedIngredient)]),

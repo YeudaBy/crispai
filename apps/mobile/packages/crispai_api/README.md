@@ -179,6 +179,9 @@ Class | Method | HTTP request | Description
 [*SocialApi*](doc/SocialApi.md) | [**usersRelationship**](doc/SocialApi.md#usersrelationship) | **GET** /v1/users/{user_id}/relationship | Whether you follow, are followed by, or blocked this user
 [*SocialApi*](doc/SocialApi.md) | [**usersUnblock**](doc/SocialApi.md#usersunblock) | **DELETE** /v1/users/{user_id}/block | Unblock a user
 [*SocialApi*](doc/SocialApi.md) | [**usersUnfollow**](doc/SocialApi.md#usersunfollow) | **DELETE** /v1/users/{user_id}/follow | Unfollow a user
+[*SwipeApi*](doc/SwipeApi.md) | [**swipeDecide**](doc/SwipeApi.md#swipedecide) | **PUT** /v1/swipe/decisions/{recipe_id} | Swipe a recipe: save (right) or skip (left)
+[*SwipeApi*](doc/SwipeApi.md) | [**swipeDeck**](doc/SwipeApi.md#swipedeck) | **GET** /v1/swipe/deck | Cards to swipe on
+[*SwipeApi*](doc/SwipeApi.md) | [**swipeUndo**](doc/SwipeApi.md#swipeundo) | **DELETE** /v1/swipe/decisions/{recipe_id} | Undo a swipe
 [*TaxonomyApi*](doc/TaxonomyApi.md) | [**taxonomyCategories**](doc/TaxonomyApi.md#taxonomycategories) | **GET** /v1/categories | Recipe categories
 [*TaxonomyApi*](doc/TaxonomyApi.md) | [**taxonomyCuisines**](doc/TaxonomyApi.md#taxonomycuisines) | **GET** /v1/cuisines | Cuisines
 [*TaxonomyApi*](doc/TaxonomyApi.md) | [**taxonomyDietaryFlags**](doc/TaxonomyApi.md#taxonomydietaryflags) | **GET** /v1/dietary-flags | Dietary flags
@@ -348,6 +351,11 @@ Class | Method | HTTP request | Description
  - [StepSection](doc/StepSection.md)
  - [StepSectionIn](doc/StepSectionIn.md)
  - [SuggestionStatus](doc/SuggestionStatus.md)
+ - [SwipeAction](doc/SwipeAction.md)
+ - [SwipeCard](doc/SwipeCard.md)
+ - [SwipeDecision](doc/SwipeDecision.md)
+ - [SwipeDecisionIn](doc/SwipeDecisionIn.md)
+ - [SwipeDeck](doc/SwipeDeck.md)
  - [TagOut](doc/TagOut.md)
  - [TaxonomyRef](doc/TaxonomyRef.md)
  - [TemperatureC](doc/TemperatureC.md)

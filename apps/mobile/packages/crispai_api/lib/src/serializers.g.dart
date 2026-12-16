@@ -175,6 +175,11 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(StepSectionIn.serializer)
       ..add(StepTimeKindEnum.serializer)
       ..add(SuggestionStatus.serializer)
+      ..add(SwipeAction.serializer)
+      ..add(SwipeCard.serializer)
+      ..add(SwipeDecision.serializer)
+      ..add(SwipeDecisionIn.serializer)
+      ..add(SwipeDeck.serializer)
       ..add(TagOut.serializer)
       ..add(TaxonomyRef.serializer)
       ..add(TemperatureC.serializer)
@@ -361,6 +366,12 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
           const FullType(
               BuiltList, const [const FullType(IngredientSectionIn)]),
           () => ListBuilder<IngredientSectionIn>())
@@ -391,6 +402,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(TimerState)]),
           () => ListBuilder<TimerState>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(SwipeCard)]),
+          () => ListBuilder<SwipeCard>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(Timer)]),
           () => ListBuilder<Timer>())

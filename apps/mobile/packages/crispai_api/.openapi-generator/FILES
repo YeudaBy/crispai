@@ -19,6 +19,7 @@ lib/src/api/recipes_api.dart
 lib/src/api/reports_api.dart
 lib/src/api/shopping_api.dart
 lib/src/api/social_api.dart
+lib/src/api/swipe_api.dart
 lib/src/api/taxonomy_api.dart
 lib/src/api/users_api.dart
 lib/src/api_util.dart
@@ -188,6 +189,11 @@ lib/src/model/step_in_ingredient_ids_inner.dart
 lib/src/model/step_section.dart
 lib/src/model/step_section_in.dart
 lib/src/model/suggestion_status.dart
+lib/src/model/swipe_action.dart
+lib/src/model/swipe_card.dart
+lib/src/model/swipe_decision.dart
+lib/src/model/swipe_decision_in.dart
+lib/src/model/swipe_deck.dart
 lib/src/model/tag_out.dart
 lib/src/model/taxonomy_ref.dart
 lib/src/model/temperature_c.dart
