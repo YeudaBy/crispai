@@ -2012,6 +2012,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get reactionsAdd => 'להגיב באימוג׳י';
 
   @override
+  String reactionsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count תגובות באימוג׳י',
+      one: 'תגובה אחת באימוג׳י',
+    );
+    return '$_temp0, להגיב';
+  }
+
+  @override
   String reactionChip(String name, int count) {
     return '$name: $count';
   }

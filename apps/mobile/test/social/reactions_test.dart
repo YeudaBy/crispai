@@ -54,4 +54,27 @@ void main() {
     expect(social.reactions, isEmpty);
     expect(find.text('ברוכים השבים'), findsOneWidget);
   });
+
+  testWidgets('the recipe\'s reactions sit in the row with comments and "made it"', (tester) async {
+    final social = FakeSocialRepository();
+    await pumpAt(tester, '/r/r1', social: social);
+
+    final pill = find.bySemanticsLabel('להגיב באימוג׳י');
+    expect(pill, findsOneWidget);
+    // One row: the pill is level with the comments button, not on a line of its own.
+    final comments = find.bySemanticsLabel(RegExp(r'^תגובות'));
+    expect(tester.getCenter(pill).dy, closeTo(tester.getCenter(comments.first).dy, 1));
+
+    await tester.tap(pill);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('טעים'));
+    await tester.pumpAndSettle();
+    expect(social.reactions.single, (ReactionTarget.recipe, 'r1', Reaction.yum));
+    expect(find.bySemanticsLabel('תגובה אחת באימוג׳י, להגיב'), findsOneWidget);
+
+    // The choices show their counts.
+    await tester.tap(find.bySemanticsLabel('תגובה אחת באימוג׳י, להגיב'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('טעים: 1'), findsOneWidget);
+  });
 }

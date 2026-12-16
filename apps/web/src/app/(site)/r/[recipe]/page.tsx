@@ -195,14 +195,6 @@ export default async function RecipePage({ params }: Props) {
           </p>
         )}
         <RecipeActions recipe={recipe} signedIn={signedIn} />
-        {isPublished && (
-          <Reactions
-            targetType="recipe"
-            targetId={recipe.id}
-            initial={recipe.viewer.reactions}
-            signedIn={signedIn}
-          />
-        )}
         <FactsCard recipe={recipe} />
         <DietBadges flags={recipe.dietary_flags} tags={recipe.tags} />
         {isPublished && (
@@ -210,6 +202,13 @@ export default async function RecipePage({ params }: Props) {
             <SocialPill href="#comments-title" icon={<CommentIcon size={18} />}>
               {ts("commentsCount", { count: recipe.stats.comments })}
             </SocialPill>
+            <Reactions
+              compact
+              targetType="recipe"
+              targetId={recipe.id}
+              initial={recipe.viewer.reactions}
+              signedIn={signedIn}
+            />
             <SocialPill href="#cooked-title" icon={<ChefHatIcon size={18} />}>
               {ts("cookedCount", { count: recipe.stats.cooked })}
             </SocialPill>

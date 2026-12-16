@@ -12,7 +12,8 @@ import 'cooked_composer.dart';
 import 'social_repository.dart';
 import '../../app/toasts.dart';
 
-/// Comments and "cooked this" for a published recipe: two quiet pills under the recipe's facts.
+/// Comments, emoji reactions and "cooked this" for a published recipe: one row of quiet pills
+/// under the recipe's facts.
 class RecipeSocialLinks extends StatelessWidget {
   const RecipeSocialLinks({super.key, required this.recipe});
 
@@ -71,6 +72,12 @@ class RecipeSocialLinks extends StatelessWidget {
                   '/r/${recipe.id}/comments',
                 ),
                 const SizedBox(width: 8),
+                ReactionsPill(
+                  target: ReactionTarget.recipe,
+                  id: recipe.id,
+                  initial: recipe.reactions,
+                ),
+                const SizedBox(width: 8),
                 pill(
                   TablerIcon.chefHat,
                   t.cookedWithCount(recipe.cookedCount),
@@ -78,8 +85,6 @@ class RecipeSocialLinks extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-            ReactionsBar(target: ReactionTarget.recipe, id: recipe.id, initial: recipe.reactions),
           ],
         ),
       ),

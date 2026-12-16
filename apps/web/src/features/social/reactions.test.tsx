@@ -92,3 +92,35 @@ describe("Reactions", () => {
     expect(put).not.toHaveBeenCalled();
   });
 });
+
+describe("compact", () => {
+  it("folds the reactions into one pill that opens the choices with their counts", async () => {
+    renderWithProviders(
+      <Reactions
+        compact
+        targetType="recipe"
+        targetId="r1"
+        initial={{
+          counts: [
+            { emoji: "fire", count: 2 },
+            { emoji: "heart", count: 3 },
+          ],
+          mine: null,
+        }}
+        signedIn
+      />,
+    );
+    const pill = screen.getByRole("button", { name: /5 תגובות באימוג׳י/ });
+    expect(pill).toHaveTextContent("❤️🔥5");
+    await userEvent.setup().click(pill);
+    expect(await screen.findByRole("button", { name: "לב: 3" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "וואו" })).toBeVisible();
+  });
+
+  it("shows only the add icon when nobody reacted yet", () => {
+    renderWithProviders(
+      <Reactions compact targetType="recipe" targetId="r1" initial={undefined} signedIn />,
+    );
+    expect(screen.getByRole("button", { name: "להגיב באימוג׳י" })).toBeVisible();
+  });
+});

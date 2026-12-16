@@ -32,18 +32,23 @@ const GLYPH = Object.fromEntries(REACTIONS.map((r) => [r.emoji, r.glyph])) as Re
  * Emoji reactions on a recipe, comment, reply or "I cooked this" post: a chip for each emoji
  * someone chose with its count, and a button that opens the six choices. One reaction per
  * person: picking another replaces yours, and pressing yours again takes it back.
+ *
+ * `compact` folds it all into one pill (the top emojis and the total, or the add icon) that
+ * opens the six choices with their counts, for a row that has no room for chips.
  */
 export function Reactions({
   targetType,
   targetId,
   initial,
   signedIn,
+  compact = false,
   className,
 }: {
   targetType: Target;
   targetId: string;
   initial: ReactionSummary | undefined;
   signedIn: boolean;
+  compact?: boolean;
   className?: string;
 }) {
   const t = useTranslations("social.reactions");
@@ -76,6 +81,82 @@ export function Reactions({
     } finally {
       setBusy(false);
     }
+  }
+
+  const total = summary.counts.reduce((n, c) => n + c.count, 0);
+  const top = [...summary.counts].sort((a, b) => b.count - a.count).slice(0, 3);
+  const countOf = (emoji: Emoji) => summary.counts.find((c) => c.emoji === emoji)?.count ?? 0;
+
+  const picker = (
+    <PopoverContent className="flex w-auto gap-0.5 rounded-full p-1">
+      {REACTIONS.map(({ emoji, glyph }) => {
+        const n = compact ? countOf(emoji) : 0;
+        return (
+          <button
+            key={emoji}
+            type="button"
+            aria-pressed={summary.mine === emoji}
+            aria-label={
+              n ? t("chip", { name: t(`names.${emoji}`), count: n }) : t(`names.${emoji}`)
+            }
+            title={t(`names.${emoji}`)}
+            onClick={() => choose(emoji)}
+            className={cn(
+              "relative inline-flex size-11 items-center justify-center rounded-full text-xl transition-transform hover:scale-110 motion-reduce:hover:scale-100",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+              summary.mine === emoji && "bg-accent-soft",
+            )}
+          >
+            <span aria-hidden>{glyph}</span>
+            {n > 0 && (
+              <span
+                aria-hidden
+                className="absolute -bottom-0.5 end-0 min-w-4 rounded-full bg-surface-2 px-1 text-center text-[10px] leading-4 font-semibold text-ink-soft tabular-nums"
+              >
+                {n}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </PopoverContent>
+  );
+
+  if (compact) {
+    return (
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          type="button"
+          aria-label={total ? t("summary", { count: total }) : t("add")}
+          title={t("add")}
+          disabled={busy}
+          className={cn(
+            "inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3 text-sm font-medium tabular-nums transition-colors print:hidden",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+            summary.mine
+              ? "border-accent bg-accent-soft text-ink"
+              : "border-line text-ink-soft hover:bg-surface-2 hover:text-ink",
+            className,
+          )}
+        >
+          {total ? (
+            <>
+              <span aria-hidden className="flex -space-x-1 rtl:space-x-reverse">
+                {top.map((c) => (
+                  <span key={c.emoji} className="text-base leading-none">
+                    {GLYPH[c.emoji]}
+                  </span>
+                ))}
+              </span>
+              <span aria-hidden>{total}</span>
+            </>
+          ) : (
+            <ReactionAddIcon size={20} />
+          )}
+        </PopoverTrigger>
+        {picker}
+      </Popover>
+    );
   }
 
   return (
@@ -117,25 +198,7 @@ export function Reactions({
         >
           <ReactionAddIcon size={20} />
         </PopoverTrigger>
-        <PopoverContent className="flex w-auto gap-0.5 rounded-full p-1">
-          {REACTIONS.map(({ emoji, glyph }) => (
-            <button
-              key={emoji}
-              type="button"
-              aria-pressed={summary.mine === emoji}
-              aria-label={t(`names.${emoji}`)}
-              title={t(`names.${emoji}`)}
-              onClick={() => choose(emoji)}
-              className={cn(
-                "inline-flex size-11 items-center justify-center rounded-full text-xl transition-transform hover:scale-110 motion-reduce:hover:scale-100",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-                summary.mine === emoji && "bg-accent-soft",
-              )}
-            >
-              <span aria-hidden>{glyph}</span>
-            </button>
-          ))}
-        </PopoverContent>
+        {picker}
       </Popover>
     </div>
   );
