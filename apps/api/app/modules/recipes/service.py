@@ -134,7 +134,7 @@ class SearchQuery:
     diet: list[str] = field(default_factory=list)
     difficulty: Difficulty | None = None
     max_minutes: int | None = None
-    sort: str = "popular"  # "popular" | "new" | "trending"
+    sort: str = "popular"  # "popular" | "new" | "trending" | "rating" | "quick"
     author_ids: list[uuid.UUID] | None = None
     cursor: str | None = None
     limit: int = 20
@@ -840,6 +840,26 @@ class RecipeService:
                 + 1
             ) / func.power(age_hours + 2, 1.5)
             order: list[Any] = [score.desc(), Recipe.id.desc()]
+        elif q.sort == "rating":
+            order = [
+                Recipe.rating_avg.desc().nulls_last(),
+                Recipe.rating_count.desc(),
+                Recipe.published_at.desc(),
+                Recipe.id.desc(),
+            ]
+        elif q.sort == "quick":
+            total = (
+                func.coalesce(Recipe.prep_minutes, 0)
+                + func.coalesce(Recipe.cook_minutes, 0)
+                + func.coalesce(Recipe.rest_minutes, 0)
+            )
+            # A recipe with no times at all goes last rather than first.
+            order = [
+                case((total == 0, 1), else_=0),
+                total.asc(),
+                Recipe.published_at.desc(),
+                Recipe.id.desc(),
+            ]
         else:  # popular
             order = [
                 Recipe.is_featured.desc(),

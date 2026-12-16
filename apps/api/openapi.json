@@ -1602,10 +1602,12 @@
             "required": false,
             "schema": {
               "type": "string",
-              "pattern": "^(popular|new|trending)$",
+              "pattern": "^(popular|new|trending|rating|quick)$",
+              "description": "popular (default), new, trending, rating (best rated first) or quick (shortest total time first).",
               "default": "popular",
               "title": "Sort"
-            }
+            },
+            "description": "popular (default), new, trending, rating (best rated first) or quick (shortest total time first)."
           },
           {
             "name": "cursor",

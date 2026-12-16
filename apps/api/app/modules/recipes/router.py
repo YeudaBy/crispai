@@ -111,7 +111,16 @@ async def search_recipes(
             ),
         ),
     ] = None,
-    sort: Annotated[str, Query(pattern="^(popular|new|trending)$")] = "popular",
+    sort: Annotated[
+        str,
+        Query(
+            pattern="^(popular|new|trending|rating|quick)$",
+            description=(
+                "popular (default), new, trending, rating (best rated first) or quick "
+                "(shortest total time first)."
+            ),
+        ),
+    ] = "popular",
     cursor: str | None = None,
     limit: Limit_ = DEFAULT_LIMIT,
 ) -> Page[RecipeSummary]:

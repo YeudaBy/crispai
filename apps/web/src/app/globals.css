@@ -283,6 +283,21 @@
   --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23000000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
+/*
+ * Category tiles: a rounded square tinted with the category's own hue (--h, set inline from
+ * features/discover/category-hue.ts). The background mixes the hue into the surface and the icon
+ * mixes it into the ink, so the same hue suits light and dark. hue-tile-on is the picked tile.
+ */
+@utility hue-tile {
+  background-color: color-mix(in srgb, var(--h) 14%, var(--surface));
+  color: color-mix(in srgb, var(--h) 72%, var(--ink));
+}
+
+@utility hue-tile-on {
+  background-color: var(--h);
+  color: #ffffff;
+}
+
 @layer base {
   /* dir="auto" resolves an empty field to left-to-right, which pushes a Hebrew placeholder to the
      left. While the placeholder shows, the field follows the page instead (RTL). */

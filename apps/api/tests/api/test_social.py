@@ -424,6 +424,15 @@ async def test_search_filters_and_feeds(client: AsyncClient, db: AsyncSession) -
     assert nxt == [shakshuka["id"]]
     assert (await client.get("/v1/recipes?sort=nope")).status_code == 422
 
+    # Quickest first: the soup simmers for two hours.
+    assert await ids("/v1/recipes?sort=quick") == [shakshuka["id"], soup["id"]]
+    # Best rated first; a recipe nobody rated comes last.
+    r = await client.put(
+        f"/v1/recipes/{soup['id']}/rating", json={"stars": 5}, headers=bearer(token)
+    )
+    assert r.status_code in (200, 201), r.text
+    assert await ids("/v1/recipes?sort=rating") == [soup["id"], shakshuka["id"]]
+
 
 # ── Cooking sessions ───────────────────────────────────────────────────────
 

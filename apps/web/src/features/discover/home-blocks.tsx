@@ -9,6 +9,7 @@ import { landingPath } from "@/features/landing/landing";
 import { recipePath } from "@/features/recipe/params";
 import { useDuration } from "@/lib/use-duration";
 
+import { hueStyle } from "./category-hue";
 import type { RecipeSummary } from "./recipe-card";
 import { type ImageSize, imageSrc } from "@/lib/media";
 
@@ -92,14 +93,17 @@ export function CategoryCircles({
               href={href}
               className="group flex w-[4.5rem] flex-col items-center gap-1.5 rounded-tile py-1 outline-none sm:w-20"
             >
-              <span className="grid size-[3.75rem] place-items-center rounded-full bg-surface-2 text-ink-soft transition-colors duration-200 group-hover:bg-accent-soft group-hover:text-accent group-focus-visible:ring-2 group-focus-visible:ring-focus">
+              <span
+                style={hueStyle(icon)}
+                className="hue-tile grid size-[3.75rem] place-items-center rounded-[1.375rem] transition-[background-color,color,transform] duration-200 group-hover:hue-tile-on group-active:scale-95 group-focus-visible:ring-2 group-focus-visible:ring-focus motion-reduce:transition-none sm:size-16"
+              >
                 {hasTaxonomyIcon(icon) ? (
                   <TaxonomyIcon name={icon} className="size-7" />
                 ) : (
                   <ChefHatIcon size={26} />
                 )}
               </span>
-              <span className="line-clamp-2 text-center text-xs leading-tight text-ink-soft group-hover:text-ink">
+              <span className="line-clamp-2 text-center text-xs font-medium leading-tight text-ink-soft group-hover:text-ink">
                 {name}
               </span>
             </Link>
