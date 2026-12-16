@@ -135,6 +135,7 @@ class UserScreen extends ConsumerWidget {
           followerCount: profile.followerCount,
           followingCount: profile.followingCount,
           verified: profile.verifiedCreator,
+          chef: profile.verifiedChef,
           followsYou: relationship?.followedBy ?? false,
           bio: profile.bio,
           links: profile.links,

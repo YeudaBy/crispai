@@ -464,6 +464,9 @@ class FakeSocialRepository implements SocialRepository {
   /// Who may read the profile's activity.
   ActivityVisibility profileVisibility = ActivityVisibility.followers;
 
+  /// The badge on the profile: null for none, or 'chef' / 'creator'.
+  String? profileBadge;
+
   final comments_ = <Comment>[
     Comment(
       id: 'c1',
@@ -592,6 +595,8 @@ class FakeSocialRepository implements SocialRepository {
     links: [ProfileLink(label: 'instagram', url: 'https://instagram.com/dana')],
     joined: DateTime(2026, 3, 4),
     activityVisibility: profileVisibility,
+    verifiedCreator: profileBadge != null,
+    verifiedChef: profileBadge == 'chef',
   );
 
   @override

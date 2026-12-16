@@ -938,6 +938,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get verifiedCreator => 'יוצר/ת מאומת/ת';
 
   @override
+  String get verifiedChef => 'שף/ית מאומת/ת';
+
+  @override
   String get cookResumed => 'ממשיכים מהמקום שבו עצרתם.';
 
   @override

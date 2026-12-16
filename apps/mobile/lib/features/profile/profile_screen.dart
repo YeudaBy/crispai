@@ -60,6 +60,7 @@ class ProfileScreen extends ConsumerWidget {
           followerCount: viewer.followerCount,
           followingCount: mine?.followingCount,
           verified: mine?.verifiedCreator ?? false,
+          chef: mine?.verifiedChef ?? false,
           bio: viewer.bio,
           links: mine?.links ?? const [],
           joined: mine?.joined,

@@ -26,6 +26,7 @@ class ProfileHeader extends StatelessWidget {
     required this.followerCount,
     this.followingCount,
     this.verified = false,
+    this.chef = false,
     this.followsYou = false,
     this.bio,
     this.links = const [],
@@ -40,6 +41,9 @@ class ProfileHeader extends StatelessWidget {
   /// Left out when it isn't known yet.
   final int? followingCount;
   final bool verified;
+
+  /// The badge is the chef one; screen readers name it.
+  final bool chef;
   final bool followsYou;
   final String? bio;
   final List<ProfileLink> links;
@@ -97,7 +101,7 @@ class ProfileHeader extends StatelessWidget {
                   TablerIcon.verified,
                   size: 22,
                   color: p.accent,
-                  semanticLabel: t.verifiedCreator,
+                  semanticLabel: chef ? t.verifiedChef : t.verifiedCreator,
                 ),
               ],
             ],
