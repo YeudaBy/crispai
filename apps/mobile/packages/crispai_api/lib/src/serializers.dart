@@ -23,6 +23,9 @@ import 'package:crispai_api/src/model/activity_visibility.dart';
 import 'package:crispai_api/src/model/admin_ingredient_suggestion.dart';
 import 'package:crispai_api/src/model/admin_report.dart';
 import 'package:crispai_api/src/model/admin_report_page.dart';
+import 'package:crispai_api/src/model/admin_verification.dart';
+import 'package:crispai_api/src/model/admin_verification_page.dart';
+import 'package:crispai_api/src/model/admin_verification_queue.dart';
 import 'package:crispai_api/src/model/allergen_out.dart';
 import 'package:crispai_api/src/model/amount.dart';
 import 'package:crispai_api/src/model/announcement_audience.dart';
@@ -32,6 +35,7 @@ import 'package:crispai_api/src/model/announcement_list.dart';
 import 'package:crispai_api/src/model/announcement_out.dart';
 import 'package:crispai_api/src/model/announcement_settings.dart';
 import 'package:crispai_api/src/model/approve_suggestion_in.dart';
+import 'package:crispai_api/src/model/approve_verification_in.dart';
 import 'package:crispai_api/src/model/auth_provider.dart';
 import 'package:crispai_api/src/model/auth_result.dart';
 import 'package:crispai_api/src/model/category_out.dart';
@@ -57,6 +61,8 @@ import 'package:crispai_api/src/model/dietary_flag_out.dart';
 import 'package:crispai_api/src/model/difficulty.dart';
 import 'package:crispai_api/src/model/dimension.dart';
 import 'package:crispai_api/src/model/dismiss_report_in.dart';
+import 'package:crispai_api/src/model/eligibility_check.dart';
+import 'package:crispai_api/src/model/eligibility_item.dart';
 import 'package:crispai_api/src/model/email_notification_settings.dart';
 import 'package:crispai_api/src/model/equipment.dart';
 import 'package:crispai_api/src/model/equipment_in.dart';
@@ -94,6 +100,7 @@ import 'package:crispai_api/src/model/mfa_status.dart';
 import 'package:crispai_api/src/model/min.dart';
 import 'package:crispai_api/src/model/model_source.dart';
 import 'package:crispai_api/src/model/moderation_state.dart';
+import 'package:crispai_api/src/model/my_verification.dart';
 import 'package:crispai_api/src/model/notification_out.dart';
 import 'package:crispai_api/src/model/notification_settings.dart';
 import 'package:crispai_api/src/model/notification_type.dart';
@@ -139,6 +146,7 @@ import 'package:crispai_api/src/model/recipe_visibility_in.dart';
 import 'package:crispai_api/src/model/refresh_request.dart';
 import 'package:crispai_api/src/model/register_request.dart';
 import 'package:crispai_api/src/model/reject_suggestion_in.dart';
+import 'package:crispai_api/src/model/reject_verification_in.dart';
 import 'package:crispai_api/src/model/relationship.dart';
 import 'package:crispai_api/src/model/report_in.dart';
 import 'package:crispai_api/src/model/report_out.dart';
@@ -153,6 +161,7 @@ import 'package:crispai_api/src/model/resolve_report_in.dart';
 import 'package:crispai_api/src/model/restore_in.dart';
 import 'package:crispai_api/src/model/revision.dart';
 import 'package:crispai_api/src/model/revision_detail.dart';
+import 'package:crispai_api/src/model/revoke_verification_in.dart';
 import 'package:crispai_api/src/model/role.dart';
 import 'package:crispai_api/src/model/save_state.dart';
 import 'package:crispai_api/src/model/scaling.dart';
@@ -194,6 +203,10 @@ import 'package:crispai_api/src/model/upload_ticket.dart';
 import 'package:crispai_api/src/model/user_profile.dart';
 import 'package:crispai_api/src/model/user_summary.dart';
 import 'package:crispai_api/src/model/validation_error.dart';
+import 'package:crispai_api/src/model/verification_kind.dart';
+import 'package:crispai_api/src/model/verification_request.dart';
+import 'package:crispai_api/src/model/verification_request_in.dart';
+import 'package:crispai_api/src/model/verification_status.dart';
 import 'package:crispai_api/src/model/verify_email_request.dart';
 import 'package:crispai_api/src/model/viewer_state.dart';
 import 'package:crispai_api/src/model/visibility.dart';
@@ -212,6 +225,9 @@ part 'serializers.g.dart';
   AdminIngredientSuggestion,
   AdminReport,
   AdminReportPage,
+  AdminVerification,
+  AdminVerificationPage,
+  AdminVerificationQueue,
   AllergenOut,
   Amount,
   AnnouncementAudience,
@@ -221,6 +237,7 @@ part 'serializers.g.dart';
   AnnouncementOut,
   AnnouncementSettings,
   ApproveSuggestionIn,
+  ApproveVerificationIn,
   AuthProvider,
   AuthResult,
   CategoryOut,
@@ -246,6 +263,8 @@ part 'serializers.g.dart';
   Difficulty,
   Dimension,
   DismissReportIn,
+  EligibilityCheck,
+  EligibilityItem,
   EmailNotificationSettings,
   Equipment,
   EquipmentIn,
@@ -283,6 +302,7 @@ part 'serializers.g.dart';
   Min,
   ModelSource,
   ModerationState,
+  MyVerification,
   NotificationOut,
   NotificationSettings,
   NotificationType,
@@ -328,6 +348,7 @@ part 'serializers.g.dart';
   RefreshRequest,
   RegisterRequest,
   RejectSuggestionIn,
+  RejectVerificationIn,
   Relationship,
   ReportIn,
   ReportOut,
@@ -342,6 +363,7 @@ part 'serializers.g.dart';
   RestoreIn,
   Revision,
   RevisionDetail,
+  RevokeVerificationIn,
   Role,
   SaveState,
   Scaling,
@@ -383,6 +405,10 @@ part 'serializers.g.dart';
   UserProfile,
   UserSummary,
   ValidationError,
+  VerificationKind,
+  VerificationRequest,
+  VerificationRequestIn,
+  VerificationStatus,
   VerifyEmailRequest,
   ViewerState,
   Visibility,

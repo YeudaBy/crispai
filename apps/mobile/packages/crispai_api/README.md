@@ -77,6 +77,11 @@ Class | Method | HTTP request | Description
 [*AdminApi*](doc/AdminApi.md) | [**adminReportsGet**](doc/AdminApi.md#adminreportsget) | **GET** /v1/admin/reports/{report_id} | One report with the reported content
 [*AdminApi*](doc/AdminApi.md) | [**adminReportsList**](doc/AdminApi.md#adminreportslist) | **GET** /v1/admin/reports | The moderation queue
 [*AdminApi*](doc/AdminApi.md) | [**adminReportsResolve**](doc/AdminApi.md#adminreportsresolve) | **POST** /v1/admin/reports/{report_id}/resolve | Act on a report
+[*AdminApi*](doc/AdminApi.md) | [**adminVerificationsApprove**](doc/AdminApi.md#adminverificationsapprove) | **POST** /v1/admin/verifications/{verification_id}/approve | Grant the badge
+[*AdminApi*](doc/AdminApi.md) | [**adminVerificationsGet**](doc/AdminApi.md#adminverificationsget) | **GET** /v1/admin/verifications/{verification_id} | One badge request with the account&#39;s numbers
+[*AdminApi*](doc/AdminApi.md) | [**adminVerificationsList**](doc/AdminApi.md#adminverificationslist) | **GET** /v1/admin/verifications | Badge requests
+[*AdminApi*](doc/AdminApi.md) | [**adminVerificationsReject**](doc/AdminApi.md#adminverificationsreject) | **POST** /v1/admin/verifications/{verification_id}/reject | Turn a request down
+[*AdminApi*](doc/AdminApi.md) | [**adminVerificationsRevoke**](doc/AdminApi.md#adminverificationsrevoke) | **POST** /v1/admin/users/{user_id}/verification/revoke | Take a badge away
 [*AuthApi*](doc/AuthApi.md) | [**authForgotPassword**](doc/AuthApi.md#authforgotpassword) | **POST** /v1/auth/password/forgot | Email a password reset link
 [*AuthApi*](doc/AuthApi.md) | [**authLogin**](doc/AuthApi.md#authlogin) | **POST** /v1/auth/login | Sign in with email or username and password
 [*AuthApi*](doc/AuthApi.md) | [**authLogout**](doc/AuthApi.md#authlogout) | **POST** /v1/auth/logout | End this session
@@ -117,6 +122,9 @@ Class | Method | HTTP request | Description
 [*MeApi*](doc/MeApi.md) | [**meGet**](doc/MeApi.md#meget) | **GET** /v1/me | Get my account
 [*MeApi*](doc/MeApi.md) | [**meLogoutEverywhere**](doc/MeApi.md#melogouteverywhere) | **DELETE** /v1/me/sessions | Sign out on every device
 [*MeApi*](doc/MeApi.md) | [**meUpdate**](doc/MeApi.md#meupdate) | **PATCH** /v1/me | Update my profile and preferences
+[*MeApi*](doc/MeApi.md) | [**meVerificationGet**](doc/MeApi.md#meverificationget) | **GET** /v1/me/verification | Your badge, the checks for asking for one, and your latest request
+[*MeApi*](doc/MeApi.md) | [**meVerificationRequest**](doc/MeApi.md#meverificationrequest) | **POST** /v1/me/verification | Ask for a verified badge
+[*MeApi*](doc/MeApi.md) | [**meVerificationWithdraw**](doc/MeApi.md#meverificationwithdraw) | **DELETE** /v1/me/verification | Withdraw your waiting request
 [*MediaApi*](doc/MediaApi.md) | [**mediaCompleteUpload**](doc/MediaApi.md#mediacompleteupload) | **POST** /v1/media/{media_id}/complete | Finish an upload and start processing
 [*MediaApi*](doc/MediaApi.md) | [**mediaCreateUpload**](doc/MediaApi.md#mediacreateupload) | **POST** /v1/media/uploads | Start a photo or video upload
 [*MediaApi*](doc/MediaApi.md) | [**mediaGet**](doc/MediaApi.md#mediaget) | **GET** /v1/media/{media_id} | Get an upload&#39;s status and URLs
@@ -198,6 +206,9 @@ Class | Method | HTTP request | Description
  - [AdminIngredientSuggestion](doc/AdminIngredientSuggestion.md)
  - [AdminReport](doc/AdminReport.md)
  - [AdminReportPage](doc/AdminReportPage.md)
+ - [AdminVerification](doc/AdminVerification.md)
+ - [AdminVerificationPage](doc/AdminVerificationPage.md)
+ - [AdminVerificationQueue](doc/AdminVerificationQueue.md)
  - [AllergenOut](doc/AllergenOut.md)
  - [Amount](doc/Amount.md)
  - [AnnouncementAudience](doc/AnnouncementAudience.md)
@@ -207,6 +218,7 @@ Class | Method | HTTP request | Description
  - [AnnouncementOut](doc/AnnouncementOut.md)
  - [AnnouncementSettings](doc/AnnouncementSettings.md)
  - [ApproveSuggestionIn](doc/ApproveSuggestionIn.md)
+ - [ApproveVerificationIn](doc/ApproveVerificationIn.md)
  - [AuthProvider](doc/AuthProvider.md)
  - [AuthResult](doc/AuthResult.md)
  - [CategoryOut](doc/CategoryOut.md)
@@ -232,6 +244,8 @@ Class | Method | HTTP request | Description
  - [Difficulty](doc/Difficulty.md)
  - [Dimension](doc/Dimension.md)
  - [DismissReportIn](doc/DismissReportIn.md)
+ - [EligibilityCheck](doc/EligibilityCheck.md)
+ - [EligibilityItem](doc/EligibilityItem.md)
  - [EmailNotificationSettings](doc/EmailNotificationSettings.md)
  - [Equipment](doc/Equipment.md)
  - [EquipmentIn](doc/EquipmentIn.md)
@@ -269,6 +283,7 @@ Class | Method | HTTP request | Description
  - [Min](doc/Min.md)
  - [ModelSource](doc/ModelSource.md)
  - [ModerationState](doc/ModerationState.md)
+ - [MyVerification](doc/MyVerification.md)
  - [NotificationOut](doc/NotificationOut.md)
  - [NotificationSettings](doc/NotificationSettings.md)
  - [NotificationType](doc/NotificationType.md)
@@ -314,6 +329,7 @@ Class | Method | HTTP request | Description
  - [RefreshRequest](doc/RefreshRequest.md)
  - [RegisterRequest](doc/RegisterRequest.md)
  - [RejectSuggestionIn](doc/RejectSuggestionIn.md)
+ - [RejectVerificationIn](doc/RejectVerificationIn.md)
  - [Relationship](doc/Relationship.md)
  - [ReportIn](doc/ReportIn.md)
  - [ReportOut](doc/ReportOut.md)
@@ -328,6 +344,7 @@ Class | Method | HTTP request | Description
  - [RestoreIn](doc/RestoreIn.md)
  - [Revision](doc/Revision.md)
  - [RevisionDetail](doc/RevisionDetail.md)
+ - [RevokeVerificationIn](doc/RevokeVerificationIn.md)
  - [Role](doc/Role.md)
  - [SaveState](doc/SaveState.md)
  - [Scaling](doc/Scaling.md)
@@ -369,6 +386,10 @@ Class | Method | HTTP request | Description
  - [UserProfile](doc/UserProfile.md)
  - [UserSummary](doc/UserSummary.md)
  - [ValidationError](doc/ValidationError.md)
+ - [VerificationKind](doc/VerificationKind.md)
+ - [VerificationRequest](doc/VerificationRequest.md)
+ - [VerificationRequestIn](doc/VerificationRequestIn.md)
+ - [VerificationStatus](doc/VerificationStatus.md)
  - [VerifyEmailRequest](doc/VerifyEmailRequest.md)
  - [ViewerState](doc/ViewerState.md)
  - [Visibility](doc/Visibility.md)

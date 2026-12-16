@@ -11,6 +11,7 @@ const ReportReason _$abuse = const ReportReason._('abuse');
 const ReportReason _$copyright = const ReportReason._('copyright');
 const ReportReason _$dangerous = const ReportReason._('dangerous');
 const ReportReason _$nsfw = const ReportReason._('nsfw');
+const ReportReason _$impersonation = const ReportReason._('impersonation');
 const ReportReason _$other = const ReportReason._('other');
 
 ReportReason _$valueOf(String name) {
@@ -25,6 +26,8 @@ ReportReason _$valueOf(String name) {
       return _$dangerous;
     case 'nsfw':
       return _$nsfw;
+    case 'impersonation':
+      return _$impersonation;
     case 'other':
       return _$other;
     default:
@@ -39,6 +42,7 @@ final BuiltSet<ReportReason> _$values =
   _$copyright,
   _$dangerous,
   _$nsfw,
+  _$impersonation,
   _$other,
 ]);
 
@@ -49,6 +53,7 @@ class _$ReportReasonMeta {
   ReportReason get copyright => _$copyright;
   ReportReason get dangerous => _$dangerous;
   ReportReason get nsfw => _$nsfw;
+  ReportReason get impersonation => _$impersonation;
   ReportReason get other => _$other;
   ReportReason valueOf(String name) => _$valueOf(name);
   BuiltSet<ReportReason> get values => _$values;
@@ -68,6 +73,7 @@ class _$ReportReasonSerializer implements PrimitiveSerializer<ReportReason> {
     'copyright': 'copyright',
     'dangerous': 'dangerous',
     'nsfw': 'nsfw',
+    'impersonation': 'impersonation',
     'other': 'other',
   };
   static const Map<Object, String> _fromWire = const <Object, String>{
@@ -76,6 +82,7 @@ class _$ReportReasonSerializer implements PrimitiveSerializer<ReportReason> {
     'copyright': 'copyright',
     'dangerous': 'dangerous',
     'nsfw': 'nsfw',
+    'impersonation': 'impersonation',
     'other': 'other',
   };
 

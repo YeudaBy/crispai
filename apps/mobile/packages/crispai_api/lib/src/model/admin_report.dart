@@ -37,7 +37,7 @@ abstract class AdminReport implements Built<AdminReport, AdminReportBuilder> {
 
   @BuiltValueField(wireName: r'reason')
   ReportReason get reason;
-  // enum reasonEnum {  spam,  abuse,  copyright,  dangerous,  nsfw,  other,  };
+  // enum reasonEnum {  spam,  abuse,  copyright,  dangerous,  nsfw,  impersonation,  other,  };
 
   @BuiltValueField(wireName: r'details')
   String? get details;

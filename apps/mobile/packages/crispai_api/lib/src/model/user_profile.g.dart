@@ -20,6 +20,8 @@ class _$UserProfile extends UserProfile {
   @override
   final bool isVerifiedCreator;
   @override
+  final VerificationKind? verificationKind;
+  @override
   final String? bannerUrl;
   @override
   final String? bio;
@@ -46,6 +48,7 @@ class _$UserProfile extends UserProfile {
       this.avatarUrl,
       required this.defaultAvatar,
       required this.isVerifiedCreator,
+      this.verificationKind,
       this.bannerUrl,
       this.bio,
       required this.links,
@@ -72,6 +75,7 @@ class _$UserProfile extends UserProfile {
         avatarUrl == other.avatarUrl &&
         defaultAvatar == other.defaultAvatar &&
         isVerifiedCreator == other.isVerifiedCreator &&
+        verificationKind == other.verificationKind &&
         bannerUrl == other.bannerUrl &&
         bio == other.bio &&
         links == other.links &&
@@ -91,6 +95,7 @@ class _$UserProfile extends UserProfile {
     _$hash = $jc(_$hash, avatarUrl.hashCode);
     _$hash = $jc(_$hash, defaultAvatar.hashCode);
     _$hash = $jc(_$hash, isVerifiedCreator.hashCode);
+    _$hash = $jc(_$hash, verificationKind.hashCode);
     _$hash = $jc(_$hash, bannerUrl.hashCode);
     _$hash = $jc(_$hash, bio.hashCode);
     _$hash = $jc(_$hash, links.hashCode);
@@ -112,6 +117,7 @@ class _$UserProfile extends UserProfile {
           ..add('avatarUrl', avatarUrl)
           ..add('defaultAvatar', defaultAvatar)
           ..add('isVerifiedCreator', isVerifiedCreator)
+          ..add('verificationKind', verificationKind)
           ..add('bannerUrl', bannerUrl)
           ..add('bio', bio)
           ..add('links', links)
@@ -152,6 +158,11 @@ class UserProfileBuilder implements Builder<UserProfile, UserProfileBuilder> {
   bool? get isVerifiedCreator => _$this._isVerifiedCreator;
   set isVerifiedCreator(bool? isVerifiedCreator) =>
       _$this._isVerifiedCreator = isVerifiedCreator;
+
+  VerificationKind? _verificationKind;
+  VerificationKind? get verificationKind => _$this._verificationKind;
+  set verificationKind(VerificationKind? verificationKind) =>
+      _$this._verificationKind = verificationKind;
 
   String? _bannerUrl;
   String? get bannerUrl => _$this._bannerUrl;
@@ -202,6 +213,7 @@ class UserProfileBuilder implements Builder<UserProfile, UserProfileBuilder> {
       _avatarUrl = $v.avatarUrl;
       _defaultAvatar = $v.defaultAvatar;
       _isVerifiedCreator = $v.isVerifiedCreator;
+      _verificationKind = $v.verificationKind;
       _bannerUrl = $v.bannerUrl;
       _bio = $v.bio;
       _links = $v.links.toBuilder();
@@ -243,6 +255,7 @@ class UserProfileBuilder implements Builder<UserProfile, UserProfileBuilder> {
                 defaultAvatar, r'UserProfile', 'defaultAvatar'),
             isVerifiedCreator: BuiltValueNullFieldError.checkNotNull(
                 isVerifiedCreator, r'UserProfile', 'isVerifiedCreator'),
+            verificationKind: verificationKind,
             bannerUrl: bannerUrl,
             bio: bio,
             links: links.build(),

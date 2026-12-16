@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:crispai_api/src/model/default_avatar.dart';
+import 'package:crispai_api/src/model/verification_kind.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -17,7 +18,8 @@ part 'user_summary.g.dart';
 /// * [displayName] 
 /// * [avatarUrl] 
 /// * [defaultAvatar] - The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars.
-/// * [isVerifiedCreator] 
+/// * [isVerifiedCreator] - Kept for older clients. True when `verification_kind` is set.
+/// * [verificationKind] 
 @BuiltValue()
 abstract class UserSummary implements Built<UserSummary, UserSummaryBuilder> {
   @BuiltValueField(wireName: r'id')
@@ -37,8 +39,13 @@ abstract class UserSummary implements Built<UserSummary, UserSummaryBuilder> {
   DefaultAvatar get defaultAvatar;
   // enum defaultAvatarEnum {  pot,  whisk,  rolling_pin,  bread,  cookie,  egg,  mug,  spoon,  cupcake,  pan,  };
 
+  /// Kept for older clients. True when `verification_kind` is set.
   @BuiltValueField(wireName: r'is_verified_creator')
   bool get isVerifiedCreator;
+
+  @BuiltValueField(wireName: r'verification_kind')
+  VerificationKind? get verificationKind;
+  // enum verificationKindEnum {  chef,  creator,  };
 
   UserSummary._();
 
@@ -95,6 +102,13 @@ class _$UserSummarySerializer implements PrimitiveSerializer<UserSummary> {
       object.isVerifiedCreator,
       specifiedType: const FullType(bool),
     );
+    if (object.verificationKind != null) {
+      yield r'verification_kind';
+      yield serializers.serialize(
+        object.verificationKind,
+        specifiedType: const FullType.nullable(VerificationKind),
+      );
+    }
   }
 
   @override
@@ -160,6 +174,14 @@ class _$UserSummarySerializer implements PrimitiveSerializer<UserSummary> {
             specifiedType: const FullType(bool),
           ) as bool;
           result.isVerifiedCreator = valueDes;
+          break;
+        case r'verification_kind':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(VerificationKind),
+          ) as VerificationKind?;
+          if (valueDes == null) continue;
+          result.verificationKind = valueDes;
           break;
         default:
           unhandled.add(key);

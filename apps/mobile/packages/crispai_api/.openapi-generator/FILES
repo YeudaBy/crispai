@@ -37,6 +37,9 @@ lib/src/model/activity_visibility.dart
 lib/src/model/admin_ingredient_suggestion.dart
 lib/src/model/admin_report.dart
 lib/src/model/admin_report_page.dart
+lib/src/model/admin_verification.dart
+lib/src/model/admin_verification_page.dart
+lib/src/model/admin_verification_queue.dart
 lib/src/model/allergen_out.dart
 lib/src/model/amount.dart
 lib/src/model/announcement_audience.dart
@@ -46,6 +49,7 @@ lib/src/model/announcement_list.dart
 lib/src/model/announcement_out.dart
 lib/src/model/announcement_settings.dart
 lib/src/model/approve_suggestion_in.dart
+lib/src/model/approve_verification_in.dart
 lib/src/model/auth_provider.dart
 lib/src/model/auth_result.dart
 lib/src/model/category_out.dart
@@ -72,6 +76,8 @@ lib/src/model/dietary_flag_out.dart
 lib/src/model/difficulty.dart
 lib/src/model/dimension.dart
 lib/src/model/dismiss_report_in.dart
+lib/src/model/eligibility_check.dart
+lib/src/model/eligibility_item.dart
 lib/src/model/email_notification_settings.dart
 lib/src/model/equipment.dart
 lib/src/model/equipment_in.dart
@@ -109,6 +115,7 @@ lib/src/model/mfa_status.dart
 lib/src/model/min.dart
 lib/src/model/model_source.dart
 lib/src/model/moderation_state.dart
+lib/src/model/my_verification.dart
 lib/src/model/notification_out.dart
 lib/src/model/notification_settings.dart
 lib/src/model/notification_type.dart
@@ -154,6 +161,7 @@ lib/src/model/recipe_visibility_in.dart
 lib/src/model/refresh_request.dart
 lib/src/model/register_request.dart
 lib/src/model/reject_suggestion_in.dart
+lib/src/model/reject_verification_in.dart
 lib/src/model/relationship.dart
 lib/src/model/report_in.dart
 lib/src/model/report_out.dart
@@ -168,6 +176,7 @@ lib/src/model/resolve_report_in.dart
 lib/src/model/restore_in.dart
 lib/src/model/revision.dart
 lib/src/model/revision_detail.dart
+lib/src/model/revoke_verification_in.dart
 lib/src/model/role.dart
 lib/src/model/save_state.dart
 lib/src/model/scaling.dart
@@ -209,6 +218,10 @@ lib/src/model/upload_ticket.dart
 lib/src/model/user_profile.dart
 lib/src/model/user_summary.dart
 lib/src/model/validation_error.dart
+lib/src/model/verification_kind.dart
+lib/src/model/verification_request.dart
+lib/src/model/verification_request_in.dart
+lib/src/model/verification_status.dart
 lib/src/model/verify_email_request.dart
 lib/src/model/viewer_state.dart
 lib/src/model/visibility.dart

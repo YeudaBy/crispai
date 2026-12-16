@@ -991,7 +991,7 @@ class RecipesApi {
   /// * [diet] - Dietary flag codes (all must match).
   /// * [difficulty] 
   /// * [maxMinutes] - Hands-on time at most this many minutes: prep time, or cook time when a recipe has no prep time. Waiting and resting time don't count.
-  /// * [sort] 
+  /// * [sort] - popular (default), new, trending, rating (best rated first) or quick (shortest total time first).
   /// * [cursor] 
   /// * [limit] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
