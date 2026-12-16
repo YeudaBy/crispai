@@ -7,6 +7,7 @@ import { FloatingNav } from "@/components/floating-nav";
 import { SiteHeader } from "@/components/site-header";
 import { ThemePicker } from "@/components/theme-picker";
 import { VerifyBanner } from "@/features/auth/verify-banner";
+import { FoodPrefsProvider } from "@/features/food-prefs/food-prefs-context";
 import { OfflineSync } from "@/features/offline/offline-sync";
 import { getViewer } from "@/lib/session/server";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
@@ -23,7 +24,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         id="content"
         className="mx-auto w-full max-w-6xl flex-1 px-3 pt-4 pb-8 sm:px-4 sm:pt-8 lg:pb-10"
       >
-        {children}
+        <FoodPrefsProvider signedIn={!!viewer}>{children}</FoodPrefsProvider>
       </main>
       <footer className="border-t border-line text-xs text-muted-foreground print:hidden">
         {/* Phones and tablets leave just enough room for the floating nav and the safe area. */}

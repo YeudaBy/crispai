@@ -11,6 +11,7 @@ import {
   RecipeRow,
 } from "@/features/discover/home-blocks";
 import { ActivityPreview } from "@/features/activity/activity-preview";
+import { FoodPrefsPrompt } from "@/features/food-prefs/food-prefs-prompt";
 import { RecipeList } from "@/features/discover/recipe-list";
 import { SearchBox } from "@/features/discover/search-box";
 import {
@@ -134,6 +135,8 @@ export default async function HomePage() {
           </Link>
         </div>
       </section>
+
+      {viewer && <FoodPrefsPrompt />}
 
       {quick && quick.items.length > 0 && (
         <HomeSection

@@ -8,6 +8,7 @@ import { SearchFilters } from "@/features/discover/search-filters";
 import { SearchSort } from "@/features/discover/search-sort";
 import { getTaxonomy } from "@/features/discover/taxonomy";
 import { serverApi } from "@/lib/api/server";
+import { getViewer } from "@/lib/session/server";
 import { EmptyState } from "@/components/empty-state";
 import { ChevronDownIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   if (maxMinutes > 0) query.max_minutes = String(maxMinutes);
   if (diet.length) query.diet = diet;
 
-  const [api, taxonomy] = await Promise.all([serverApi(), getTaxonomy()]);
+  const [api, taxonomy, viewer] = await Promise.all([serverApi(), getTaxonomy(), getViewer()]);
+  // Only signed-in people have preferences to fit.
+  const forMe = !!viewer && ["1", "true"].includes(one(params.for_me));
+  if (forMe) query.for_me = "true";
   const results = unwrap(
     await api.GET("/v1/recipes", { params: { query: { ...query, limit: 24 } as never } }),
   );
@@ -77,6 +81,18 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           </Button>
         </div>
         {sort !== DEFAULT_SORT ? <input type="hidden" name="sort" value={sort} /> : null}
+        {viewer ? (
+          <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus">
+            <input
+              type="checkbox"
+              name="for_me"
+              value="1"
+              defaultChecked={forMe}
+              className="sr-only"
+            />
+            {t("forMe")}
+          </label>
+        ) : null}
         <details open={activeFilters > 0} className="group">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
             <ChevronDownIcon size={18} className="transition-transform group-open:rotate-180" />

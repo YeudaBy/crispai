@@ -23,11 +23,7 @@ export default async function FeedPage({
 }: {
   searchParams: Promise<{ tab?: string }>;
 }) {
-  const [viewer, api, { tab }] = await Promise.all([
-    getViewer(),
-    serverApi(),
-    searchParams,
-  ]);
+  const [viewer, api, { tab }] = await Promise.all([getViewer(), serverApi(), searchParams]);
   // Signed in, the people you follow come first; signed out, there is only "everyone".
   const scope = viewer && tab !== "everyone" ? "following" : "everyone";
   const page = unwrap(

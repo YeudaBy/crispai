@@ -9,9 +9,10 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { href: "/settings", key: "accountTab" },
   { href: "/settings/profile", key: "profileTab" },
+  { href: "/settings/food", key: "foodTab" },
 ] as const;
 
-/** Two tabs between account settings and the public profile. */
+/** Tabs between account settings, the public profile and food preferences. */
 export function SettingsNav() {
   const t = useTranslations("settings");
   const path = usePathname();

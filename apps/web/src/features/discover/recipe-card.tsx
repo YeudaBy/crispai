@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { useDuration } from "@/lib/use-duration";
 
+import { FoodMark } from "@/features/food-prefs/food-mark";
 import { recipePath } from "@/features/recipe/params";
 import { ClockIcon, HeartIcon, SoupIcon, StarIcon } from "@/components/icons";
 import { imageSrc } from "@/lib/media";
@@ -90,6 +91,7 @@ export function RecipeCard({
             </span>
           ) : null}
         </p>
+        <FoodMark food={recipe.food} />
       </div>
     </article>
   );

@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { getRecipe } from "@/features/recipe/data";
 import { DietBadges } from "@/features/recipe/diet-badges";
+import { FoodWarning } from "@/features/food-prefs/food-warning";
 import { landingPath } from "@/features/landing/landing";
 import { recipeBreadcrumbJsonLd, recipeJsonLd, serializeJsonLd } from "@/features/recipe/jsonld";
 import { FactsCard } from "@/features/recipe/facts-card";
@@ -203,6 +204,7 @@ export default async function RecipePage({ params }: Props) {
             signedIn={signedIn}
           />
         )}
+        <FoodWarning food={recipe.food} />
         <FactsCard recipe={recipe} />
         <DietBadges flags={recipe.dietary_flags} tags={recipe.tags} />
         {isPublished && (

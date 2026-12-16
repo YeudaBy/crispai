@@ -50,9 +50,12 @@ export async function signUp(_previous: FormState, form: FormData): Promise<Form
   redirect(welcomePath(form.get("next")));
 }
 
-/** New accounts get the welcome step first (notifications, activity), then go where they meant to. */
+/**
+ * New accounts get the welcome steps first (food preferences, then notifications and activity),
+ * then go where they meant to.
+ */
 function welcomePath(next: unknown): string {
-  return `/welcome?next=${encodeURIComponent(safeNextPath(next))}`;
+  return `/welcome/food?next=${encodeURIComponent(safeNextPath(next))}`;
 }
 
 /** Called with the ID token from Google's button (see `google-sign-in.tsx`). */
