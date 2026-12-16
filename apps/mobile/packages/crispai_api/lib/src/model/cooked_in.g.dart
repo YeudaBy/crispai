@@ -11,11 +11,16 @@ class _$CookedIn extends CookedIn {
   final String? note;
   @override
   final String? mediaId;
+  @override
+  final BuiltList<String>? mediaIds;
+  @override
+  final int? stars;
 
   factory _$CookedIn([void Function(CookedInBuilder)? updates]) =>
       (CookedInBuilder()..update(updates))._build();
 
-  _$CookedIn._({this.note, this.mediaId}) : super._();
+  _$CookedIn._({this.note, this.mediaId, this.mediaIds, this.stars})
+      : super._();
   @override
   CookedIn rebuild(void Function(CookedInBuilder) updates) =>
       (toBuilder()..update(updates)).build();
@@ -26,7 +31,11 @@ class _$CookedIn extends CookedIn {
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is CookedIn && note == other.note && mediaId == other.mediaId;
+    return other is CookedIn &&
+        note == other.note &&
+        mediaId == other.mediaId &&
+        mediaIds == other.mediaIds &&
+        stars == other.stars;
   }
 
   @override
@@ -34,6 +43,8 @@ class _$CookedIn extends CookedIn {
     var _$hash = 0;
     _$hash = $jc(_$hash, note.hashCode);
     _$hash = $jc(_$hash, mediaId.hashCode);
+    _$hash = $jc(_$hash, mediaIds.hashCode);
+    _$hash = $jc(_$hash, stars.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -42,7 +53,9 @@ class _$CookedIn extends CookedIn {
   String toString() {
     return (newBuiltValueToStringHelper(r'CookedIn')
           ..add('note', note)
-          ..add('mediaId', mediaId))
+          ..add('mediaId', mediaId)
+          ..add('mediaIds', mediaIds)
+          ..add('stars', stars))
         .toString();
   }
 }
@@ -58,6 +71,15 @@ class CookedInBuilder implements Builder<CookedIn, CookedInBuilder> {
   String? get mediaId => _$this._mediaId;
   set mediaId(String? mediaId) => _$this._mediaId = mediaId;
 
+  ListBuilder<String>? _mediaIds;
+  ListBuilder<String> get mediaIds =>
+      _$this._mediaIds ??= ListBuilder<String>();
+  set mediaIds(ListBuilder<String>? mediaIds) => _$this._mediaIds = mediaIds;
+
+  int? _stars;
+  int? get stars => _$this._stars;
+  set stars(int? stars) => _$this._stars = stars;
+
   CookedInBuilder() {
     CookedIn._defaults(this);
   }
@@ -67,6 +89,8 @@ class CookedInBuilder implements Builder<CookedIn, CookedInBuilder> {
     if ($v != null) {
       _note = $v.note;
       _mediaId = $v.mediaId;
+      _mediaIds = $v.mediaIds?.toBuilder();
+      _stars = $v.stars;
       _$v = null;
     }
     return this;
@@ -86,11 +110,26 @@ class CookedInBuilder implements Builder<CookedIn, CookedInBuilder> {
   CookedIn build() => _build();
 
   _$CookedIn _build() {
-    final _$result = _$v ??
-        _$CookedIn._(
-          note: note,
-          mediaId: mediaId,
-        );
+    _$CookedIn _$result;
+    try {
+      _$result = _$v ??
+          _$CookedIn._(
+            note: note,
+            mediaId: mediaId,
+            mediaIds: _mediaIds?.build(),
+            stars: stars,
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'mediaIds';
+        _mediaIds?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'CookedIn', _$failedField, e.toString());
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }
