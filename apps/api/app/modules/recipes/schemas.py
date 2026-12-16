@@ -398,6 +398,21 @@ class RecipeSummary(_Out):
     updated_at: datetime
 
 
+class SwipeCard(_Out):
+    recipe: RecipeSummary
+    category: str | None = Field(
+        description="Slug of the recipe's first category, for the drawing when there's no photo."
+    )
+    ingredients: list[str] = Field(description="The first few ingredient lines, as written.")
+    ingredient_count: int
+    step_count: int
+    dietary_flags: list[str]
+
+
+class SwipeDeck(_Out):
+    items: list[SwipeCard]
+
+
 class IngredientMatch(_Out):
     recipe: RecipeSummary
     matched: list[str] = Field(description="Which of your ingredients the recipe uses.")

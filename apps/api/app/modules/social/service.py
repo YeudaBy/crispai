@@ -45,8 +45,10 @@ from app.modules.social.models import (
     Rating,
     Reaction,
     ReactionTarget,
+    RecipeSwipe,
     Report,
     ReportTarget,
+    SwipeAction,
     UserPreferences,
 )
 from app.modules.social.reaction_types import ReactionEmoji, ReactionSummary
@@ -68,6 +70,7 @@ from app.modules.social.schemas import (
     ReportIn,
     ReportOut,
     SaveState,
+    SwipeDecision,
     TimerState,
     UnreadCount,
 )
@@ -506,6 +509,51 @@ class SocialService:
             await self.session.flush()
             await self._recount_saves(recipe)
             return SaveState(saved=saved, save_count=recipe.save_count)
+
+    async def swipe(
+        self, viewer: CurrentUser, recipe_id: uuid.UUID, action: SwipeAction
+    ) -> SwipeDecision:
+        """Record a swipe. Right also saves to the default collection; left only hides the
+        recipe from the deck for a while. Swiping the same recipe again replaces the decision."""
+        state = await self.save(viewer, recipe_id, True) if action is SwipeAction.SAVE else None
+        async with self.session.begin():
+            if state is None:
+                recipe = await self._visible_recipe(viewer, recipe_id)
+                state = SaveState(
+                    saved=await self._is_saved(viewer.id, recipe.id),
+                    save_count=recipe.save_count,
+                )
+            await self.session.execute(
+                pg_insert(RecipeSwipe)
+                .values(user_id=viewer.id, recipe_id=recipe_id, action=action, created_at=now())
+                .on_conflict_do_update(
+                    index_elements=[RecipeSwipe.user_id, RecipeSwipe.recipe_id],
+                    set_={"action": action, "created_at": now()},
+                )
+            )
+        return SwipeDecision(
+            recipe_id=recipe_id, action=action, saved=state.saved, save_count=state.save_count
+        )
+
+    async def undo_swipe(self, viewer: CurrentUser, recipe_id: uuid.UUID) -> None:
+        """Take back a swipe. If it was a save, the recipe leaves your collections too."""
+        async with self.session.begin():
+            row = await self.session.get(RecipeSwipe, (viewer.id, recipe_id))
+            if row is None:
+                raise NotFoundError("No swipe on this recipe.")
+            action = row.action
+            await self.session.delete(row)
+        if action is SwipeAction.SAVE:
+            await self.save(viewer, recipe_id, False)
+
+    async def _is_saved(self, user_id: uuid.UUID, recipe_id: uuid.UUID) -> bool:
+        mine = select(Collection.id).where(Collection.owner_id == user_id)
+        found = await self.session.scalar(
+            select(CollectionItem.recipe_id)
+            .where(CollectionItem.recipe_id == recipe_id, CollectionItem.collection_id.in_(mine))
+            .limit(1)
+        )
+        return found is not None
 
     async def _add_item(self, collection: Collection, recipe: Recipe) -> None:
         if await self.session.get(CollectionItem, (collection.id, recipe.id)) is None:

@@ -13,6 +13,7 @@ from app.modules.social.models import (
     NotificationType,
     ReportReason,
     ReportTarget,
+    SwipeAction,
 )
 from app.modules.social.reaction_types import ReactionEmoji, ReactionSummary
 from app.modules.users.schemas import UserSummary
@@ -77,6 +78,17 @@ class CollectionOut(_Out):
 
 class SaveState(_Out):
     saved: bool
+    save_count: int
+
+
+class SwipeDecisionIn(_In):
+    action: SwipeAction
+
+
+class SwipeDecision(_Out):
+    recipe_id: uuid.UUID
+    action: SwipeAction
+    saved: bool = Field(description="Whether the recipe is in your collections now.")
     save_count: int
 
 

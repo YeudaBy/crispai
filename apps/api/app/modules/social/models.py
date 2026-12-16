@@ -76,6 +76,24 @@ class Like(Base):
     created_at: Mapped[datetime] = _created_at()
 
 
+class SwipeAction(StrEnum):
+    SAVE = "save"
+    SKIP = "skip"
+
+
+class RecipeSwipe(Base):
+    """One decision per person per recipe in "מה בא לי?". A save also lives in the default
+    collection; a skip hides the recipe from that person's deck for a while."""
+
+    __tablename__ = "recipe_swipes"
+    __table_args__ = (Index(None, "user_id", "created_at"),)
+
+    user_id: Mapped[uuid.UUID] = _user_fk(primary_key=True)
+    recipe_id: Mapped[uuid.UUID] = _recipe_fk(primary_key=True)
+    action: Mapped[SwipeAction] = mapped_column(str_enum(SwipeAction))
+    created_at: Mapped[datetime] = _created_at()
+
+
 class ReactionTarget(StrEnum):
     RECIPE = "recipe"
     COMMENT = "comment"  # replies are comments too

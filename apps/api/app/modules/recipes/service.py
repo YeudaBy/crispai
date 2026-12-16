@@ -7,7 +7,7 @@ import unicodedata
 import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -59,6 +59,8 @@ from app.modules.recipes.schemas import (
     RecipeSummary,
     Revision,
     RevisionDetail,
+    SwipeCard,
+    SwipeDeck,
     ViewerState,
 )
 from app.modules.recipes.serializers import RenderContext, to_document, to_summary_out
@@ -138,6 +140,54 @@ class SearchQuery:
     author_ids: list[uuid.UUID] | None = None
     cursor: str | None = None
     limit: int = 20
+
+
+def _apply_filters(query: Any, q: "SearchQuery") -> Any:
+    """Category, cuisine, diet, difficulty and hands-on time, shared by search and the deck."""
+    if q.category:
+        query = query.where(
+            Recipe.id.in_(
+                select(recipe_categories.c.recipe_id)
+                .join(Category, Category.id == recipe_categories.c.category_id)
+                .where(Category.slug == q.category)
+            )
+        )
+    if q.cuisine:
+        query = query.where(
+            Recipe.cuisine_id.in_(select(Cuisine.id).where(Cuisine.slug == q.cuisine))
+        )
+    if q.diet:
+        wanted = cast(pg_array(q.diet), ARRAY(String(32)))
+        query = query.where(Recipe.dietary_flags.op("@>")(wanted))
+    if q.difficulty:
+        query = query.where(Recipe.difficulty == q.difficulty)
+    if q.max_minutes:
+        # Hands-on time only: waiting (rising, chilling, the oven) doesn't count. Prep time
+        # is the hands-on part we have today; a recipe without one falls back to cook time.
+        hands_on = func.coalesce(Recipe.prep_minutes, Recipe.cook_minutes)
+        query = query.where(hands_on > 0, hands_on <= q.max_minutes)
+    if q.author_ids is not None:
+        query = query.where(Recipe.author_id.in_(q.author_ids))
+    return query
+
+
+SKIP_DAYS = 30
+"""A skipped recipe comes back to that person's deck after this many days."""
+MAX_DECK_EXCLUDE = 200
+DECK_CANDIDATES = 3
+DECK_INGREDIENTS = 6
+
+
+def _spread_authors(rows: list[Recipe]) -> list[Recipe]:
+    """Keep the score order, but avoid two cards in a row from the same cook when possible."""
+    out: list[Recipe] = []
+    rest = list(rows)
+    while rest:
+        pick = next(
+            (i for i, r in enumerate(rest) if not out or r.author_id != out[-1].author_id), 0
+        )
+        out.append(rest.pop(pick))
+    return out
 
 
 def fork_input(doc: RecipeDocument) -> RecipeIn:
@@ -804,30 +854,7 @@ class RecipeService:
         query = await self._hide_blocked(query, viewer)
         for term in normalize_search(q.text or "").split()[:8]:
             query = query.where(Recipe.search_text.contains(term, autoescape=True))
-        if q.category:
-            query = query.where(
-                Recipe.id.in_(
-                    select(recipe_categories.c.recipe_id)
-                    .join(Category, Category.id == recipe_categories.c.category_id)
-                    .where(Category.slug == q.category)
-                )
-            )
-        if q.cuisine:
-            query = query.where(
-                Recipe.cuisine_id.in_(select(Cuisine.id).where(Cuisine.slug == q.cuisine))
-            )
-        if q.diet:
-            wanted = cast(pg_array(q.diet), ARRAY(String(32)))
-            query = query.where(Recipe.dietary_flags.op("@>")(wanted))
-        if q.difficulty:
-            query = query.where(Recipe.difficulty == q.difficulty)
-        if q.max_minutes:
-            # Hands-on time only: waiting (rising, chilling, the oven) doesn't count. Prep time
-            # is the hands-on part we have today; a recipe without one falls back to cook time.
-            hands_on = func.coalesce(Recipe.prep_minutes, Recipe.cook_minutes)
-            query = query.where(hands_on > 0, hands_on <= q.max_minutes)
-        if q.author_ids is not None:
-            query = query.where(Recipe.author_id.in_(q.author_ids))
+        query = _apply_filters(query, q)
         if q.sort == "new":
             return await self._keyset_page(query, viewer, q.cursor, q.limit)
         if q.sort == "trending":
@@ -943,6 +970,106 @@ class RecipeService:
         followed = select(Follow.followee_id).where(Follow.follower_id == viewer.id)
         query = select(Recipe).where(_public_listing_filter(), Recipe.author_id.in_(followed))
         return await self._keyset_page(query, viewer, cursor, limit)
+
+    async def swipe_deck(
+        self,
+        viewer: CurrentUser | None,
+        q: SearchQuery,
+        *,
+        exclude: Iterable[uuid.UUID] = (),
+    ) -> SwipeDeck:
+        """Cards for "מה בא לי?": public recipes the viewer hasn't decided on yet.
+
+        Leaves out the viewer's own recipes, what they already saved, what they swiped right
+        on and what they skipped in the last SKIP_DAYS days. Popular and fresh recipes come
+        first, recipes with a photo get a boost, and a random factor keeps each deck different.
+        """
+        from app.modules.social.models import Collection, CollectionItem, RecipeSwipe, SwipeAction
+
+        query = select(Recipe).where(_public_listing_filter())
+        query = await self._hide_blocked(query, viewer)
+        query = _apply_filters(query, q)
+        skipped = list(dict.fromkeys(exclude))[:MAX_DECK_EXCLUDE]
+        if skipped:
+            query = query.where(Recipe.id.not_in(skipped))
+        if viewer is not None:
+            saved = (
+                select(CollectionItem.recipe_id)
+                .join(Collection, Collection.id == CollectionItem.collection_id)
+                .where(Collection.owner_id == viewer.id, Collection.deleted_at.is_(None))
+            )
+            decided = select(RecipeSwipe.recipe_id).where(
+                RecipeSwipe.user_id == viewer.id,
+                or_(
+                    RecipeSwipe.action == SwipeAction.SAVE,
+                    RecipeSwipe.created_at > now() - timedelta(days=SKIP_DAYS),
+                ),
+            )
+            query = query.where(
+                Recipe.author_id != viewer.id,
+                Recipe.id.not_in(saved),
+                Recipe.id.not_in(decided),
+            )
+        age_hours = func.extract("epoch", func.now() - Recipe.published_at) / 3600
+        score = (
+            (Recipe.like_count + 2 * Recipe.save_count + 3 * Recipe.cooked_count + 2)
+            / func.power(age_hours + 48, 0.5)
+            * case((Recipe.cover_media_id.is_(None), 0.6), else_=1.0)
+            * (0.4 + func.random())
+        )
+        rows = list(
+            (
+                await self.session.execute(
+                    query.order_by(score.desc()).limit(q.limit * DECK_CANDIDATES)
+                )
+            ).scalars()
+        )
+        rows = _spread_authors(rows)[: q.limit]
+        if not rows:
+            return SwipeDeck(items=[])
+        page = await self._page(rows, len(rows), viewer, lambda _r: {})
+        ids = [r.id for r in rows]
+        categories: dict[uuid.UUID, str] = {}
+        for rid, slug in await self.session.execute(
+            select(recipe_categories.c.recipe_id, Category.slug)
+            .join(Category, Category.id == recipe_categories.c.category_id)
+            .where(recipe_categories.c.recipe_id.in_(ids))
+            .order_by(recipe_categories.c.recipe_id, Category.position, Category.slug)
+        ):
+            categories.setdefault(rid, slug)
+        lines: dict[uuid.UUID, list[str]] = {}
+        for rid, text in await self.session.execute(
+            select(IngredientSection.recipe_id, RecipeIngredient.raw_text)
+            .join(RecipeIngredient, RecipeIngredient.section_id == IngredientSection.id)
+            .where(IngredientSection.recipe_id.in_(ids))
+            .order_by(
+                IngredientSection.recipe_id, IngredientSection.position, RecipeIngredient.position
+            )
+        ):
+            lines.setdefault(rid, []).append(text)
+        steps = dict(
+            (
+                await self.session.execute(
+                    select(StepSection.recipe_id, func.count(RecipeStep.id))
+                    .join(RecipeStep, RecipeStep.section_id == StepSection.id)
+                    .where(StepSection.recipe_id.in_(ids))
+                    .group_by(StepSection.recipe_id)
+                )
+            ).all()
+        )
+        return SwipeDeck(
+            items=[
+                SwipeCard(
+                    recipe=summary,
+                    category=categories.get(row.id),
+                    ingredients=lines.get(row.id, [])[:DECK_INGREDIENTS],
+                    ingredient_count=len(lines.get(row.id, [])),
+                    step_count=int(steps.get(row.id, 0)),
+                    dietary_flags=list(row.dietary_flags or []),
+                )
+                for summary, row in zip(page.items, rows, strict=True)
+            ]
+        )
 
     async def by_ids(
         self, viewer: CurrentUser | None, ids: list[uuid.UUID], next_cursor: str | None

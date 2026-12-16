@@ -8,8 +8,9 @@ from app.core.errors import problem_responses
 from app.core.pagination import DEFAULT_LIMIT, MAX_LIMIT, Page
 from app.core.rate_limit import Limit, rate_limit
 from app.db.session import SessionDep
-from app.modules.recipes.schemas import RecipeSummary
-from app.modules.recipes.service import RecipeService
+from app.modules.recipes.models import Difficulty
+from app.modules.recipes.schemas import RecipeSummary, SwipeDeck
+from app.modules.recipes.service import MAX_DECK_EXCLUDE, RecipeService, SearchQuery
 from app.modules.social.models import ReactionTarget
 from app.modules.social.reaction_types import ReactionSummary
 from app.modules.social.schemas import (
@@ -35,6 +36,8 @@ from app.modules.social.schemas import (
     ReportIn,
     ReportOut,
     SaveState,
+    SwipeDecision,
+    SwipeDecisionIn,
     UnreadCount,
 )
 from app.modules.social.service import SocialService
@@ -44,6 +47,8 @@ SOCIAL_WRITES = Limit("social_writes", 60, 60)
 COMMENT_WRITES = Limit("comment_writes", 10, 60)
 REPORTS = Limit("reports", 10, 3600)
 COOKING = Limit("cooking_sessions", 120, 60)
+SWIPES = Limit("swipes", 120, 60)
+DECKS = Limit("swipe_decks", 30, 60)
 WriteLimit = Depends(rate_limit(SOCIAL_WRITES))
 Limit_ = Annotated[int, Query(ge=1, le=MAX_LIMIT)]
 
@@ -68,6 +73,7 @@ cooking_router = APIRouter(prefix="/cooking-sessions", tags=["cooking"])
 notifications_router = APIRouter(prefix="/notifications", tags=["notifications"])
 reports_router = APIRouter(prefix="/reports", tags=["reports"])
 reactions_router = APIRouter(prefix="/reactions", tags=["social"])
+swipe_router = APIRouter(prefix="/swipe", tags=["swipe"])
 
 
 # ── Follows and blocks ─────────────────────────────────────────────────────
@@ -643,6 +649,70 @@ async def remove_reaction(
     return await service.react(user, target_type, target_id, None)
 
 
+# ── Swipe ("מה בא לי?") ────────────────────────────────────────────────────
+
+
+@swipe_router.get(
+    "/deck",
+    operation_id="swipe_deck",
+    summary="Cards to swipe on",
+    description=(
+        "Public recipes you haven't decided on yet, popular and fresh first, shuffled a little. "
+        "Signed in, it leaves out your own recipes, what you saved and what you skipped in the "
+        "last 30 days. Signed out, pass the ids you've already seen in `exclude`."
+    ),
+    response_model=SwipeDeck,
+    responses=problem_responses(422, 429),
+    dependencies=[Depends(rate_limit(DECKS))],
+)
+async def swipe_deck(
+    viewer: OptionalUser,
+    recipes: Recipes,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    category: Annotated[str | None, Query(max_length=64)] = None,
+    diet: Annotated[list[str] | None, Query(max_length=8)] = None,
+    difficulty: Difficulty | None = None,
+    max_minutes: Annotated[int | None, Query(ge=1, le=1440)] = None,
+    exclude: Annotated[list[uuid.UUID] | None, Query(max_length=MAX_DECK_EXCLUDE)] = None,
+) -> SwipeDeck:
+    q = SearchQuery(
+        category=category,
+        diet=diet or [],
+        difficulty=difficulty,
+        max_minutes=max_minutes,
+        limit=limit,
+    )
+    return await recipes.swipe_deck(viewer, q, exclude=exclude or [])
+
+
+@swipe_router.put(
+    "/decisions/{recipe_id}",
+    operation_id="swipe_decide",
+    summary="Swipe a recipe: save (right) or skip (left)",
+    description="A save also adds the recipe to your default collection.",
+    response_model=SwipeDecision,
+    responses=problem_responses(401, 404, 422, 429),
+    dependencies=[Depends(rate_limit(SWIPES))],
+)
+async def swipe_decide(
+    recipe_id: uuid.UUID, body: SwipeDecisionIn, user: AuthUser, service: Service
+) -> SwipeDecision:
+    return await service.swipe(user, recipe_id, body.action)
+
+
+@swipe_router.delete(
+    "/decisions/{recipe_id}",
+    operation_id="swipe_undo",
+    summary="Undo a swipe",
+    description="Undoing a save removes the recipe from your collections again.",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=problem_responses(401, 404, 429),
+    dependencies=[Depends(rate_limit(SWIPES))],
+)
+async def swipe_undo(recipe_id: uuid.UUID, user: AuthUser, service: Service) -> None:
+    await service.undo_swipe(user, recipe_id)
+
+
 # ── Reports ────────────────────────────────────────────────────────────────
 
 
@@ -670,4 +740,5 @@ routers = [
     notifications_router,
     reports_router,
     reactions_router,
+    swipe_router,
 ]

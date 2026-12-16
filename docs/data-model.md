@@ -229,6 +229,7 @@ Join tables `(recipe_id, tag_id)` and `(recipe_id, category_id)`. Limits: at mos
 | `ratings` | user_id, recipe_id, stars smallint CHECK 1–5, created_at, updated_at | PK(user_id, recipe_id). Updates `recipes.rating_*` |
 | `cooked_posts` | id, recipe_id, user_id, media_id NULL, note ≤ 1,000, created_at, deleted_at, moderation_state | "I cooked this" |
 | `reactions` | user_id, target_type ('recipe','comment','cooked_post'), target_id, emoji ('heart','yum','fire','clap','laugh','wow'), created_at | PK(user_id, target_type, target_id): one emoji per person per item, and choosing another replaces it. Index (target_type, target_id). Counts are computed on read |
+| `recipe_swipes` | user_id, recipe_id, action ('save','skip'), created_at | PK(user_id, recipe_id). "מה בא לי?" swipe mode: a save also adds the recipe to the default collection and never comes back to the deck; a skip hides it for 30 days. Swiping again replaces the row. Index (user_id, created_at) |
 | `cooking_sessions` | user_id, recipe_id, servings numeric, measurement_system, current_step_id, checked_ingredient_ids uuid[], completed_step_ids uuid[], timers jsonb (`[{timer_id, started_at, paused_remaining}]`), updated_at | PK(user_id, recipe_id). One active session per recipe |
 | `notifications` | id, user_id, type ('follow','like','comment','reply','fork','cooked','mention','system'), actor_id NULL, entity_type, entity_id, data jsonb, read_at, created_at | Index (user_id, created_at DESC). Grouped in the UI |
 

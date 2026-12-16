@@ -1459,6 +1459,50 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/swipe/deck": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Cards to swipe on
+     * @description Public recipes you haven't decided on yet, popular and fresh first, shuffled a little. Signed in, it leaves out your own recipes, what you saved and what you skipped in the last 30 days. Signed out, pass the ids you've already seen in `exclude`.
+     */
+    get: operations["swipe_deck"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/swipe/decisions/{recipe_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Swipe a recipe: save (right) or skip (left)
+     * @description A save also adds the recipe to your default collection.
+     */
+    put: operations["swipe_decide"];
+    post?: never;
+    /**
+     * Undo a swipe
+     * @description Undoing a save removes the recipe from your collections again.
+     */
+    delete: operations["swipe_undo"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/admin/reports": {
     parameters: {
       query?: never;
@@ -4180,6 +4224,56 @@ export interface components {
      * @enum {string}
      */
     SuggestionStatus: "pending" | "active" | "rejected";
+    /**
+     * SwipeAction
+     * @enum {string}
+     */
+    SwipeAction: "save" | "skip";
+    /** SwipeCard */
+    SwipeCard: {
+      recipe: components["schemas"]["RecipeSummary"];
+      /**
+       * Category
+       * @description Slug of the recipe's first category, for the drawing when there's no photo.
+       */
+      category: string | null;
+      /**
+       * Ingredients
+       * @description The first few ingredient lines, as written.
+       */
+      ingredients: string[];
+      /** Ingredient Count */
+      ingredient_count: number;
+      /** Step Count */
+      step_count: number;
+      /** Dietary Flags */
+      dietary_flags: string[];
+    };
+    /** SwipeDecision */
+    SwipeDecision: {
+      /**
+       * Recipe Id
+       * Format: uuid
+       */
+      recipe_id: string;
+      action: components["schemas"]["SwipeAction"];
+      /**
+       * Saved
+       * @description Whether the recipe is in your collections now.
+       */
+      saved: boolean;
+      /** Save Count */
+      save_count: number;
+    };
+    /** SwipeDecisionIn */
+    SwipeDecisionIn: {
+      action: components["schemas"]["SwipeAction"];
+    };
+    /** SwipeDeck */
+    SwipeDeck: {
+      /** Items */
+      items: components["schemas"]["SwipeCard"][];
+    };
     /** TagOut */
     TagOut: {
       /** Slug */
@@ -10004,6 +10098,178 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ReactionSummary"];
         };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  swipe_deck: {
+    parameters: {
+      query?: {
+        limit?: number;
+        category?: string | null;
+        diet?: string[] | null;
+        difficulty?: components["schemas"]["Difficulty"] | null;
+        max_minutes?: number | null;
+        exclude?: string[] | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SwipeDeck"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  swipe_decide: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recipe_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SwipeDecisionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SwipeDecision"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  swipe_undo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recipe_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Unauthorized */
       401: {
