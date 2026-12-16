@@ -998,6 +998,48 @@ abstract class AppLocalizations {
   /// **'זמן הכנה'**
   String get filterTime;
 
+  /// No description provided for @sortBy.
+  ///
+  /// In he, this message translates to:
+  /// **'מיון'**
+  String get sortBy;
+
+  /// No description provided for @sortPill.
+  ///
+  /// In he, this message translates to:
+  /// **'מיון: {order}'**
+  String sortPill(String order);
+
+  /// No description provided for @sortPopular.
+  ///
+  /// In he, this message translates to:
+  /// **'הכי פופולרי'**
+  String get sortPopular;
+
+  /// No description provided for @sortRating.
+  ///
+  /// In he, this message translates to:
+  /// **'הדירוג הגבוה'**
+  String get sortRating;
+
+  /// No description provided for @sortQuick.
+  ///
+  /// In he, this message translates to:
+  /// **'הכי מהיר'**
+  String get sortQuick;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In he, this message translates to:
+  /// **'הכי חדש'**
+  String get sortNewest;
+
+  /// No description provided for @sortTrending.
+  ///
+  /// In he, this message translates to:
+  /// **'חם עכשיו'**
+  String get sortTrending;
+
   /// No description provided for @loading.
   ///
   /// In he, this message translates to:

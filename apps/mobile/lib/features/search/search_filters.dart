@@ -9,7 +9,28 @@ String difficultyLabel(AppLocalizations t, Difficulty d) => switch (d) {
   Difficulty.hard => t.difficultyHard,
 };
 
-enum SortOrder { popular, newest, trending }
+/// The result orders, with the names the API takes (`/v1/recipes?sort=`).
+enum SortOrder {
+  popular('popular'),
+  rating('rating'),
+  quick('quick'),
+  newest('new'),
+  trending('trending');
+
+  const SortOrder(this.api);
+  final String api;
+
+  static SortOrder parse(String? value) =>
+      values.where((s) => s.api == value).firstOrNull ?? SortOrder.popular;
+}
+
+String sortLabel(AppLocalizations t, SortOrder s) => switch (s) {
+  SortOrder.popular => t.sortPopular,
+  SortOrder.rating => t.sortRating,
+  SortOrder.quick => t.sortQuick,
+  SortOrder.newest => t.sortNewest,
+  SortOrder.trending => t.sortTrending,
+};
 
 class SearchFilters {
   const SearchFilters({
@@ -33,13 +54,13 @@ class SearchFilters {
 
   static const times = [15, 30, 45, 60, 120];
 
+  /// The filters that are on. The order isn't one: it has its own pill above the results.
   int get activeCount =>
       (category != null ? 1 : 0) +
       (cuisine != null ? 1 : 0) +
       diets.length +
       (difficulty != null ? 1 : 0) +
-      (maxMinutes != null ? 1 : 0) +
-      (sort != SortOrder.popular ? 1 : 0);
+      (maxMinutes != null ? 1 : 0);
 
   Map<String, Object> toQuery(String text) => {
     if (text.trim().isNotEmpty) 'q': text.trim(),
@@ -48,11 +69,7 @@ class SearchFilters {
     if (diets.isNotEmpty) 'diet': diets.toList(),
     'difficulty': ?difficulty?.name,
     'max_minutes': ?maxMinutes,
-    'sort': switch (sort) {
-      SortOrder.popular => 'popular',
-      SortOrder.newest => 'new',
-      SortOrder.trending => 'trending',
-    },
+    'sort': sort.api,
   };
 
   /// Filters from a link's query (`/search?category=soup&diet=vegan&max_minutes=30`), the same
@@ -69,8 +86,9 @@ class SearchFilters {
       diets: {...?query['diet']?.where((d) => d.isNotEmpty)},
       difficulty: Difficulty.values.where((d) => d.name == one('difficulty')).firstOrNull,
       maxMinutes: int.tryParse(one('max_minutes') ?? ''),
+      sort: SortOrder.parse(one('sort')),
     );
-    return filters.activeCount == 0 ? null : filters;
+    return filters == const SearchFilters() ? null : filters;
   }
 
   /// The search page's address with these filters, for links from other screens.
@@ -82,6 +100,7 @@ class SearchFilters {
       if (diets.isNotEmpty) 'diet': diets.toList(),
       'difficulty': ?difficulty?.name,
       if (maxMinutes != null) 'max_minutes': '$maxMinutes',
+      if (sort != SortOrder.popular) 'sort': sort.api,
     },
   ).toString();
 

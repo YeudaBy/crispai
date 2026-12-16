@@ -19,6 +19,26 @@ const categoryIcons = <String, TablerIcon>{
   'sauce': TablerIcon.bottle,
 };
 
+/// Each category's own color, the same set as the website (features/discover/category-hue.ts).
+/// A tile mixes it into the surface for its background and into the ink for its icon, so one
+/// value suits light and dark; a picked tile is filled with it.
+const categoryHues = <String, Color>{
+  'breakfast': Color(0xFFB8800F),
+  'main': Color(0xFFB5381F),
+  'soup': Color(0xFFC4622D),
+  'salad': Color(0xFF5E7F2E),
+  'baking': Color(0xFFA9772E),
+  'dessert': Color(0xFFB2456E),
+  'side': Color(0xFF7D7A2A),
+  'snack': Color(0xFF8A5A9E),
+  'sauce': Color(0xFFC0392B),
+  'drink': Color(0xFF2F7F86),
+};
+const _allHue = Color(0xFFB5381F);
+const _fallbackHue = Color(0xFF8A6A4A);
+
+Color categoryHue(String? slug) => slug == null ? _allHue : categoryHues[slug] ?? _fallbackHue;
+
 /// Categories as a row of icon tiles that scrolls sideways, like the category row in food
 /// ordering apps and on the website. The first tile is "all categories" (no filter). One tile is
 /// chosen at a time; screen readers hear them as a group of selectable items.
@@ -33,7 +53,7 @@ class CategoryRow extends StatelessWidget {
     this.round = false,
   });
 
-  /// Round tiles, as on home; the filter sheet keeps rounded squares.
+  /// Softer, rounder corners, as on home; the filter sheet keeps tighter ones.
   final bool round;
 
   /// (slug, label) pairs, in the order the API gives them.
@@ -63,6 +83,7 @@ class CategoryRow extends StatelessWidget {
       itemBuilder: (context, i) {
         final (slug, label, icon) = tiles[i];
         return _Tile(
+          hue: categoryHue(slug),
           label: label,
           icon: icon,
           selected: slug == value,
@@ -92,6 +113,7 @@ class CategoryRow extends StatelessWidget {
 
 class _Tile extends StatelessWidget {
   const _Tile({
+    required this.hue,
     required this.label,
     required this.icon,
     required this.selected,
@@ -99,6 +121,7 @@ class _Tile extends StatelessWidget {
     this.round = false,
   });
 
+  final Color hue;
   final String label;
   final TablerIcon icon;
   final bool selected;
@@ -137,11 +160,23 @@ class _Tile extends StatelessWidget {
                     height: 56,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: selected ? p.accentSoft : p.surface2,
-                      borderRadius: BorderRadius.circular(round ? 28 : 16),
-                      border: Border.all(color: selected ? p.accent : Colors.transparent, width: 2),
+                      color: selected ? hue : Color.lerp(p.surface, hue, 0.14),
+                      borderRadius: BorderRadius.circular(round ? 22 : 18),
+                      boxShadow: selected
+                          ? [
+                              BoxShadow(
+                                color: hue.withValues(alpha: 0.35),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ]
+                          : null,
                     ),
-                    child: AppIcon(icon, size: 26, color: selected ? p.accent : p.inkSoft),
+                    child: AppIcon(
+                      icon,
+                      size: 26,
+                      color: selected ? Colors.white : Color.lerp(p.ink, hue, 0.72),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
