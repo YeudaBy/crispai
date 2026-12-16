@@ -17,6 +17,7 @@ import 'package:crispai_api/src/model/step_section.dart';
 import 'package:crispai_api/src/model/difficulty.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:crispai_api/src/model/scaling.dart';
+import 'package:crispai_api/src/model/food_facts.dart';
 import 'package:crispai_api/src/model/taxonomy_ref.dart';
 import 'package:crispai_api/src/model/model_source.dart';
 import 'package:crispai_api/src/model/viewer_state.dart';
@@ -43,6 +44,7 @@ part 'recipe_document.g.dart';
 /// * [categories] 
 /// * [tags] 
 /// * [dietaryFlags] 
+/// * [food] 
 /// * [ingredientSections] 
 /// * [stepSections] 
 /// * [equipment] 
@@ -107,6 +109,9 @@ abstract class RecipeDocument implements Built<RecipeDocument, RecipeDocumentBui
 
   @BuiltValueField(wireName: r'dietary_flags')
   BuiltList<String> get dietaryFlags;
+
+  @BuiltValueField(wireName: r'food')
+  FoodFacts? get food;
 
   @BuiltValueField(wireName: r'ingredient_sections')
   BuiltList<IngredientSection> get ingredientSections;
@@ -257,6 +262,13 @@ class _$RecipeDocumentSerializer implements PrimitiveSerializer<RecipeDocument> 
       object.dietaryFlags,
       specifiedType: const FullType(BuiltList, [FullType(String)]),
     );
+    if (object.food != null) {
+      yield r'food';
+      yield serializers.serialize(
+        object.food,
+        specifiedType: const FullType(FoodFacts),
+      );
+    }
     yield r'ingredient_sections';
     yield serializers.serialize(
       object.ingredientSections,
@@ -472,6 +484,13 @@ class _$RecipeDocumentSerializer implements PrimitiveSerializer<RecipeDocument> 
             specifiedType: const FullType(BuiltList, [FullType(String)]),
           ) as BuiltList<String>;
           result.dietaryFlags.replace(valueDes);
+          break;
+        case r'food':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(FoodFacts),
+          ) as FoodFacts;
+          result.food.replace(valueDes);
           break;
         case r'ingredient_sections':
           final valueDes = serializers.deserialize(

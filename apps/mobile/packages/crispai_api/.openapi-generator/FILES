@@ -37,6 +37,7 @@ lib/src/model/activity_visibility.dart
 lib/src/model/admin_ingredient_suggestion.dart
 lib/src/model/admin_report.dart
 lib/src/model/admin_report_page.dart
+lib/src/model/allergen_info.dart
 lib/src/model/allergen_out.dart
 lib/src/model/amount.dart
 lib/src/model/announcement_audience.dart
@@ -77,6 +78,9 @@ lib/src/model/equipment.dart
 lib/src/model/equipment_in.dart
 lib/src/model/field_error.dart
 lib/src/model/field_error_loc_inner.dart
+lib/src/model/food_facts.dart
+lib/src/model/food_preferences.dart
+lib/src/model/food_preferences_in.dart
 lib/src/model/forgot_password_request.dart
 lib/src/model/http_validation_error.dart
 lib/src/model/in_app_notification_settings.dart

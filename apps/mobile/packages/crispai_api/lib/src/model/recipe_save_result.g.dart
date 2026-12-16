@@ -38,6 +38,8 @@ class _$RecipeSaveResult extends RecipeSaveResult {
   @override
   final BuiltList<String> dietaryFlags;
   @override
+  final FoodFacts? food;
+  @override
   final BuiltList<IngredientSection> ingredientSections;
   @override
   final BuiltList<StepSection> stepSections;
@@ -92,6 +94,7 @@ class _$RecipeSaveResult extends RecipeSaveResult {
       required this.categories,
       required this.tags,
       required this.dietaryFlags,
+      this.food,
       required this.ingredientSections,
       required this.stepSections,
       required this.equipment,
@@ -137,6 +140,7 @@ class _$RecipeSaveResult extends RecipeSaveResult {
         categories == other.categories &&
         tags == other.tags &&
         dietaryFlags == other.dietaryFlags &&
+        food == other.food &&
         ingredientSections == other.ingredientSections &&
         stepSections == other.stepSections &&
         equipment == other.equipment &&
@@ -174,6 +178,7 @@ class _$RecipeSaveResult extends RecipeSaveResult {
     _$hash = $jc(_$hash, categories.hashCode);
     _$hash = $jc(_$hash, tags.hashCode);
     _$hash = $jc(_$hash, dietaryFlags.hashCode);
+    _$hash = $jc(_$hash, food.hashCode);
     _$hash = $jc(_$hash, ingredientSections.hashCode);
     _$hash = $jc(_$hash, stepSections.hashCode);
     _$hash = $jc(_$hash, equipment.hashCode);
@@ -213,6 +218,7 @@ class _$RecipeSaveResult extends RecipeSaveResult {
           ..add('categories', categories)
           ..add('tags', tags)
           ..add('dietaryFlags', dietaryFlags)
+          ..add('food', food)
           ..add('ingredientSections', ingredientSections)
           ..add('stepSections', stepSections)
           ..add('equipment', equipment)
@@ -302,6 +308,10 @@ class RecipeSaveResultBuilder
       _$this._dietaryFlags ??= ListBuilder<String>();
   set dietaryFlags(ListBuilder<String>? dietaryFlags) =>
       _$this._dietaryFlags = dietaryFlags;
+
+  FoodFactsBuilder? _food;
+  FoodFactsBuilder get food => _$this._food ??= FoodFactsBuilder();
+  set food(FoodFactsBuilder? food) => _$this._food = food;
 
   ListBuilder<IngredientSection>? _ingredientSections;
   ListBuilder<IngredientSection> get ingredientSections =>
@@ -401,6 +411,7 @@ class RecipeSaveResultBuilder
       _categories = $v.categories.toBuilder();
       _tags = $v.tags.toBuilder();
       _dietaryFlags = $v.dietaryFlags.toBuilder();
+      _food = $v.food?.toBuilder();
       _ingredientSections = $v.ingredientSections.toBuilder();
       _stepSections = $v.stepSections.toBuilder();
       _equipment = $v.equipment.toBuilder();
@@ -461,6 +472,7 @@ class RecipeSaveResultBuilder
             categories: categories.build(),
             tags: tags.build(),
             dietaryFlags: dietaryFlags.build(),
+            food: _food?.build(),
             ingredientSections: ingredientSections.build(),
             stepSections: stepSections.build(),
             equipment: equipment.build(),
@@ -503,6 +515,8 @@ class RecipeSaveResultBuilder
         tags.build();
         _$failedField = 'dietaryFlags';
         dietaryFlags.build();
+        _$failedField = 'food';
+        _food?.build();
         _$failedField = 'ingredientSections';
         ingredientSections.build();
         _$failedField = 'stepSections';

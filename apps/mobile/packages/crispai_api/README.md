@@ -112,6 +112,10 @@ Class | Method | HTTP request | Description
 [*IngredientsApi*](doc/IngredientsApi.md) | [**ingredientsList**](doc/IngredientsApi.md#ingredientslist) | **GET** /v1/ingredients | Search the ingredient catalog
 [*IngredientsApi*](doc/IngredientsApi.md) | [**ingredientsMatch**](doc/IngredientsApi.md#ingredientsmatch) | **POST** /v1/ingredients/match | Find the catalog ingredient for each name
 [*IngredientsApi*](doc/IngredientsApi.md) | [**ingredientsSuggest**](doc/IngredientsApi.md#ingredientssuggest) | **POST** /v1/ingredients | Add an ingredient the catalog doesn&#39;t have
+[*MeApi*](doc/MeApi.md) | [**foodPreferencesDelete**](doc/MeApi.md#foodpreferencesdelete) | **DELETE** /v1/me/food-preferences | Delete everything I said I don&#39;t eat
+[*MeApi*](doc/MeApi.md) | [**foodPreferencesGet**](doc/MeApi.md#foodpreferencesget) | **GET** /v1/me/food-preferences | Get what I don&#39;t eat
+[*MeApi*](doc/MeApi.md) | [**foodPreferencesMarkAsked**](doc/MeApi.md#foodpreferencesmarkasked) | **POST** /v1/me/food-preferences/asked | Record that I skipped the question
+[*MeApi*](doc/MeApi.md) | [**foodPreferencesPut**](doc/MeApi.md#foodpreferencesput) | **PUT** /v1/me/food-preferences | Save what I don&#39;t eat
 [*MeApi*](doc/MeApi.md) | [**meChangePassword**](doc/MeApi.md#mechangepassword) | **POST** /v1/me/password | Change my password
 [*MeApi*](doc/MeApi.md) | [**meDelete**](doc/MeApi.md#medelete) | **DELETE** /v1/me | Delete my account
 [*MeApi*](doc/MeApi.md) | [**meGet**](doc/MeApi.md#meget) | **GET** /v1/me | Get my account
@@ -179,6 +183,7 @@ Class | Method | HTTP request | Description
 [*SocialApi*](doc/SocialApi.md) | [**usersRelationship**](doc/SocialApi.md#usersrelationship) | **GET** /v1/users/{user_id}/relationship | Whether you follow, are followed by, or blocked this user
 [*SocialApi*](doc/SocialApi.md) | [**usersUnblock**](doc/SocialApi.md#usersunblock) | **DELETE** /v1/users/{user_id}/block | Unblock a user
 [*SocialApi*](doc/SocialApi.md) | [**usersUnfollow**](doc/SocialApi.md#usersunfollow) | **DELETE** /v1/users/{user_id}/follow | Unfollow a user
+[*TaxonomyApi*](doc/TaxonomyApi.md) | [**taxonomyAllergens**](doc/TaxonomyApi.md#taxonomyallergens) | **GET** /v1/allergens | Allergens and sensitivities people can mark
 [*TaxonomyApi*](doc/TaxonomyApi.md) | [**taxonomyCategories**](doc/TaxonomyApi.md#taxonomycategories) | **GET** /v1/categories | Recipe categories
 [*TaxonomyApi*](doc/TaxonomyApi.md) | [**taxonomyCuisines**](doc/TaxonomyApi.md#taxonomycuisines) | **GET** /v1/cuisines | Cuisines
 [*TaxonomyApi*](doc/TaxonomyApi.md) | [**taxonomyDietaryFlags**](doc/TaxonomyApi.md#taxonomydietaryflags) | **GET** /v1/dietary-flags | Dietary flags
@@ -198,6 +203,7 @@ Class | Method | HTTP request | Description
  - [AdminIngredientSuggestion](doc/AdminIngredientSuggestion.md)
  - [AdminReport](doc/AdminReport.md)
  - [AdminReportPage](doc/AdminReportPage.md)
+ - [AllergenInfo](doc/AllergenInfo.md)
  - [AllergenOut](doc/AllergenOut.md)
  - [Amount](doc/Amount.md)
  - [AnnouncementAudience](doc/AnnouncementAudience.md)
@@ -237,6 +243,9 @@ Class | Method | HTTP request | Description
  - [EquipmentIn](doc/EquipmentIn.md)
  - [FieldError](doc/FieldError.md)
  - [FieldErrorLocInner](doc/FieldErrorLocInner.md)
+ - [FoodFacts](doc/FoodFacts.md)
+ - [FoodPreferences](doc/FoodPreferences.md)
+ - [FoodPreferencesIn](doc/FoodPreferencesIn.md)
  - [ForgotPasswordRequest](doc/ForgotPasswordRequest.md)
  - [HTTPValidationError](doc/HTTPValidationError.md)
  - [InAppNotificationSettings](doc/InAppNotificationSettings.md)

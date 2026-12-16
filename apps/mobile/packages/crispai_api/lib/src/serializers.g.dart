@@ -17,6 +17,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(AdminIngredientSuggestion.serializer)
       ..add(AdminReport.serializer)
       ..add(AdminReportPage.serializer)
+      ..add(AllergenInfo.serializer)
+      ..add(AllergenInfoKindEnum.serializer)
       ..add(AllergenOut.serializer)
       ..add(Amount.serializer)
       ..add(AnnouncementAudience.serializer)
@@ -57,6 +59,15 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(EquipmentIn.serializer)
       ..add(FieldError.serializer)
       ..add(FieldErrorLocInner.serializer)
+      ..add(FoodFacts.serializer)
+      ..add(FoodFactsDietLevelEnum.serializer)
+      ..add(FoodFactsKosherClassEnum.serializer)
+      ..add(FoodPreferences.serializer)
+      ..add(FoodPreferencesDietEnum.serializer)
+      ..add(FoodPreferencesIn.serializer)
+      ..add(FoodPreferencesInDietEnum.serializer)
+      ..add(FoodPreferencesInKosherEnum.serializer)
+      ..add(FoodPreferencesKosherEnum.serializer)
       ..add(ForgotPasswordRequest.serializer)
       ..add(HTTPValidationError.serializer)
       ..add(InAppNotificationSettings.serializer)
@@ -336,6 +347,15 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(StepIn)]),
           () => ListBuilder<StepIn>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())

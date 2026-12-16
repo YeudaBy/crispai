@@ -119,6 +119,7 @@ class FeedApi {
   /// 
   ///
   /// Parameters:
+  /// * [forMe] - Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes.
   /// * [cursor] 
   /// * [limit] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -131,6 +132,7 @@ class FeedApi {
   /// Returns a [Future] containing a [Response] with a [PageRecipeSummary] as data
   /// Throws [DioException] if API call or serialization fails
   Future<Response<PageRecipeSummary>> feedDiscover({ 
+    bool? forMe = false,
     String? cursor,
     int? limit = 20,
     CancelToken? cancelToken,
@@ -160,6 +162,7 @@ class FeedApi {
     );
 
     final _queryParameters = <String, dynamic>{
+      if (forMe != null) r'for_me': encodeQueryParameter(_serializers, forMe, const FullType(bool)),
       r'cursor': encodeQueryParameter(_serializers, cursor, const FullType(String)),
       if (limit != null) r'limit': encodeQueryParameter(_serializers, limit, const FullType(int)),
     };
@@ -208,6 +211,7 @@ class FeedApi {
   /// 
   ///
   /// Parameters:
+  /// * [forMe] - Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes.
   /// * [cursor] 
   /// * [limit] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -220,6 +224,7 @@ class FeedApi {
   /// Returns a [Future] containing a [Response] with a [PageRecipeSummary] as data
   /// Throws [DioException] if API call or serialization fails
   Future<Response<PageRecipeSummary>> feedFollowing({ 
+    bool? forMe = false,
     String? cursor,
     int? limit = 20,
     CancelToken? cancelToken,
@@ -249,6 +254,7 @@ class FeedApi {
     );
 
     final _queryParameters = <String, dynamic>{
+      if (forMe != null) r'for_me': encodeQueryParameter(_serializers, forMe, const FullType(bool)),
       r'cursor': encodeQueryParameter(_serializers, cursor, const FullType(String)),
       if (limit != null) r'limit': encodeQueryParameter(_serializers, limit, const FullType(int)),
     };
@@ -297,6 +303,7 @@ class FeedApi {
   /// 
   ///
   /// Parameters:
+  /// * [forMe] - Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes.
   /// * [cursor] 
   /// * [limit] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -309,6 +316,7 @@ class FeedApi {
   /// Returns a [Future] containing a [Response] with a [PageRecipeSummary] as data
   /// Throws [DioException] if API call or serialization fails
   Future<Response<PageRecipeSummary>> feedTrending({ 
+    bool? forMe = false,
     String? cursor,
     int? limit = 20,
     CancelToken? cancelToken,
@@ -338,6 +346,7 @@ class FeedApi {
     );
 
     final _queryParameters = <String, dynamic>{
+      if (forMe != null) r'for_me': encodeQueryParameter(_serializers, forMe, const FullType(bool)),
       r'cursor': encodeQueryParameter(_serializers, cursor, const FullType(String)),
       if (limit != null) r'limit': encodeQueryParameter(_serializers, limit, const FullType(int)),
     };

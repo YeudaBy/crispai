@@ -5,6 +5,7 @@
 // ignore_for_file: unused_element
 import 'package:crispai_api/src/model/difficulty.dart';
 import 'package:crispai_api/src/model/visibility.dart';
+import 'package:crispai_api/src/model/food_facts.dart';
 import 'package:crispai_api/src/model/user_summary.dart';
 import 'package:crispai_api/src/model/media_ref.dart';
 import 'package:crispai_api/src/model/stats.dart';
@@ -28,6 +29,7 @@ part 'recipe_summary.g.dart';
 /// * [visibility] 
 /// * [author] 
 /// * [stats] 
+/// * [food] 
 /// * [publishedAt] 
 /// * [updatedAt] 
 @BuiltValue()
@@ -67,6 +69,9 @@ abstract class RecipeSummary implements Built<RecipeSummary, RecipeSummaryBuilde
 
   @BuiltValueField(wireName: r'stats')
   Stats get stats;
+
+  @BuiltValueField(wireName: r'food')
+  FoodFacts? get food;
 
   @BuiltValueField(wireName: r'published_at')
   DateTime? get publishedAt;
@@ -152,6 +157,13 @@ class _$RecipeSummarySerializer implements PrimitiveSerializer<RecipeSummary> {
       object.stats,
       specifiedType: const FullType(Stats),
     );
+    if (object.food != null) {
+      yield r'food';
+      yield serializers.serialize(
+        object.food,
+        specifiedType: const FullType(FoodFacts),
+      );
+    }
     yield r'published_at';
     yield object.publishedAt == null ? null : serializers.serialize(
       object.publishedAt,
@@ -265,6 +277,13 @@ class _$RecipeSummarySerializer implements PrimitiveSerializer<RecipeSummary> {
             specifiedType: const FullType(Stats),
           ) as Stats;
           result.stats.replace(valueDes);
+          break;
+        case r'food':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(FoodFacts),
+          ) as FoodFacts;
+          result.food.replace(valueDes);
           break;
         case r'published_at':
           final valueDes = serializers.deserialize(

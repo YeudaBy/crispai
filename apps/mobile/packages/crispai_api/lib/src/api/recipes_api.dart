@@ -991,7 +991,8 @@ class RecipesApi {
   /// * [diet] - Dietary flag codes (all must match).
   /// * [difficulty] 
   /// * [maxMinutes] - Hands-on time at most this many minutes: prep time, or cook time when a recipe has no prep time. Waiting and resting time don't count.
-  /// * [sort] 
+  /// * [sort] - popular (default), new, trending, rating (best rated first) or quick (shortest total time first).
+  /// * [forMe] - Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes.
   /// * [cursor] 
   /// * [limit] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -1011,6 +1012,7 @@ class RecipesApi {
     Difficulty? difficulty,
     int? maxMinutes,
     String? sort = 'popular',
+    bool? forMe = false,
     String? cursor,
     int? limit = 20,
     CancelToken? cancelToken,
@@ -1047,6 +1049,7 @@ class RecipesApi {
       r'difficulty': encodeQueryParameter(_serializers, difficulty, const FullType(Difficulty)),
       r'max_minutes': encodeQueryParameter(_serializers, maxMinutes, const FullType(int)),
       if (sort != null) r'sort': encodeQueryParameter(_serializers, sort, const FullType(String)),
+      if (forMe != null) r'for_me': encodeQueryParameter(_serializers, forMe, const FullType(bool)),
       r'cursor': encodeQueryParameter(_serializers, cursor, const FullType(String)),
       if (limit != null) r'limit': encodeQueryParameter(_serializers, limit, const FullType(int)),
     };

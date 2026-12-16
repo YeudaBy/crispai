@@ -23,6 +23,7 @@ import 'package:crispai_api/src/model/activity_visibility.dart';
 import 'package:crispai_api/src/model/admin_ingredient_suggestion.dart';
 import 'package:crispai_api/src/model/admin_report.dart';
 import 'package:crispai_api/src/model/admin_report_page.dart';
+import 'package:crispai_api/src/model/allergen_info.dart';
 import 'package:crispai_api/src/model/allergen_out.dart';
 import 'package:crispai_api/src/model/amount.dart';
 import 'package:crispai_api/src/model/announcement_audience.dart';
@@ -62,6 +63,9 @@ import 'package:crispai_api/src/model/equipment.dart';
 import 'package:crispai_api/src/model/equipment_in.dart';
 import 'package:crispai_api/src/model/field_error.dart';
 import 'package:crispai_api/src/model/field_error_loc_inner.dart';
+import 'package:crispai_api/src/model/food_facts.dart';
+import 'package:crispai_api/src/model/food_preferences.dart';
+import 'package:crispai_api/src/model/food_preferences_in.dart';
 import 'package:crispai_api/src/model/forgot_password_request.dart';
 import 'package:crispai_api/src/model/http_validation_error.dart';
 import 'package:crispai_api/src/model/in_app_notification_settings.dart';
@@ -212,6 +216,7 @@ part 'serializers.g.dart';
   AdminIngredientSuggestion,
   AdminReport,
   AdminReportPage,
+  AllergenInfo,
   AllergenOut,
   Amount,
   AnnouncementAudience,
@@ -251,6 +256,9 @@ part 'serializers.g.dart';
   EquipmentIn,
   FieldError,
   FieldErrorLocInner,
+  FoodFacts,
+  FoodPreferences,
+  FoodPreferencesIn,
   ForgotPasswordRequest,
   HTTPValidationError,
   InAppNotificationSettings,
@@ -409,6 +417,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CategoryOut)]),
         () => ListBuilder<CategoryOut>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(AllergenInfo)]),
+        () => ListBuilder<AllergenInfo>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(AdminIngredientSuggestion)]),

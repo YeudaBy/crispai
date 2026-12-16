@@ -30,6 +30,8 @@ class _$RecipeSummary extends RecipeSummary {
   @override
   final Stats stats;
   @override
+  final FoodFacts? food;
+  @override
   final DateTime? publishedAt;
   @override
   final DateTime updatedAt;
@@ -49,6 +51,7 @@ class _$RecipeSummary extends RecipeSummary {
       required this.visibility,
       required this.author,
       required this.stats,
+      this.food,
       this.publishedAt,
       required this.updatedAt})
       : super._();
@@ -74,6 +77,7 @@ class _$RecipeSummary extends RecipeSummary {
         visibility == other.visibility &&
         author == other.author &&
         stats == other.stats &&
+        food == other.food &&
         publishedAt == other.publishedAt &&
         updatedAt == other.updatedAt;
   }
@@ -92,6 +96,7 @@ class _$RecipeSummary extends RecipeSummary {
     _$hash = $jc(_$hash, visibility.hashCode);
     _$hash = $jc(_$hash, author.hashCode);
     _$hash = $jc(_$hash, stats.hashCode);
+    _$hash = $jc(_$hash, food.hashCode);
     _$hash = $jc(_$hash, publishedAt.hashCode);
     _$hash = $jc(_$hash, updatedAt.hashCode);
     _$hash = $jf(_$hash);
@@ -112,6 +117,7 @@ class _$RecipeSummary extends RecipeSummary {
           ..add('visibility', visibility)
           ..add('author', author)
           ..add('stats', stats)
+          ..add('food', food)
           ..add('publishedAt', publishedAt)
           ..add('updatedAt', updatedAt))
         .toString();
@@ -166,6 +172,10 @@ class RecipeSummaryBuilder
   StatsBuilder get stats => _$this._stats ??= StatsBuilder();
   set stats(StatsBuilder? stats) => _$this._stats = stats;
 
+  FoodFactsBuilder? _food;
+  FoodFactsBuilder get food => _$this._food ??= FoodFactsBuilder();
+  set food(FoodFactsBuilder? food) => _$this._food = food;
+
   DateTime? _publishedAt;
   DateTime? get publishedAt => _$this._publishedAt;
   set publishedAt(DateTime? publishedAt) => _$this._publishedAt = publishedAt;
@@ -192,6 +202,7 @@ class RecipeSummaryBuilder
       _visibility = $v.visibility;
       _author = $v.author.toBuilder();
       _stats = $v.stats.toBuilder();
+      _food = $v.food?.toBuilder();
       _publishedAt = $v.publishedAt;
       _updatedAt = $v.updatedAt;
       _$v = null;
@@ -233,6 +244,7 @@ class RecipeSummaryBuilder
                 visibility, r'RecipeSummary', 'visibility'),
             author: author.build(),
             stats: stats.build(),
+            food: _food?.build(),
             publishedAt: publishedAt,
             updatedAt: BuiltValueNullFieldError.checkNotNull(
                 updatedAt, r'RecipeSummary', 'updatedAt'),
@@ -247,6 +259,8 @@ class RecipeSummaryBuilder
         author.build();
         _$failedField = 'stats';
         stats.build();
+        _$failedField = 'food';
+        _food?.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
             r'RecipeSummary', _$failedField, e.toString());
