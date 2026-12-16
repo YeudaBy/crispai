@@ -511,6 +511,29 @@ class AppLocalizationsHe extends AppLocalizations {
   String get filterTime => 'זמן הכנה';
 
   @override
+  String get sortBy => 'מיון';
+
+  @override
+  String sortPill(String order) {
+    return 'מיון: $order';
+  }
+
+  @override
+  String get sortPopular => 'הכי פופולרי';
+
+  @override
+  String get sortRating => 'הדירוג הגבוה';
+
+  @override
+  String get sortQuick => 'הכי מהיר';
+
+  @override
+  String get sortNewest => 'הכי חדש';
+
+  @override
+  String get sortTrending => 'חם עכשיו';
+
+  @override
   String get loading => 'טוען…';
 
   @override

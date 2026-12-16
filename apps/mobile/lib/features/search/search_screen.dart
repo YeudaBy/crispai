@@ -136,6 +136,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
           if (!pantry && _filters.activeCount > 0)
             _ActiveFilters(filters: _filters, onChanged: (f) => setState(() => _filters = f)),
+          if (!pantry)
+            _SortPill(
+              value: _filters.sort,
+              onChanged: (sort) => setState(() => _filters = _filters.copyWith(sort: sort)),
+            ),
           Expanded(
             child: pantry
                 ? _PantryResults(key: ValueKey(_query), text: _query)
@@ -148,6 +153,80 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Sort: most popular" above the results, at the end of the row. A tap opens the orders as a
+/// menu; the pick reloads the results.
+class _SortPill extends StatelessWidget {
+  const _SortPill({required this.value, required this.onChanged});
+  final SortOrder value;
+  final ValueChanged<SortOrder> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(Theme.of(context).brightness);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 4),
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: MenuAnchor(
+          alignmentOffset: const Offset(0, 4),
+          menuChildren: [
+            for (final o in SortOrder.values)
+              MenuItemButton(
+                leadingIcon: o == value
+                    ? AppIcon(TablerIcon.tick, size: 18, color: p.accent)
+                    : const SizedBox(width: 18),
+                style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(200, 48))),
+                onPressed: () {
+                  if (o == value) return;
+                  AppFeedback.tick();
+                  onChanged(o);
+                },
+                child: Text(sortLabel(t, o)),
+              ),
+          ],
+          builder: (context, menu, _) => Material(
+            color: p.surface2,
+            shape: const StadiumBorder(),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: () => menu.isOpen ? menu.close() : menu.open(),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 10, 0),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppIcon(TablerIcon.sort, size: 18, color: p.inkSoft),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          t.sortPill(sortLabel(t, value)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'Heebo',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: p.ink,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      AppIcon(TablerIcon.chevronDown, size: 18, color: p.inkMuted),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -255,6 +334,17 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
               children: [
                 Text(t.filters, style: theme.textTheme.headlineSmall),
                 const SizedBox(height: 16),
+                section(
+                  t.sortBy,
+                  chips([
+                    for (final o in SortOrder.values)
+                      AppChip(
+                        label: sortLabel(t, o),
+                        selected: _f.sort == o,
+                        onSelected: (_) => _set(_f.copyWith(sort: o)),
+                      ),
+                  ]),
+                ),
                 section(
                   t.filterCategory,
                   taxonomy.when(

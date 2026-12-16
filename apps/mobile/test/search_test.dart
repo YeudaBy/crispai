@@ -25,7 +25,13 @@ void main() {
       'max_minutes': 30,
       'sort': 'new',
     });
-    expect(f.activeCount, 5);
+    // The order has its own pill, so it isn't counted as a filter.
+    expect(f.activeCount, 4);
+    expect(f.link, '/search?category=soup&diet=vegan&difficulty=easy&max_minutes=30&sort=new');
+    expect(SearchFilters.fromQuery(Uri.parse(f.link).queryParametersAll), f);
+    expect(const SearchFilters(sort: SortOrder.quick).toQuery(''), {'sort': 'quick'});
+    expect(SortOrder.parse('rating'), SortOrder.rating);
+    expect(SortOrder.parse('nope'), SortOrder.popular);
     expect(const SearchFilters().toQuery(''), {'sort': 'popular'});
     expect(f.copyWith(category: () => null).category, isNull);
   });
