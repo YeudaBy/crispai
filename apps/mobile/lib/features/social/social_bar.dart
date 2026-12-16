@@ -8,6 +8,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../recipes/domain.dart';
 import 'reactions.dart';
+import 'cooked_composer.dart';
 import 'social_repository.dart';
 import '../../app/toasts.dart';
 
@@ -86,7 +87,8 @@ class RecipeSocialLinks extends StatelessWidget {
   }
 }
 
-/// The end of a published recipe: "made it? how did it turn out?" and the five stars to rate it.
+/// The end of a published recipe: "made it? how did it turn out?", the five stars to rate it and,
+/// for someone signed in, photos and a few words to share how it went.
 class RecipeRateCard extends ConsumerWidget {
   const RecipeRateCard({super.key, required this.recipe, required this.onChanged});
 
@@ -123,6 +125,15 @@ class RecipeRateCard extends ConsumerWidget {
               centered: true,
               onRate: signedIn ? (stars) => _rate(context, ref, stars) : null,
             ),
+            if (signedIn) ...[
+              const SizedBox(height: 12),
+              CookedComposer(
+                recipeId: recipe.id,
+                // The author can't rate their own recipe, so their post goes without stars.
+                stars: recipe.canEdit ? null : recipe.myRating,
+                onPosted: (_) => onChanged(recipe.copyWith(cookedCount: recipe.cookedCount + 1)),
+              ),
+            ],
           ],
         ),
       ),
