@@ -1,11 +1,13 @@
 """Social layer, discovery and cooking sessions (PLAN 2.5, 3.x)."""
 
+import uuid
 from typing import Any
 
 from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.media.models import Media, MediaStatus
 from app.modules.social.models import Notification, Report
 from tests.api.test_recipes import full_recipe
 from tests.helpers import bearer, verified_session
@@ -337,6 +339,58 @@ async def test_cooked_posts(client: AsyncClient, db: AsyncSession) -> None:
     r = await client.delete(f"/v1/cooked/{post['id']}", headers=bearer(reader["access_token"]))
     assert r.status_code == 204
     assert (await client.get(f"/v1/recipes/{recipe['id']}")).json()["stats"]["cooked"] == 0
+
+
+async def _photos(db: AsyncSession, owner_id: str, n: int) -> list[str]:
+    rows = [
+        Media(
+            owner_id=uuid.UUID(owner_id),
+            storage_key=f"media/{owner_id}/{uuid.uuid4()}/original",
+            variants={"w640": {"key": f"media/{owner_id}/w640.webp", "w": 640, "h": 480}},
+            status=MediaStatus.READY,
+        )
+        for _ in range(n)
+    ]
+    db.add_all(rows)
+    await db.commit()
+    return [str(m.id) for m in rows]
+
+
+async def test_cooked_post_with_photos_and_stars(client: AsyncClient, db: AsyncSession) -> None:
+    author, reader = await _users(client, db)
+    recipe = await _published(client, author["access_token"])
+    url = f"/v1/recipes/{recipe['id']}/cooked"
+    photos = await _photos(db, reader["user"]["id"], 5)
+
+    r = await client.post(
+        url,
+        json={"note": "יצא מעולה", "media_ids": photos[:3], "stars": 4},
+        headers=bearer(reader["access_token"]),
+    )
+    assert r.status_code == 201, r.text
+    post = r.json()
+    assert [p["media_id"] for p in post["photos"]] == photos[:3]
+    assert post["photo"]["media_id"] == photos[0]
+    assert post["stars"] == 4
+    stats = (await client.get(f"/v1/recipes/{recipe['id']}")).json()["stats"]
+    assert (stats["rating_avg"], stats["rating_count"]) == ("4.00", 1)
+    listing = (await client.get(url)).json()["items"]
+    assert [p["media_id"] for p in listing[0]["photos"]] == photos[:3]
+
+    # Too many photos, a photo twice, someone else's photo, rating your own recipe.
+    tok = bearer(reader["access_token"])
+    assert (await client.post(url, json={"media_ids": photos}, headers=tok)).status_code == 422
+    dup = {"media_ids": [photos[0], photos[0]]}
+    assert (await client.post(url, json=dup, headers=tok)).status_code == 422
+    theirs = {"media_ids": photos[:1]}
+    r = await client.post(url, json=theirs, headers=bearer(author["access_token"]))
+    assert r.status_code == 400
+    r = await client.post(url, json={"stars": 5}, headers=bearer(author["access_token"]))
+    assert r.status_code == 403
+    # An older client still sends one photo as media_id.
+    r = await client.post(url, json={"media_id": photos[4]}, headers=tok)
+    assert r.status_code == 201
+    assert [p["media_id"] for p in r.json()["photos"]] == [photos[4]]
 
 
 async def test_fork_copies_recipe_as_private_draft(client: AsyncClient, db: AsyncSession) -> None:

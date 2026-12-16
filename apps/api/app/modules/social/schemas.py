@@ -4,7 +4,14 @@ from decimal import Decimal
 from typing import Annotated, Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from app.modules.recipes.domain.units import MeasurementSystem
 from app.modules.recipes.schemas import MediaRef
@@ -132,9 +139,37 @@ class RatingState(_Out):
     rating_count: int
 
 
+COOKED_PHOTOS_MAX = 4
+
+
 class CookedIn(_In):
     note: Annotated[Text, StringConstraints(max_length=1000)] | None = None
-    media_id: uuid.UUID | None = Field(default=None, description="A processed image you uploaded.")
+    media_id: uuid.UUID | None = Field(
+        default=None,
+        description="A processed image you uploaded. Older clients; prefer media_ids.",
+    )
+    media_ids: Annotated[list[uuid.UUID], Field(max_length=COOKED_PHOTOS_MAX)] = Field(
+        default_factory=list,
+        description=f"Up to {COOKED_PHOTOS_MAX} processed images you uploaded, in order.",
+    )
+    stars: Annotated[int, Field(ge=1, le=5)] | None = Field(
+        default=None,
+        description="How it turned out. Also sets your rating of the recipe.",
+    )
+
+    @model_validator(mode="after")
+    def _photos(self) -> "CookedIn":
+        if self.media_id is not None and self.media_ids and self.media_ids[0] != self.media_id:
+            raise ValueError("Send media_ids, or media_id alone.")
+        if len(set(self.media_ids)) != len(self.media_ids):
+            raise ValueError("A photo appears twice.")
+        return self
+
+    @property
+    def photo_ids(self) -> list[uuid.UUID]:
+        if self.media_ids:
+            return list(self.media_ids)
+        return [self.media_id] if self.media_id is not None else []
 
 
 class CookedOut(_Out):
@@ -142,7 +177,11 @@ class CookedOut(_Out):
     recipe_id: uuid.UUID
     user: UserSummary
     note: str | None
-    photo: MediaRef | None
+    photo: MediaRef | None = Field(description="The first photo, if any.")
+    photos: list[MediaRef] = Field(default_factory=list, description="Every photo, in order.")
+    stars: int | None = Field(
+        default=None, description="The poster's current rating of the recipe, if any."
+    )
     created_at: datetime
     reactions: ReactionSummary = Field(default_factory=ReactionSummary)
 

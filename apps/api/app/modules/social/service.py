@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import and_, delete, exists, func, or_, select, update
+from sqlalchemy import and_, delete, exists, func, or_, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -1045,37 +1045,75 @@ class SocialService:
         self, rows: list[CookedPost], viewer: CurrentUser | None
     ) -> list[CookedOut]:
         users = await self._users(p.user_id for p in rows)
-        media = await self._media_refs(p.media_id for p in rows)
+        media = await self._media_refs(
+            m for p in rows for m in [p.media_id, *(p.extra_media_ids or [])]
+        )
+        stars: dict[tuple[uuid.UUID, uuid.UUID], int] = {}
+        if rows:
+            stars = {
+                (r.user_id, r.recipe_id): r.stars
+                for r in (
+                    await self.session.execute(
+                        select(Rating).where(
+                            tuple_(Rating.user_id, Rating.recipe_id).in_(
+                                {(p.user_id, p.recipe_id) for p in rows}
+                            )
+                        )
+                    )
+                ).scalars()
+            }
         reacted = await reactions.summaries(
             self.session,
             viewer.id if viewer else None,
             ReactionTarget.COOKED_POST,
             [p.id for p in rows],
         )
-        return [
-            CookedOut(
-                id=p.id,
-                recipe_id=p.recipe_id,
-                user=users[p.user_id],
-                note=p.note,
-                photo=media.get(p.media_id) if p.media_id else None,
-                created_at=p.created_at,
-                reactions=reacted.get(p.id, ReactionSummary()),
+        out = []
+        for p in rows:
+            photos = [
+                media[m] for m in [p.media_id, *(p.extra_media_ids or [])] if m and m in media
+            ]
+            out.append(
+                CookedOut(
+                    id=p.id,
+                    recipe_id=p.recipe_id,
+                    user=users[p.user_id],
+                    note=p.note,
+                    photo=photos[0] if photos else None,
+                    photos=photos,
+                    stars=stars.get((p.user_id, p.recipe_id)),
+                    created_at=p.created_at,
+                    reactions=reacted.get(p.id, ReactionSummary()),
+                )
             )
-            for p in rows
-        ]
+        return out
 
     async def add_cooked(
         self, viewer: CurrentUser, recipe_id: uuid.UUID, data: CookedIn
     ) -> CookedOut:
         async with self.session.begin():
             recipe = await self._visible_recipe(viewer, recipe_id, for_update=True)
-            await self._own_media(viewer, data.media_id)
+            photo_ids = data.photo_ids
+            for media_id in photo_ids:
+                await self._own_media(viewer, media_id)
+            if data.stars is not None:
+                if recipe.author_id == viewer.id:
+                    raise ForbiddenError("You cannot rate your own recipe.", code="own_recipe")
+                current = await self.session.get(Rating, (viewer.id, recipe.id))
+                if current is None:
+                    self.session.add(
+                        Rating(user_id=viewer.id, recipe_id=recipe.id, stars=data.stars)
+                    )
+                else:
+                    current.stars = data.stars
+                await self.session.flush()
+                await self._refresh_rating(recipe)
             post = CookedPost(
                 recipe_id=recipe.id,
                 user_id=viewer.id,
                 note=data.note or None,
-                media_id=data.media_id,
+                media_id=photo_ids[0] if photo_ids else None,
+                extra_media_ids=photo_ids[1:],
             )
             self.session.add(post)
             recipe.cooked_count += 1
