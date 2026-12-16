@@ -16,6 +16,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../auth/session.dart';
 import '../recipes/domain.dart';
 import '../recipes/recipe_repository.dart';
+import 'cooked_composer.dart';
 import 'report_sheet.dart';
 import 'reactions.dart';
 import 'social_repository.dart';
@@ -415,19 +416,11 @@ class _CookedTab extends ConsumerStatefulWidget {
 class _CookedTabState extends ConsumerState<_CookedTab> {
   List<CookedPost>? _posts;
   bool _failed = false;
-  bool _sending = false;
-  final _note = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _load();
-  }
-
-  @override
-  void dispose() {
-    _note.dispose();
-    super.dispose();
   }
 
   Future<void> _load() async {
@@ -440,20 +433,41 @@ class _CookedTabState extends ConsumerState<_CookedTab> {
     }
   }
 
-  Future<void> _post() async {
-    if (_sending) return;
-    setState(() => _sending = true);
-    try {
-      await ref.read(socialRepositoryProvider).addCooked(widget.recipeId, _note.text);
-      _note.clear();
-      await _load();
-    } catch (_) {
-      if (mounted) {
-        AppToaster.of(context).error(AppLocalizations.of(context).errorGeneric);
-      }
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
+  /// Opens "how did it turn out?" in a sheet. Stars are given on the recipe page, where the
+  /// recipe is at hand; here the post carries photos and words.
+  Future<void> _compose() async {
+    final post = await showModalBottomSheet<CookedPost>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheet) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(sheet).bottom),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    AppLocalizations.of(sheet).rateTitle,
+                    style: Theme.of(sheet).textTheme.titleMedium,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                CookedComposer(
+                  recipeId: widget.recipeId,
+                  onPosted: (post) => Navigator.of(sheet).pop(post),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (post != null && mounted) setState(() => _posts = [post, ...?_posts]);
   }
 
   Future<void> _delete(CookedPost post) async {
@@ -524,15 +538,13 @@ class _CookedTabState extends ConsumerState<_CookedTab> {
                               ReportIconButton(target: ReportTarget.cookedPost, id: p.id),
                           ],
                         ),
-                        if (p.photoUrl != null) ...[
+                        if (p.stars != null) ...[
+                          const SizedBox(height: 4),
+                          _PostStars(stars: p.stars!),
+                        ],
+                        if (p.photoUrls.isNotEmpty) ...[
                           const SizedBox(height: 8),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: AspectRatio(
-                              aspectRatio: 4 / 3,
-                              child: RecipeImage(p.photoUrl!, semanticLabel: p.note ?? ''),
-                            ),
-                          ),
+                          _PostPhotos(urls: p.photoUrls),
                         ],
                         if (p.note != null) ...[
                           const SizedBox(height: 8),
@@ -550,17 +562,111 @@ class _CookedTabState extends ConsumerState<_CookedTab> {
                 ),
         ),
         if (signedIn)
-          _Composer(
-            controller: _note,
-            hint: t.cookedNoteHint,
-            busy: _sending,
-            onSend: _post,
-            sendLabel: t.cookedPost,
-            allowEmpty: true,
+          Material(
+            color: AppPalette.of(Theme.of(context).brightness).bg,
+            shape: Border(top: BorderSide(color: AppPalette.of(Theme.of(context).brightness).line)),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: ShadButton(
+                  width: double.infinity,
+                  height: 48,
+                  onPressed: _compose,
+                  leading: const AppIcon(TablerIcon.chefHat, size: 20, color: Colors.white),
+                  child: Text(t.cookedOpenComposer),
+                ),
+              ),
+            ),
           )
         else
           _SignInRow(),
       ],
+    );
+  }
+}
+
+/// The stars someone gave with their post.
+class _PostStars extends StatelessWidget {
+  const _PostStars({required this.stars});
+  final int stars;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return Semantics(
+      label: AppLocalizations.of(context).cookedStars(stars),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < stars; i++) AppIcon(TablerIcon.starFilled, size: 16, color: color),
+        ],
+      ),
+    );
+  }
+}
+
+/// A post's photos: one fills the frame; two sit side by side; three or four make a grid.
+class _PostPhotos extends StatelessWidget {
+  const _PostPhotos({required this.urls});
+  final List<String> urls;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget photo(String url) => RecipeImage(url, semanticLabel: '');
+    const gap = SizedBox(width: 2, height: 2);
+    final child = switch (urls.length) {
+      1 => photo(urls[0]),
+      2 => Row(
+        children: [
+          Expanded(child: photo(urls[0])),
+          gap,
+          Expanded(child: photo(urls[1])),
+        ],
+      ),
+      3 => Row(
+        children: [
+          Expanded(child: photo(urls[0])),
+          gap,
+          Expanded(
+            child: Column(
+              children: [
+                Expanded(child: photo(urls[1])),
+                gap,
+                Expanded(child: photo(urls[2])),
+              ],
+            ),
+          ),
+        ],
+      ),
+      _ => Column(
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                Expanded(child: photo(urls[0])),
+                gap,
+                Expanded(child: photo(urls[1])),
+              ],
+            ),
+          ),
+          gap,
+          Expanded(
+            child: Row(
+              children: [
+                Expanded(child: photo(urls[2])),
+                gap,
+                Expanded(child: photo(urls[3])),
+              ],
+            ),
+          ),
+        ],
+      ),
+    };
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: AspectRatio(aspectRatio: urls.length == 1 ? 4 / 3 : 1, child: child),
     );
   }
 }
@@ -624,8 +730,6 @@ class _Composer extends StatelessWidget {
     this.focusNode,
     this.replyingTo,
     this.onCancelReply,
-    this.sendLabel,
-    this.allowEmpty = false,
   });
 
   final TextEditingController controller;
@@ -635,8 +739,6 @@ class _Composer extends StatelessWidget {
   final VoidCallback onSend;
   final String? replyingTo;
   final VoidCallback? onCancelReply;
-  final String? sendLabel;
-  final bool allowEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -684,9 +786,9 @@ class _Composer extends StatelessWidget {
                   ValueListenableBuilder(
                     valueListenable: controller,
                     builder: (context, value, _) => ShadButton(
-                      enabled: !(busy || (!allowEmpty && value.text.trim().isEmpty)),
-                      onPressed: busy || (!allowEmpty && value.text.trim().isEmpty) ? null : onSend,
-                      child: Text(sendLabel ?? t.send),
+                      enabled: !(busy || value.text.trim().isEmpty),
+                      onPressed: busy || value.text.trim().isEmpty ? null : onSend,
+                      child: Text(t.send),
                     ),
                   ),
                 ],

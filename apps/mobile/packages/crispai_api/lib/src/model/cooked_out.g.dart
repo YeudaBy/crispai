@@ -18,6 +18,10 @@ class _$CookedOut extends CookedOut {
   @override
   final MediaRef? photo;
   @override
+  final BuiltList<MediaRef>? photos;
+  @override
+  final int? stars;
+  @override
   final DateTime createdAt;
   @override
   final ReactionSummary? reactions;
@@ -31,6 +35,8 @@ class _$CookedOut extends CookedOut {
       required this.user,
       this.note,
       this.photo,
+      this.photos,
+      this.stars,
       required this.createdAt,
       this.reactions})
       : super._();
@@ -50,6 +56,8 @@ class _$CookedOut extends CookedOut {
         user == other.user &&
         note == other.note &&
         photo == other.photo &&
+        photos == other.photos &&
+        stars == other.stars &&
         createdAt == other.createdAt &&
         reactions == other.reactions;
   }
@@ -62,6 +70,8 @@ class _$CookedOut extends CookedOut {
     _$hash = $jc(_$hash, user.hashCode);
     _$hash = $jc(_$hash, note.hashCode);
     _$hash = $jc(_$hash, photo.hashCode);
+    _$hash = $jc(_$hash, photos.hashCode);
+    _$hash = $jc(_$hash, stars.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, reactions.hashCode);
     _$hash = $jf(_$hash);
@@ -76,6 +86,8 @@ class _$CookedOut extends CookedOut {
           ..add('user', user)
           ..add('note', note)
           ..add('photo', photo)
+          ..add('photos', photos)
+          ..add('stars', stars)
           ..add('createdAt', createdAt)
           ..add('reactions', reactions))
         .toString();
@@ -105,6 +117,15 @@ class CookedOutBuilder implements Builder<CookedOut, CookedOutBuilder> {
   MediaRefBuilder get photo => _$this._photo ??= MediaRefBuilder();
   set photo(MediaRefBuilder? photo) => _$this._photo = photo;
 
+  ListBuilder<MediaRef>? _photos;
+  ListBuilder<MediaRef> get photos =>
+      _$this._photos ??= ListBuilder<MediaRef>();
+  set photos(ListBuilder<MediaRef>? photos) => _$this._photos = photos;
+
+  int? _stars;
+  int? get stars => _$this._stars;
+  set stars(int? stars) => _$this._stars = stars;
+
   DateTime? _createdAt;
   DateTime? get createdAt => _$this._createdAt;
   set createdAt(DateTime? createdAt) => _$this._createdAt = createdAt;
@@ -127,6 +148,8 @@ class CookedOutBuilder implements Builder<CookedOut, CookedOutBuilder> {
       _user = $v.user.toBuilder();
       _note = $v.note;
       _photo = $v.photo?.toBuilder();
+      _photos = $v.photos?.toBuilder();
+      _stars = $v.stars;
       _createdAt = $v.createdAt;
       _reactions = $v.reactions?.toBuilder();
       _$v = null;
@@ -158,6 +181,8 @@ class CookedOutBuilder implements Builder<CookedOut, CookedOutBuilder> {
             user: user.build(),
             note: note,
             photo: _photo?.build(),
+            photos: _photos?.build(),
+            stars: stars,
             createdAt: BuiltValueNullFieldError.checkNotNull(
                 createdAt, r'CookedOut', 'createdAt'),
             reactions: _reactions?.build(),
@@ -170,6 +195,8 @@ class CookedOutBuilder implements Builder<CookedOut, CookedOutBuilder> {
 
         _$failedField = 'photo';
         _photo?.build();
+        _$failedField = 'photos';
+        _photos?.build();
 
         _$failedField = 'reactions';
         _reactions?.build();

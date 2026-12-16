@@ -10522,7 +10522,31 @@
               }
             ],
             "title": "Media Id",
-            "description": "A processed image you uploaded."
+            "description": "A processed image you uploaded. Older clients; prefer media_ids."
+          },
+          "media_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Media Ids",
+            "description": "Up to 4 processed images you uploaded, in order."
+          },
+          "stars": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stars",
+            "description": "How it turned out. Also sets your rating of the recipe."
           }
         },
         "additionalProperties": false,
@@ -10563,7 +10587,28 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The first photo, if any."
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/MediaRef"
+            },
+            "type": "array",
+            "title": "Photos",
+            "description": "Every photo, in order."
+          },
+          "stars": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stars",
+            "description": "The poster's current rating of the recipe, if any."
           },
           "created_at": {
             "type": "string",

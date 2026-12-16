@@ -184,11 +184,9 @@ void main() {
 
   testWidgets('your own "I cooked this" post can be deleted, after asking', (tester) async {
     final social = FakeSocialRepository();
+    await social.addCooked('r1', note: 'יצא שרוף');
     await pumpAt(tester, '/r/r1/comments?tab=cooked', social: social);
-    await tester.enterText(find.byType(TextField), 'יצא שרוף');
-    await tester.pump();
-    await tester.tap(find.text('הכנתי!'));
-    await tester.pumpAndSettle();
+    expect(find.text('יצא שרוף'), findsOneWidget);
 
     await tester.tap(find.byTooltip('מחיקת הפוסט'));
     await tester.pumpAndSettle();
@@ -198,16 +196,6 @@ void main() {
 
     expect(social.deletedCooked, hasLength(1));
     expect(find.text('יצא שרוף'), findsNothing);
-  });
-
-  testWidgets('"I cooked this" posts a note', (tester) async {
-    await pumpAt(tester, '/r/r1/comments?tab=cooked');
-    expect(find.textContaining('עוד אף אחד'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'הוספתי פלפל חריף');
-    await tester.pump();
-    await tester.tap(find.text('הכנתי!'));
-    await tester.pumpAndSettle();
-    expect(find.text('הוספתי פלפל חריף'), findsOneWidget);
   });
 
   testWidgets('following someone from their profile', (tester) async {

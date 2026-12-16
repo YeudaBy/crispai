@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { browserApi } from "@/lib/api/browser";
 
+import { CookedComposer } from "./cooked-composer";
 import { useSignIn } from "./use-sign-in";
 import { StarFilledIcon, StarIcon } from "@/components/icons";
 
@@ -18,6 +19,7 @@ export function StarRating({
   signedIn,
   canRate,
   centered = false,
+  onRated,
 }: {
   recipeId: string;
   initial: number | null;
@@ -27,6 +29,8 @@ export function StarRating({
   canRate: boolean;
   /** Stars in the middle with the average under them, as in the card at the end of a recipe. */
   centered?: boolean;
+  /** Called with the viewer's stars after they're saved (null once removed). */
+  onRated?: (stars: number | null) => void;
 }) {
   const t = useTranslations("social");
   const signIn = useSignIn();
@@ -45,6 +49,7 @@ export function StarRating({
           : await browserApi.PUT("/v1/recipes/{recipe_id}/rating", { ...path, body: { stars } }),
       );
       setMine(state.rating ?? null);
+      onRated?.(state.rating ?? null);
       setSummary({ avg: state.rating_avg ?? null, count: state.rating_count });
     } finally {
       setBusy(false);
@@ -120,18 +125,20 @@ export function RateCard(props: {
   signedIn: boolean;
 }) {
   const t = useTranslations("social");
+  const [stars, setStars] = useState(props.initial);
   return (
     <section
       id="rate"
       aria-labelledby="rate-title"
-      className="mt-10 scroll-mt-24 rounded-[1.25rem] bg-surface-2 px-3 pt-5 pb-3 text-center print:hidden"
+      className="mt-10 flex scroll-mt-24 flex-col gap-4 rounded-[1.25rem] bg-surface-2 px-3 pt-5 pb-4 text-center sm:px-6 print:hidden"
       dir="rtl"
       lang="he"
     >
       <h2 id="rate-title" className="text-lg font-semibold">
         {t("rateTitle")}
       </h2>
-      <StarRating {...props} canRate centered />
+      <StarRating {...props} canRate centered onRated={setStars} />
+      <CookedComposer recipeId={props.recipeId} stars={stars} signedIn={props.signedIn} />
     </section>
   );
 }
