@@ -36,7 +36,8 @@ The relational schema behind the API. The schema itself is defined by Alembic mi
 | measurement_system | text CHECK IN ('metric','imperial') DEFAULT 'metric' | |
 | activity_visibility | text CHECK IN ('public','followers','anonymous') DEFAULT 'followers' | Who sees their cooked posts, published recipes and comments in the activity feed |
 | role | text CHECK IN ('member','moderator','admin','super_admin') DEFAULT 'member' | |
-| is_verified_creator | bool DEFAULT false | Badge |
+| is_verified_creator | bool DEFAULT false | Badge (kept for older clients; always matches `verification_kind IS NOT NULL`) |
+| verification_kind | text NULL ('chef','creator') | The verified badge staff granted. Set only through `creators/service.set_badge` |
 | status | text CHECK IN ('active','suspended','banned') DEFAULT 'active' | |
 | suspended_until | timestamptz NULL | |
 | mfa_totp_secret_enc | bytea NULL | Authenticator secret, AES-256-GCM (`app/core/security/secretbox.py`). Required for staff |
@@ -238,7 +239,8 @@ Join tables `(recipe_id, tag_id)` and `(recipe_id, category_id)`. Limits: at mos
 
 | Table | Columns | Notes |
 |---|---|---|
-| `reports` | id, reporter_id, target_type ('recipe','comment','user','cooked_post'), target_id, reason ('spam','abuse','copyright','dangerous','nsfw','other'), details, urgent (staff get an email; listed first), status ('open','in_review','actioned','dismissed'), assignee_id, resolution_note, resolved_at, created_at | Moderation queue |
+| `reports` | id, reporter_id, target_type ('recipe','comment','user','cooked_post'), target_id, reason ('spam','abuse','copyright','dangerous','nsfw','impersonation','other'), details, urgent (staff get an email; listed first), status ('open','in_review','actioned','dismissed'), assignee_id, resolution_note, resolved_at, created_at | Moderation queue |
+| `creator_verifications` | id, user_id, kind ('chef','creator'), status ('pending','approved','rejected','withdrawn','revoked'), links jsonb (1–5 URLs), statement (≤ 1000), proof_code (`crispi-XXXXX`, put in a linked bio), reviewer_id, review_note (shown to the user), decided_at, created_at, updated_at | Badge requests. At most one `pending` row per user (partial unique index). Every decision is audited and notifies the user (in-app `system`, `entity_type='verification'`) |
 | `moderation_actions` | id, actor_id, target_type, target_id, action ('hide','restore','warn','suspend','ban','delete','feature','unfeature'), reason, report_id NULL, created_at | History shown on targets |
 | `audit_logs` | id, actor_id, actor_role, action (e.g. `user.role.update`), target_type, target_id, before jsonb, after jsonb, ip inet, user_agent, request_id, created_at | **Append-only**: the app role has no UPDATE or DELETE permission on it. Every admin endpoint writes a row |
 | `feature_flags` | key PK, description, enabled bool, rollout_percent int, rules jsonb, updated_by, updated_at | Read through a cache |

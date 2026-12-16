@@ -7,16 +7,17 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { href: "/settings", key: "accountTab" },
-  { href: "/settings/profile", key: "profileTab" },
+  { href: "/settings", key: "settings.accountTab" },
+  { href: "/settings/profile", key: "settings.profileTab" },
+  { href: "/settings/verification", key: "verification.tab" },
 ] as const;
 
-/** Two tabs between account settings and the public profile. */
+/** Tabs between account settings, the public profile and the verified badge. */
 export function SettingsNav() {
-  const t = useTranslations("settings");
+  const t = useTranslations();
   const path = usePathname();
   return (
-    <nav aria-label={t("title")}>
+    <nav aria-label={t("settings.title")}>
       <ul className="flex gap-1 rounded-card bg-surface-2 p-1">
         {TABS.map(({ href, key }) => {
           const current = path === href;

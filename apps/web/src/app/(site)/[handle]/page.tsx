@@ -20,7 +20,6 @@ import {
   FolderIcon,
   InstagramIcon,
   NewRecipeIcon,
-  RosetteCheckIcon,
   TiktokIcon,
   PeopleIcon,
   UserCheckIcon,
@@ -29,6 +28,7 @@ import {
   YoutubeIcon,
 } from "@/components/icons";
 import { imageSrc } from "@/lib/media";
+import { badgeOf, VerifiedBadge } from "@/features/verification/verified-badge";
 
 type Props = {
   params: Promise<{ handle: string }>;
@@ -197,15 +197,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
             <div className="flex flex-col gap-1">
               <h1 className="flex items-center gap-1.5 text-2xl font-semibold sm:text-3xl">
                 <span className="truncate">{profile.display_name}</span>
-                {profile.is_verified_creator && (
-                  <RosetteCheckIcon
-                    size={22}
-                    className="shrink-0 text-accent"
-                    aria-hidden={false}
-                    role="img"
-                    aria-label={ts("verified")}
-                  />
-                )}
+                <VerifiedBadge kind={badgeOf(profile)} />
               </h1>
               <p className="flex flex-wrap items-center gap-2 text-ink-muted">
                 <span dir="ltr">@{profile.handle}</span>

@@ -278,6 +278,7 @@ class ReportReason(StrEnum):
     COPYRIGHT = "copyright"
     DANGEROUS = "dangerous"
     NSFW = "nsfw"
+    IMPERSONATION = "impersonation"
     OTHER = "other"
 
 

@@ -18,7 +18,16 @@ const str = (value: unknown) => (typeof value === "string" ? value : "");
 /** A message from the Crispi team (sent from the admin console). */
 const isAnnouncement = (n: Notification) => n.type === "system" && n.entity_type === "announcement";
 
+/** Staff decided on the user's verified badge request. */
+const isVerification = (n: Notification) => n.type === "system" && n.entity_type === "verification";
+const VERIFICATION_EVENTS = new Set([
+  "verification_approved",
+  "verification_rejected",
+  "verification_revoked",
+]);
+
 function href(n: Notification): string {
+  if (isVerification(n)) return "/settings/verification";
   if (isAnnouncement(n)) {
     const url = str(n.data.url);
     return url.startsWith("/") && !url.startsWith("//") ? url : "/notifications";
@@ -32,6 +41,7 @@ function href(n: Notification): string {
 
 export function NotificationList({ initial }: { initial: Page }) {
   const t = useTranslations("notifications");
+  const tv = useTranslations("verification");
   const te = useTranslations("emptyStates.notifications");
   const th = useTranslations("home");
   const format = useFormatter();
@@ -70,12 +80,21 @@ export function NotificationList({ initial }: { initial: Page }) {
           const name = n.actor?.display_name ?? t("someone");
           const title = typeof n.data.recipe_title === "string" ? n.data.recipe_title : "";
           const announcement = isAnnouncement(n);
+          const event = str(n.data.event);
+          const badge = str(n.data.verification_kind) === "chef" ? "chef" : "creator";
+          const verification = isVerification(n) && VERIFICATION_EVENTS.has(event);
           const text = announcement
             ? str(n.data.title) || t("announcement")
-            : n.type === "system" || n.type === "mention"
-              ? t("system")
-              : t(n.type, { name, title });
-          const detail = announcement ? str(n.data.body) : "";
+            : verification
+              ? tv(`notification.${event}`, { kind: tv(badge) })
+              : n.type === "system" || n.type === "mention"
+                ? t("system")
+                : t(n.type, { name, title });
+          const detail = announcement
+            ? str(n.data.body)
+            : verification && str(n.data.note)
+              ? tv("staffNote", { note: str(n.data.note) })
+              : "";
           return (
             <li key={n.id}>
               <Link

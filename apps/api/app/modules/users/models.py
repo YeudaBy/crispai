@@ -51,6 +51,13 @@ class ActivityVisibility(StrEnum):
     ANONYMOUS = "anonymous"  # everyone, as "someone"; never in a follower's feed
 
 
+class VerificationKind(StrEnum):
+    """The badge a verified account carries (docs/product-spec.md § Creator verification)."""
+
+    CHEF = "chef"  # a working professional: restaurant, cooking school, published book or press
+    CREATOR = "creator"  # a home cook with an audience who proved their social account is theirs
+
+
 class User(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
     __tablename__ = "users"
     __table_args__ = (
@@ -84,9 +91,12 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
         server_default="followers",
     )
     role: Mapped[Role] = mapped_column(str_enum(Role), default=Role.MEMBER, server_default="member")
+    # Legacy flag, kept in step with `verification_kind` until every client reads the kind
+    # (expand/contract). Write both together.
     is_verified_creator: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default="false"
     )
+    verification_kind: Mapped[VerificationKind | None] = mapped_column(str_enum(VerificationKind))
     status: Mapped[UserStatus] = mapped_column(
         str_enum(UserStatus), default=UserStatus.ACTIVE, server_default="active"
     )

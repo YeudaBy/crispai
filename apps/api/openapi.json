@@ -1044,6 +1044,168 @@
         ]
       }
     },
+    "/v1/me/verification": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Your badge, the checks for asking for one, and your latest request",
+        "operationId": "me_verification_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyVerification"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Ask for a verified badge",
+        "description": "The account must pass every check in `checks`. The answer carries a `proof_code`: put it in the bio of one of the linked accounts until staff decide. One request can wait at a time.",
+        "operationId": "me_verification_request",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerificationRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyVerification"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Withdraw your waiting request",
+        "operationId": "me_verification_withdraw",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyVerification"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/v1/me/password": {
       "post": {
         "tags": [
@@ -8492,6 +8654,487 @@
         ]
       }
     },
+    "/v1/admin/verifications": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Badge requests",
+        "description": "`pending` (the default) lists oldest first. Decided queues list newest first.",
+        "operationId": "admin_verifications_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "queue",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AdminVerificationQueue",
+              "default": "pending"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVerificationPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/verifications/{verification_id}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "One badge request with the account's numbers",
+        "operationId": "admin_verifications_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "verification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Verification Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVerification"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/verifications/{verification_id}/approve": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Grant the badge",
+        "description": "`kind` can change the badge from the one asked for. The account is told.",
+        "operationId": "admin_verifications_approve",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "verification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Verification Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveVerificationIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVerification"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/verifications/{verification_id}/reject": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Turn a request down",
+        "description": "The note is shown to the account.",
+        "operationId": "admin_verifications_reject",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "verification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Verification Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectVerificationIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVerification"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/users/{user_id}/verification/revoke": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Take a badge away",
+        "description": "The note is shown to the account.",
+        "operationId": "admin_verifications_revoke",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeVerificationIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/ingredients": {
       "get": {
         "tags": [
@@ -9764,6 +10407,164 @@
         ],
         "title": "AdminReportPage"
       },
+      "AdminVerification": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/VerificationKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VerificationStatus"
+          },
+          "links": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Links"
+          },
+          "statement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statement"
+          },
+          "proof_code": {
+            "type": "string",
+            "title": "Proof Code",
+            "description": "Put this in the bio of one of the linked social accounts until staff decide. It proves the account is yours."
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note",
+            "description": "Staff's reason, after a decision."
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "account_created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Account Created At"
+          },
+          "recipe_count": {
+            "type": "integer",
+            "title": "Recipe Count"
+          },
+          "follower_count": {
+            "type": "integer",
+            "title": "Follower Count"
+          },
+          "mfa_enabled": {
+            "type": "boolean",
+            "title": "Mfa Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "links",
+          "statement",
+          "proof_code",
+          "review_note",
+          "decided_at",
+          "created_at",
+          "user",
+          "reviewer",
+          "account_created_at",
+          "recipe_count",
+          "follower_count",
+          "mfa_enabled"
+        ],
+        "title": "AdminVerification"
+      },
+      "AdminVerificationPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminVerification"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "AdminVerificationPage"
+      },
+      "AdminVerificationQueue": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected",
+          "withdrawn",
+          "revoked"
+        ],
+        "title": "AdminVerificationQueue"
+      },
       "AllergenOut": {
         "properties": {
           "code": {
@@ -10056,6 +10857,37 @@
         "type": "object",
         "title": "ApproveSuggestionIn",
         "description": "Staff may fix the names and category while approving."
+      },
+      "ApproveVerificationIn": {
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificationKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The badge to give; defaults to the kind asked for."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ApproveVerificationIn"
       },
       "AuthProvider": {
         "type": "string",
@@ -10877,6 +11709,58 @@
         "additionalProperties": false,
         "type": "object",
         "title": "DismissReportIn"
+      },
+      "EligibilityCheck": {
+        "type": "string",
+        "enum": [
+          "email_verified",
+          "mfa_enabled",
+          "profile_complete",
+          "min_recipes",
+          "account_age"
+        ],
+        "title": "EligibilityCheck"
+      },
+      "EligibilityItem": {
+        "properties": {
+          "check": {
+            "$ref": "#/components/schemas/EligibilityCheck"
+          },
+          "met": {
+            "type": "boolean",
+            "title": "Met"
+          },
+          "required": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required",
+            "description": "For counts: the number needed (recipes, days)."
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current",
+            "description": "For counts: where the account is now."
+          }
+        },
+        "type": "object",
+        "required": [
+          "check",
+          "met"
+        ],
+        "title": "EligibilityItem"
       },
       "EmailNotificationSettings": {
         "properties": {
@@ -11925,7 +12809,19 @@
           },
           "is_verified_creator": {
             "type": "boolean",
-            "title": "Is Verified Creator"
+            "title": "Is Verified Creator",
+            "description": "Kept for older clients. True when `verification_kind` is set."
+          },
+          "verification_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificationKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The badge staff granted: `chef` for a professional chef, `creator` for a recipe creator. Null when the account has no badge."
           },
           "banner_url": {
             "anyOf": [
@@ -12448,6 +13344,52 @@
           "under_review"
         ],
         "title": "ModerationState"
+      },
+      "MyVerification": {
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificationKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The badge you carry now, if any."
+          },
+          "eligible": {
+            "type": "boolean",
+            "title": "Eligible",
+            "description": "True when every check is met, so you can ask."
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/EligibilityItem"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificationRequest"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your latest request, whatever its status."
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "eligible",
+          "checks",
+          "request"
+        ],
+        "title": "MyVerification"
       },
       "NotificationOut": {
         "properties": {
@@ -14446,6 +15388,23 @@
         "type": "object",
         "title": "RejectSuggestionIn"
       },
+      "RejectVerificationIn": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Note",
+            "description": "Why. The user sees it."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "title": "RejectVerificationIn"
+      },
       "Relationship": {
         "properties": {
           "following": {
@@ -14558,6 +15517,7 @@
           "copyright",
           "dangerous",
           "nsfw",
+          "impersonation",
           "other"
         ],
         "title": "ReportReason"
@@ -14803,6 +15763,23 @@
           "snapshot"
         ],
         "title": "RevisionDetail"
+      },
+      "RevokeVerificationIn": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Note",
+            "description": "Why. The user sees it."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "title": "RevokeVerificationIn"
       },
       "Role": {
         "type": "string",
@@ -16051,7 +17028,19 @@
           },
           "is_verified_creator": {
             "type": "boolean",
-            "title": "Is Verified Creator"
+            "title": "Is Verified Creator",
+            "description": "Kept for older clients. True when `verification_kind` is set."
+          },
+          "verification_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificationKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The badge staff granted: `chef` for a professional chef, `creator` for a recipe creator. Null when the account has no badge."
           },
           "banner_url": {
             "anyOf": [
@@ -16154,7 +17143,19 @@
           },
           "is_verified_creator": {
             "type": "boolean",
-            "title": "Is Verified Creator"
+            "title": "Is Verified Creator",
+            "description": "Kept for older clients. True when `verification_kind` is set."
+          },
+          "verification_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificationKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The badge staff granted: `chef` for a professional chef, `creator` for a recipe creator. Null when the account has no badge."
           }
         },
         "type": "object",
@@ -16207,6 +17208,146 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VerificationKind": {
+        "type": "string",
+        "enum": [
+          "chef",
+          "creator"
+        ],
+        "title": "VerificationKind",
+        "description": "The badge a verified account carries (docs/product-spec.md § Creator verification)."
+      },
+      "VerificationRequest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/VerificationKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VerificationStatus"
+          },
+          "links": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Links"
+          },
+          "statement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statement"
+          },
+          "proof_code": {
+            "type": "string",
+            "title": "Proof Code",
+            "description": "Put this in the bio of one of the linked social accounts until staff decide. It proves the account is yours."
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note",
+            "description": "Staff's reason, after a decision."
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "links",
+          "statement",
+          "proof_code",
+          "review_note",
+          "decided_at",
+          "created_at"
+        ],
+        "title": "VerificationRequest"
+      },
+      "VerificationRequestIn": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/VerificationKind",
+            "description": "`chef` for professional work (restaurant, cooking school, a published book or press); `creator` for a cook with an audience on another network."
+          },
+          "links": {
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "format": "uri"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Links",
+            "description": "Public pages that show who you are. For `creator`, include the social profile whose bio will carry `proof_code`."
+          },
+          "statement": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statement",
+            "description": "Anything staff should know."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "links"
+        ],
+        "title": "VerificationRequestIn"
+      },
+      "VerificationStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected",
+          "withdrawn",
+          "revoked"
+        ],
+        "title": "VerificationStatus"
       },
       "VerifyEmailRequest": {
         "properties": {

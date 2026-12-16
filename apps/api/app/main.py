@@ -26,6 +26,8 @@ from app.modules.activity.router import activity_router, user_activity_router
 from app.modules.auth.oauth import build_verifiers
 from app.modules.auth.router import me_router as auth_me_router
 from app.modules.auth.router import router as auth_router
+from app.modules.creators.router import admin_router as creators_admin_router
+from app.modules.creators.router import me_router as creators_me_router
 from app.modules.health.metrics import StorageMetrics
 from app.modules.health.metrics import router as metrics_router
 from app.modules.health.router import router as health_router
@@ -53,6 +55,7 @@ def _build_v1_router() -> APIRouter:
     v1 = APIRouter(prefix=API_PREFIX)
     v1.include_router(auth_router)
     v1.include_router(me_router)
+    v1.include_router(creators_me_router)
     v1.include_router(auth_me_router)
     v1.include_router(users_router)
     v1.include_router(user_recipes_router)
@@ -68,6 +71,7 @@ def _build_v1_router() -> APIRouter:
     for social_router in social_routers:
         v1.include_router(social_router)
     v1.include_router(admin_router)
+    v1.include_router(creators_admin_router)
     v1.include_router(ingredients_admin_router)
     for notifications_router in notifications_routers:
         v1.include_router(notifications_router)

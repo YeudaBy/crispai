@@ -379,7 +379,7 @@ Also done: cross-device `cooking-sessions` API (`GET/PUT/DELETE /cooking-session
 |---|---|
 | 5.1 | Staff auth: separate app and domain, MFA (TOTP) required, session timeout, IP allow-list option |
 | 5.2 | Dashboard with KPIs |
-| 5.3 | Users: search, detail, role change, suspend or ban, verify creator, impersonation-free "view as" (read-only) |
+| 5.3 | Users: search, detail, role change, suspend or ban, verify creator, impersonation-free "view as" (read-only) | 🟡 Verify creator ✅: members ask at `/settings/verification` (chef or creator badge, proof code in a linked bio), staff approve, reject or revoke at `/staff/verifications`, audited and notified. Android shows the badge. The rest pending |
 | 5.4 | Content: recipes and comments listing, hide, restore, feature |
 | 5.5 | Moderation queue with SLA timers and resolution workflow |
 | 5.6 | Taxonomy CRUD: categories, tags (merge duplicates), units, cuisines, ingredients catalog |

@@ -311,6 +311,28 @@ export interface paths {
     patch: operations["me_update"];
     trace?: never;
   };
+  "/v1/me/verification": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Your badge, the checks for asking for one, and your latest request */
+    get: operations["me_verification_get"];
+    put?: never;
+    /**
+     * Ask for a verified badge
+     * @description The account must pass every check in `checks`. The answer carries a `proof_code`: put it in the bio of one of the linked accounts until staff decide. One request can wait at a time.
+     */
+    post: operations["me_verification_request"];
+    /** Withdraw your waiting request */
+    delete: operations["me_verification_withdraw"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/me/password": {
     parameters: {
       query?: never;
@@ -1567,6 +1589,103 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/admin/verifications": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Badge requests
+     * @description `pending` (the default) lists oldest first. Decided queues list newest first.
+     */
+    get: operations["admin_verifications_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/verifications/{verification_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One badge request with the account's numbers */
+    get: operations["admin_verifications_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/verifications/{verification_id}/approve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Grant the badge
+     * @description `kind` can change the badge from the one asked for. The account is told.
+     */
+    post: operations["admin_verifications_approve"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/verifications/{verification_id}/reject": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Turn a request down
+     * @description The note is shown to the account.
+     */
+    post: operations["admin_verifications_reject"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/users/{user_id}/verification/revoke": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Take a badge away
+     * @description The note is shown to the account.
+     */
+    post: operations["admin_verifications_revoke"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/admin/ingredients": {
     parameters: {
       query?: never;
@@ -1934,6 +2053,66 @@ export interface components {
       /** Page Size */
       page_size: number;
     };
+    /** AdminVerification */
+    AdminVerification: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      kind: components["schemas"]["VerificationKind"];
+      status: components["schemas"]["VerificationStatus"];
+      /** Links */
+      links: string[];
+      /** Statement */
+      statement: string | null;
+      /**
+       * Proof Code
+       * @description Put this in the bio of one of the linked social accounts until staff decide. It proves the account is yours.
+       */
+      proof_code: string;
+      /**
+       * Review Note
+       * @description Staff's reason, after a decision.
+       */
+      review_note: string | null;
+      /** Decided At */
+      decided_at: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      user: components["schemas"]["UserSummary"];
+      reviewer: components["schemas"]["UserSummary"] | null;
+      /**
+       * Account Created At
+       * Format: date-time
+       */
+      account_created_at: string;
+      /** Recipe Count */
+      recipe_count: number;
+      /** Follower Count */
+      follower_count: number;
+      /** Mfa Enabled */
+      mfa_enabled: boolean;
+    };
+    /** AdminVerificationPage */
+    AdminVerificationPage: {
+      /** Items */
+      items: components["schemas"]["AdminVerification"][];
+      /** Total */
+      total: number;
+      /** Page */
+      page: number;
+      /** Page Size */
+      page_size: number;
+    };
+    /**
+     * AdminVerificationQueue
+     * @enum {string}
+     */
+    AdminVerificationQueue: "pending" | "approved" | "rejected" | "withdrawn" | "revoked";
     /** AllergenOut */
     AllergenOut: {
       /** Code */
@@ -2087,6 +2266,13 @@ export interface components {
        * @description The family, e.g. "flour" for a new kind of flour.
        */
       parent_id?: string | null;
+    };
+    /** ApproveVerificationIn */
+    ApproveVerificationIn: {
+      /** @description The badge to give; defaults to the kind asked for. */
+      kind?: components["schemas"]["VerificationKind"] | null;
+      /** Note */
+      note?: string | null;
     };
     /**
      * AuthProvider
@@ -2419,6 +2605,28 @@ export interface components {
     DismissReportIn: {
       /** Note */
       note?: string | null;
+    };
+    /**
+     * EligibilityCheck
+     * @enum {string}
+     */
+    EligibilityCheck:
+      "email_verified" | "mfa_enabled" | "profile_complete" | "min_recipes" | "account_age";
+    /** EligibilityItem */
+    EligibilityItem: {
+      check: components["schemas"]["EligibilityCheck"];
+      /** Met */
+      met: boolean;
+      /**
+       * Required
+       * @description For counts: the number needed (recipes, days).
+       */
+      required?: number | null;
+      /**
+       * Current
+       * @description For counts: where the account is now.
+       */
+      current?: number | null;
     };
     /**
      * EmailNotificationSettings
@@ -2855,8 +3063,13 @@ export interface components {
       avatar_url?: string | null;
       /** @description The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars. */
       default_avatar: components["schemas"]["DefaultAvatar"];
-      /** Is Verified Creator */
+      /**
+       * Is Verified Creator
+       * @description Kept for older clients. True when `verification_kind` is set.
+       */
       is_verified_creator: boolean;
+      /** @description The badge staff granted: `chef` for a professional chef, `creator` for a recipe creator. Null when the account has no badge. */
+      verification_kind?: components["schemas"]["VerificationKind"] | null;
       /**
        * Banner Url
        * @description A wide photo (about 3:1) for the top of the profile page.
@@ -3038,6 +3251,20 @@ export interface components {
      * @enum {string}
      */
     ModerationState: "ok" | "hidden" | "under_review";
+    /** MyVerification */
+    MyVerification: {
+      /** @description The badge you carry now, if any. */
+      kind: components["schemas"]["VerificationKind"] | null;
+      /**
+       * Eligible
+       * @description True when every check is met, so you can ask.
+       */
+      eligible: boolean;
+      /** Checks */
+      checks: components["schemas"]["EligibilityItem"][];
+      /** @description Your latest request, whatever its status. */
+      request: components["schemas"]["VerificationRequest"] | null;
+    };
     /** NotificationOut */
     NotificationOut: {
       /**
@@ -3806,6 +4033,14 @@ export interface components {
        */
       merge_into_id?: string | null;
     };
+    /** RejectVerificationIn */
+    RejectVerificationIn: {
+      /**
+       * Note
+       * @description Why. The user sees it.
+       */
+      note: string;
+    };
     /** Relationship */
     Relationship: {
       /**
@@ -3868,7 +4103,7 @@ export interface components {
      * ReportReason
      * @enum {string}
      */
-    ReportReason: "spam" | "abuse" | "copyright" | "dangerous" | "nsfw" | "other";
+    ReportReason: "spam" | "abuse" | "copyright" | "dangerous" | "nsfw" | "impersonation" | "other";
     /**
      * ReportStatus
      * @enum {string}
@@ -3970,6 +4205,14 @@ export interface components {
        */
       created_at: string;
       snapshot: components["schemas"]["RecipeDocument"];
+    };
+    /** RevokeVerificationIn */
+    RevokeVerificationIn: {
+      /**
+       * Note
+       * @description Why. The user sees it.
+       */
+      note: string;
     };
     /**
      * Role
@@ -4391,8 +4634,13 @@ export interface components {
       avatar_url?: string | null;
       /** @description The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars. */
       default_avatar: components["schemas"]["DefaultAvatar"];
-      /** Is Verified Creator */
+      /**
+       * Is Verified Creator
+       * @description Kept for older clients. True when `verification_kind` is set.
+       */
       is_verified_creator: boolean;
+      /** @description The badge staff granted: `chef` for a professional chef, `creator` for a recipe creator. Null when the account has no badge. */
+      verification_kind?: components["schemas"]["VerificationKind"] | null;
       /**
        * Banner Url
        * @description A wide photo (about 3:1) for the top of the profile page.
@@ -4434,8 +4682,13 @@ export interface components {
       avatar_url?: string | null;
       /** @description The drawing to show when `avatar_url` is null: the user's pick, or one assigned from the user id. Drawings: packages/default-avatars. */
       default_avatar: components["schemas"]["DefaultAvatar"];
-      /** Is Verified Creator */
+      /**
+       * Is Verified Creator
+       * @description Kept for older clients. True when `verification_kind` is set.
+       */
       is_verified_creator: boolean;
+      /** @description The badge staff granted: `chef` for a professional chef, `creator` for a recipe creator. Null when the account has no badge. */
+      verification_kind?: components["schemas"]["VerificationKind"] | null;
     };
     /** ValidationError */
     ValidationError: {
@@ -4450,6 +4703,63 @@ export interface components {
       /** Context */
       ctx?: Record<string, never>;
     };
+    /**
+     * VerificationKind
+     * @description The badge a verified account carries (docs/product-spec.md § Creator verification).
+     * @enum {string}
+     */
+    VerificationKind: "chef" | "creator";
+    /** VerificationRequest */
+    VerificationRequest: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      kind: components["schemas"]["VerificationKind"];
+      status: components["schemas"]["VerificationStatus"];
+      /** Links */
+      links: string[];
+      /** Statement */
+      statement: string | null;
+      /**
+       * Proof Code
+       * @description Put this in the bio of one of the linked social accounts until staff decide. It proves the account is yours.
+       */
+      proof_code: string;
+      /**
+       * Review Note
+       * @description Staff's reason, after a decision.
+       */
+      review_note: string | null;
+      /** Decided At */
+      decided_at: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /** VerificationRequestIn */
+    VerificationRequestIn: {
+      /** @description `chef` for professional work (restaurant, cooking school, a published book or press); `creator` for a cook with an audience on another network. */
+      kind: components["schemas"]["VerificationKind"];
+      /**
+       * Links
+       * @description Public pages that show who you are. For `creator`, include the social profile whose bio will carry `proof_code`.
+       */
+      links: string[];
+      /**
+       * Statement
+       * @description Anything staff should know.
+       */
+      statement?: string | null;
+    };
+    /**
+     * VerificationStatus
+     * @enum {string}
+     */
+    VerificationStatus: "pending" | "approved" | "rejected" | "withdrawn" | "revoked";
     /** VerifyEmailRequest */
     VerifyEmailRequest: {
       /** Token */
@@ -5375,6 +5685,140 @@ export interface operations {
       };
       /** @description Unprocessable Content */
       422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  me_verification_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyVerification"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  me_verification_request: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["VerificationRequestIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyVerification"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  me_verification_withdraw: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyVerification"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
         headers: {
           [name: string]: unknown;
         };
@@ -10427,6 +10871,347 @@ export interface operations {
       };
       /** @description Not Found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  admin_verifications_list: {
+    parameters: {
+      query?: {
+        queue?: components["schemas"]["AdminVerificationQueue"];
+        page?: number;
+        page_size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminVerificationPage"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  admin_verifications_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        verification_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminVerification"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  admin_verifications_approve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        verification_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ApproveVerificationIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminVerification"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  admin_verifications_reject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        verification_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RejectVerificationIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminVerification"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  admin_verifications_revoke: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RevokeVerificationIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Conflict */
+      409: {
         headers: {
           [name: string]: unknown;
         };

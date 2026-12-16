@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   { key: "reports", href: "/staff", admin: false },
   { key: "ingredients", href: "/staff/ingredients", admin: false },
+  { key: "verifications", href: "/staff/verifications", admin: false },
   { key: "announcements", href: "/staff/announcements", admin: true },
 ] as const;
 

@@ -79,6 +79,12 @@ class Settings(BaseSettings):
     password_reset_ttl_minutes: int = Field(default=60, ge=5)
     password_breach_check: bool = True
     staff_require_mfa: bool = True
+    # What an account needs before it can ask for a verified badge.
+    verification_min_recipes: int = Field(default=5, ge=0)
+    verification_min_account_days: int = Field(default=30, ge=0)
+    # Two-step sign-in is staff-only for now (auth/mfa.py), so this stays off until members can
+    # turn it on; switching it on makes it one of the checks for a badge.
+    verification_require_mfa: bool = False
     # AES-256 key (32 bytes, base64) for authenticator secrets at rest. Required in production;
     # elsewhere it falls back to a key derived from the JWT signing key.
     mfa_encryption_key: SecretStr | None = None
