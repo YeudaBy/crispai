@@ -106,6 +106,7 @@ class Recipe(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
             "AND moderation_state = 'ok' AND deleted_at IS NULL",
         ),
         Index("ix_recipes_dietary_flags", "dietary_flags", postgresql_using="gin"),
+        Index("ix_recipes_allergens", "allergens", postgresql_using="gin"),
         Index(
             "ix_recipes_search_text_trgm",
             "search_text",
@@ -134,6 +135,12 @@ class Recipe(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
     dietary_flags: Mapped[list[str]] = mapped_column(
         ARRAY(String(32)), default=list, server_default="{}"
     )
+    # Worked out from the catalog-linked ingredients (app.modules.food_prefs.facts).
+    allergens: Mapped[list[str]] = mapped_column(
+        ARRAY(String(32)), default=list, server_default="{}"
+    )
+    diet_level: Mapped[str | None] = mapped_column(String(16))
+    kosher_class: Mapped[str | None] = mapped_column(String(16))
     tips: Mapped[str | None] = mapped_column(Text)
     links: Mapped[list[dict[str, Any]]] = mapped_column(
         JSONB, default=list, server_default="[]", doc="Social posts and videos: [{url}]."

@@ -136,6 +136,7 @@ class SearchQuery:
     max_minutes: int | None = None
     sort: str = "popular"  # "popular" | "new" | "trending" | "rating" | "quick"
     author_ids: list[uuid.UUID] | None = None
+    for_me: bool = False  # only recipes that fit the viewer's food preferences
     cursor: str | None = None
     limit: int = 20
 
@@ -586,6 +587,7 @@ class RecipeService:
                 raise ValidationFailedError(_count(builder.errors), errors=builder.errors)
             self.session.add(recipe)
             await self.session.flush()
+            await self._refresh_food_facts(recipe)
             return await self._save_result(recipe, viewer, builder.id_map)
 
     async def replace(
@@ -599,11 +601,20 @@ class RecipeService:
                 raise ValidationFailedError(_count(builder.errors), errors=builder.errors)
             recipe.version += 1
             await self.session.flush()
+            await self._refresh_food_facts(recipe)
             if recipe.status is RecipeStatus.PUBLISHED:
                 await self._refresh_author_count(recipe.author_id)
             result = await self._save_result(recipe, viewer, builder.id_map)
         await self._changed(recipe_id)
         return result
+
+    async def _refresh_food_facts(self, recipe: Recipe) -> None:
+        from app.modules.food_prefs.facts import recompute_food_facts
+
+        await recompute_food_facts(self.session, [recipe.id])
+        await self.session.refresh(
+            recipe, attribute_names=["allergens", "diet_level", "kosher_class"]
+        )
 
     async def publish(
         self, viewer: CurrentUser, recipe_id: uuid.UUID, if_match: int | None
@@ -802,6 +813,7 @@ class RecipeService:
     async def _search(self, viewer: CurrentUser | None, q: SearchQuery) -> Page[RecipeSummary]:
         query = select(Recipe).where(_public_listing_filter())
         query = await self._hide_blocked(query, viewer)
+        query = await self._suits_viewer(query, viewer, for_me=q.for_me)
         for term in normalize_search(q.text or "").split()[:8]:
             query = query.where(Recipe.search_text.contains(term, autoescape=True))
         if q.category:
@@ -936,12 +948,13 @@ class RecipeService:
         )
 
     async def feed_following(
-        self, viewer: CurrentUser, *, cursor: str | None, limit: int
+        self, viewer: CurrentUser, *, cursor: str | None, limit: int, for_me: bool = False
     ) -> Page[RecipeSummary]:
         from app.modules.social.models import Follow
 
         followed = select(Follow.followee_id).where(Follow.follower_id == viewer.id)
         query = select(Recipe).where(_public_listing_filter(), Recipe.author_id.in_(followed))
+        query = await self._suits_viewer(query, viewer, for_me=for_me)
         return await self._keyset_page(query, viewer, cursor, limit)
 
     async def by_ids(
@@ -959,6 +972,19 @@ class RecipeService:
         visible = [rows[i] for i in ids if i in rows and can_view(rows[i], viewer)]
         page = await self._page(visible, len(visible) or 1, viewer, lambda _r: {})
         return Page[RecipeSummary](items=page.items, next_cursor=next_cursor)
+
+    async def _suits_viewer(self, query: Any, viewer: CurrentUser | None, *, for_me: bool) -> Any:
+        """Leave out recipes that don't fit the viewer's food preferences, when they asked for
+        it here (`for_me`) or turned on hiding unsuitable recipes everywhere."""
+        if viewer is None:
+            return query
+        from app.modules.food_prefs.service import load, suitable_filter
+
+        prefs = await load(self.session, viewer.id)
+        if prefs is None or not (for_me or prefs.hide_unsuitable):
+            return query
+        condition = suitable_filter(prefs)
+        return query if condition is None else query.where(condition)
 
     async def _hide_blocked(self, query: Any, viewer: CurrentUser | None) -> Any:
         if viewer is None:

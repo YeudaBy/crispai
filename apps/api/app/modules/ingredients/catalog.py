@@ -50,6 +50,10 @@ ALLERGENS: dict[str, tuple[str, str]] = {
     "shellfish": ("Shellfish", "רכיכות וסרטנים"),
     "mustard": ("Mustard", "חרדל"),
     "celery": ("Celery", "סלרי"),
+    "sulphites": ("Sulphites", "סולפיטים"),
+    "lupin": ("Lupin", "תורמוס"),
+    # Not a labelled allergen, but people with favism need to avoid it.
+    "fava": ("Fava beans (favism)", "פול (פביזם)"),
 }
 
 

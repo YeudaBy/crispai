@@ -289,6 +289,48 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/me/food-preferences": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get what I don't eat */
+    get: operations["food_preferences_get"];
+    /**
+     * Save what I don't eat
+     * @description Replaces all of it. Also records that the question was answered.
+     */
+    put: operations["food_preferences_put"];
+    post?: never;
+    /** Delete everything I said I don't eat */
+    delete: operations["food_preferences_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/me/food-preferences/asked": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Record that I skipped the question
+     * @description Used by the sign-up step's skip and the home card's dismiss. Saves nothing else.
+     */
+    post: operations["food_preferences_mark_asked"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/me": {
     parameters: {
       query?: never;
@@ -693,6 +735,23 @@ export interface paths {
     };
     /** Search tags (autocomplete) */
     get: operations["taxonomy_tags"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/allergens": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Allergens and sensitivities people can mark */
+    get: operations["taxonomy_allergens"];
     put?: never;
     post?: never;
     delete?: never;
@@ -1934,6 +1993,19 @@ export interface components {
       /** Page Size */
       page_size: number;
     };
+    /** AllergenInfo */
+    AllergenInfo: {
+      /** Code */
+      code: string;
+      /** Name */
+      name: string;
+      /**
+       * Kind
+       * @description allergen = on the food-label list; sensitivity = something else people avoid (favism).
+       * @enum {string}
+       */
+      kind: "allergen" | "sensitivity";
+    };
     /** AllergenOut */
     AllergenOut: {
       /** Code */
@@ -2505,6 +2577,87 @@ export interface components {
       ctx?: {
         [key: string]: unknown;
       } | null;
+    };
+    /**
+     * FoodFacts
+     * @description What the recipe's catalog-linked ingredients contain. Lines not linked to the catalog
+     *     add nothing, so treat this as a guide, not a guarantee.
+     */
+    FoodFacts: {
+      /**
+       * Allergens
+       * @description Allergen codes from /v1/taxonomy/allergens.
+       * @default []
+       */
+      allergens: string[];
+      /**
+       * Diet Level
+       * @description The strictest diet the recipe fits. Null: not worked out yet.
+       */
+      diet_level?: ("vegan" | "vegetarian" | "pescatarian" | "omnivore") | null;
+      /**
+       * Kosher Class
+       * @description Null: not worked out yet.
+       */
+      kosher_class?: ("parve" | "dairy" | "meat" | "meat_and_dairy" | "not_kosher") | null;
+    };
+    /**
+     * FoodPreferences
+     * @description What you don't eat. Only you can see it.
+     */
+    FoodPreferences: {
+      /**
+       * Diet
+       * @description The strictest diet you keep. omnivore = no limit.
+       * @enum {string}
+       */
+      diet: "omnivore" | "pescatarian" | "vegetarian" | "vegan";
+      /**
+       * Kosher
+       * @description none, kosher (no non-kosher ingredients) or kosher_separate (also no meat and dairy together).
+       * @enum {string}
+       */
+      kosher: "none" | "kosher" | "kosher_separate";
+      /**
+       * Allergens
+       * @description Allergen codes from /v1/taxonomy/allergens. Shellfish only counts when kosher is none, since a kosher kitchen has none anyway.
+       */
+      allergens: string[];
+      /**
+       * Hide Unsuitable
+       * @description Leave unsuitable recipes out of lists. When false they stay, with a mark.
+       */
+      hide_unsuitable: boolean;
+      /**
+       * Asked At
+       * @description When you answered or skipped the question. Null: never asked.
+       */
+      asked_at: string | null;
+    };
+    /** FoodPreferencesIn */
+    FoodPreferencesIn: {
+      /**
+       * Diet
+       * @default omnivore
+       * @enum {string}
+       */
+      diet: "omnivore" | "pescatarian" | "vegetarian" | "vegan";
+      /**
+       * Kosher
+       * @default none
+       * @enum {string}
+       */
+      kosher: "none" | "kosher" | "kosher_separate";
+      /**
+       * Allergens
+       * @default []
+       */
+      allergens: string[];
+      /**
+       * Hide Unsuitable
+       * @default false
+       */
+      hide_unsuitable: boolean;
     };
     /** ForgotPasswordRequest */
     ForgotPasswordRequest: {
@@ -3514,6 +3667,12 @@ export interface components {
       tags: string[];
       /** Dietary Flags */
       dietary_flags: string[];
+      /**
+       * @default {
+       *       "allergens": []
+       *     }
+       */
+      food: components["schemas"]["FoodFacts"];
       /** Ingredient Sections */
       ingredient_sections: components["schemas"]["IngredientSection"][];
       /** Step Sections */
@@ -3683,6 +3842,12 @@ export interface components {
       tags: string[];
       /** Dietary Flags */
       dietary_flags: string[];
+      /**
+       * @default {
+       *       "allergens": []
+       *     }
+       */
+      food: components["schemas"]["FoodFacts"];
       /** Ingredient Sections */
       ingredient_sections: components["schemas"]["IngredientSection"][];
       /** Step Sections */
@@ -3752,6 +3917,12 @@ export interface components {
       visibility: components["schemas"]["Visibility"];
       author: components["schemas"]["UserSummary"];
       stats: components["schemas"]["Stats"];
+      /**
+       * @default {
+       *       "allergens": []
+       *     }
+       */
+      food: components["schemas"]["FoodFacts"];
       /** Published At */
       published_at: string | null;
       /**
@@ -5273,6 +5444,138 @@ export interface operations {
       };
     };
   };
+  food_preferences_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoodPreferences"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  food_preferences_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoodPreferencesIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoodPreferences"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  food_preferences_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  food_preferences_mark_asked: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoodPreferences"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": unknown;
+          "application/json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
   me_get: {
     parameters: {
       query?: never;
@@ -5638,6 +5941,8 @@ export interface operations {
         max_minutes?: number | null;
         /** @description popular (default), new, trending, rating (best rated first) or quick (shortest total time first). */
         sort?: string;
+        /** @description Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes. */
+        for_me?: boolean;
         cursor?: string | null;
         limit?: number;
       };
@@ -6638,6 +6943,38 @@ export interface operations {
       };
     };
   };
+  taxonomy_allergens: {
+    parameters: {
+      query?: {
+        /** @description Language for names. */
+        locale?: "en" | "he";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AllergenInfo"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   ingredients_list: {
     parameters: {
       query?: {
@@ -7106,6 +7443,8 @@ export interface operations {
   feed_following: {
     parameters: {
       query?: {
+        /** @description Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes. */
+        for_me?: boolean;
         cursor?: string | null;
         limit?: number;
       };
@@ -7158,6 +7497,8 @@ export interface operations {
   feed_discover: {
     parameters: {
       query?: {
+        /** @description Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes. */
+        for_me?: boolean;
         cursor?: string | null;
         limit?: number;
       };
@@ -7200,6 +7541,8 @@ export interface operations {
   feed_trending: {
     parameters: {
       query?: {
+        /** @description Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes. */
+        for_me?: boolean;
         cursor?: string | null;
         limit?: number;
       };

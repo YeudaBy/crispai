@@ -11,6 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.food_prefs.facts import recompute_food_facts
 from app.modules.ingredients.sync import sync_ingredient_catalog
 from app.modules.recipes.domain.units import UNITS
 from app.modules.taxonomy.models import Category, Cuisine, DietaryFlag, UnitRow
@@ -64,6 +65,7 @@ class SyncResult:
     cuisines: int
     ingredients: int
     lines_linked: int
+    recipes_checked: int = 0
 
 
 async def sync_reference_data(session: AsyncSession) -> SyncResult:
@@ -114,6 +116,8 @@ async def sync_reference_data(session: AsyncSession) -> SyncResult:
         return (await session.execute(select(func.count()).select_from(model))).scalar_one()
 
     catalog = await sync_ingredient_catalog(session)
+    # The catalog may have changed what an ingredient contains, so work the facts out again.
+    recipes_checked = await recompute_food_facts(session)
     return SyncResult(
         units=await count(UnitRow),
         dietary_flags=await count(DietaryFlag),
@@ -121,4 +125,5 @@ async def sync_reference_data(session: AsyncSession) -> SyncResult:
         cuisines=await count(Cuisine),
         ingredients=catalog.ingredients,
         lines_linked=catalog.lines_linked,
+        recipes_checked=recipes_checked,
     )

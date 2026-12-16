@@ -56,7 +56,8 @@ def sync_reference_data_command() -> None:
         typer.echo(
             f"units={result.units} dietary_flags={result.dietary_flags} "
             f"categories={result.categories} cuisines={result.cuisines} "
-            f"ingredients={result.ingredients} lines_linked={result.lines_linked}"
+            f"ingredients={result.ingredients} lines_linked={result.lines_linked} "
+            f"recipes_checked={result.recipes_checked}"
         )
 
     asyncio.run(run())

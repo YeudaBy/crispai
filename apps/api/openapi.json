@@ -911,6 +911,166 @@
         ]
       }
     },
+    "/v1/me/food-preferences": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Get what I don't eat",
+        "operationId": "food_preferences_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodPreferences"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Save what I don't eat",
+        "description": "Replaces all of it. Also records that the question was answered.",
+        "operationId": "food_preferences_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoodPreferencesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodPreferences"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Delete everything I said I don't eat",
+        "operationId": "food_preferences_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/food-preferences/asked": {
+      "post": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Record that I skipped the question",
+        "description": "Used by the sign-up step's skip and the home card's dismiss. Saves nothing else.",
+        "operationId": "food_preferences_mark_asked",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodPreferences"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/v1/me": {
       "get": {
         "tags": [
@@ -1608,6 +1768,18 @@
               "title": "Sort"
             },
             "description": "popular (default), new, trending, rating (best rated first) or quick (shortest total time first)."
+          },
+          {
+            "name": "for_me",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes.",
+              "default": false,
+              "title": "For Me"
+            },
+            "description": "Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes."
           },
           {
             "name": "cursor",
@@ -3077,6 +3249,59 @@
         }
       }
     },
+    "/v1/allergens": {
+      "get": {
+        "tags": [
+          "taxonomy"
+        ],
+        "summary": "Allergens and sensitivities people can mark",
+        "operationId": "taxonomy_allergens",
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "en",
+                "he"
+              ],
+              "type": "string",
+              "description": "Language for names.",
+              "default": "he",
+              "title": "Locale"
+            },
+            "description": "Language for names."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AllergenInfo"
+                  },
+                  "title": "Response Taxonomy Allergens"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/ingredients": {
       "get": {
         "tags": [
@@ -3758,6 +3983,18 @@
         ],
         "parameters": [
           {
+            "name": "for_me",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes.",
+              "default": false,
+              "title": "For Me"
+            },
+            "description": "Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes."
+          },
+          {
             "name": "cursor",
             "in": "query",
             "required": false,
@@ -3846,6 +4083,18 @@
         ],
         "parameters": [
           {
+            "name": "for_me",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes.",
+              "default": false,
+              "title": "For Me"
+            },
+            "description": "Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes."
+          },
+          {
             "name": "cursor",
             "in": "query",
             "required": false,
@@ -3922,6 +4171,18 @@
           }
         ],
         "parameters": [
+          {
+            "name": "for_me",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes.",
+              "default": false,
+              "title": "For Me"
+            },
+            "description": "Only recipes that fit your food preferences (signed in). Always on when you chose to hide unsuitable recipes."
+          },
           {
             "name": "cursor",
             "in": "query",
@@ -9764,6 +10025,34 @@
         ],
         "title": "AdminReportPage"
       },
+      "AllergenInfo": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "allergen",
+              "sensitivity"
+            ],
+            "title": "Kind",
+            "description": "allergen = on the food-label list; sensitivity = something else people avoid (favism)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "kind"
+        ],
+        "title": "AllergenInfo"
+      },
       "AllergenOut": {
         "properties": {
           "code": {
@@ -11032,6 +11321,162 @@
           "message"
         ],
         "title": "FieldError"
+      },
+      "FoodFacts": {
+        "properties": {
+          "allergens": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allergens",
+            "description": "Allergen codes from /v1/taxonomy/allergens.",
+            "default": []
+          },
+          "diet_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "vegan",
+                  "vegetarian",
+                  "pescatarian",
+                  "omnivore"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diet Level",
+            "description": "The strictest diet the recipe fits. Null: not worked out yet."
+          },
+          "kosher_class": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "parve",
+                  "dairy",
+                  "meat",
+                  "meat_and_dairy",
+                  "not_kosher"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kosher Class",
+            "description": "Null: not worked out yet."
+          }
+        },
+        "type": "object",
+        "title": "FoodFacts",
+        "description": "What the recipe's catalog-linked ingredients contain. Lines not linked to the catalog\nadd nothing, so treat this as a guide, not a guarantee."
+      },
+      "FoodPreferences": {
+        "properties": {
+          "diet": {
+            "type": "string",
+            "enum": [
+              "omnivore",
+              "pescatarian",
+              "vegetarian",
+              "vegan"
+            ],
+            "title": "Diet",
+            "description": "The strictest diet you keep. omnivore = no limit."
+          },
+          "kosher": {
+            "type": "string",
+            "enum": [
+              "none",
+              "kosher",
+              "kosher_separate"
+            ],
+            "title": "Kosher",
+            "description": "none, kosher (no non-kosher ingredients) or kosher_separate (also no meat and dairy together)."
+          },
+          "allergens": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allergens",
+            "description": "Allergen codes from /v1/taxonomy/allergens. Shellfish only counts when kosher is none, since a kosher kitchen has none anyway."
+          },
+          "hide_unsuitable": {
+            "type": "boolean",
+            "title": "Hide Unsuitable",
+            "description": "Leave unsuitable recipes out of lists. When false they stay, with a mark."
+          },
+          "asked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asked At",
+            "description": "When you answered or skipped the question. Null: never asked."
+          }
+        },
+        "type": "object",
+        "required": [
+          "diet",
+          "kosher",
+          "allergens",
+          "hide_unsuitable",
+          "asked_at"
+        ],
+        "title": "FoodPreferences",
+        "description": "What you don't eat. Only you can see it."
+      },
+      "FoodPreferencesIn": {
+        "properties": {
+          "diet": {
+            "type": "string",
+            "enum": [
+              "omnivore",
+              "pescatarian",
+              "vegetarian",
+              "vegan"
+            ],
+            "title": "Diet",
+            "default": "omnivore"
+          },
+          "kosher": {
+            "type": "string",
+            "enum": [
+              "none",
+              "kosher",
+              "kosher_separate"
+            ],
+            "title": "Kosher",
+            "default": "none"
+          },
+          "allergens": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Allergens",
+            "default": []
+          },
+          "hide_unsuitable": {
+            "type": "boolean",
+            "title": "Hide Unsuitable",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "FoodPreferencesIn"
       },
       "ForgotPasswordRequest": {
         "properties": {
@@ -13607,6 +14052,12 @@
             "type": "array",
             "title": "Dietary Flags"
           },
+          "food": {
+            "$ref": "#/components/schemas/FoodFacts",
+            "default": {
+              "allergens": []
+            }
+          },
           "ingredient_sections": {
             "items": {
               "$ref": "#/components/schemas/IngredientSection"
@@ -14076,6 +14527,12 @@
             "type": "array",
             "title": "Dietary Flags"
           },
+          "food": {
+            "$ref": "#/components/schemas/FoodFacts",
+            "default": {
+              "allergens": []
+            }
+          },
           "ingredient_sections": {
             "items": {
               "$ref": "#/components/schemas/IngredientSection"
@@ -14300,6 +14757,12 @@
           },
           "stats": {
             "$ref": "#/components/schemas/Stats"
+          },
+          "food": {
+            "$ref": "#/components/schemas/FoodFacts",
+            "default": {
+              "allergens": []
+            }
           },
           "published_at": {
             "anyOf": [

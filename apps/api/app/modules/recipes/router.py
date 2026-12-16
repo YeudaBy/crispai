@@ -81,6 +81,15 @@ async def create_recipe(
     return result
 
 
+ForMe = Annotated[
+    bool,
+    Query(
+        description="Only recipes that fit your food preferences (signed in). Always on when "
+        "you chose to hide unsuitable recipes."
+    ),
+]
+
+
 @router.get(
     "",
     operation_id="recipes_search",
@@ -121,6 +130,7 @@ async def search_recipes(
             ),
         ),
     ] = "popular",
+    for_me: ForMe = False,
     cursor: str | None = None,
     limit: Limit_ = DEFAULT_LIMIT,
 ) -> Page[RecipeSummary]:
@@ -134,6 +144,7 @@ async def search_recipes(
             difficulty=difficulty,
             max_minutes=max_minutes,
             sort=sort,
+            for_me=for_me,
             cursor=cursor,
             limit=limit,
         ),
@@ -458,9 +469,13 @@ async def parse_timers(body: ParseTimersIn, user: AuthUser) -> list[DetectedTime
     responses=problem_responses(400, 401),
 )
 async def feed_following(
-    user: AuthUser, service: Service, cursor: str | None = None, limit: Limit_ = DEFAULT_LIMIT
+    user: AuthUser,
+    service: Service,
+    for_me: ForMe = False,
+    cursor: str | None = None,
+    limit: Limit_ = DEFAULT_LIMIT,
 ) -> Page[RecipeSummary]:
-    return await service.feed_following(user, cursor=cursor, limit=limit)
+    return await service.feed_following(user, cursor=cursor, limit=limit, for_me=for_me)
 
 
 @feed_router.get(
@@ -471,9 +486,15 @@ async def feed_following(
     responses=problem_responses(400),
 )
 async def feed_discover(
-    viewer: OptionalUser, service: Service, cursor: str | None = None, limit: Limit_ = DEFAULT_LIMIT
+    viewer: OptionalUser,
+    service: Service,
+    for_me: ForMe = False,
+    cursor: str | None = None,
+    limit: Limit_ = DEFAULT_LIMIT,
 ) -> Page[RecipeSummary]:
-    return await service.search(viewer, SearchQuery(sort="new", cursor=cursor, limit=limit))
+    return await service.search(
+        viewer, SearchQuery(sort="new", for_me=for_me, cursor=cursor, limit=limit)
+    )
 
 
 @feed_router.get(
@@ -484,6 +505,12 @@ async def feed_discover(
     responses=problem_responses(400),
 )
 async def feed_trending(
-    viewer: OptionalUser, service: Service, cursor: str | None = None, limit: Limit_ = DEFAULT_LIMIT
+    viewer: OptionalUser,
+    service: Service,
+    for_me: ForMe = False,
+    cursor: str | None = None,
+    limit: Limit_ = DEFAULT_LIMIT,
 ) -> Page[RecipeSummary]:
-    return await service.search(viewer, SearchQuery(sort="trending", cursor=cursor, limit=limit))
+    return await service.search(
+        viewer, SearchQuery(sort="trending", for_me=for_me, cursor=cursor, limit=limit)
+    )

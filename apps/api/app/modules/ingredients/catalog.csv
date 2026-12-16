@@ -162,7 +162,7 @@ beans,,legumes,שעועית,,beans,,שעועית יבשה,dried beans,cup,0.8,,e
 white_beans,beans,legumes,שעועית לבנה,,white beans,,,cannellini beans|navy beans,cup,0.8,,en:white-beans
 kidney_beans,beans,legumes,שעועית אדומה,,kidney beans,,,red kidney beans,cup,0.8,,en:red-bean
 black_beans,beans,legumes,שעועית שחורה,,black beans,,,,cup,0.8,,en:black-bean
-fava_beans,beans,legumes,פול,,fava beans,,פול מצרי|פול ירוק,broad beans|ful,cup,0.8,,
+fava_beans,beans,legumes,פול,,fava beans,,פול מצרי|פול ירוק,broad beans|ful,cup,0.8,fava,
 split_peas,,legumes,אפונה יבשה,,split peas,,אפונה גרוסה|אפונה צהובה,yellow split peas,cup,0.85,,en:split-pea
 mung_beans,,legumes,מש,,mung beans,,,,cup,,,
 tofu,,legumes,טופו,,tofu,,טופו מוצק|טופו משי,firm tofu|silken tofu,g,,soy,en:tofu
@@ -261,7 +261,7 @@ condensed_milk,,dairy,חלב מרוכז,,sweetened condensed milk,,חלב מרו
 coconut_milk,,canned,חלב קוקוס,,coconut milk,,קרם קוקוס|שמנת קוקוס,coconut cream,can,1.0,,en:coconut-milk
 plant_milk,,drinks,חלב צמחי,,plant milk,,חלב סויה|חלב שקדים|חלב שיבולת שועל|משקה סויה|משקה שקדים,soy milk|almond milk|oat milk,cup,1.03,,en:soy-milk
 vinegar,,condiments,חומץ,,vinegar,,חומץ לבן|חומץ 5%|חומץ שולחן,white vinegar,tbsp,1.01,,en:vinegar
-wine_vinegar,vinegar,condiments,חומץ יין,,wine vinegar,,חומץ יין אדום|חומץ יין לבן,red wine vinegar|white wine vinegar,tbsp,1.01,,en:wine-vinegar
+wine_vinegar,vinegar,condiments,חומץ יין,,wine vinegar,,חומץ יין אדום|חומץ יין לבן,red wine vinegar|white wine vinegar,tbsp,1.01,sulphites,en:wine-vinegar
 apple_cider_vinegar,vinegar,condiments,חומץ תפוחים,,apple cider vinegar,,,cider vinegar,tbsp,1.01,,en:apple-cider-vinegar
 balsamic_vinegar,vinegar,condiments,חומץ בלסמי,,balsamic vinegar,,בלסמי|רדוקציית בלסמי|ציר בלסמי,balsamic|balsamic glaze,tbsp,1.05,,en:balsamic-vinegar
 rice_vinegar,vinegar,condiments,חומץ אורז,,rice vinegar,,,rice wine vinegar,tbsp,1.01,,en:rice-vinegar
@@ -293,7 +293,7 @@ vegetable_stock,,condiments,ציר ירקות,,vegetable stock,,מרק ירקו�
 beef_stock,,condiments,ציר בקר,,beef stock,,ציר בשר,beef broth,cup,1.0,,en:beef-broth
 water,,drinks,מים,,water,,מים פושרים|מים חמים|מים קרים|מים רותחים|מי ברז,warm water|cold water|boiling water|lukewarm water,cup,1.0,,en:water
 sparkling_water,water,drinks,סודה,,sparkling water,,מים מוגזים|סודה קרה,soda water|club soda,cup,1.0,,en:carbonated-water
-wine,,drinks,יין,,wine,,יין אדום|יין לבן|יין יבש,red wine|white wine|dry white wine,cup,0.99,,en:wine
+wine,,drinks,יין,,wine,,יין אדום|יין לבן|יין יבש,red wine|white wine|dry white wine,cup,0.99,sulphites,en:wine
 beer,,drinks,בירה,,beer,,,,cup,1.01,gluten,en:beer
 brandy,,drinks,ברנדי,,brandy,,קוניאק|רום|ליקר,cognac|rum|liqueur,tbsp,0.95,,en:brandy
 coffee,,drinks,קפה,,coffee,,קפה שחור|אספרסו|קפה נמס|קפה טורקי,espresso|instant coffee|brewed coffee,cup,1.0,,en:coffee

@@ -26,6 +26,8 @@ from app.modules.activity.router import activity_router, user_activity_router
 from app.modules.auth.oauth import build_verifiers
 from app.modules.auth.router import me_router as auth_me_router
 from app.modules.auth.router import router as auth_router
+from app.modules.food_prefs.router import allergens_router as food_allergens_router
+from app.modules.food_prefs.router import router as food_prefs_router
 from app.modules.health.metrics import StorageMetrics
 from app.modules.health.metrics import router as metrics_router
 from app.modules.health.router import router as health_router
@@ -52,6 +54,7 @@ def _build_v1_router() -> APIRouter:
     """All versioned routers are mounted here as modules are added."""
     v1 = APIRouter(prefix=API_PREFIX)
     v1.include_router(auth_router)
+    v1.include_router(food_prefs_router)
     v1.include_router(me_router)
     v1.include_router(auth_me_router)
     v1.include_router(users_router)
@@ -59,6 +62,7 @@ def _build_v1_router() -> APIRouter:
     v1.include_router(recipes_router)
     v1.include_router(parse_router)
     v1.include_router(taxonomy_router)
+    v1.include_router(food_allergens_router)
     v1.include_router(ingredients_router)
     v1.include_router(media_router)
     v1.include_router(feed_router)

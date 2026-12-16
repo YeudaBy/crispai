@@ -18,6 +18,7 @@ from app.modules.recipes.domain.units import UNITS_BY_CODE, MeasurementSystem
 from app.modules.recipes.models import Recipe, RecipeIngredient
 from app.modules.recipes.schemas import (
     Equipment,
+    FoodFacts,
     IngredientLine,
     IngredientSection,
     MediaRef,
@@ -190,6 +191,16 @@ def stats(recipe: Recipe) -> Stats:
     )
 
 
+def food_facts(recipe: Recipe) -> FoodFacts:
+    return FoodFacts.model_validate(
+        {
+            "allergens": list(recipe.allergens or []),
+            "diet_level": recipe.diet_level,
+            "kosher_class": recipe.kosher_class,
+        }
+    )
+
+
 def to_document(recipe: Recipe, author: User, ctx: RenderContext) -> RecipeDocument:
     return RecipeDocument(
         id=recipe.id,
@@ -221,6 +232,7 @@ def to_document(recipe: Recipe, author: User, ctx: RenderContext) -> RecipeDocum
         ],
         tags=sorted(t.name for t in recipe.tags),
         dietary_flags=list(recipe.dietary_flags),
+        food=food_facts(recipe),
         ingredient_sections=[
             IngredientSection(id=s.id, title=s.title, items=[_line(i, ctx) for i in s.items])
             for s in recipe.ingredient_sections
@@ -287,6 +299,7 @@ def to_summary_out(recipe: Recipe, author: User, ctx: RenderContext) -> RecipeSu
         visibility=recipe.visibility,
         author=to_summary(author, ctx.avatars.get(author.id)),
         stats=stats(recipe),
+        food=food_facts(recipe),
         published_at=recipe.published_at,
         updated_at=recipe.updated_at,
     )

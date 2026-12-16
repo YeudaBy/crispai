@@ -342,6 +342,21 @@ class RecipeLink(_Out):
     embed_url: str | None = Field(description="Embeddable player URL, when the platform has one.")
 
 
+class FoodFacts(_Out):
+    """What the recipe's catalog-linked ingredients contain. Lines not linked to the catalog
+    add nothing, so treat this as a guide, not a guarantee."""
+
+    allergens: list[str] = Field(
+        default=[], description="Allergen codes from /v1/taxonomy/allergens."
+    )
+    diet_level: Literal["vegan", "vegetarian", "pescatarian", "omnivore"] | None = Field(
+        default=None, description="The strictest diet the recipe fits. Null: not worked out yet."
+    )
+    kosher_class: Literal["parve", "dairy", "meat", "meat_and_dairy", "not_kosher"] | None = Field(
+        default=None, description="Null: not worked out yet."
+    )
+
+
 class RecipeDocument(_Out):
     id: uuid.UUID
     version: int = Field(description="Send as `If-Match` when saving.")
@@ -358,6 +373,7 @@ class RecipeDocument(_Out):
     categories: list[TaxonomyRef]
     tags: list[str]
     dietary_flags: list[str]
+    food: FoodFacts = FoodFacts()
     ingredient_sections: list[IngredientSection]
     step_sections: list[StepSection]
     equipment: list[Equipment]
@@ -394,6 +410,7 @@ class RecipeSummary(_Out):
     visibility: Visibility
     author: UserSummary
     stats: Stats
+    food: FoodFacts = FoodFacts()
     published_at: datetime | None
     updated_at: datetime
 
