@@ -8,6 +8,7 @@ import { useDuration } from "@/lib/use-duration";
 import { recipePath } from "@/features/recipe/params";
 import { ClockIcon, SoupIcon, StarIcon } from "@/components/icons";
 import { imageSrc } from "@/lib/media";
+import { badgeOf, VerifiedBadge } from "@/features/verification/verified-badge";
 
 export type RecipeSummary = Schemas["RecipeSummary"];
 
@@ -75,8 +76,9 @@ export function RecipeCard({
           {recipe.title}
         </Link>
       </h3>
-      <p className="-mt-1 truncate text-sm text-ink-muted">
-        {t("by", { name: recipe.author.display_name })}
+      <p className="-mt-1 flex items-center gap-1 text-sm text-ink-muted">
+        <span className="truncate">{t("by", { name: recipe.author.display_name })}</span>
+        <VerifiedBadge kind={badgeOf(recipe.author)} size={14} />
       </p>
       {rating || recipe.stats.cooked > 0 ? (
         <p className="-mt-1 flex flex-wrap items-center gap-x-3 text-sm text-ink-muted tabular-nums">

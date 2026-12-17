@@ -18,7 +18,7 @@ from app.modules.recipes.models import Recipe, Visibility
 from app.modules.recipes.schemas import RecipeIn
 from app.modules.recipes.service import RecipeService
 from app.modules.taxonomy.models import Category, Cuisine
-from app.modules.users.models import Role, User
+from app.modules.users.models import Role, User, VerificationKind
 from app.seed.recipes import RECIPES, SeedRecipe
 
 DEMO_PASSWORD = "crispai-demo-password"  # noqa: S105 - documented demo credential
@@ -121,6 +121,7 @@ async def seed(sessionmaker: async_sessionmaker[AsyncSession], settings: Setting
                     locale=locale,
                     role=role,
                     is_verified_creator=creator,
+                    verification_kind=VerificationKind.CREATOR if creator else None,
                     email_verified_at=now(),
                 )
                 session.add(user)

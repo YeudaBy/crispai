@@ -6,7 +6,7 @@ from pydantic import AnyHttpUrl, BaseModel, BeforeValidator, ConfigDict, Field, 
 
 from app.modules.recipes.domain.units import MeasurementSystem
 from app.modules.users.default_avatars import DefaultAvatar
-from app.modules.users.models import HANDLE_PATTERN, ActivityVisibility, Role
+from app.modules.users.models import HANDLE_PATTERN, ActivityVisibility, Role, VerificationKind
 
 
 def _normalize_handle(value: object) -> object:
@@ -43,7 +43,14 @@ class UserSummary(BaseModel):
         description="The drawing to show when `avatar_url` is null: the user's pick, or one "
         "assigned from the user id. Drawings: packages/default-avatars."
     )
-    is_verified_creator: bool
+    is_verified_creator: bool = Field(
+        description="Kept for older clients. True when `verification_kind` is set."
+    )
+    verification_kind: VerificationKind | None = Field(
+        default=None,
+        description="The badge staff granted: `chef` for a professional chef, `creator` for "
+        "a recipe creator. Null when the account has no badge.",
+    )
 
 
 class UserProfile(UserSummary):

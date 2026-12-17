@@ -21,6 +21,8 @@ class ReportReason extends EnumClass {
   static const ReportReason dangerous = _$dangerous;
   @BuiltValueEnumConst(wireName: r'nsfw')
   static const ReportReason nsfw = _$nsfw;
+  @BuiltValueEnumConst(wireName: r'impersonation')
+  static const ReportReason impersonation = _$impersonation;
   @BuiltValueEnumConst(wireName: r'other')
   static const ReportReason other = _$other;
 

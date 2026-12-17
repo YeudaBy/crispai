@@ -19,6 +19,8 @@ class _$UserSummary extends UserSummary {
   final DefaultAvatar defaultAvatar;
   @override
   final bool isVerifiedCreator;
+  @override
+  final VerificationKind? verificationKind;
 
   factory _$UserSummary([void Function(UserSummaryBuilder)? updates]) =>
       (UserSummaryBuilder()..update(updates))._build();
@@ -29,7 +31,8 @@ class _$UserSummary extends UserSummary {
       required this.displayName,
       this.avatarUrl,
       required this.defaultAvatar,
-      required this.isVerifiedCreator})
+      required this.isVerifiedCreator,
+      this.verificationKind})
       : super._();
   @override
   UserSummary rebuild(void Function(UserSummaryBuilder) updates) =>
@@ -47,7 +50,8 @@ class _$UserSummary extends UserSummary {
         displayName == other.displayName &&
         avatarUrl == other.avatarUrl &&
         defaultAvatar == other.defaultAvatar &&
-        isVerifiedCreator == other.isVerifiedCreator;
+        isVerifiedCreator == other.isVerifiedCreator &&
+        verificationKind == other.verificationKind;
   }
 
   @override
@@ -59,6 +63,7 @@ class _$UserSummary extends UserSummary {
     _$hash = $jc(_$hash, avatarUrl.hashCode);
     _$hash = $jc(_$hash, defaultAvatar.hashCode);
     _$hash = $jc(_$hash, isVerifiedCreator.hashCode);
+    _$hash = $jc(_$hash, verificationKind.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -71,7 +76,8 @@ class _$UserSummary extends UserSummary {
           ..add('displayName', displayName)
           ..add('avatarUrl', avatarUrl)
           ..add('defaultAvatar', defaultAvatar)
-          ..add('isVerifiedCreator', isVerifiedCreator))
+          ..add('isVerifiedCreator', isVerifiedCreator)
+          ..add('verificationKind', verificationKind))
         .toString();
   }
 }
@@ -105,6 +111,11 @@ class UserSummaryBuilder implements Builder<UserSummary, UserSummaryBuilder> {
   set isVerifiedCreator(bool? isVerifiedCreator) =>
       _$this._isVerifiedCreator = isVerifiedCreator;
 
+  VerificationKind? _verificationKind;
+  VerificationKind? get verificationKind => _$this._verificationKind;
+  set verificationKind(VerificationKind? verificationKind) =>
+      _$this._verificationKind = verificationKind;
+
   UserSummaryBuilder() {
     UserSummary._defaults(this);
   }
@@ -118,6 +129,7 @@ class UserSummaryBuilder implements Builder<UserSummary, UserSummaryBuilder> {
       _avatarUrl = $v.avatarUrl;
       _defaultAvatar = $v.defaultAvatar;
       _isVerifiedCreator = $v.isVerifiedCreator;
+      _verificationKind = $v.verificationKind;
       _$v = null;
     }
     return this;
@@ -149,6 +161,7 @@ class UserSummaryBuilder implements Builder<UserSummary, UserSummaryBuilder> {
               defaultAvatar, r'UserSummary', 'defaultAvatar'),
           isVerifiedCreator: BuiltValueNullFieldError.checkNotNull(
               isVerifiedCreator, r'UserSummary', 'isVerifiedCreator'),
+          verificationKind: verificationKind,
         );
     replace(_$result);
     return _$result;

@@ -1868,6 +1868,12 @@ abstract class AppLocalizations {
   /// **'יוצר/ת מאומת/ת'**
   String get verifiedCreator;
 
+  /// No description provided for @verifiedChef.
+  ///
+  /// In he, this message translates to:
+  /// **'שף/ית מאומת/ת'**
+  String get verifiedChef;
+
   /// No description provided for @cookResumed.
   ///
   /// In he, this message translates to:

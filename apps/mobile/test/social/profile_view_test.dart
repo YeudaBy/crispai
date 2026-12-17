@@ -168,6 +168,13 @@ void main() {
     );
   });
 
+  testWidgets('the badge says which kind it is', (tester) async {
+    final social = FakeSocialRepository()..profileBadge = 'chef';
+    await _pump(tester, '/u/dana', social: social);
+    expect(find.bySemanticsLabel('שף/ית מאומת/ת'), findsOneWidget);
+    expect(find.bySemanticsLabel('יוצר/ת מאומת/ת'), findsNothing);
+  });
+
   testWidgets('anonymous: no activity tab at all', (tester) async {
     final social = FakeSocialRepository()
       ..profileVisibility = ActivityVisibility.anonymous

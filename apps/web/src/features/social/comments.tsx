@@ -16,6 +16,7 @@ import { PinIcon } from "@/components/icons";
 import { UserAvatar } from "@/components/user-avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { badgeOf, VerifiedBadge } from "@/features/verification/verified-badge";
 
 type Comment = Schemas["CommentOut"];
 
@@ -280,6 +281,7 @@ function CommentItem({
         >
           <UserAvatar user={comment.author} face="small" className="size-8" />
           {comment.author.display_name}
+          <VerifiedBadge kind={badgeOf(comment.author)} size={16} />
         </Link>
         {comment.is_recipe_author && (
           <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium">

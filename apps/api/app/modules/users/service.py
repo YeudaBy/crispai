@@ -36,6 +36,7 @@ def to_summary(user: User, avatar_url: str | None = None) -> UserSummary:
         avatar_url=avatar_url,
         default_avatar=resolve_avatar(user.id, user.default_avatar),
         is_verified_creator=user.is_verified_creator,
+        verification_kind=user.verification_kind,
     )
 
 

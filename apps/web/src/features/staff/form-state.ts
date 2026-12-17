@@ -16,6 +16,8 @@ const KNOWN = new Set([
   "already_reviewed",
   "unknown_category",
   "unknown_ingredient",
+  "verification_already_decided",
+  "verification_none",
 ]);
 
 /**

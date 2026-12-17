@@ -32,6 +32,7 @@ import {
 import { hasTaxonomyIcon, TaxonomyIcon } from "@/components/taxonomy-icon";
 import { ChefHatIcon, CommentIcon, ForkIcon, StarFilledIcon } from "@/components/icons";
 import { UserAvatar } from "@/components/user-avatar";
+import { badgeOf, VerifiedBadge } from "@/features/verification/verified-badge";
 
 type Props = { params: Promise<{ recipe: string }> };
 
@@ -152,8 +153,9 @@ export default async function RecipePage({ params }: Props) {
           >
             <UserAvatar user={recipe.author} face="small" className="size-10 shrink-0" />
             <span className="flex min-w-0 flex-col">
-              <span className="truncate font-semibold transition-colors group-hover:text-accent group-focus-visible:text-accent">
-                {recipe.author.display_name}
+              <span className="flex items-center gap-1 font-semibold transition-colors group-hover:text-accent group-focus-visible:text-accent">
+                <span className="truncate">{recipe.author.display_name}</span>
+                <VerifiedBadge kind={badgeOf(recipe.author)} size={18} />
               </span>
               {!recipe.forked_from_id && recipe.stats.forks > 0 && (
                 <span className="text-sm text-ink-muted">

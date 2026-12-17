@@ -90,6 +90,7 @@ class Profile {
     this.followerCount = 0,
     this.followingCount = 0,
     this.verifiedCreator = false,
+    this.verifiedChef = false,
     this.links = const [],
     this.joined,
     this.bannerUrl,
@@ -102,6 +103,9 @@ class Profile {
   final int followerCount;
   final int followingCount;
   final bool verifiedCreator;
+
+  /// The badge is the chef one (staff checked they cook for a living), not the creator one.
+  final bool verifiedChef;
 
   /// Their own links (Instagram, a blog…), in the order they set.
   final List<ProfileLink> links;
@@ -325,6 +329,7 @@ class ApiSocialRepository implements SocialRepository {
       followerCount: p.followerCount,
       followingCount: p.followingCount,
       verifiedCreator: p.isVerifiedCreator,
+      verifiedChef: p.verificationKind == api.VerificationKind.chef,
       links: [for (final l in p.links) ProfileLink(label: l.label, url: l.url)],
       joined: p.createdAt,
       bannerUrl: p.bannerUrl,

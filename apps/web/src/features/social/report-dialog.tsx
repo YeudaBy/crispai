@@ -16,7 +16,18 @@ import { Dialog } from "./dialog";
 import { useSignIn } from "./use-sign-in";
 import { FlagIcon } from "@/components/icons";
 
-const REASONS = ["spam", "abuse", "copyright", "dangerous", "nsfw", "other"] as const;
+const REASONS = [
+  "spam",
+  "abuse",
+  "copyright",
+  "dangerous",
+  "nsfw",
+  "impersonation",
+  "other",
+] as const;
+/** Pretending to be someone else is about an account, not a single post. */
+const reasonsFor = (target: Target) =>
+  REASONS.filter((r) => r !== "impersonation" || target === "user");
 type Target = "recipe" | "comment" | "user" | "cooked_post";
 
 export function ReportButton({
@@ -104,7 +115,7 @@ export function ReportDialog({
               {t("reason")}
             </p>
             <RadioGroup name="reason" defaultValue={REASONS[0]} aria-labelledby="report-reason">
-              {REASONS.map((r) => (
+              {reasonsFor(targetType).map((r) => (
                 <Label key={r} className="min-h-11 cursor-pointer gap-3 font-normal">
                   <RadioGroupItem value={r} />
                   {t(r)}

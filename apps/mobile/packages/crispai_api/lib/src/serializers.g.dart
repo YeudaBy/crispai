@@ -17,6 +17,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(AdminIngredientSuggestion.serializer)
       ..add(AdminReport.serializer)
       ..add(AdminReportPage.serializer)
+      ..add(AdminVerification.serializer)
+      ..add(AdminVerificationPage.serializer)
+      ..add(AdminVerificationQueue.serializer)
       ..add(AllergenOut.serializer)
       ..add(Amount.serializer)
       ..add(AnnouncementAudience.serializer)
@@ -26,6 +29,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(AnnouncementOut.serializer)
       ..add(AnnouncementSettings.serializer)
       ..add(ApproveSuggestionIn.serializer)
+      ..add(ApproveVerificationIn.serializer)
       ..add(AuthProvider.serializer)
       ..add(AuthResult.serializer)
       ..add(AuthResultTokenTypeEnum.serializer)
@@ -52,6 +56,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(Difficulty.serializer)
       ..add(Dimension.serializer)
       ..add(DismissReportIn.serializer)
+      ..add(EligibilityCheck.serializer)
+      ..add(EligibilityItem.serializer)
       ..add(EmailNotificationSettings.serializer)
       ..add(Equipment.serializer)
       ..add(EquipmentIn.serializer)
@@ -91,6 +97,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(Min.serializer)
       ..add(ModelSource.serializer)
       ..add(ModerationState.serializer)
+      ..add(MyVerification.serializer)
       ..add(NotificationOut.serializer)
       ..add(NotificationSettings.serializer)
       ..add(NotificationType.serializer)
@@ -139,6 +146,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(RefreshRequest.serializer)
       ..add(RegisterRequest.serializer)
       ..add(RejectSuggestionIn.serializer)
+      ..add(RejectVerificationIn.serializer)
       ..add(Relationship.serializer)
       ..add(ReportIn.serializer)
       ..add(ReportOut.serializer)
@@ -153,6 +161,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(RestoreIn.serializer)
       ..add(Revision.serializer)
       ..add(RevisionDetail.serializer)
+      ..add(RevokeVerificationIn.serializer)
       ..add(Role.serializer)
       ..add(SaveState.serializer)
       ..add(Scaling.serializer)
@@ -200,6 +209,10 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(UserProfile.serializer)
       ..add(UserSummary.serializer)
       ..add(ValidationError.serializer)
+      ..add(VerificationKind.serializer)
+      ..add(VerificationRequest.serializer)
+      ..add(VerificationRequestIn.serializer)
+      ..add(VerificationStatus.serializer)
       ..add(VerifyEmailRequest.serializer)
       ..add(ViewerState.serializer)
       ..add(Visibility.serializer)
@@ -212,6 +225,9 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(AdminReport)]),
           () => ListBuilder<AdminReport>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(AdminVerification)]),
+          () => ListBuilder<AdminVerification>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(AnnouncementOut)]),
           () => ListBuilder<AnnouncementOut>())
       ..addBuilderFactory(
@@ -223,6 +239,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(CookedOut)]),
           () => ListBuilder<CookedOut>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(EligibilityItem)]),
+          () => ListBuilder<EligibilityItem>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(FieldError)]),
           () => ListBuilder<FieldError>())
@@ -339,6 +358,15 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(StepIn)]),
           () => ListBuilder<StepIn>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())
